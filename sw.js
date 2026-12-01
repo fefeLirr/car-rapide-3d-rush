@@ -1,4 +1,4 @@
-const CACHE_NAME = 'car-rapide-3d-objectif-v72';
+const CACHE_NAME = 'car-rapide-3d-objectif-v74';
 const CORE_ASSETS = [
   './',
   './index.html',
