@@ -1,4 +1,4 @@
-const CACHE_NAME = 'car-rapide-3d-objectif-v78';
+const CACHE_NAME = 'car-rapide-3d-v1-1-tunnels-adsense-v32';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -21,6 +21,26 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  // Ne jamais intercepter ni mettre en cache les requêtes publicitaires Google AdSense / DoubleClick
+  const url = event.request.url || '';
+  if (url.includes('googlesyndication.com') || url.includes('doubleclick.net') || url.includes('googleads') || url.includes('adtrafficquality')) {
+    return;
+  }
+  const isNav = event.request.mode === 'navigate' || event.request.destination === 'document';
+  if (isNav) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request).then((c) => c || caches.match('./index.html')))
+    );
+    return;
+  }
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
@@ -32,12 +52,7 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => {
-          if (event.request.mode === 'navigate') {
-            return caches.match('./index.html');
-          }
-          return new Response('', { status: 503, statusText: 'Offline' });
-        });
+        .catch(() => new Response('', { status: 503, statusText: 'Offline' }));
     })
   );
 });

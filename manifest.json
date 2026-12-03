@@ -1,17 +1,10 @@
 {
   "name": "Car Rapide 3D Rush",
   "short_name": "Car Rapide 3D",
+  "description": "Course arcade 3D de Car Rapide à travers le Sénégal et les grandes capitales africaines.",
   "start_url": "./index.html",
-  "display": "fullscreen",
+  "display": "standalone",
   "orientation": "portrait",
   "background_color": "#090d16",
-  "theme_color": "#090d16",
-  "icons": [
-    {
-      "src": "./icon.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
+  "theme_color": "#0284c7"
 }
