@@ -3247,14 +3247,26 @@ function initGame() {
 
         function trySpawnBooster() {
             const id = pickRandomBooster();
-            const lane = lanes[Math.floor(Math.random() * lanes.length)];
             const spawnZ = -190 - Math.random() * 15;
+            const onDet = Boolean(
+                typeof splitTrackState !== 'undefined' && splitTrackState.active && splitTrackState.committed &&
+                (splitTrackState.leadZ - spawnZ) > (DETOUR_RAMP_LEN + 10) &&
+                (splitTrackState.leadZ - spawnZ) < (SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN - 10)
+            );
+            const detSub = Math.random() < 0.5 ? 0 : 1;
+            const lane = onDet ? (detSub === 0 ? -DETOUR_SUBLANE_HALF : DETOUR_SUBLANE_HALF) : lanes[Math.floor(Math.random() * lanes.length)];
             for (let i = 0; i < obstacles.length; i++) {
                 const o = obstacles[i];
                 if (Math.abs(o.position.z - spawnZ) < 16 && Math.abs((o.userData.lane || 0) - lane) < 1.4) return false;
             }
             const m = createBoosterPickupMesh(id, lane);
-            m.position.set(getRoadCurveX(spawnZ) + lane, getRoadElevationY(spawnZ), spawnZ);
+            m.userData.onDetour = onDet;
+            m.userData.detourSubIdx = detSub;
+            if (onDet) {
+                m.position.set(getDetourSubLaneWorldX(spawnZ, detSub), getRoadElevationY(spawnZ) + getDetourElevationAtZ(spawnZ), spawnZ);
+            } else {
+                m.position.set(getRoadCurveX(spawnZ) + lane, getRoadElevationY(spawnZ), spawnZ);
+            }
             scene.add(m);
             boosterPickups.push(m);
             lastBoosterSpawnId = id;
@@ -3289,8 +3301,13 @@ function initGame() {
                     boosterPickups.splice(i, 1);
                     continue;
                 }
-                p.position.x = getRoadCurveX(p.position.z) + p.userData.lane;
-                p.position.y = getRoadElevationY(p.position.z);
+                if (p.userData.onDetour && splitTrackState.active) {
+                    p.position.x = getDetourSubLaneWorldX(p.position.z, p.userData.detourSubIdx);
+                    p.position.y = getRoadElevationY(p.position.z) + getDetourElevationAtZ(p.position.z);
+                } else {
+                    p.position.x = getRoadCurveX(p.position.z) + p.userData.lane;
+                    p.position.y = getRoadElevationY(p.position.z);
+                }
                 const bobY = 1.42 + Math.sin(now * 0.0042 + p.userData.phase) * 0.18;
                 if (p.userData.coinPivot) {
                     p.userData.coinPivot.position.y = bobY;
@@ -5052,14 +5069,22 @@ function initGame() {
         const _rainMid = new THREE.Color(0x334155);
         const _rainLow = new THREE.Color(0x475569);
         const _rainHoriz = new THREE.Color(0x64748b);
+        // Palette atmosphérique douce pour les journées grises / couvertes sans pluie (dès le Jour 6)
+        const _overcastZenith = new THREE.Color(0x475569);
+        const _overcastMid = new THREE.Color(0x64748b);
+        const _overcastLow = new THREE.Color(0x94a3b8);
+        const _overcastHoriz = new THREE.Color(0xcbd5e1);
+        let isOvercastDay = false;
+        let overcastMix = 0;
         let lastSkyGradPaintMs = -999;
         let lastSkyGradSig = '';
 
         function updateSkyGradientBackdrop(dayRatio, rainFactor, nowMs, force = false) {
-            if (!force && (nowMs - lastSkyGradPaintMs) < 75) return _skyColL;
+            if (!force && (nowMs - lastSkyGradPaintMs) < 55) return _skyColL;
             const cr = Math.max(0, Math.min(1, dayRatio));
             const rf = Math.max(0, Math.min(1, rainFactor));
-            const sig = Math.round(cr * 200) + '|' + Math.round(rf * 50);
+            const ov = (screenMode === 'playing') ? Math.max(0, Math.min(1, overcastMix)) : 0;
+            const sig = Math.round(cr * 300) + '|' + Math.round(rf * 60) + '|' + Math.round(ov * 60);
             if (!force && sig === lastSkyGradSig) return _skyColL;
             lastSkyGradPaintMs = nowMs;
             lastSkyGradSig = sig;
@@ -5071,7 +5096,7 @@ function initGame() {
                     p1 = SKY_PALETTES[i + 1];
                     const span = Math.max(0.0001, p0.r - p1.r);
                     localT = (p0.r - cr) / span;
-                    localT = localT * localT * (3 - 2 * localT); // lissage smoothstep
+                    localT = localT * localT * (3 - 2 * localT); // lissage smoothstep continu
                     break;
                 }
             }
@@ -5079,6 +5104,14 @@ function initGame() {
             _skyColM.lerpColors(_skyTmpA.setHex(p0.m), _skyTmpB.setHex(p1.m), localT);
             _skyColL.lerpColors(_skyTmpA.setHex(p0.l), _skyTmpB.setHex(p1.l), localT);
             _skyColH.lerpColors(_skyTmpA.setHex(p0.h), _skyTmpB.setHex(p1.h), localT);
+
+            if (ov > 0.001) {
+                const duskKeep = cr < 0.25 ? (0.52 + (cr / 0.25) * 0.30) : 0.82;
+                _skyColZ.lerp(_overcastZenith, ov * duskKeep);
+                _skyColM.lerp(_overcastMid, ov * duskKeep);
+                _skyColL.lerp(_overcastLow, ov * duskKeep);
+                _skyColH.lerp(_overcastHoriz, ov * duskKeep);
+            }
 
             if (rf > 0.001) {
                 _skyColZ.lerp(_rainZenith, rf * 0.78);
@@ -5187,7 +5220,7 @@ function initGame() {
         const skyCelestialGroup = new THREE.Group();
         scene.add(skyCelestialGroup);
 
-        const matSunCore = new THREE.MeshBasicMaterial({ color: 0xfffbeb, fog: false });
+        const matSunCore = new THREE.MeshBasicMaterial({ color: 0xfffbeb, transparent: true, opacity: 1.0, fog: false });
         const matSunInnerHalo = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.36, fog: false });
         const matSunOuterHalo = new THREE.MeshBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.16, fog: false });
 
@@ -5245,76 +5278,89 @@ function initGame() {
         }
 
         const skyDuskPurple = new THREE.Color(0x581c87);
-        const sunCoreMorningColor = new THREE.Color(0xfffbeb);
-        const sunCoreGoldenColor = new THREE.Color(0xfb923c);
-        const sunCoreSunsetColor = new THREE.Color(0xdc2626);
-        const sunHaloMorningColor = new THREE.Color(0xfde047);
-        const sunHaloGoldenColor = new THREE.Color(0xea580c);
-        const sunHaloSunsetColor = new THREE.Color(0x991b1b);
-        const cloudMorningColor = new THREE.Color(0xffffff);
-        const cloudGoldenColor = new THREE.Color(0xfdba74);
-        const cloudSunsetColor = new THREE.Color(0xc084fc);
+        const skyGreyCloudTint = new THREE.Color(0xcbd5e1);
+        const skyDiffuseLightTint = new THREE.Color(0xe2e8f0);
+        // Table continue multi-paliers du soleil : transitions 100% fluides et sans aucun saut de teinte du matin au crépuscule !
+        const SUN_PALETTES = [
+            { r: 1.00, core: 0xfffef5, inH: 0xfef08a, outH: 0xfde047, cld: 0xffffff, dInt: 1.16 },
+            { r: 0.74, core: 0xfef08a, inH: 0xfacc15, outH: 0xf59e0b, cld: 0xfffbeb, dInt: 1.10 },
+            { r: 0.48, core: 0xfde047, inH: 0xf59e0b, outH: 0xea580c, cld: 0xfef3c7, dInt: 1.02 },
+            { r: 0.26, core: 0xfb923c, inH: 0xea580c, outH: 0xdc2626, cld: 0xfdba74, dInt: 0.84 },
+            { r: 0.11, core: 0xef4444, inH: 0xdc2626, outH: 0x991b1b, cld: 0xc084fc, dInt: 0.60 },
+            { r: 0.00, core: 0x991b1b, inH: 0x7f1d1d, outH: 0x450a0a, cld: 0x581c87, dInt: 0.42 }
+        ];
         const tempSunCoreColor = new THREE.Color();
         const tempSunHaloColor = new THREE.Color();
+        const tempSunOuterColor = new THREE.Color();
         const tempCloudColor = new THREE.Color();
+        const _sunLerpA = new THREE.Color();
+        const _sunLerpB = new THREE.Color();
 
-        let lastSkyUpdateMs = 0;
         function updateCelestialSky(dayRatio, rainFactor, now, delta, forwardSpeed, camX, camY) {
             try {
                 const clampedRatio = Math.max(0, Math.min(1, dayRatio));
                 const progress = 1 - clampedRatio;
+                const ov = (screenMode === 'playing') ? Math.max(0, Math.min(1, overcastMix)) : 0;
 
                 const arcX = -38 + progress * 72;
                 const arcY = 76 - Math.pow(progress, 1.08) * 70;
                 sunGroup.position.set(camX * 0.22 + arcX, camY * 0.35 + arcY, -275);
 
-                if ((now - lastSkyUpdateMs) >= 65) {
-                    lastSkyUpdateMs = now;
-                    const haloPulse = 1 + Math.sin(now * 0.0024) * 0.045;
+                // Interpolation continue smoothstep entre les paliers solaires (aucune cassure à 0.55 ou 0.20)
+                let s0 = SUN_PALETTES[0], s1 = SUN_PALETTES[SUN_PALETTES.length - 1], st = 0;
+                for (let i = 0; i < SUN_PALETTES.length - 1; i++) {
+                    if (clampedRatio <= SUN_PALETTES[i].r && clampedRatio >= SUN_PALETTES[i + 1].r) {
+                        s0 = SUN_PALETTES[i];
+                        s1 = SUN_PALETTES[i + 1];
+                        const span = Math.max(0.0001, s0.r - s1.r);
+                        st = (s0.r - clampedRatio) / span;
+                        st = st * st * (3 - 2 * st);
+                        break;
+                    }
+                }
+
+                tempSunCoreColor.lerpColors(_sunLerpA.setHex(s0.core), _sunLerpB.setHex(s1.core), st);
+                tempSunHaloColor.lerpColors(_sunLerpA.setHex(s0.inH), _sunLerpB.setHex(s1.inH), st);
+                tempSunOuterColor.lerpColors(_sunLerpA.setHex(s0.outH), _sunLerpB.setHex(s1.outH), st);
+                tempCloudColor.lerpColors(_sunLerpA.setHex(s0.cld), _sunLerpB.setHex(s1.cld), st);
+                let baseDirInt = s0.dInt + (s1.dInt - s0.dInt) * st;
+
+                // Visibilité du soleil : masqué en douceur lors des journées grises (Jour 6+) ou fortes averses
+                const cloudCover = Math.max(rainFactor * 0.90, ov * 0.98);
+                const sunVisibility = Math.max(0, 1 - cloudCover);
+                sunGroup.visible = (sunVisibility > 0.03);
+
+                if (sunGroup.visible) {
+                    const haloPulse = 1 + Math.sin(now * 0.0024) * 0.042;
                     sunInnerHaloMesh.scale.set(haloPulse, haloPulse, haloPulse);
-                    const outerPulse = 1 + Math.cos(now * 0.0018) * 0.05;
+                    const outerPulse = 1 + Math.cos(now * 0.0018) * 0.048;
                     sunOuterHaloMesh.scale.set(outerPulse, outerPulse, 1);
 
-                    if (clampedRatio > 0.55) {
-                        const t = (1 - clampedRatio) / 0.45;
-                        tempSunCoreColor.lerpColors(sunCoreMorningColor, sunCoreGoldenColor, t * 0.45);
-                        tempSunHaloColor.lerpColors(sunHaloMorningColor, sunHaloGoldenColor, t * 0.45);
-                        tempCloudColor.lerpColors(cloudMorningColor, cloudGoldenColor, t * 0.4);
-                        dirLight.intensity = 1.15 - t * 0.12;
-                    } else if (clampedRatio > 0.20) {
-                        const t = (0.55 - clampedRatio) / 0.35;
-                        tempSunCoreColor.lerpColors(sunCoreGoldenColor, sunCoreSunsetColor, t * 0.75);
-                        tempSunHaloColor.lerpColors(sunHaloGoldenColor, sunHaloSunsetColor, t * 0.75);
-                        tempCloudColor.lerpColors(cloudGoldenColor, cloudSunsetColor, t * 0.8);
-                        dirLight.intensity = 1.03 - t * 0.35;
-                    } else {
-                        const t = (0.20 - clampedRatio) / 0.20;
-                        tempSunCoreColor.copy(sunCoreSunsetColor);
-                        tempSunHaloColor.copy(sunHaloSunsetColor);
-                        tempCloudColor.lerpColors(cloudSunsetColor, skyDuskPurple, t * 0.55);
-                        dirLight.intensity = Math.max(0.42, 0.68 - t * 0.26);
-                    }
-
-                    if (rainFactor > 0.001) {
-                        tempCloudColor.lerp(skyRainOvercast, rainFactor * 0.72);
-                        matSunInnerHalo.opacity = 0.36 * (1 - rainFactor * 0.72);
-                        matSunOuterHalo.opacity = 0.16 * (1 - rainFactor * 0.78);
-                    } else {
-                        matSunInnerHalo.opacity = 0.36;
-                        matSunOuterHalo.opacity = 0.16;
-                    }
-
+                    matSunCore.opacity = Math.min(1, sunVisibility * 1.15);
+                    matSunInnerHalo.opacity = 0.36 * sunVisibility;
+                    matSunOuterHalo.opacity = 0.16 * sunVisibility;
                     matSunCore.color.copy(tempSunCoreColor);
                     matSunInnerHalo.color.copy(tempSunHaloColor);
-                    matSunOuterHalo.color.copy(tempSunHaloColor);
-                    dirLight.color.copy(tempSunCoreColor);
-                    dirLight.position.set(arcX * 0.65, Math.max(10, arcY * 0.62), -30);
-
-                    matCloudBright.color.copy(tempCloudColor);
-                    matCloudShade.color.copy(tempCloudColor).multiplyScalar(0.93);
-                    matCloudBright.emissive.copy(tempSunHaloColor);
-                    matCloudShade.emissive.copy(tempSunHaloColor);
+                    matSunOuterHalo.color.copy(tempSunOuterColor);
                 }
+
+                if (ov > 0.001) {
+                    tempCloudColor.lerp(skyGreyCloudTint, ov * 0.72);
+                    baseDirInt *= (1 - ov * 0.28);
+                }
+                if (rainFactor > 0.001) {
+                    tempCloudColor.lerp(skyRainOvercast, rainFactor * 0.72);
+                    baseDirInt *= (1 - rainFactor * 0.22);
+                }
+
+                dirLight.intensity = Math.max(0.36, baseDirInt);
+                dirLight.color.copy(tempSunCoreColor).lerp(skyDiffuseLightTint, Math.max(ov, rainFactor) * 0.65);
+                dirLight.position.set(arcX * 0.65, Math.max(10, arcY * 0.62), -30);
+
+                matCloudBright.color.copy(tempCloudColor);
+                matCloudShade.color.copy(tempCloudColor).multiplyScalar(0.91);
+                matCloudBright.emissive.copy(tempSunHaloColor).lerp(skyGreyCloudTint, Math.max(ov, rainFactor) * 0.75);
+                matCloudShade.emissive.copy(matCloudBright.emissive);
 
                 for (let i = 0; i < volumetricClouds.length; i++) {
                     const cl = volumetricClouds[i];
@@ -5786,6 +5832,58 @@ function initGame() {
         }
 
         let sceneryCycleCursor = 0;
+        let pendingCarrefourNextZone = null;
+
+        // Graphe d'affinité géographique pour connecter deux décors cohérents de part et d'autre d'un carrefour
+        const COHERENT_ZONE_LINKS = {
+            RURAL_WIDE_PLAINS:     ['RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET', 'RURAL_SCENIC_LAKES', 'CAMPAGNE_DIRT'],
+            RURAL_WOODED_FOREST:   ['RURAL_SCENIC_LAKES', 'DJILOR_RURAL', 'RURAL_WIDE_PLAINS', 'TOUBA_RURAL_OUTSKIRTS', 'THIES_GARDENS'],
+            RURAL_SCENIC_LAKES:    ['RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_WIDE_PLAINS', 'ABIDJAN_LAGUNE'],
+            DJILOR_RURAL:          ['RURAL_LOCAL_MARKET', 'RURAL_WOODED_FOREST', 'RURAL_WIDE_PLAINS', 'VILLAGE_SLABS'],
+            RURAL_LOCAL_MARKET:    ['DJILOR_RURAL', 'RURAL_WOODED_FOREST', 'RURAL_WIDE_PLAINS', 'VILLAGE_SLABS'],
+            TOUBA_RURAL_OUTSKIRTS: ['RURAL_WOODED_FOREST', 'TOUBA_ESPLANADE', 'TOUBA_PAVED_PALMS'],
+            TOUBA_ESPLANADE:       ['TOUBA_PAVED_PALMS', 'TOUBA_CITY', 'VILLAGE_SLABS', 'RURAL_WOODED_FOREST'],
+            TOUBA_PAVED_PALMS:     ['TOUBA_ESPLANADE', 'VILLAGE_SLABS', 'RURAL_WIDE_PLAINS', 'THIES_GARDENS'],
+            TOUBA_CITY:            ['TOUBA_ESPLANADE', 'URBAN', 'DAKAR_ALLEYS', 'VILLAGE_SLABS'],
+            THIES_GARDENS:         ['THIES_CITY', 'THIES_RAIL_CROSSING', 'DAKAR_ALLEYS', 'URBAN', 'VDN'],
+            THIES_RAIL_CROSSING:   ['THIES_CITY', 'THIES_GARDENS', 'DAKAR_ALLEYS', 'URBAN'],
+            THIES_CITY:            ['THIES_GARDENS', 'THIES_RAIL_CROSSING', 'VILLAGE_SLABS', 'DAKAR_ALLEYS'],
+            THIES_PLATEAU_FALAISE: ['RURAL_WOODED_FOREST', 'MAMELLES', 'THIES_GARDENS', 'CAMPAGNE_DIRT'],
+            DAKAR_ALLEYS:          ['URBAN', 'VILLAGE_SLABS', 'THIES_GARDENS', 'CORNICHE'],
+            CORNICHE:              ['MAMELLES', 'URBAN', 'ABIDJAN_LAGUNE', 'DAKAR_ALLEYS'],
+            MAMELLES:              ['CORNICHE', 'VDN', 'THIES_GARDENS', 'URBAN'],
+            URBAN:                 ['DAKAR_ALLEYS', 'VDN', 'CORNICHE', 'THIES_GARDENS'],
+            VDN:                   ['URBAN', 'MAMELLES', 'ABIDJAN_LAGUNE', 'ABIDJAN_NEW_BRIDGE', 'THIES_GARDENS'],
+            ABIDJAN_NEW_BRIDGE:    ['ABIDJAN_LAGUNE', 'VDN', 'URBAN', 'CORNICHE'],
+            ABIDJAN_LAGUNE:        ['ABIDJAN_NEW_BRIDGE', 'CORNICHE', 'VDN', 'THIES_GARDENS'],
+            CAMPAGNE_DIRT:         ['VILLAGE_SLABS', 'RURAL_WOODED_FOREST', 'DAKAR_ALLEYS', 'THIES_GARDENS'],
+            VILLAGE_SLABS:         ['DAKAR_ALLEYS', 'THIES_GARDENS', 'TOUBA_PAVED_PALMS', 'URBAN']
+        };
+
+        function pickCoherentNextZone(fromZone) {
+            if (activeCountryId === 'SENEGAL' && currentDay === 4) {
+                return pickRandomSceneryZone(true);
+            }
+            const locCtx = getLocationContextForDay(currentDay, activeCountryId);
+            const preferredIds = locCtx.preferredZones || ['RURAL_WIDE_PLAINS'];
+            const allowedSet = new Set(preferredIds);
+            const curId = fromZone ? fromZone.id : '';
+            const neighbors = (COHERENT_ZONE_LINKS[curId] || []).filter(id => id !== curId && allowedSet.has(id));
+            if (neighbors.length > 0) {
+                // Privilégie un voisin qui partage le même revêtement ou une transition douce de quartier
+                const sameSurface = neighbors.filter(id => {
+                    const z = SCENERY_ZONES.find(s => s.id === id);
+                    return z && fromZone && z.surface === fromZone.surface;
+                });
+                const pickList = (sameSurface.length > 0 && Math.random() < 0.65) ? sameSurface : neighbors;
+                const chosenId = pickList[sceneryCycleCursor % pickList.length];
+                sceneryCycleCursor++;
+                const found = SCENERY_ZONES.find(z => z.id === chosenId);
+                if (found) return found;
+            }
+            return pickRandomSceneryZone(true);
+        }
+
         function pickRandomSceneryZone(excludeCurrent = true) {
             if (activeCountryId === 'SENEGAL' && currentDay === 4) {
                 const dayProgress = Math.max(0, Math.min(1, 1 - (playTime / currentDayDuration)));
@@ -6287,6 +6385,39 @@ function initGame() {
             return closest ? closest.userData.surfaceType : 'asphalt';
         }
 
+        const DETOUR_POOL_COUNT = 38;
+        const SPLIT_SEG_LEN = 6.6; // Fenêtre visible roulante = 38 * 6.6 = 250.8 m (couvre +22m à -228m)
+        const DETOUR_WINDOW_LEN = DETOUR_POOL_COUNT * SPLIT_SEG_LEN;
+        const DETOUR_RAMP_LEN = 240.0; // Très longue rampe progressive de 240m (~5s de vraie montée/descente)
+        const DETOUR_MID_LEN = 500.0;  // Grande section détachée à 2 voies de 500m (~10.5s de panorama !)
+        const SPLIT_TOTAL_SPAN = DETOUR_RAMP_LEN * 2 + DETOUR_MID_LEN; // 980.0 m au total !
+        const SPLIT_UP_HEIGHT = 8.4;   // Dénivelé franc (+8.4m) pour dominer la vallée / la ville
+        const SPLIT_DOWN_DEPTH = -6.2; // Plongée franche (-6.2m) dans la mangrove ou le tunnel souterrain
+        const DETOUR_SUBLANE_HALF = 1.62;
+
+        let splitElevationGroup = null;
+        const detourSegments = [];
+        const splitTrackState = {
+            active: false,
+            sideSign: -1,            // -1 = embranchement gauche (voie 0), +1 = embranchement droit (voie 2)
+            entryLaneIdx: 0,
+            dir: 1,                  // +1 = montée panoramique, -1 = descente (mangrove / tunnel / quai)
+            theme: 'UP_MOUNTAIN',
+            peakY: SPLIT_UP_HEIGHT,
+            leadZ: -235,             // Position Z mondiale du début (localDist = 0) du raccourci
+            cooldown: 26 + Math.random() * 14,
+            waterSplashTimer: 0,
+            committed: false,        // true dès que le joueur s'engage sur la rampe du raccourci
+            subLane: 0,              // 0 = voie gauche du raccourci, 1 = voie droite du raccourci
+            rewarded: false
+        };
+        let playerTrackElevOffset = 0;
+        let playerVerticalVel = 0;
+        let detourCamBlend = 0;      // 0 = caméra route principale, 1 = caméra centrée sur la section détachée
+        let playerInSubTunnelLane = false;
+        let playerInMangroveWater = false;
+        let lastParapetToastMs = 0;
+
         function alignRoadSlice(slice) {
             const z = slice.position.z;
             const xCurr = getRoadCurveX(z);
@@ -6299,6 +6430,13 @@ function initGame() {
             slice.rotation.order = 'YXZ';
             slice.rotation.y = Math.atan2(xCurr - xAhead, SLICE_LEN);
             slice.rotation.x = Math.atan2(yAhead - yCurr, SLICE_LEN);
+
+            // Si le joueur est engagé dans la section détachée panoramique à 2 voies (loin de la route principale),
+            // on masque le tronçon central inactif au milieu du détour pour dégager à 100 % le panorama de vallée / mangrove / belvédère !
+            if (typeof isMainRoadHiddenByDetourAtZ === 'function' && isMainRoadHiddenByDetourAtZ(z)) {
+                slice.visible = false;
+                return;
+            }
 
             if (inCarrefourPhase && carrefourObj) {
                 const junctionZ = carrefourObj.position.z;
@@ -7045,19 +7183,23 @@ function initGame() {
                     alleysBothSidesGroup.add(kiosk);
                 }
             });
+            const rowOverheadItems = [];
             // Guirlandes / arches colorées traversant au-dessus de la ruelle tous les 3 segments
             if (i % 3 === 1) {
+                const alleyOverheadGrp = new THREE.Group();
                 const bannerWire = new THREE.Mesh(new THREE.BoxGeometry(21.5, 0.14, 0.14), matRailIron);
                 bannerWire.position.set(0, 6.6, 0);
-                alleysBothSidesGroup.add(bannerWire);
+                alleyOverheadGrp.add(bannerWire);
                 for (let fx = -7.5; fx <= 7.5; fx += 3.0) {
                     const flagMesh = new THREE.Mesh(
                         new THREE.BoxGeometry(1.1, 0.65, 0.1),
                         Math.abs(fx) < 2 ? matEmissiveYellow : (fx < 0 ? matEmissiveGreen : matBrightRed)
                     );
                     flagMesh.position.set(fx, 6.2, 0);
-                    alleysBothSidesGroup.add(flagMesh);
+                    alleyOverheadGrp.add(flagMesh);
                 }
+                alleysBothSidesGroup.add(alleyOverheadGrp);
+                rowOverheadItems.push(alleyOverheadGrp);
             }
 
             // 7. Côté droit ville standard (immeubles cubiques polis + arbres/palmiers voxels)
@@ -7232,11 +7374,15 @@ function initGame() {
                 );
                 overLeaf2.position.set(sideSign * 1.85, treeH1 + 2.95, tz1 + 0.35);
 
-                woodedForestBothSidesGroup.add(bough, overLeaf1, overLeaf2);
+                const forestOverSideGrp = new THREE.Group();
+                forestOverSideGrp.add(bough, overLeaf1, overLeaf2);
+                woodedForestBothSidesGroup.add(forestOverSideGrp);
+                rowOverheadItems.push(forestOverSideGrp);
             });
 
             // Arche centrale de canopée reliant les deux rives au-dessus de la piste un segment sur deux
             if (i % 2 === 0) {
+                const forestArchGrp = new THREE.Group();
                 const bridgeCanopy = new THREE.Mesh(
                     new THREE.BoxGeometry(6.4, 1.15, 4.4),
                     (i % 4 === 0) ? matForestDeep : matForestLush
@@ -7247,7 +7393,9 @@ function initGame() {
                     matFoliage
                 );
                 bridgeHighlight.position.set(0, 9.65 + (i % 3) * 0.35, 0.2);
-                woodedForestBothSidesGroup.add(bridgeCanopy, bridgeHighlight);
+                forestArchGrp.add(bridgeCanopy, bridgeHighlight);
+                woodedForestBothSidesGroup.add(forestArchGrp);
+                rowOverheadItems.push(forestArchGrp);
             }
 
             // 8C-bis. Louma • Grand Marché Local Rural sur Terre Battue (Jours 2-3 : étals en pagne Wax, hangars en bois/chaume, sacs de mil/arachide, calebasses & arbre à palabres)
@@ -7485,7 +7633,8 @@ function initGame() {
                 ruralMarketBothSidesGroup: ruralMarketBothSidesGroup,
                 scenicLakeBothSidesGroup: scenicLakeBothSidesGroup,
                 abjBridgeBothSidesGroup: abjBridgeBothSidesGroup,
-                cityLandmarksByCountry: cityLandmarksByCountry
+                cityLandmarksByCountry: cityLandmarksByCountry,
+                rowOverheadItems: rowOverheadItems
             };
 
             freezeStaticSubtree(row);
@@ -7563,6 +7712,7 @@ function initGame() {
 
         function canSpawnSparseTunnel() {
             if (screenMode !== 'playing') return false;
+            if (splitTrackState.active || splitTrackState.committed || Math.abs(playerTrackElevOffset) > 0.15) return false;
             // Uniquement à partir de Dakar (Jour 11+ au Sénégal) ou dans les autres pays débloqués
             if (activeCountryId === 'SENEGAL' && currentDay < 11) return false;
             if (!activeSceneryZone) return false;
@@ -7709,8 +7859,8 @@ function initGame() {
                 return;
             }
 
-            // Si un carrefour se déclenche alors que le tunnel est encore loin devant, on l'efface proprement
-            if (inCarrefourPhase && tunnelLeadZ < -95) {
+            // Si un carrefour ou une rampe d'altitude est active, on masque le tunnel principal pour ne jamais voir son toit d'en haut !
+            if ((inCarrefourPhase && tunnelLeadZ < -95) || splitTrackState.committed || Math.abs(playerTrackElevOffset) > 0.25) {
                 tunnelActive = false;
                 playerInsideTunnel = false;
                 sparseTunnelGroup.visible = false;
@@ -7744,14 +7894,839 @@ function initGame() {
             }
         }
 
+        // =========================================================================
+        // RACCOURCIS & SECTIONS DÉTACHÉES D'ALTITUDE STYLE MARIO KART (DÈS JOUR 2)
+        // - Longueur totale : 720 m (~14.5 secondes de vrai parcours alternatif !)
+        //   * Rampe d'accès longue (0..165 m, ~3.4s) : séparation progressive avec
+        //     rideau d'arbres dense en zone rurale OU grand mur de soutènement en
+        //     zone urbaine cachant la voie inactive pendant la montée / descente !
+        //   * Section détachée à 2 voies uniquement (165..555 m = 390 m, ~8s) :
+        //     propres virages en S doux, panoramas grandioses dégagés (vallée,
+        //     village & forêt, crête savane, mangrove inondée & pêcheurs, viaduc
+        //     belvédère urbain, tunnel express 2 voies, bas-port lagunaire).
+        //   * Rampe longue de retour (555..720 m = 165 m, ~3.4s) vers la route normale.
+        // - Optimisé mobile : Ring-buffer roulant de 38 segments pré-figés (0 GC GPU) !
+        // =========================================================================
+        // (Constantes et état `splitTrackState` déclarés en amont de `alignRoadSlice` pour éviter toute TDZ à l'initialisation)
+
+        function computeSplitProfileRatio(localDist) {
+            if (localDist <= 0 || localDist >= SPLIT_TOTAL_SPAN) return 0;
+            if (localDist < DETOUR_RAMP_LEN) {
+                const t = localDist / DETOUR_RAMP_LEN;
+                return t * t * (3 - 2 * t);
+            }
+            if (localDist > SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN) {
+                const t = (SPLIT_TOTAL_SPAN - localDist) / DETOUR_RAMP_LEN;
+                return t * t * (3 - 2 * t);
+            }
+            return 1.0;
+        }
+
+        // Sinuosité propre en S doux sur la section détachée à 2 voies (dérivée nulle aux jonctions de rampe)
+        function computeDetourExtraSinuousX(localDist) {
+            if (localDist <= DETOUR_RAMP_LEN || localDist >= SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN) return 0;
+            const uMid = (localDist - DETOUR_RAMP_LEN) / DETOUR_MID_LEN;
+            const env = Math.sin(uMid * Math.PI);
+            return Math.sin(uMid * Math.PI * 4.0) * 3.8 * (env * env);
+        }
+
+        // Décalage latéral X du centre du raccourci : s'écarte jusqu'à ±22.4m pour devenir une vraie route détachée !
+        function getDetourCenterOffsetX(localDist) {
+            const ratio = computeSplitProfileRatio(localDist);
+            const sinX = computeDetourExtraSinuousX(localDist);
+            return splitTrackState.sideSign * (laneWidth + 19.0 * ratio) + sinX;
+        }
+
+        function getDetourWorldCenterX(zPos) {
+            if (!splitTrackState.active) return getRoadCurveX(zPos);
+            const localDist = Math.max(0, Math.min(SPLIT_TOTAL_SPAN, splitTrackState.leadZ - zPos));
+            return getRoadCurveX(zPos) + getDetourCenterOffsetX(localDist);
+        }
+
+        function getDetourSubLaneWorldX(zPos, subIdx) {
+            const localDist = Math.max(0, Math.min(SPLIT_TOTAL_SPAN, splitTrackState.leadZ - zPos));
+            const ratio = computeSplitProfileRatio(localDist);
+            const centerOff = getDetourCenterOffsetX(localDist);
+            // Élargissement progressif de 1 voie vers 2 voies bien distinctes (-1.62m / +1.62m)
+            const subOff = (subIdx === 0 ? -DETOUR_SUBLANE_HALF : DETOUR_SUBLANE_HALF) * ratio;
+            return getRoadCurveX(zPos) + centerOff + subOff;
+        }
+
+        function getDetourElevationAtZ(zPos) {
+            if (!splitTrackState.active) return 0;
+            const localDist = splitTrackState.leadZ - zPos;
+            if (localDist < -2.0 || localDist > SPLIT_TOTAL_SPAN + 2.0) return 0;
+            return computeSplitProfileRatio(Math.max(0, Math.min(SPLIT_TOTAL_SPAN, localDist))) * splitTrackState.peakY;
+        }
+
+        function getSplitLaneTargetOffset(laneIdx, zPos) {
+            if (!splitTrackState.active) return 0;
+            if (splitTrackState.committed) return getDetourElevationAtZ(zPos);
+            if (laneIdx !== splitTrackState.entryLaneIdx) return 0;
+            // Si le joueur n'a pas pris l'entrée de la rampe (< 48m), il reste au niveau 0 sur la route principale
+            const localDist = splitTrackState.leadZ - zPos;
+            if (localDist > 76.0 && localDist < SPLIT_TOTAL_SPAN - 64.0) return 0;
+            return getDetourElevationAtZ(zPos);
+        }
+
+        function isLaneOccupiedBySplitTrackAtZ(laneX, zPos, margin = 9.0) {
+            if (!splitTrackState.active) return false;
+            const localDist = splitTrackState.leadZ - zPos;
+            if (localDist < -margin || localDist > SPLIT_TOTAL_SPAN + margin) return false;
+            // La voie extérieure de la route principale n'est occupée que sur le début/fin des rampes (là où les chaussées se touchent)
+            if (localDist < 96.0 || localDist > SPLIT_TOTAL_SPAN - 96.0) {
+                const entryLaneX = lanes[splitTrackState.entryLaneIdx];
+                return Math.abs(laneX - entryLaneX) < 0.95;
+            }
+            return false;
+        }
+
+        // Masque la chaussée principale inactive uniquement quand le joueur est au cœur de la section panoramique détachée
+        function isMainRoadHiddenByDetourAtZ(zPos) {
+            if (!splitTrackState.active || !splitTrackState.committed) return false;
+            const sliceLocal = splitTrackState.leadZ - zPos;
+            return (sliceLocal > DETOUR_RAMP_LEN + 12.0) && (sliceLocal < SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN - 12.0);
+        }
+
+        function isSideRowMaskedBySplitTrack(row) {
+            if (!splitTrackState.active) return false;
+            const rowLocal = splitTrackState.leadZ - row.position.z;
+            if (rowLocal < -32.0 || rowLocal > SPLIT_TOTAL_SPAN + 32.0) return false;
+            if (splitTrackState.committed || Math.abs(playerTrackElevOffset) > 0.35) {
+                // Sur la rampe ou le raccourci : dégage totalement le champ de vision (aucun lampadaire, immeuble ou arche en travers) !
+                return (rowLocal >= -28.0 && rowLocal <= SPLIT_TOTAL_SPAN + 28.0);
+            } else {
+                // Si le joueur est resté sur la route normale : masque aux zones de bifurcation/reconnexion pour laisser les arbres/murs de rampe propres
+                return (rowLocal < DETOUR_RAMP_LEN * 0.75) || (rowLocal > SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN * 0.75);
+            }
+        }
+
+        function createMiniFishermanMesh(sideSign) {
+            const fg = new THREE.Group();
+            const legs = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.56, 0.28), matBlue);
+            legs.position.y = 0.28;
+            const torso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.58, 0.30), matOrange);
+            torso.position.y = 0.84;
+            const head = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.32), matSkin);
+            head.position.y = 1.28;
+            const strawHat = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.22, 7), matSavannaGold);
+            strawHat.position.y = 1.50;
+            const rod = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.06, 0.06), matTrunk);
+            rod.position.set(-sideSign * 0.65, 1.15, 0);
+            rod.rotation.z = sideSign * 0.32;
+            fg.add(legs, torso, head, strawHat, rod);
+            return fg;
+        }
+
+        function initSplitElevationPools() {
+            if (splitElevationGroup) return;
+            splitElevationGroup = new THREE.Group();
+            splitElevationGroup.visible = false;
+
+            const matRampArrow = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+            const matRampDownCyan = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+            const matMangroveWater = new THREE.MeshLambertMaterial({ color: 0x0d9488, transparent: true, opacity: 0.78 });
+            const matLagoonWater = new THREE.MeshLambertMaterial({ color: 0x0284c7, transparent: true, opacity: 0.80 });
+            const matSubWall = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+            const matSubNeon = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+            const matCliffRock = new THREE.MeshLambertMaterial({ color: 0x9a3412 });
+            const matCliffOchre = new THREE.MeshLambertMaterial({ color: 0xc26d2d });
+            const matUrbanRetainWall = new THREE.MeshLambertMaterial({ color: 0xe2e8f0 });
+            const matUrbanWallAccent = new THREE.MeshLambertMaterial({ color: 0x0284c7 });
+            const matValleyStream = new THREE.MeshLambertMaterial({ color: 0x38bdf8 });
+            [
+                matRampArrow, matRampDownCyan, matMangroveWater, matLagoonWater,
+                matSubWall, matSubNeon, matCliffRock, matCliffOchre,
+                matUrbanRetainWall, matUrbanWallAccent, matValleyStream
+            ].forEach(m => { m.__protectedShared = true; });
+
+            const segDepth = SPLIT_SEG_LEN + 0.62;
+            const fullDeckW = 6.84;
+
+            for (let s = 0; s < DETOUR_POOL_COUNT; s++) {
+                const seg = new THREE.Group();
+
+                // 1. Tablier mis à l'échelle dynamiquement en X (de 3.4m sur l'entrée de rampe à 6.84m sur les 2 voies !)
+                const deckScaleGroup = new THREE.Group();
+                const deckDirt = new THREE.Mesh(new THREE.BoxGeometry(fullDeckW, 0.40, segDepth), matDirtRoad);
+                deckDirt.position.y = -0.20;
+                const deckAsphalt = new THREE.Mesh(new THREE.BoxGeometry(fullDeckW, 0.40, segDepth), matAsphalt);
+                deckAsphalt.position.y = -0.20;
+                // Soubassement universel profond sous la rampe/viaduc (évite tout flottement pendant la montée à +8.4m)
+                const underSubBaseDirt = new THREE.Mesh(new THREE.BoxGeometry(fullDeckW - 0.2, 9.2, segDepth), matCliffOchre);
+                underSubBaseDirt.position.y = -4.75;
+                const underSubBaseUrban = new THREE.Mesh(new THREE.BoxGeometry(fullDeckW - 0.3, 9.2, segDepth), matBridgeConcrete);
+                underSubBaseUrban.position.y = -4.75;
+                deckScaleGroup.add(deckDirt, deckAsphalt, underSubBaseDirt, underSubBaseUrban);
+                seg.add(deckScaleGroup);
+
+                // Marquage médian des 2 voies (actif dès que le tablier s'élargit en 2 voies)
+                const centerDashAsphalt = new THREE.Group();
+                const centerDashDirt = new THREE.Group();
+                if (s % 2 === 0) {
+                    const dashW = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 2.9), matWhite);
+                    dashW.rotation.x = -Math.PI / 2;
+                    dashW.position.y = 0.03;
+                    centerDashAsphalt.add(dashW);
+
+                    const rutMid = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 3.1), matDirtRut);
+                    rutMid.rotation.x = -Math.PI / 2;
+                    rutMid.position.y = 0.025;
+                    centerDashDirt.add(rutMid);
+                }
+                seg.add(centerDashAsphalt, centerDashDirt);
+
+                // Chevrons lumineux style tremplin/raccourci Mario Kart sur le début de la rampe !
+                const entryArrowsUp = new THREE.Group();
+                const entryArrowsDown = new THREE.Group();
+                const chevUp = new THREE.Mesh(sharedChevronGeo, matRampArrow);
+                chevUp.rotation.x = -Math.PI / 2;
+                chevUp.rotation.z = Math.PI / 2;
+                chevUp.scale.set(1.05, 0.95, 0.25);
+                chevUp.position.set(0, 0.05, 0);
+                entryArrowsUp.add(chevUp);
+
+                const chevDn = new THREE.Mesh(sharedChevronGeo, matRampDownCyan);
+                chevDn.rotation.x = -Math.PI / 2;
+                chevDn.rotation.z = Math.PI / 2;
+                chevDn.scale.set(1.05, 0.95, 0.25);
+                chevDn.position.set(0, 0.05, 0);
+                entryArrowsDown.add(chevDn);
+                seg.add(entryArrowsUp, entryArrowsDown);
+
+                // Conteneurs latéraux positionnés dynamiquement aux bords exacts du tablier (±halfW)
+                const outerMount = new THREE.Group();
+                const innerMount = new THREE.Group();
+                const centerSceneMount = new THREE.Group();
+                seg.add(outerMount, innerMount, centerSceneMount);
+
+                // =============================================================
+                // DÉCOR DE RAMPE MASQUANT LA VOIE INACTIVE (0..165m & 555..720m)
+                // - RURAL : Rideau dense d'arbres forestiers, buissons & talus ocre !
+                // - URBAIN : Grand mur architectural urbain à bandeaux & lampadaires !
+                // =============================================================
+                const rampRuralIn = new THREE.Group();
+                const rampRuralOut = new THREE.Group();
+                // Talus terreux continu + rideau d'arbres côté voie inactive (monte jusqu'à +6.8m pour masquer même en rampe descendante !)
+                const ruralBermIn = new THREE.Mesh(new THREE.BoxGeometry(2.4, 7.4, segDepth), matForestMeadow);
+                ruralBermIn.position.set(1.25, 2.2, 0);
+                const ruralTreeIn1 = createPolishedCubicTree(4.6 + (s % 3) * 0.7, 3.6, matForestDeep, matForestLush, false);
+                ruralTreeIn1.position.set(1.45, 0.1, -1.3);
+                const ruralBushIn = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.5, 2.6), matFoliage);
+                ruralBushIn.position.set(0.95, 0.75, 1.5);
+                rampRuralIn.add(ruralBermIn, ruralTreeIn1, ruralBushIn);
+                if (s % 2 === 0) {
+                    const ruralTreeInHigh = createPolishedCubicTree(4.2, 3.2, matForestLush, matFoliage, false);
+                    ruralTreeInHigh.position.set(2.15, 3.4, 1.2);
+                    rampRuralIn.add(ruralTreeInHigh);
+                }
+
+                const ruralRailOut = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.58, segDepth), matTrunk);
+                ruralRailOut.position.set(0.1, 0.30, 0);
+                rampRuralOut.add(ruralRailOut);
+                if (s % 2 === 0) {
+                    const ruralTreeOut = createPolishedCubicTree(4.0, 3.2, matForestDeep, matForestLush, false);
+                    ruralTreeOut.position.set(2.1, -0.3, 0);
+                    rampRuralOut.add(ruralTreeOut);
+                }
+
+                const rampUrbanWallIn = new THREE.Group();
+                const rampUrbanWallOut = new THREE.Group();
+                // Grand mur urbain acoustique / soutènement séparant proprement la rampe et la voie principale inactive
+                const uWallBody = new THREE.Mesh(new THREE.BoxGeometry(0.62, 7.2, segDepth), matUrbanRetainWall);
+                uWallBody.position.set(0.32, 2.8, 0);
+                const uWallPlinth = new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.1, segDepth), matStoneCurb);
+                uWallPlinth.position.set(0.32, 0.55, 0);
+                const uWallStripe = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.34, segDepth), (s % 2 === 0) ? matUrbanWallAccent : matOrange);
+                uWallStripe.position.set(0.32, 2.25, 0);
+                const uWallCap = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.28, segDepth), matCornicheWall);
+                uWallCap.position.set(0.32, 6.45, 0);
+                rampUrbanWallIn.add(uWallBody, uWallPlinth, uWallStripe, uWallCap);
+                if (s % 3 === 0) {
+                    const uPilaster = new THREE.Mesh(new THREE.BoxGeometry(0.86, 7.3, 0.75), matStoneCurb);
+                    uPilaster.position.set(0.32, 2.85, 0);
+                    const uLamp = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.18, 0.32), matEmissiveYellow);
+                    uLamp.position.set(-0.15, 3.85, 0);
+                    rampUrbanWallIn.add(uPilaster, uLamp);
+                }
+
+                const uParapetOut = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.92, segDepth), matBridgeConcrete);
+                uParapetOut.position.set(0.14, 0.46, 0);
+                const uRailOut = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, segDepth), matUrbanWallAccent);
+                uRailOut.position.set(0.14, 0.96, 0);
+                rampUrbanWallOut.add(uParapetOut, uRailOut);
+
+                innerMount.add(rampRuralIn, rampUrbanWallIn);
+                outerMount.add(rampRuralOut, rampUrbanWallOut);
+
+                // =============================================================
+                // PANORAMAS DE LA SECTION DÉTACHÉE À 2 VOIES (165m .. 555m)
+                // =============================================================
+
+                // THÈME A (RURAL HAUT) : CORNICHE DE MONTAGNE À 2 VOIES • VUE VALLÉE, FORÊT, RIVIÈRE & VILLAGE
+                const grpUpMountainOut = new THREE.Group();
+                const grpUpMountainIn = new THREE.Group();
+                // Paroi rocheuse escarpée côté montagne (contourne la montagne !)
+                const cliffH = 7.6 + ((s * 3) % 4) * 1.6;
+                const cliffWall = new THREE.Mesh(new THREE.BoxGeometry(4.8, cliffH, segDepth), (s % 2 === 0) ? matCliffRock : matCliffOchre);
+                cliffWall.position.set(2.4, cliffH * 0.5 - 1.2, 0);
+                const cliffCrest = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.0, segDepth * 0.85), matForestMeadow);
+                cliffCrest.position.set(1.6, cliffH - 1.0, 0);
+                grpUpMountainOut.add(cliffWall, cliffCrest);
+
+                // Côté intérieur grand ouvert : simple garde-corps bas en bois + immense vallée verdoyante en contrebas (-8.6m) !
+                const mtnGuardIn = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.56, segDepth), matTrunk);
+                mtnGuardIn.position.set(0.1, 0.28, 0);
+                const valleyFloor = new THREE.Mesh(new THREE.BoxGeometry(30.0, 0.4, segDepth), matForestMeadow);
+                valleyFloor.position.set(15.5, -8.6, 0);
+                const valleyRiver = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.46, segDepth), matValleyStream);
+                valleyRiver.position.set(14.5 + Math.sin(s * 0.45) * 2.2, -8.52, 0);
+                grpUpMountainIn.add(mtnGuardIn, valleyFloor, valleyRiver);
+                if (s % 2 === 0) {
+                    const vHut = createHutMesh(s % 4 === 0);
+                    vHut.scale.set(0.76, 0.76, 0.76);
+                    vHut.position.set(8.2 + (s % 3) * 1.8, -8.4, 0);
+                    const vTreeFar = createPolishedCubicTree(3.4, 3.0, matForestDeep, matForestLush, false);
+                    vTreeFar.position.set(20.5 + (s % 3) * 2.0, -8.4, 1.2);
+                    grpUpMountainIn.add(vHut, vTreeFar);
+                } else {
+                    const vTreeNear = createPolishedCubicTree(3.2, 2.8, matForestLush, matFoliage, false);
+                    vTreeNear.position.set(9.8, -8.4, -1.0);
+                    const vGran = createMilletGranaryMesh();
+                    vGran.scale.set(0.75, 0.75, 0.75);
+                    vGran.position.set(19.2, -8.4, 0.5);
+                    grpUpMountainIn.add(vTreeNear, vGran);
+                }
+
+                // THÈME B (RURAL HAUT 2) : CRÊTE DU PLATEAU • DOUBLE PANORAMA SAVANE, BAOBABS & ZÉBUS
+                const grpUpSavannaOut = new THREE.Group();
+                const grpUpSavannaIn = new THREE.Group();
+                const savStoneOut = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.50, segDepth), matHutWall);
+                savStoneOut.position.set(0.12, 0.25, 0);
+                const savPlainOut = new THREE.Mesh(new THREE.BoxGeometry(28.0, 0.4, segDepth), matSavannaGold);
+                savPlainOut.position.set(14.8, -8.6, 0);
+                grpUpSavannaOut.add(savStoneOut, savPlainOut);
+
+                const savStoneIn = savStoneOut.clone();
+                const savPlainIn = new THREE.Mesh(new THREE.BoxGeometry(26.0, 0.4, segDepth), matSavannaGrass);
+                savPlainIn.position.set(13.8, -8.6, 0);
+                grpUpSavannaIn.add(savStoneIn, savPlainIn);
+
+                if (s % 2 === 0) {
+                    const savBaobab = createPolishedCubicTree(3.6, 3.8, matForestDeep, matSavannaGrass, false);
+                    savBaobab.position.set(9.5 + (s % 3) * 3.0, -8.4, 0);
+                    grpUpSavannaOut.add(savBaobab);
+                    const savHutIn = createHutMesh(false);
+                    savHutIn.scale.set(0.75, 0.75, 0.75);
+                    savHutIn.position.set(10.5, -8.4, 0);
+                    grpUpSavannaIn.add(savHutIn);
+                } else if (s % 3 === 0) {
+                    const savZebu = createZebuMesh(true);
+                    savZebu.position.set(9.2, -8.4, 0.4);
+                    grpUpSavannaIn.add(savZebu);
+                }
+
+                // THÈME C (RURAL BAS) : MANGROVE & FORÊT INONDÉE À 2 VOIES AVEC PÊCHEURS
+                const grpDownMangroveCenter = new THREE.Group();
+                const grpDownMangroveOut = new THREE.Group();
+                const grpDownMangroveIn = new THREE.Group();
+                const mangWater = new THREE.Mesh(new THREE.BoxGeometry(fullDeckW + 20.0, 0.22, segDepth), matMangroveWater);
+                mangWater.position.set(0, 0.11, 0);
+                grpDownMangroveCenter.add(mangWater);
+
+                const mangTreeOut = createPolishedCubicTree(4.2, 3.8, matForestDeep, matForestLush, false);
+                mangTreeOut.position.set(2.8, -0.1, 0);
+                const mangRootOut = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.24, 0.24), matTrunk);
+                mangRootOut.position.set(1.3, 0.65, 1.2);
+                mangRootOut.rotation.z = -0.42;
+                grpDownMangroveOut.add(mangTreeOut, mangRootOut);
+
+                const mangTreeIn = createPolishedCubicTree(3.9, 3.5, matForestLush, matFoliage, false);
+                mangTreeIn.position.set(3.2, -0.1, -1.1);
+                grpDownMangroveIn.add(mangTreeIn);
+
+                if (s % 3 === 1) {
+                    const fisherOut = createMiniFishermanMesh(1);
+                    fisherOut.position.set(1.6, 0.12, -0.6);
+                    const boatOut = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.50, 4.3), (s % 2 === 0) ? matYellow : matBrightRed);
+                    boatOut.position.set(3.8, 0.20, 0.4);
+                    grpDownMangroveOut.add(fisherOut, boatOut);
+                } else if (s % 3 === 2) {
+                    const fisherIn = createMiniFishermanMesh(1);
+                    fisherIn.position.set(1.7, 0.12, 0.5);
+                    const boatIn = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.50, 4.1), matEmissiveGreen);
+                    boatIn.position.set(3.9, 0.20, -0.3);
+                    grpDownMangroveIn.add(fisherIn, boatIn);
+                }
+
+                // THÈME D (URBAIN HAUT) : VIADUC BELVÉDÈRE À 2 VOIES • PANORAMA VILLE DES DEUX CÔTÉS
+                const grpUpCityOut = new THREE.Group();
+                const grpUpCityIn = new THREE.Group();
+                const cGuardOut = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.62, segDepth), matBridgeConcrete);
+                cGuardOut.position.set(0.11, 0.31, 0);
+                const cRailOut = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.16, segDepth), matBridgeRail);
+                cRailOut.position.set(0.11, 0.58, 0);
+                grpUpCityOut.add(cGuardOut, cRailOut);
+
+                const cGuardIn = cGuardOut.clone();
+                const cRailIn = cRailOut.clone();
+                grpUpCityIn.add(cGuardIn, cRailIn);
+
+                const skyCols = [0xfef3c7, 0x38bdf8, 0xfb7185, 0xfde047, 0x34d399];
+                if (s % 2 === 0) {
+                    const bldgOut = createPolishedCubicBuilding(
+                        5.2, 4.6 + (s % 3) * 1.5, 5.0,
+                        skyCols[s % skyCols.length], matOrange, 1, false
+                    );
+                    bldgOut.position.set(8.5, -8.8, 0);
+                    const palmOut = createPolishedCubicPalm(4.2);
+                    palmOut.position.set(4.5, -8.4, 1.5);
+                    grpUpCityOut.add(bldgOut, palmOut);
+
+                    const bldgIn = createPolishedCubicBuilding(
+                        4.8, 4.2 + ((s + 1) % 3) * 1.4, 4.8,
+                        skyCols[(s + 2) % skyCols.length], matBrightRed, 1, false
+                    );
+                    bldgIn.position.set(8.2, -8.8, -0.6);
+                    grpUpCityIn.add(bldgIn);
+                } else if (s % 3 === 0) {
+                    const vLamp = new THREE.Mesh(new THREE.BoxGeometry(0.15, 3.4, 0.15), matWhite);
+                    vLamp.position.set(0.12, 1.7, 0);
+                    const vBulb = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.18, 0.30), matEmissiveYellow);
+                    vBulb.position.set(-0.18, 3.4, 0);
+                    grpUpCityOut.add(vLamp, vBulb);
+                }
+
+                // THÈME E (URBAIN BAS) : GRAND TUNNEL SOUTERRAIN EXPRESS À 2 VOIES (VOÛTE HAUTE DÉGAGÉE)
+                const grpDownTunnelCenter = new THREE.Group();
+                const grpDownTunnelOut = new THREE.Group();
+                const grpDownTunnelIn = new THREE.Group();
+                const tWallOut = new THREE.Mesh(new THREE.BoxGeometry(0.48, 7.6, segDepth), matSubWall);
+                tWallOut.position.set(0.24, 3.6, 0);
+                const tNeonOut = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.18, segDepth * 0.85), matSubNeon);
+                tNeonOut.position.set(-0.04, 1.85, 0);
+                grpDownTunnelOut.add(tWallOut, tNeonOut);
+
+                const tWallIn = new THREE.Mesh(new THREE.BoxGeometry(0.48, 7.6, segDepth), matSubWall);
+                tWallIn.position.set(0.24, 3.6, 0);
+                const tNeonIn = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.18, segDepth * 0.85), matSubNeon);
+                tNeonIn.position.set(-0.04, 1.85, 0);
+                grpDownTunnelIn.add(tWallIn, tNeonIn);
+
+                const tCeiling = new THREE.Mesh(new THREE.BoxGeometry(fullDeckW + 1.2, 0.60, segDepth), matSubWall);
+                tCeiling.position.set(0, 7.65, 0);
+                const tLedL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 3.5), matEmissiveYellow);
+                tLedL.position.set(-1.55, 7.28, 0);
+                const tLedR = tLedL.clone();
+                tLedR.position.x = 1.55;
+                grpDownTunnelCenter.add(tCeiling, tLedL, tLedR);
+
+                // Portail d'entrée/sortie haut du tunnel souterrain (zéro gêne caméra)
+                const grpTunnelPortal = new THREE.Group();
+                const pHeader = new THREE.Mesh(new THREE.BoxGeometry(fullDeckW + 1.6, 1.25, 0.72), matCornicheWall);
+                pHeader.position.set(0, 8.25, 0);
+                const pSign = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.65, 0.80), matSignHighwayGreen);
+                pSign.position.set(0, 8.22, 0);
+                grpTunnelPortal.add(pHeader, pSign);
+                centerSceneMount.add(grpTunnelPortal);
+
+                // THÈME F (URBAIN BAS 2) : QUAI DES PÊCHEURS & LAGUNE À 2 VOIES
+                const grpDownQuayCenter = new THREE.Group();
+                const grpDownQuayOut = new THREE.Group();
+                const grpDownQuayIn = new THREE.Group();
+                const qWater = new THREE.Mesh(new THREE.BoxGeometry(fullDeckW + 18.0, 0.22, segDepth), matLagoonWater);
+                qWater.position.set(0, 0.10, 0);
+                grpDownQuayCenter.add(qWater);
+
+                const qWallIn = new THREE.Mesh(new THREE.BoxGeometry(0.55, 5.2, segDepth), matStoneCurb);
+                qWallIn.position.set(0.28, 2.4, 0);
+                grpDownQuayIn.add(qWallIn);
+
+                if (s % 3 === 1) {
+                    const qFisher = createMiniFishermanMesh(1);
+                    qFisher.position.set(1.4, 0.12, -0.5);
+                    const qBoat = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 4.4), (s % 2 === 0) ? matOrange : matEmissiveGreen);
+                    qBoat.position.set(3.5, 0.22, 0.3);
+                    grpDownQuayOut.add(qFisher, qBoat);
+                }
+
+                centerSceneMount.add(grpDownMangroveCenter, grpDownTunnelCenter, grpDownQuayCenter);
+                outerMount.add(grpUpMountainOut, grpUpSavannaOut, grpDownMangroveOut, grpUpCityOut, grpDownTunnelOut, grpDownQuayOut);
+                innerMount.add(grpUpMountainIn, grpUpSavannaIn, grpDownMangroveIn, grpUpCityIn, grpDownTunnelIn, grpDownQuayIn);
+
+                seg.userData = {
+                    slotZ: 18 - s * SPLIT_SEG_LEN,
+                    lastPhaseSig: '',
+                    deckScaleGroup: deckScaleGroup,
+                    outerMount: outerMount,
+                    innerMount: innerMount,
+                    deckDirt: deckDirt,
+                    deckAsphalt: deckAsphalt,
+                    underSubBaseDirt: underSubBaseDirt,
+                    underSubBaseUrban: underSubBaseUrban,
+                    centerDashAsphalt: centerDashAsphalt,
+                    centerDashDirt: centerDashDirt,
+                    entryArrowsUp: entryArrowsUp,
+                    entryArrowsDown: entryArrowsDown,
+                    rampRuralIn: rampRuralIn,
+                    rampRuralOut: rampRuralOut,
+                    rampUrbanWallIn: rampUrbanWallIn,
+                    rampUrbanWallOut: rampUrbanWallOut,
+                    grpUpMountainOut: grpUpMountainOut,
+                    grpUpMountainIn: grpUpMountainIn,
+                    grpUpSavannaOut: grpUpSavannaOut,
+                    grpUpSavannaIn: grpUpSavannaIn,
+                    grpDownMangroveCenter: grpDownMangroveCenter,
+                    grpDownMangroveOut: grpDownMangroveOut,
+                    grpDownMangroveIn: grpDownMangroveIn,
+                    grpUpCityOut: grpUpCityOut,
+                    grpUpCityIn: grpUpCityIn,
+                    grpDownTunnelCenter: grpDownTunnelCenter,
+                    grpDownTunnelOut: grpDownTunnelOut,
+                    grpDownTunnelIn: grpDownTunnelIn,
+                    grpTunnelPortal: grpTunnelPortal,
+                    grpDownQuayCenter: grpDownQuayCenter,
+                    grpDownQuayOut: grpDownQuayOut,
+                    grpDownQuayIn: grpDownQuayIn
+                };
+
+                // Fige toutes les sous-hiérarchies statiques pour une fluidité maximale sur mobile !
+                freezeStaticSubtree(seg, new Set([deckScaleGroup, outerMount, innerMount, centerSceneMount]));
+                splitElevationGroup.add(seg);
+                detourSegments.push(seg);
+            }
+
+            scene.add(splitElevationGroup);
+        }
+
+        function updateSingleDetourSegAppearance(seg, localDist, ratio, sz = -50) {
+            const u = seg.userData;
+            const sideSign = splitTrackState.sideSign;
+            const themeId = splitTrackState.theme;
+            const isRuralSurface = (themeId === 'UP_MOUNTAIN' || themeId === 'UP_SAVANNA' || themeId === 'DOWN_MANGROVE');
+            const isUp = (splitTrackState.dir > 0);
+
+            // Largeur progressive exacte : 3.42m (1 voie) à l'entrée -> 6.84m (2 voies) sur la section détachée !
+            const widthScale = 0.50 + 0.50 * ratio;
+            const halfW = 3.42 * widthScale;
+
+            u.deckScaleGroup.scale.set(widthScale, 1, 1);
+            u.deckScaleGroup.updateMatrix();
+
+            // outerMount regarde vers l'extérieur (+sideSign), innerMount regarde vers la route principale (-sideSign)
+            u.outerMount.position.set(sideSign * halfW, 0, 0);
+            u.outerMount.rotation.y = (sideSign > 0) ? 0 : Math.PI;
+            u.outerMount.updateMatrix();
+
+            u.innerMount.position.set(-sideSign * halfW, 0, 0);
+            u.innerMount.rotation.y = (sideSign > 0) ? Math.PI : 0;
+            u.innerMount.updateMatrix();
+
+            const isRampPhase = (localDist < DETOUR_RAMP_LEN) || (localDist > SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN);
+            const isEntryBoostZone = (localDist >= 0 && localDist < 62.0);
+            const isPortalZone = !isRampPhase && (
+                Math.abs(localDist - DETOUR_RAMP_LEN) < SPLIT_SEG_LEN ||
+                Math.abs(localDist - (SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN)) < SPLIT_SEG_LEN
+            );
+            const showTwoLaneDash = (ratio > 0.58);
+
+            const roofNearCamBit = (sz > -2.5 && localDist < DETOUR_RAMP_LEN + 28.0) ? 1 : 0;
+            const phaseSig = `${themeId}|${sideSign}|${isRampPhase ? 1 : 0}|${isEntryBoostZone ? 1 : 0}|${isPortalZone ? 1 : 0}|${showTwoLaneDash ? 1 : 0}|${roofNearCamBit}`;
+            if (u.lastPhaseSig === phaseSig) return;
+            u.lastPhaseSig = phaseSig;
+
+            u.deckDirt.visible = isRuralSurface;
+            u.deckAsphalt.visible = !isRuralSurface;
+            u.underSubBaseDirt.visible = isRuralSurface && isUp;
+            u.underSubBaseUrban.visible = !isRuralSurface && isUp;
+
+            u.centerDashDirt.visible = isRuralSurface && showTwoLaneDash;
+            u.centerDashAsphalt.visible = !isRuralSurface && showTwoLaneDash;
+
+            u.entryArrowsUp.visible = isEntryBoostZone && isUp;
+            u.entryArrowsDown.visible = isEntryBoostZone && !isUp;
+
+            // PENDANT LA MONTÉE / DESCENTE DE LA RAMPE : arbres en rurale OU grand mur en urbain côté voie inactive !
+            u.rampRuralIn.visible = isRampPhase && isRuralSurface;
+            u.rampRuralOut.visible = isRampPhase && isRuralSurface;
+            u.rampUrbanWallIn.visible = isRampPhase && !isRuralSurface;
+            u.rampUrbanWallOut.visible = isRampPhase && !isRuralSurface;
+
+            // UNE FOIS ARRIVÉ SUR LA SECTION DÉTACHÉE À 2 VOIES : ouverture totale sur les panoramas !
+            const showPano = !isRampPhase;
+            const isMtn = showPano && (themeId === 'UP_MOUNTAIN');
+            const isSav = showPano && (themeId === 'UP_SAVANNA');
+            const isMng = showPano && (themeId === 'DOWN_MANGROVE');
+            const isCty = showPano && (themeId === 'UP_CITY');
+            const isTun = showPano && (themeId === 'DOWN_TUNNEL');
+            const isQuy = showPano && (themeId === 'DOWN_QUAY');
+
+            u.grpUpMountainOut.visible = isMtn; u.grpUpMountainIn.visible = isMtn;
+            u.grpUpSavannaOut.visible = isSav;  u.grpUpSavannaIn.visible = isSav;
+            u.grpDownMangroveCenter.visible = isMng; u.grpDownMangroveOut.visible = isMng; u.grpDownMangroveIn.visible = isMng;
+            u.grpUpCityOut.visible = isCty;     u.grpUpCityIn.visible = isCty;
+            const hideRoofNearCam = (sz > -2.5 && localDist < DETOUR_RAMP_LEN + 28.0);
+            u.grpDownTunnelCenter.visible = isTun && !hideRoofNearCam;
+            u.grpDownTunnelOut.visible = isTun;
+            u.grpDownTunnelIn.visible = isTun;
+            u.grpTunnelPortal.visible = isTun && isPortalZone && !hideRoofNearCam;
+            u.grpDownQuayCenter.visible = isQuy; u.grpDownQuayOut.visible = isQuy; u.grpDownQuayIn.visible = isQuy;
+        }
+
+        function pickScenicThemeForSplit(isRural, dirSign) {
+            if (isRural) {
+                if (dirSign > 0) {
+                    return (Math.random() < 0.60)
+                        ? { id: 'UP_MOUNTAIN', label: '⛰️ RACCOURCI MONTAGNE • PANORAMA VALLÉE & VILLAGE' }
+                        : { id: 'UP_SAVANNA', label: '🌄 RACCOURCI CRÊTE • BELVÉDÈRE SAVANE & BAOBABS' };
+                }
+                return { id: 'DOWN_MANGROVE', label: '🌊 RACCOURCI MANGROVE • FORÊT INONDÉE & PÊCHEURS' };
+            } else {
+                if (dirSign > 0) {
+                    return { id: 'UP_CITY', label: '🌉 RACCOURCI BELVÉDÈRE • PANORAMA SUR LA VILLE' };
+                }
+                return (Math.random() < 0.60)
+                    ? { id: 'DOWN_TUNNEL', label: '🚇 RACCOURCI SOUTERRAIN • TUNNEL EXPRESS 2 VOIES' }
+                    : { id: 'DOWN_QUAY', label: '⚓ RACCOURCI BAS-PORT • QUAI DES PÊCHEURS' };
+            }
+        }
+
+        function resetSplitElevationState(shortInitial = false) {
+            if (splitTrackState.committed) {
+                currentLane = splitTrackState.entryLaneIdx;
+            }
+            splitTrackState.active = false;
+            splitTrackState.committed = false;
+            splitTrackState.leadZ = -235;
+            splitTrackState.cooldown = shortInitial ? (22 + Math.random() * 12) : (52 + Math.random() * 26);
+            playerTrackElevOffset = 0;
+            playerVerticalVel = 0;
+            detourCamBlend = 0;
+            playerInSubTunnelLane = false;
+            playerInMangroveWater = false;
+            if (splitElevationGroup) splitElevationGroup.visible = false;
+            roadSlices.forEach(alignRoadSlice);
+            roadsideProps.forEach(updateBuildingVisibility);
+            overheadBridges.forEach(updateOverheadBridgeVisibility);
+        }
+
+        function canSpawnSplitElevation() {
+            if (screenMode !== 'playing') return false;
+            if (activeCountryId === 'SENEGAL' && currentDay < 2) return false;
+            if (!activeSceneryZone || activeSceneryZone.id === 'ABIDJAN_NEW_BRIDGE') return false;
+            if (tunnelActive || inCarrefourPhase || isTurning || isTrafficJamActive) return false;
+            if (carrefourTimer > (CARREFOUR_PRE_CLEAR_START - 16)) return false;
+            return true;
+        }
+
+        function spawnSparseSplitElevation() {
+            initSplitElevationPools();
+            const isRural = (activeSceneryZone.surface === 'dirt');
+            const sideSign = Math.random() < 0.5 ? -1 : 1;
+            const entryLaneIdx = sideSign < 0 ? 0 : 2;
+            const dirSign = Math.random() < 0.56 ? 1 : -1;
+            const th = pickScenicThemeForSplit(isRural, dirSign);
+
+            splitTrackState.active = true;
+            splitTrackState.sideSign = sideSign;
+            splitTrackState.entryLaneIdx = entryLaneIdx;
+            splitTrackState.dir = dirSign;
+            splitTrackState.theme = th.id;
+            splitTrackState.peakY = dirSign > 0 ? SPLIT_UP_HEIGHT : SPLIT_DOWN_DEPTH;
+            splitTrackState.leadZ = -225;
+            splitTrackState.committed = false;
+            splitTrackState.subLane = sideSign < 0 ? 1 : 0;
+            splitTrackState.rewarded = false;
+
+            for (let s = 0; s < DETOUR_POOL_COUNT; s++) {
+                detourSegments[s].userData.slotZ = 20 - s * SPLIT_SEG_LEN;
+                detourSegments[s].userData.lastPhaseSig = '';
+                detourSegments[s].visible = false;
+            }
+            splitElevationGroup.visible = true;
+            overheadBridges.forEach(updateOverheadBridgeVisibility);
+            roadsideProps.forEach(updateBuildingVisibility);
+
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const o = obstacles[i];
+                if (isLaneOccupiedBySplitTrackAtZ(o.userData.lane || 0, o.position.z, 14.0)) {
+                    scene.remove(o);
+                    obstacles.splice(i, 1);
+                }
+            }
+
+            if (sectorBadgeEl && screenMode === 'playing') {
+                const arrowHint = sideSign < 0 ? '⬅️ BIFURCATION GAUCHE • ' : '➡️ BIFURCATION DROITE • ';
+                sectorBadgeEl.innerText = arrowHint + th.label;
+                showEphemeralPill(sectorBadgeEl, sectorHideRef, sectorDisplayRef, 3400);
+            }
+        }
+
+        function updateSplitElevationTracks(delta, moveZ) {
+            if (!splitElevationGroup) initSplitElevationPools();
+
+            const targetCamBlend = (splitTrackState.active && splitTrackState.committed) ? 1.0 : 0.0;
+            detourCamBlend += (targetCamBlend - detourCamBlend) * Math.min(1, delta * 3.2);
+
+            if (!splitTrackState.active) {
+                playerInSubTunnelLane = false;
+                playerInMangroveWater = false;
+                if (Math.abs(playerTrackElevOffset) > 0.005) {
+                    playerTrackElevOffset += (0 - playerTrackElevOffset) * Math.min(1, delta * 10);
+                } else {
+                    playerTrackElevOffset = 0;
+                }
+                if (!canSpawnSplitElevation()) return;
+                splitTrackState.cooldown -= delta;
+                if (splitTrackState.cooldown <= 0) {
+                    spawnSparseSplitElevation();
+                    splitTrackState.cooldown = 52 + Math.random() * 26;
+                }
+                return;
+            }
+
+            // Suspend l'apparition d'un carrefour en T tant que le raccourci est actif devant ou sous le joueur
+            if (carrefourTimer > CARREFOUR_PRE_CLEAR_START - 6) {
+                carrefourTimer = CARREFOUR_PRE_CLEAR_START - 6;
+            }
+            if (inCarrefourPhase && !splitTrackState.committed && splitTrackState.leadZ < -90) {
+                resetSplitElevationState(false);
+                return;
+            }
+
+            splitTrackState.leadZ += moveZ;
+            const tailZ = splitTrackState.leadZ - SPLIT_TOTAL_SPAN;
+            const playerLocalDist = splitTrackState.leadZ; // z joueur = 0
+
+            // Engagement sur le raccourci façon Mario Kart dès l'entrée de la longue rampe
+            if (!splitTrackState.committed && currentLane === splitTrackState.entryLaneIdx &&
+                playerLocalDist >= 16.0 && playerLocalDist <= 82.0) {
+                splitTrackState.committed = true;
+                splitTrackState.subLane = (splitTrackState.sideSign < 0) ? 1 : 0;
+                sfxTurnSuccess();
+                showFloatingGain('⚡ RACCOURCI EMPRUNTÉ !', '#4ade80');
+            }
+
+            // Reconnexion douce à la fin des 720m sur la voie extérieure de la route normale
+            if (splitTrackState.committed && playerLocalDist >= SPLIT_TOTAL_SPAN - 6.0) {
+                splitTrackState.committed = false;
+                currentLane = splitTrackState.entryLaneIdx;
+                roadSlices.forEach(alignRoadSlice);
+                roadsideProps.forEach(updateBuildingVisibility);
+            }
+
+            // Si le joueur a ignoré la rampe (resté sur la route normale), inutile d'afficher le milieu détaché à 22m
+            const hideSkippedMid = (!splitTrackState.committed && playerLocalDist > 88.0);
+
+            for (let s = 0; s < DETOUR_POOL_COUNT; s++) {
+                const seg = detourSegments[s];
+                seg.userData.slotZ += moveZ;
+                if (seg.userData.slotZ > 24) {
+                    seg.userData.slotZ -= DETOUR_WINDOW_LEN;
+                }
+                const sz = seg.userData.slotZ;
+                const localDist = splitTrackState.leadZ - sz;
+
+                if (localDist < -3.0 || localDist > SPLIT_TOTAL_SPAN + 3.0) {
+                    seg.visible = false;
+                    continue;
+                }
+                if (hideSkippedMid && localDist > DETOUR_RAMP_LEN * 0.85 && localDist < SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN * 0.85) {
+                    seg.visible = false;
+                    continue;
+                }
+
+                seg.visible = true;
+                const clampedLocal = Math.max(0, Math.min(SPLIT_TOTAL_SPAN, localDist));
+                const localAhead = Math.min(SPLIT_TOTAL_SPAN, clampedLocal + 4.5);
+                const szAhead = splitTrackState.leadZ - localAhead;
+
+                const ratioCurr = computeSplitProfileRatio(clampedLocal);
+                const ratioAhead = computeSplitProfileRatio(localAhead);
+
+                updateSingleDetourSegAppearance(seg, clampedLocal, ratioCurr, sz);
+
+                const xCurr = getRoadCurveX(sz) + getDetourCenterOffsetX(clampedLocal);
+                const xAhead = getRoadCurveX(szAhead) + getDetourCenterOffsetX(localAhead);
+                const yCurr = getRoadElevationY(sz) + ratioCurr * splitTrackState.peakY;
+                const yAhead = getRoadElevationY(szAhead) + ratioAhead * splitTrackState.peakY;
+
+                seg.position.set(xCurr, yCurr, sz);
+                seg.rotation.order = 'YXZ';
+                seg.rotation.y = Math.atan2(xCurr - xAhead, 4.5);
+                seg.rotation.x = Math.atan2(yAhead - yCurr, 4.5);
+            }
+
+            const targetOffset = getSplitLaneTargetOffset(currentLane, 0);
+            playerTrackElevOffset += (targetOffset - playerTrackElevOffset) * Math.min(1, delta * 12);
+            playerVerticalVel = 0;
+
+            const inDetachedPanorama = splitTrackState.committed &&
+                (playerLocalDist >= DETOUR_RAMP_LEN && playerLocalDist <= SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN);
+
+            playerInSubTunnelLane = Boolean(inDetachedPanorama && splitTrackState.theme === 'DOWN_TUNNEL');
+            playerInMangroveWater = Boolean(
+                inDetachedPanorama && (splitTrackState.theme === 'DOWN_MANGROVE' || splitTrackState.theme === 'DOWN_QUAY')
+            );
+
+            // Bonus d'arrivée dans la zone panoramique à 2 voies (+100 FCFA)
+            if (inDetachedPanorama && !splitTrackState.rewarded) {
+                splitTrackState.rewarded = true;
+                score += 100;
+                updateScoreHUD();
+                sfxPickup();
+                const bonusMsg = splitTrackState.dir > 0 ? '🌄 PANORAMA DÉVOILÉ +100 F !' : '🌊 SECTION SECRÈTE +100 F !';
+                showFloatingGain(bonusMsg, splitTrackState.dir > 0 ? '#fde047' : '#38bdf8');
+                if (typeof spawnCelebrationSparks === 'function' && carRapide) {
+                    spawnCelebrationSparks(carRapide.position.x, carRapide.position.y + 0.8, carRapide.position.z, splitTrackState.dir > 0 ? 0xfde047 : 0x38bdf8);
+                }
+            }
+
+            if (playerInMangroveWater && carRapide) {
+                splitTrackState.waterSplashTimer += delta;
+                if (splitTrackState.waterSplashTimer >= 0.065) {
+                    splitTrackState.waterSplashTimer = 0;
+                    spawnWaterSplashTrail(carRapide.position.x, carRapide.position.y, carRapide.position.z);
+                }
+            }
+
+            if (tailZ > 26) {
+                resetSplitElevationState(false);
+            }
+        }
+
+        function canSwitchToSplitLane(fromLane, toLane) {
+            if (!splitTrackState.active || splitTrackState.committed) return true;
+            const localDist = splitTrackState.leadZ;
+            // Entrée large et confortable sur les 66 premiers mètres de la longue rampe et sur la fin de la reconnexion
+            if (localDist < 66.0 || localDist > (SPLIT_TOTAL_SPAN - 52.0)) return true;
+
+            // Zone du mur / rideau d'arbres de séparation avant que la route détachée ne soit loin sur le côté
+            if (toLane === splitTrackState.entryLaneIdx && localDist >= 66.0 && localDist <= 115.0) {
+                return false;
+            }
+            return true;
+        }
+
         function updateBuildingVisibility(row) {
             if (isZInsideActiveTunnel(row.position.z, 9.5)) {
                 row.visible = false;
                 return;
             }
+            // Masque systématiquement toute arche / guirlande / voûte aérienne dès qu'une rampe est active ou que le joueur est en hauteur !
+            if (row.userData && row.userData.rowOverheadItems) {
+                const allowOverhead = !splitTrackState.active && !splitTrackState.committed && (Math.abs(playerTrackElevOffset) < 0.15);
+                const items = row.userData.rowOverheadItems;
+                for (let oi = 0; oi < items.length; oi++) {
+                    items[oi].visible = allowOverhead;
+                }
+            }
+            if (isSideRowMaskedBySplitTrack(row)) {
+                row.visible = false;
+                return;
+            }
             if (inCarrefourPhase && carrefourObj) {
                 const junctionZ = carrefourObj.position.z;
-                // Garde les décors latéraux jusqu'aux abords immédiats de la rue transversale (fini le grand vide !)
                 row.visible = (row.position.z > junctionZ + 17.5);
             } else {
                 row.visible = true;
@@ -7845,7 +8820,8 @@ function initGame() {
         }
 
         function updateOverheadBridgeVisibility(bridge) {
-            if (!activeSceneryZone.showBridges || isZInsideActiveTunnel(bridge.position.z, 18.0)) {
+            const hideForRampOrDetour = splitTrackState.active || splitTrackState.committed || (Math.abs(playerTrackElevOffset) > 0.15);
+            if (!activeSceneryZone.showBridges || isZInsideActiveTunnel(bridge.position.z, 18.0) || hideForRampOrDetour) {
                 bridge.visible = false;
                 return;
             }
@@ -7982,7 +8958,7 @@ function initGame() {
                 weatherHudEl.style.display = 'none';
                 rainVignetteEl.classList.remove('active');
                 if (announce && screenMode === 'playing') {
-                    weatherBannerEl.innerText = '☀️ LE SOLEIL REVIENT SUR LA ROUTE !';
+                    weatherBannerEl.innerText = isOvercastDay ? '☁️ LA PLUIE CESSE • CIEL GRIS DOUX' : '☀️ LE SOLEIL REVIENT SUR LA ROUTE !';
                     weatherBannerEl.style.display = 'block';
                     if (weatherBannerTimeoutId !== null) clearTimeout(weatherBannerTimeoutId);
                     weatherBannerTimeoutId = setTimeout(() => {
@@ -7994,7 +8970,7 @@ function initGame() {
         }
 
         function updateRainParticles(delta, moveZ, camX, camY) {
-            if (playerInsideTunnel) {
+            if (playerInsideTunnel || playerInSubTunnelLane) {
                 rainInstancedMesh.count = 0;
                 return;
             }
@@ -8986,12 +9962,31 @@ function initGame() {
             if (screenMode !== 'playing' || isGameOver || isPaused || isTurning) return;
             if (isPlayerOnGreenTurnZone()) {
                 executeTurn(dir);
-            } else {
-                const nextLane = Math.max(0, Math.min(2, currentLane + dir));
-                if (nextLane !== currentLane) {
-                    currentLane = nextLane;
+                return;
+            }
+            // Dans le mini-niveau à 2 voies du détour d'altitude : navigation fluide uniquement entre les 2 voies du détour !
+            if (splitTrackState.active && splitTrackState.committed) {
+                const nextSub = Math.max(0, Math.min(1, splitTrackState.subLane + dir));
+                if (nextSub !== splitTrackState.subLane) {
+                    splitTrackState.subLane = nextSub;
                     sfxLaneChange();
                 }
+                return;
+            }
+            const nextLane = Math.max(0, Math.min(2, currentLane + dir));
+            if (nextLane !== currentLane) {
+                if (!canSwitchToSplitLane(currentLane, nextLane)) {
+                    cameraShakeTime = 0.14;
+                    playTone(190, 120, 0.09, 'triangle', 0.06);
+                    const nowMs = performance.now();
+                    if (nowMs - lastParapetToastMs > 1400) {
+                        lastParapetToastMs = nowMs;
+                        showFloatingGain('🚧 PARAPET ! PRENEZ LA RAMPE', '#fdba74');
+                    }
+                    return;
+                }
+                currentLane = nextLane;
+                sfxLaneChange();
             }
         }
         function updateScoreHUD() {
@@ -11070,6 +12065,27 @@ function initGame() {
             }
         }
 
+        function spawnWaterSplashTrail(x, y, z) {
+            for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
+                const offsetX = sideIdx === 0 ? -0.92 : 0.92;
+                const col = Math.random() > 0.4 ? 0xe0f2fe : 0x38bdf8;
+                emitFxParticle(
+                    x + offsetX + (Math.random() - 0.5) * 0.28,
+                    y + 0.22 + Math.random() * 0.16,
+                    z + 1.6,
+                    offsetX * 1.85 + (Math.random() - 0.5) * 0.9,
+                    2.15 + Math.random() * 1.45,
+                    1.8 + Math.random() * 1.2,
+                    col,
+                    0.42,
+                    0.72,
+                    0.18,
+                    6.8,
+                    false
+                );
+            }
+        }
+
         function spawnBoostExhaustSparks(x, y, z) {
             for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
                 const offsetX = sideIdx === 0 ? -0.6 : 0.6;
@@ -11564,6 +12580,7 @@ function initGame() {
             uiLayerEl.style.display = 'none';
 
             resetSparseTunnelState(true);
+            resetSplitElevationState(true);
             const titlePreviewZone = (activeCountryId === 'SENEGAL' && maxDayReached < 7)
                 ? (SCENERY_ZONES.find(z => z.id === 'RURAL_WOODED_FOREST') || SCENERY_ZONES[0])
                 : pickRandomSceneryZone(false);
@@ -11870,6 +12887,7 @@ function initGame() {
             playTime = getDayDuration(currentDay);
             currentDayDuration = playTime;
             resetSparseTunnelState(true);
+            resetSplitElevationState(true);
             const titleZone = pickRandomSceneryZone(false);
             switchSceneryZone(titleZone, true, false);
             if (canShowDakarMonument()) spawnRandomRenaissanceMonument(true);
@@ -12105,6 +13123,14 @@ function initGame() {
             weatherNextCheckInterval = 24 + Math.random() * 14;
             rainSwayPhase = 0;
             rainSwayOffset = 0;
+            // Dès le Jour 6, présence aléatoire du soleil : certaines journées démarrent sous un ciel gris perle (sans pluie)
+            if (currentDay >= 6 || activeCountryId !== 'SENEGAL') {
+                isOvercastDay = (Math.random() < 0.30);
+                overcastMix = isOvercastDay ? 1.0 : 0.0;
+            } else {
+                isOvercastDay = false;
+                overcastMix = 0.0;
+            }
             if (currentDay >= 5) {
                 const startWithRain = Math.random() < (0.55 * 0.70 * 0.50 * 0.20);
                 rainMix = startWithRain ? 1 : 0;
@@ -12121,6 +13147,7 @@ function initGame() {
             switchSceneryZone(initialZone, true, !(mode === 'fullReset' && currentDay === 1));
 
             resetSparseTunnelState(true);
+            resetSplitElevationState(true);
             if (renaissanceMonumentGroup) {
                 renaissanceActive = false;
                 renaissanceMonumentGroup.visible = false;
@@ -12307,7 +13334,24 @@ function initGame() {
         function spawnObstacle() {
             if (isCarrefourSpawnBlocked() || isTrafficJamActive) return;
             const r = Math.random();
-            const lane = lanes[Math.floor(Math.random() * lanes.length)];
+            const approxSpawnZ = -215;
+            const spawnOnDetour = Boolean(
+                splitTrackState.active && splitTrackState.committed &&
+                (splitTrackState.leadZ - approxSpawnZ) > (DETOUR_RAMP_LEN + 10) &&
+                (splitTrackState.leadZ - approxSpawnZ) < (SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN - 10)
+            );
+            let lane = 0;
+            let detourSubIdx = 0;
+            let freeLanes = lanes;
+            if (spawnOnDetour) {
+                detourSubIdx = Math.random() < 0.5 ? 0 : 1;
+                lane = detourSubIdx === 0 ? -DETOUR_SUBLANE_HALF : DETOUR_SUBLANE_HALF;
+                freeLanes = [-DETOUR_SUBLANE_HALF, DETOUR_SUBLANE_HALF];
+            } else {
+                freeLanes = lanes.filter(lx => !isLaneOccupiedBySplitTrackAtZ(lx, approxSpawnZ, 16.0));
+                if (freeLanes.length === 0) return;
+                lane = freeLanes[Math.floor(Math.random() * freeLanes.length)];
+            }
             const onDirtRoad = (activeSceneryZone.surface === 'dirt');
             const diffTier = getIntraDayDifficultyTier();
             let obs = null;
@@ -12325,7 +13369,7 @@ function initGame() {
             const hasActivePoliceAhead = activePoliceCount > 0;
             const policeTooClose = hasActivePoliceAhead && (minPoliceZ < -45);
             const policeThreshold = (currentDay >= 4 && diffTier === 1) ? 0.28 : 0.36;
-            const canSpawnPolice = currentDay >= 3 && !policeTooClose && (!hasActivePoliceAhead || Math.random() < 0.14);
+            const canSpawnPolice = currentDay >= 3 && freeLanes.length === 3 && !policeTooClose && (!hasActivePoliceAhead || Math.random() < 0.14);
 
             if (fuel < 70 && r < 0.22) {
                 const built = createFuelCanisterMesh();
@@ -12355,7 +13399,7 @@ function initGame() {
                 obs = createTwoLanePoliceRoadblockMesh();
             } else if (r < 0.50 && Math.random() < 0.30) {
                 obs = createRandomRoadVehicle(lane, false); // 30 % des piétons en moins
-            } else if (r < 0.50) {
+            } else if (r < 0.50 && !spawnOnDetour) {
                 obs = new THREE.Group();
                 const startSide = Math.random() > 0.5 ? -1 : 1;
                 const crossDir = -startSide;
@@ -12410,13 +13454,19 @@ function initGame() {
                 obs = createMototaxiObstacleMesh(lane);
             }
 
-            const spawnZ = -215 - Math.random() * 25;
-            obs.position.set(getRoadCurveX(spawnZ) + obs.userData.lane, getRoadElevationY(spawnZ), spawnZ);
+            const spawnZ = -215 - Math.random() * 20;
+            obs.userData.onDetour = spawnOnDetour;
+            obs.userData.detourSubIdx = detourSubIdx;
+            if (spawnOnDetour) {
+                obs.position.set(getDetourSubLaneWorldX(spawnZ, detourSubIdx), getRoadElevationY(spawnZ) + getDetourElevationAtZ(spawnZ), spawnZ);
+            } else {
+                obs.position.set(getRoadCurveX(spawnZ) + obs.userData.lane, getRoadElevationY(spawnZ), spawnZ);
+            }
             scene.add(obs);
             obstacles.push(obs);
 
-            // Aux échelons 2 et 3 (dès le Jour 4), possibilité d'un second véhicule décalé sur une voie voisine
-            if (currentDay >= 4 && diffTier >= 2 && obs.userData.type !== 'police' && obs.userData.type !== 'station') {
+            // Aux échelons 2 et 3 (dès le Jour 4), possibilité d'un second véhicule décalé sur une voie voisine (uniquement sur route 3 voies)
+            if (!spawnOnDetour && currentDay >= 4 && diffTier >= 2 && obs.userData.type !== 'police' && obs.userData.type !== 'station') {
                 const pairChance = diffTier === 3 ? 0.38 : 0.20;
                 if (Math.random() < pairChance) {
                     const otherLanes = lanes.filter(l => l !== lane);
@@ -12434,7 +13484,14 @@ function initGame() {
             if (isCarrefourSpawnBlocked()) return;
             const maxPax = getMaxPassengers();
             const canDropoff = passengers > 0 && (passengers >= Math.max(4, maxPax - 2) || Math.random() > 0.48);
-            const side = Math.random() > 0.5 ? -1 : 1;
+            let side = Math.random() > 0.5 ? -1 : 1;
+            if (splitTrackState.active) {
+                const leftBusy = isLaneOccupiedBySplitTrackAtZ(lanes[0], -205, 16.0);
+                const rightBusy = isLaneOccupiedBySplitTrackAtZ(lanes[2], -205, 16.0);
+                if (leftBusy && rightBusy) return;
+                if (leftBusy) side = 1;
+                else if (rightBusy) side = -1;
+            }
             const cGroup = new THREE.Group();
             const lines = getActiveDestinationLines();
 
@@ -12483,8 +13540,20 @@ function initGame() {
                 };
             }
 
-            const spawnZ = -195 - Math.random() * 25;
-            cGroup.position.set(getRoadCurveX(spawnZ) + cGroup.userData.laneOffset, getRoadElevationY(spawnZ), spawnZ);
+            const spawnZ = -195 - Math.random() * 20;
+            const clientOnDetour = Boolean(
+                splitTrackState.active && splitTrackState.committed &&
+                (splitTrackState.leadZ - spawnZ) > (DETOUR_RAMP_LEN + 8) &&
+                (splitTrackState.leadZ - spawnZ) < (SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN - 8)
+            );
+            cGroup.userData.onDetour = clientOnDetour;
+            if (clientOnDetour) {
+                const detLocal = splitTrackState.leadZ - spawnZ;
+                const detSideX = getRoadCurveX(spawnZ) + getDetourCenterOffsetX(detLocal) + cGroup.userData.side * 3.35;
+                cGroup.position.set(detSideX, getRoadElevationY(spawnZ) + getDetourElevationAtZ(spawnZ), spawnZ);
+            } else {
+                cGroup.position.set(getRoadCurveX(spawnZ) + cGroup.userData.laneOffset, getRoadElevationY(spawnZ), spawnZ);
+            }
             scene.add(cGroup);
             clients.push(cGroup);
         }
@@ -12505,9 +13574,14 @@ function initGame() {
             turnFadeTriggered = false;
             carrefourDirection = Math.random() > 0.5 ? -1 : 1;
 
+            // Pré-sélectionne dès maintenant la zone cohérente vers laquelle mène le carrefour !
+            pendingCarrefourNextZone = pickCoherentNextZone(activeSceneryZone);
+
             carrefourObj = new THREE.Group();
-            const isDirtZone = (activeSceneryZone.surface === 'dirt');
-            const isSlabsZone = (activeSceneryZone.surface === 'slabs');
+            // L'avenue transversale adopte déjà le revêtement de la zone cible si l'on quitte/entre dans un bourg pavé ou asphalté, assurant une continuité visuelle parfaite !
+            const targetSurf = pendingCarrefourNextZone ? pendingCarrefourNextZone.surface : activeSceneryZone.surface;
+            const isDirtZone = (activeSceneryZone.surface === 'dirt' && targetSurf === 'dirt');
+            const isSlabsZone = (!isDirtZone && (targetSurf === 'slabs' || activeSceneryZone.surface === 'slabs'));
 
             // Zone de déclenchement du virage au sol + vraies flèches directionnelles peintes au sol
             const greenZoneMat = new THREE.MeshBasicMaterial({
@@ -12745,6 +13819,35 @@ function initGame() {
                 });
             }
 
+            // Éléments d'annonce visuelle de la zone suivante le long de la branche du virage pour fondre les deux décors
+            if (pendingCarrefourNextZone) {
+                const nextId = pendingCarrefourNextZone.id;
+                const dirS = carrefourDirection;
+                if (nextId === 'RURAL_WOODED_FOREST' || nextId === 'THIES_GARDENS') {
+                    for (let tx = 18; tx <= 54; tx += 12) {
+                        const previewTree = createPolishedCubicTree(4.6, 3.8, matForestDeep, matForestLush, true);
+                        previewTree.position.set(dirS * tx, 0.15, -13.2);
+                        carrefourObj.add(previewTree);
+                    }
+                } else if (nextId === 'RURAL_LOCAL_MARKET' || nextId === 'DAKAR_ALLEYS') {
+                    for (let sx = 18; sx <= 46; sx += 14) {
+                        const previewStall = createAfricanWaxMarketStall(sx);
+                        previewStall.position.set(dirS * sx, 0.15, -11.4);
+                        carrefourObj.add(previewStall);
+                    }
+                } else if (nextId === 'TOUBA_ESPLANADE' || nextId === 'TOUBA_PAVED_PALMS' || nextId === 'TOUBA_CITY') {
+                    const previewMosque = createToubaMosqueLandmark(false);
+                    previewMosque.position.set(dirS * 34, 0.15, -18.5);
+                    carrefourObj.add(previewMosque);
+                } else if (nextId === 'CORNICHE' || nextId === 'ABIDJAN_LAGUNE') {
+                    for (let px = 18; px <= 50; px += 16) {
+                        const previewPalm = createPolishedCubicPalm(4.8);
+                        previewPalm.position.set(dirS * px, 0.15, -11.0);
+                        carrefourObj.add(previewPalm);
+                    }
+                }
+            }
+
             // Figer toutes les matrices statiques du décor de carrefour (sauf les 3 flèches animées) : 0 coût CPU par image !
             freezeStaticSubtree(carrefourObj, new Set(arrowPivots));
 
@@ -12756,6 +13859,7 @@ function initGame() {
 
             roadSlices.forEach(alignRoadSlice);
             roadsideProps.forEach(updateBuildingVisibility);
+            overheadBridges.forEach(updateOverheadBridgeVisibility);
             overheadBridges.forEach(updateOverheadBridgeVisibility);
 
             const alertEl = document.getElementById('alert-msg');
@@ -12826,7 +13930,9 @@ function initGame() {
                 playerInsideTunnel = false;
                 if (sparseTunnelGroup) sparseTunnelGroup.visible = false;
             }
-            const nextZone = pickRandomSceneryZone(true);
+            if (splitTrackState.active) resetSplitElevationState(false);
+            const nextZone = pendingCarrefourNextZone || pickCoherentNextZone(activeSceneryZone);
+            pendingCarrefourNextZone = null;
             switchSceneryZone(nextZone, true, true);
 
             roadsideProps.forEach(row => { row.visible = true; });
@@ -14542,11 +15648,18 @@ function initGame() {
                 weatherChangeTimer += delta;
                 if (weatherChangeTimer >= weatherNextCheckInterval) {
                     weatherChangeTimer = 0;
-                    weatherNextCheckInterval = 38 + Math.random() * 20;
-                    if (!isRaining && Math.random() < (0.65 * 0.70 * 0.50 * 0.20)) setRainWeather(true, true);
-                    else if (isRaining && Math.random() < 0.5) setRainWeather(false, true);
+                    weatherNextCheckInterval = 36 + Math.random() * 20;
+                    if (!isRaining && Math.random() < (0.65 * 0.70 * 0.50 * 0.20)) {
+                        setRainWeather(true, true);
+                    } else if (isRaining && Math.random() < 0.5) {
+                        setRainWeather(false, true);
+                    } else if (!isRaining && (currentDay >= 6 || activeCountryId !== 'SENEGAL') && Math.random() < 0.28) {
+                        isOvercastDay = !isOvercastDay;
+                    }
                 }
             }
+            const targetOvercast = ((currentDay >= 6 || activeCountryId !== 'SENEGAL') && isOvercastDay) ? 1.0 : 0.0;
+            overcastMix += (targetOvercast - overcastMix) * Math.min(1, delta * 0.45);
 
             // Embouteillages : actifs uniquement à Dakar (Jour 11+) ou dans les capitales internationales débloquées
             if (canTriggerTrafficJam()) {
@@ -14579,7 +15692,7 @@ function initGame() {
             const targetRainMix = isRaining ? 1 : 0;
             rainMix += (targetRainMix - rainMix) * Math.min(1, delta * 2.2);
 
-            if (!inCarrefourPhase && !isTurning) {
+            if (!inCarrefourPhase && !isTurning && !(splitTrackState.active && splitTrackState.committed)) {
                 scenerySwitchTimer += delta;
                 if (scenerySwitchTimer >= nextSceneryInterval) {
                     switchSceneryZone(pickRandomSceneryZone(true), false, true);
@@ -14648,7 +15761,7 @@ function initGame() {
             updateSkyGradientBackdrop(ratio, rainMix, now, false);
             hemiLight.color.copy(_skyColH);
 
-            const lightsOn = (playTime < 35 || isRaining || playerInsideTunnel);
+            const lightsOn = (playTime < 35 || isRaining || playerInsideTunnel || playerInSubTunnelLane);
             if (lightsOn !== lastHeadlightsOn) {
                 lastHeadlightsOn = lightsOn;
                 if (mainVehRefs.headL) mainVehRefs.headL.material = lightsOn ? matEmissiveWhite : matDarkHeadlight;
@@ -14657,11 +15770,11 @@ function initGame() {
                 headlightBeamR.visible = lightsOn;
             }
             if (lightsOn) {
-                const nightBoost = (playTime < 22 || playerInsideTunnel) ? 1.12 : 0.92;
+                const nightBoost = (playTime < 22 || playerInsideTunnel || playerInSubTunnelLane) ? 1.12 : 0.92;
                 matHeadlightBeam.opacity = (0.72 + Math.sin(now * 0.028) * 0.04) * nightBoost;
                 matHeadlightCone.opacity = (0.48 + Math.cos(now * 0.024) * 0.04) * nightBoost;
             }
-            const winYellow = (playTime < 35 || playerInsideTunnel);
+            const winYellow = (playTime < 35 || playerInsideTunnel || playerInSubTunnelLane);
             if (winYellow !== lastWindowYellow) {
                 lastWindowYellow = winYellow;
                 const wMat = winYellow ? matEmissiveYellow : matWindow;
@@ -14733,9 +15846,11 @@ function initGame() {
                 hudFuelFillEl.style.width = (fuelPctTenths * 0.1).toFixed(1) + '%';
             }
 
-            const moveZ = currentSpeed * 58 * delta;
+            const shortcutSpeedBonus = (splitTrackState.active && splitTrackState.committed) ? 1.10 : 1.0;
+            const moveZ = currentSpeed * shortcutSpeedBonus * 58 * delta;
             roadDistance += moveZ;
             updateSparseTunnel(delta, moveZ);
+            updateSplitElevationTracks(delta, moveZ);
             updateSoundscape(delta, currentSpeed / Math.max(0.1, baseSpeed), true);
 
             for (let wi = 0; wi < wheelMeshes.length; wi++) {
@@ -14878,17 +15993,29 @@ function initGame() {
                     carRapide.position.z - Math.cos(camYaw) * 20
                 );
 
+                // Pré-aligne doucement l'horizon (océan / collines) de la zone suivante pendant la rotation
+                if (t >= 0.45 && pendingCarrefourNextZone) {
+                    const isNextLake = (pendingCarrefourNextZone.id === 'RURAL_SCENIC_LAKES');
+                    if (pendingCarrefourNextZone.showOcean) oceanHorizonGroup.visible = true;
+                    if (pendingCarrefourNextZone.showMamelles) mamellesHorizonGroup.visible = true;
+                    oceanTargetY = pendingCarrefourNextZone.showOcean ? (isNextLake ? -0.72 : -2.0) : -15.0;
+                    mamellesTargetY = pendingCarrefourNextZone.showMamelles ? -2.1 : -44.0;
+                }
                 // Voile de fondu subtil juste à la fin de la courbe pour une reprise invisible sur le nouvel axe
-                if (t >= 0.80 && !turnFadeTriggered) {
+                if (t >= 0.82 && !turnFadeTriggered) {
                     turnFadeTriggered = true;
-                    turnFadeOverlayEl.style.opacity = '0.88';
+                    turnFadeOverlayEl.style.opacity = '0.62';
                 }
 
                 if (t >= 1) finishCarrefourCleanup();
             } else {
-                const desiredX = getRoadCurveX(0) + lanes[currentLane] + rainSwayOffset;
-                const groundY = getRoadElevationY(0);
-                const aheadY = getRoadElevationY(-4);
+                const desiredX = ((splitTrackState.active && splitTrackState.committed)
+                    ? getDetourSubLaneWorldX(0, splitTrackState.subLane)
+                    : (getRoadCurveX(0) + lanes[currentLane])) + rainSwayOffset;
+                const baseGroundY = getRoadElevationY(0);
+                const groundY = baseGroundY + playerTrackElevOffset;
+                const aheadSplitOff = getSplitLaneTargetOffset(currentLane, -4);
+                const aheadY = getRoadElevationY(-4) + (Math.abs(playerTrackElevOffset) > 0.15 || Math.abs(aheadSplitOff) > 0.15 ? aheadSplitOff : 0);
                 const slopePitch = Math.atan2(aheadY - groundY, 4);
 
                 const prevX = carRapide.position.x;
@@ -14908,14 +16035,26 @@ function initGame() {
                 const lateralVel = delta > 0 ? (carRapide.position.x - prevX) / delta : 0;
                 updateCarMotorboyAnimation(now, delta, lateralVel);
 
-                const lookAheadY = getRoadElevationY(CAM_LOOK_Z);
-                const targetCamFollowX = getRoadCurveX(0) * 0.65 + (carRapide.position.x - getRoadCurveX(0)) * 0.45;
-                camera.position.x += (targetCamFollowX - camera.position.x) * 6.5 * delta;
+                const mainRefX0 = getRoadCurveX(0);
+                const detRefX0 = getDetourWorldCenterX(0);
+                const refCenter0 = mainRefX0 * (1 - detourCamBlend) + detRefX0 * detourCamBlend;
+
+                const mainLookX = getRoadCurveX(CAM_LOOK_Z);
+                const detLookX = getDetourWorldCenterX(CAM_LOOK_Z);
+                const refCenterLook = mainLookX * (1 - detourCamBlend) + detLookX * detourCamBlend;
+
+                const mainLookY = getRoadElevationY(CAM_LOOK_Z);
+                const detLookY = mainLookY + getDetourElevationAtZ(CAM_LOOK_Z);
+                const lookAheadY = mainLookY * (1 - detourCamBlend) + detLookY * detourCamBlend;
+
+                const targetCamFollowX = refCenter0 * (0.65 + 0.35 * detourCamBlend) + (carRapide.position.x - refCenter0) * 0.52;
+                const camHeightAdjust = playerInSubTunnelLane ? -1.85 : (playerTrackElevOffset > 1.0 ? 0.65 : 0);
+                camera.position.x += (targetCamFollowX - camera.position.x) * 7.2 * delta;
                 camera.position.x += shakeX;
-                camera.position.y += ((groundY + CAM_POS_Y) - camera.position.y) * 6 * delta;
+                camera.position.y += ((groundY + CAM_POS_Y + camHeightAdjust) - camera.position.y) * 6.8 * delta;
                 camera.position.y += shakeY;
                 camera.position.z = CAM_POS_Z;
-                camera.lookAt(getRoadCurveX(CAM_LOOK_Z) * 0.62, lookAheadY + CAM_LOOK_Y, CAM_LOOK_Z);
+                camera.lookAt(refCenterLook * (0.62 + 0.38 * detourCamBlend) + (carRapide.position.x - refCenter0) * 0.24, lookAheadY + CAM_LOOK_Y, CAM_LOOK_Z);
             }
 
             updateRoofCargoAnimations(now, delta);
@@ -15039,8 +16178,13 @@ function initGame() {
                     obs.userData.canister.position.y = 1.3 + Math.sin(obs.userData.floatPhase) * 0.2;
                 }
 
-                obs.position.x = getRoadCurveX(obs.position.z) + obs.userData.lane;
-                obs.position.y = groundY + walkHop;
+                if (obs.userData.onDetour && splitTrackState.active) {
+                    obs.position.x = getDetourSubLaneWorldX(obs.position.z, obs.userData.detourSubIdx);
+                    obs.position.y = groundY + getDetourElevationAtZ(obs.position.z) + walkHop;
+                } else {
+                    obs.position.x = getRoadCurveX(obs.position.z) + obs.userData.lane;
+                    obs.position.y = groundY + walkHop;
+                }
 
                 if (currentDay === 1 && !seenStationTuto && obs.userData.type === 'station' && obs.position.z > -130) {
                     seenStationTuto = true;
@@ -15092,10 +16236,11 @@ function initGame() {
                 if (!isTurning) {
                     const dz = Math.abs(carRapide.position.z - obs.position.z);
                     const dx = Math.abs(carRapide.position.x - obs.position.x);
-                    if (dz < (obs.userData.length / 2 + 1.9) && obs.userData.type !== 'pothole' && obs.userData.type !== 'station') {
+                    const dy = Math.abs(carRapide.position.y - obs.position.y);
+                    if (dy < 1.65 && dz < (obs.userData.length / 2 + 1.9) && obs.userData.type !== 'pothole' && obs.userData.type !== 'station') {
                         obs.userData.nbMinDx = Math.min(obs.userData.nbMinDx === undefined ? 99 : obs.userData.nbMinDx, dx);
                     }
-                    if (dz < (obs.userData.length / 2 + 1.9) && dx < (obs.userData.width / 2 + 0.88)) {
+                    if (dy < 1.65 && dz < (obs.userData.length / 2 + 1.9) && dx < (obs.userData.width / 2 + 0.88)) {
                         if (obs.userData.type === 'station') {
                             if (fuel < 99 && score > 0) {
                                 const missingRatio = (100 - fuel) / 100;
@@ -15174,8 +16319,14 @@ function initGame() {
                     continue;
                 }
 
-                c.position.x = getRoadCurveX(c.position.z) + c.userData.laneOffset;
-                c.position.y = getRoadElevationY(c.position.z);
+                if (c.userData.onDetour && splitTrackState.active) {
+                    const detLocal = Math.max(0, Math.min(SPLIT_TOTAL_SPAN, splitTrackState.leadZ - c.position.z));
+                    c.position.x = getRoadCurveX(c.position.z) + getDetourCenterOffsetX(detLocal) + (c.userData.side || 1) * 3.35;
+                    c.position.y = getRoadElevationY(c.position.z) + getDetourElevationAtZ(c.position.z);
+                } else {
+                    c.position.x = getRoadCurveX(c.position.z) + c.userData.laneOffset;
+                    c.position.y = getRoadElevationY(c.position.z);
+                }
 
                 if (c.userData.animatedArrow) {
                     c.userData.stem.rotation.y += delta * 3.2;
@@ -15233,8 +16384,9 @@ function initGame() {
                 if (!isTurning) {
                     const dz = Math.abs(carRapide.position.z - c.position.z);
                     const dx = Math.abs(carRapide.position.x - c.position.x);
+                    const dyClient = Math.abs(carRapide.position.y - c.position.y);
 
-                    if (dz < 3.4) {
+                    if (dz < 3.4 && (dyClient < 1.85 || terangaTime > 0)) {
                         const magnetReach = (terangaTime > 0 && (c.userData.type === 'dropoff' || !isLineSystemActive() || c.userData.destId === activeDestination.id)) ? 11 : 0;
                         if (c.userData.type === 'pickup' && dx < Math.max(3.9, magnetReach) && passengers < maxPax) {
                             const isWrongDest = isLineSystemActive() && c.userData.destId !== activeDestination.id;
