@@ -2461,7 +2461,7 @@ function initGame() {
                     { id: 'TREICHVILLE', name: 'TREICHVILLE', hex: 0xfacc15, emissiveHex: 0xb45309, css: '#facc15', textColor: '#111827', textShadow: 'none' },
                     { id: 'PLATEAU_CI', name: 'PLATEAU ABJ', hex: 0xec4899, emissiveHex: 0x9d174d, css: '#db2777', textColor: '#ffffff', textShadow: '1.5px 1.5px 0 #000' }
                 ],
-                desc: 'Lagune Ébrié, ponts d’Abidjan et lignes Gbaka à haute cadence.'
+                desc: 'De Kong (village rural) et Man (forêts) jusqu’à Bouaké, Yamoussoukro et Abidjan.'
             },
             {
                 id: 'MALI',
@@ -2479,7 +2479,7 @@ function initGame() {
                     { id: 'LAFIABOUGOU', name: 'LAFIABOUGOU', hex: 0x3b82f6, emissiveHex: 0x1d4ed8, css: '#2563eb', textColor: '#ffffff', textShadow: '1.5px 1.5px 0 #000' },
                     { id: 'POINT_G', name: 'POINT G', hex: 0xf97316, emissiveHex: 0xc2410c, css: '#f97316', textColor: '#111827', textShadow: 'none' }
                 ],
-                desc: 'Rives du fleuve Niger, pont des Martyrs et avenues de Bamako.'
+                desc: 'Des pistes rurales de Siby et Bandiagara jusqu’à Ségou, Sikasso et Bamako.'
             },
             {
                 id: 'GUINEE',
@@ -2497,7 +2497,7 @@ function initGame() {
                     { id: 'RATOMA', name: 'RATOMA', hex: 0x3b82f6, emissiveHex: 0x1d4ed8, css: '#2563eb', textColor: '#ffffff', textShadow: '1.5px 1.5px 0 #000' },
                     { id: 'DIXINN', name: 'DIXINN', hex: 0xf97316, emissiveHex: 0xc2410c, css: '#f97316', textColor: '#111827', textShadow: 'none' }
                 ],
-                desc: 'Presqu’île de Kaloum, grand marché Madina et corniche océanique.'
+                desc: 'Des collines rurales de Dalaba et Nzérékoré jusqu’à Kindia, Kamsar et Conakry.'
             },
             {
                 id: 'BURKINA',
@@ -2515,7 +2515,7 @@ function initGame() {
                     { id: 'PISSY', name: 'PISSY', hex: 0x3b82f6, emissiveHex: 0x1d4ed8, css: '#2563eb', textColor: '#ffffff', textShadow: '1.5px 1.5px 0 #000' },
                     { id: 'TAMPY', name: 'TAMPOUY', hex: 0xf97316, emissiveHex: 0xc2410c, css: '#f97316', textColor: '#111827', textShadow: 'none' }
                 ],
-                desc: 'Rond-point des Nations Unies, Ouaga 2000 et grands axes sahéliens.'
+                desc: 'Du village royal de Tiébélé et Banfora jusqu’à Koudougou, Bobo et Ouagadougou.'
             },
             {
                 id: 'GHANA',
@@ -2533,7 +2533,7 @@ function initGame() {
                     { id: 'TEMA', name: 'TEMA', hex: 0x3b82f6, emissiveHex: 0x1d4ed8, css: '#2563eb', textColor: '#ffffff', textShadow: '1.5px 1.5px 0 #000' },
                     { id: 'MADINA_GH', name: 'MADINA ACC', hex: 0xec4899, emissiveHex: 0x9d174d, css: '#db2777', textColor: '#ffffff', textShadow: '1.5px 1.5px 0 #000' }
                 ],
-                desc: 'Échangeur Kwame Nkrumah Circle, Makola et côte du golfe de Guinée.'
+                desc: 'De Larabanga (savane) et Aburi jusqu’à Cape Coast, Kumasi et Accra.'
             },
             {
                 id: 'CAMEROUN',
@@ -2551,7 +2551,7 @@ function initGame() {
                     { id: 'BASTOS', name: 'BASTOS', hex: 0x3b82f6, emissiveHex: 0x1d4ed8, css: '#2563eb', textColor: '#ffffff', textShadow: '1.5px 1.5px 0 #000' },
                     { id: 'NDOKOTI', name: 'NDOKOTI', hex: 0xf97316, emissiveHex: 0xc2410c, css: '#f97316', textColor: '#111827', textShadow: 'none' }
                 ],
-                desc: 'Pont du Wouri à Douala, carrefour Ndokoti et collines de Yaoundé.'
+                desc: 'Du village de Rhumsiki et Foumban jusqu’à Bafoussam, Yaoundé et Douala.'
             }
         ];
 
@@ -2588,11 +2588,57 @@ function initGame() {
         const FOREIGN_BASE_DAY = 11;          // niveau de difficulté de départ dans les pays étrangers
         const FOREIGN_CITY_ICONS = ['🏘️', '🛍️', '🏙️', '🌉', '🏛️'];
         const SENEGAL_CITIES = [
-            { id: 'DJILOR', name: 'Djilor', icon: '🌾', fromDay: 1,  toDay: 3,    color: '#84cc16', blurb: 'Village rural • Sine-Saloum' },
-            { id: 'TOUBA',  name: 'Touba',  icon: '🕌', fromDay: 4,  toDay: 6,    color: '#10b981', blurb: 'Ville sainte & Grande Mosquée' },
-            { id: 'THIES',  name: 'Thiès',  icon: '🚂', fromDay: 7,  toDay: 10,   color: '#f59e0b', blurb: 'Cité du Rail & carrefour' },
-            { id: 'DAKAR',  name: 'Dakar',  icon: '🏙️', fromDay: 11, toDay: null, color: '#38bdf8', blurb: 'Capitale atlantique' }
+            { id: 'DJILOR', name: 'Djilor', icon: '🌾', stage: 'rural',      fromDay: 1,  toDay: 3,    color: '#84cc16', blurb: 'Village rural • Sine-Saloum' },
+            { id: 'TOUBA',  name: 'Touba',  icon: '🕌', stage: 'rural_town', fromDay: 4,  toDay: 6,    color: '#10b981', blurb: 'Ville sainte & Grande Mosquée' },
+            { id: 'THIES',  name: 'Thiès',  icon: '🚂', stage: 'regional',   fromDay: 7,  toDay: 10,   color: '#f59e0b', blurb: 'Cité du Rail & carrefour' },
+            { id: 'DAKAR',  name: 'Dakar',  icon: '🏙️', stage: 'metropolis', fromDay: 11, toDay: null, color: '#38bdf8', blurb: 'Capitale atlantique' }
         ];
+
+        // Tous les pays démarrent par un village rural puis évoluent étape par étape vers la grande métropole !
+        const FOREIGN_COUNTRY_CITIES = {
+            COTE_DIVOIRE: [
+                { id: 'CI_KONG',   name: 'Kong',         icon: '🌾', stage: 'rural',      color: '#84cc16', blurb: 'Village rural & savane du Nord' },
+                { id: 'CI_MAN',    name: 'Man',          icon: '🌳', stage: 'rural_town', color: '#22c55e', blurb: 'Bourgade forestière • 18 Montagnes' },
+                { id: 'CI_BOUAKE', name: 'Bouaké',       icon: '🛍️', stage: 'regional',   color: '#f59e0b', blurb: 'Grand carrefour régional du Centre' },
+                { id: 'CI_YAKRO',  name: 'Yamoussoukro', icon: '🏛️', stage: 'suburban',   color: '#3b82f6', blurb: 'Lacs & larges avenues monumentales' },
+                { id: 'CI_ABIDJAN',name: 'Abidjan',      icon: '🏙️', stage: 'metropolis', color: '#f97316', blurb: 'Métropole lagunaire & ponts à haubans' }
+            ],
+            MALI: [
+                { id: 'ML_SIBY',      name: 'Siby',       icon: '🌾', stage: 'rural',      color: '#84cc16', blurb: 'Village rural mandingue & reliefs' },
+                { id: 'ML_BANDIAGARA',name: 'Bandiagara', icon: '🛖', stage: 'rural_town', color: '#d97706', blurb: 'Terroir Dogon & falaises ocres' },
+                { id: 'ML_SEGOU',     name: 'Ségou',      icon: '🏺', stage: 'regional',   color: '#facc15', blurb: 'Cité des balanzans au bord du Niger' },
+                { id: 'ML_SIKASSO',   name: 'Sikasso',    icon: '🌿', stage: 'suburban',   color: '#22c55e', blurb: 'Grande ville verte & vergers du Sud' },
+                { id: 'ML_BAMAKO',    name: 'Bamako',     icon: '🏙️', stage: 'metropolis', color: '#ef4444', blurb: 'Capitale animée du fleuve Niger' }
+            ],
+            GUINEE: [
+                { id: 'GN_DALABA',   name: 'Dalaba',    icon: '🌾', stage: 'rural',      color: '#84cc16', blurb: 'Village verdoyant du Fouta-Djalon' },
+                { id: 'GN_NZEREKORE',name: 'Nzérékoré', icon: '🌳', stage: 'rural_town', color: '#16a34a', blurb: 'Bourgade de Guinée forestière' },
+                { id: 'GN_KINDIA',   name: 'Kindia',    icon: '🍊', stage: 'regional',   color: '#facc15', blurb: 'Cité des agrumes & vallées rocheuses' },
+                { id: 'GN_KAMSAR',   name: 'Kamsar',    icon: '⚓', stage: 'suburban',   color: '#3b82f6', blurb: 'Ville côtière & estuaire maritime' },
+                { id: 'GN_CONAKRY',  name: 'Conakry',   icon: '🏙️', stage: 'metropolis', color: '#ef4444', blurb: 'Capitale océanique de Kaloum' }
+            ],
+            BURKINA: [
+                { id: 'BF_TIEBELE',   name: 'Tiébélé',        icon: '🌾', stage: 'rural',      color: '#84cc16', blurb: 'Village royal peint Kassena' },
+                { id: 'BF_BANFORA',   name: 'Banfora',        icon: '🌴', stage: 'rural_town', color: '#10b981', blurb: 'Terroir rural des cascades & dômes' },
+                { id: 'BF_KOUDOUGOU', name: 'Koudougou',      icon: '🎭', stage: 'regional',   color: '#f59e0b', blurb: 'Carrefour régional en latérite rouge' },
+                { id: 'BF_BOBO',      name: 'Bobo-Dioulasso', icon: '🕌', stage: 'suburban',   color: '#3b82f6', blurb: 'Capitale culturelle & avenues boisées' },
+                { id: 'BF_OUAGA',     name: 'Ouagadougou',    icon: '🏙️', stage: 'metropolis', color: '#ef4444', blurb: 'Métropole sahélienne & Ouaga 2000' }
+            ],
+            GHANA: [
+                { id: 'GH_LARABANGA', name: 'Larabanga',  icon: '🌾', stage: 'rural',      color: '#84cc16', blurb: 'Village rural de savane du Nord' },
+                { id: 'GH_ABURI',     name: 'Aburi',      icon: '🌳', stage: 'rural_town', color: '#22c55e', blurb: 'Bourgade boisée des montagnes' },
+                { id: 'GH_CAPECOAST', name: 'Cape Coast', icon: '🏰', stage: 'regional',   color: '#38bdf8', blurb: 'Ville côtière historique & pêcheurs' },
+                { id: 'GH_KUMASI',    name: 'Kumasi',     icon: '👑', stage: 'suburban',   color: '#facc15', blurb: 'Grande cité royale Ashanti & Kente' },
+                { id: 'GH_ACCRA',     name: 'Accra',      icon: '🏙️', stage: 'metropolis', color: '#ef4444', blurb: 'Métropole côtière du Golfe de Guinée' }
+            ],
+            CAMEROUN: [
+                { id: 'CM_RHUMSIKI',  name: 'Rhumsiki',  icon: '🌾', stage: 'rural',      color: '#84cc16', blurb: 'Village rural & pics volcaniques' },
+                { id: 'CM_FOUMBAN',   name: 'Foumban',   icon: '🛖', stage: 'rural_town', color: '#d97706', blurb: 'Cité artisanale & hautes terres' },
+                { id: 'CM_BAFOUSSAM', name: 'Bafoussam', icon: '⛰️', stage: 'regional',   color: '#facc15', blurb: 'Carrefour des collines de l’Ouest' },
+                { id: 'CM_YAOUNDE',   name: 'Yaoundé',   icon: '🏛️', stage: 'suburban',   color: '#22c55e', blurb: 'Capitale politique aux 7 collines' },
+                { id: 'CM_DOUALA',    name: 'Douala',    icon: '🏙️', stage: 'metropolis', color: '#f97316', blurb: 'Métropole portuaire du fleuve Wouri' }
+            ]
+        };
 
         let maxDayReached = 1;   // jour le plus avancé atteint dans la carrière (Sénégal)
         let activeCityIndex = 0; // ville en service dans le pays actif
@@ -2606,15 +2652,24 @@ function initGame() {
 
         function getCountryCities(countryId) {
             if (countryId === 'SENEGAL') return SENEGAL_CITIES;
+            if (FOREIGN_COUNTRY_CITIES[countryId]) return FOREIGN_COUNTRY_CITIES[countryId];
             const c = AFRICAN_COUNTRIES.find(x => x.id === countryId);
             if (!c) return [];
             return c.stops.map((st, i) => ({
                 id: st.id,
                 name: formatCityName(st.name),
                 icon: FOREIGN_CITY_ICONS[i % FOREIGN_CITY_ICONS.length],
+                stage: i === 0 ? 'rural' : (i === 1 ? 'rural_town' : (i === 2 ? 'regional' : (i === 3 ? 'suburban' : 'metropolis'))),
                 color: st.css,
-                blurb: c.name + ' • ligne ' + formatCityName(st.name)
+                blurb: c.name + ' • étape ' + (i + 1)
             }));
+        }
+
+        function isCurrentStageRural(countryId = activeCountryId, dayNum = currentDay) {
+            if (countryId === 'SENEGAL') return dayNum <= 6;
+            const cities = getCountryCities(countryId);
+            const c = cities[Math.max(0, Math.min(cities.length - 1, activeCityIndex))];
+            return Boolean(c && (c.stage === 'rural' || c.stage === 'rural_town'));
         }
 
         function getCityProgress(countryId) {
@@ -2663,8 +2718,10 @@ function initGame() {
             if (idx === p.unlocked - 1 && p.clears[idx] >= CITY_CLEARS_TO_UNLOCK_NEXT && p.unlocked < cities.length) {
                 p.unlocked++;
                 p.fresh = p.unlocked - 1;
+                // Fait évoluer automatiquement l'affectation vers la nouvelle ville débloquée (du rural vers l'urbain !)
+                activeCityIndex = p.fresh;
                 trackBadge('citiesUnlocked');
-                showFloatingGain('🔓 ' + cities[p.fresh].name.toUpperCase() + ' DÉBLOQUÉE !', '#fde047');
+                showFloatingGain('🔓 CAP SUR ' + cities[p.fresh].name.toUpperCase() + ' !', '#fde047');
             }
         }
 
@@ -3969,53 +4026,58 @@ function initGame() {
             const fIdx = Math.max(0, Math.min(fCities.length - 1, (countryId === activeCountryId) ? activeCityIndex : 0));
             const fCity = fCities[fIdx] || { id: cObj.id, name: cObj.capital };
 
-            // Décors et revêtements sur-mesure par VILLE dans chaque pays pour briser toute monotonie
+            // Évolution authentique Rural -> Bourgade -> Ville Régionale -> Grande Ville -> Métropole dans CHAQUE pays !
             const citySpecificZones = {
-                // Côte d'Ivoire (Abidjan)
-                ADJAME:      ['DAKAR_ALLEYS', 'URBAN', 'THIES_RAIL_CROSSING', 'VDN', 'ABIDJAN_NEW_BRIDGE'],
-                YOPOUGON:    ['DAKAR_ALLEYS', 'THIES_GARDENS', 'ABIDJAN_LAGUNE', 'VILLAGE_SLABS', 'CAMPAGNE_DIRT'],
-                COCODY:      ['THIES_GARDENS', 'ABIDJAN_NEW_BRIDGE', 'VDN', 'ABIDJAN_LAGUNE', 'MAMELLES'],
-                TREICHVILLE: ['ABIDJAN_NEW_BRIDGE', 'ABIDJAN_LAGUNE', 'THIES_RAIL_CROSSING', 'DAKAR_ALLEYS', 'URBAN'],
-                PLATEAU_CI:  ['ABIDJAN_NEW_BRIDGE', 'VDN', 'URBAN', 'ABIDJAN_LAGUNE', 'THIES_GARDENS'],
-                // Mali (Bamako & rives du Niger)
-                MEDINA_COURA:['DAKAR_ALLEYS', 'THIES_RAIL_CROSSING', 'TOUBA_CITY', 'VILLAGE_SLABS', 'CAMPAGNE_DIRT'],
-                BADALABOUGOU:['ABIDJAN_NEW_BRIDGE', 'RURAL_SCENIC_LAKES', 'THIES_GARDENS', 'TOUBA_ESPLANADE', 'URBAN'],
-                HAMDALLAYE:  ['URBAN', 'TOUBA_CITY', 'DAKAR_ALLEYS', 'VILLAGE_SLABS', 'RURAL_WOODED_FOREST'],
-                LAFIABOUGOU: ['VILLAGE_SLABS', 'CAMPAGNE_DIRT', 'THIES_GARDENS', 'DAKAR_ALLEYS', 'TOUBA_CITY'],
-                POINT_G:     ['MAMELLES', 'THIES_PLATEAU_FALAISE', 'THIES_GARDENS', 'VILLAGE_SLABS', 'ABIDJAN_LAGUNE'],
-                // Guinée (Conakry)
-                MADINA:      ['DAKAR_ALLEYS', 'URBAN', 'VILLAGE_SLABS', 'CORNICHE', 'CAMPAGNE_DIRT'],
-                KALOUM:      ['CORNICHE', 'ABIDJAN_LAGUNE', 'THIES_CITY', 'THIES_GARDENS', 'URBAN'],
-                MATOTO:      ['VDN', 'DAKAR_ALLEYS', 'THIES_RAIL_CROSSING', 'CAMPAGNE_DIRT', 'THIES_GARDENS'],
-                RATOMA:      ['CORNICHE', 'MAMELLES', 'DAKAR_ALLEYS', 'VDN', 'VILLAGE_SLABS'],
-                DIXINN:      ['ABIDJAN_LAGUNE', 'THIES_GARDENS', 'CORNICHE', 'VILLAGE_SLABS', 'URBAN'],
-                // Burkina Faso (Ouagadougou)
-                ROOD_WOOKO:  ['DAKAR_ALLEYS', 'THIES_CITY', 'VILLAGE_SLABS', 'URBAN', 'THIES_GARDENS'],
-                OUAGA_2000:  ['VDN', 'TOUBA_PAVED_PALMS', 'TOUBA_CITY', 'THIES_GARDENS', 'RURAL_WOODED_FOREST'],
-                GOUNGHIN:    ['VILLAGE_SLABS', 'THIES_RAIL_CROSSING', 'DAKAR_ALLEYS', 'CAMPAGNE_DIRT', 'URBAN'],
-                PISSY:       ['CAMPAGNE_DIRT', 'VILLAGE_SLABS', 'THIES_CITY', 'RURAL_WOODED_FOREST', 'DAKAR_ALLEYS'],
-                TAMPY:       ['THIES_RAIL_CROSSING', 'DAKAR_ALLEYS', 'TOUBA_ESPLANADE', 'CAMPAGNE_DIRT', 'THIES_GARDENS'],
-                // Ghana (Accra & Tema)
-                MAKOLA:      ['DAKAR_ALLEYS', 'URBAN', 'THIES_RAIL_CROSSING', 'VILLAGE_SLABS', 'CORNICHE'],
-                OSU:         ['CORNICHE', 'THIES_GARDENS', 'DAKAR_ALLEYS', 'URBAN', 'VILLAGE_SLABS'],
-                CIRCLE:      ['VDN', 'ABIDJAN_NEW_BRIDGE', 'URBAN', 'THIES_RAIL_CROSSING', 'DAKAR_ALLEYS'],
-                TEMA:        ['ABIDJAN_NEW_BRIDGE', 'CORNICHE', 'VDN', 'THIES_RAIL_CROSSING', 'RURAL_WOODED_FOREST'],
-                MADINA_GH:   ['DAKAR_ALLEYS', 'THIES_GARDENS', 'CAMPAGNE_DIRT', 'VILLAGE_SLABS', 'VDN'],
-                // Cameroun (Douala & Yaoundé)
-                AKWA:        ['ABIDJAN_LAGUNE', 'URBAN', 'DAKAR_ALLEYS', 'THIES_GARDENS', 'VDN'],
-                BONABERI:    ['ABIDJAN_NEW_BRIDGE', 'RURAL_SCENIC_LAKES', 'THIES_RAIL_CROSSING', 'DAKAR_ALLEYS', 'CAMPAGNE_DIRT'],
-                MOKOLO:      ['MAMELLES', 'DAKAR_ALLEYS', 'THIES_PLATEAU_FALAISE', 'VILLAGE_SLABS', 'URBAN'],
-                BASTOS:      ['THIES_GARDENS', 'MAMELLES', 'VDN', 'THIES_CITY', 'URBAN'],
-                NDOKOTI:     ['VDN', 'THIES_RAIL_CROSSING', 'DAKAR_ALLEYS', 'ABIDJAN_NEW_BRIDGE', 'CAMPAGNE_DIRT']
+                // CÔTE D'IVOIRE : Kong (rural) -> Man (forêt/montagnes) -> Bouaké -> Yamoussoukro -> Abidjan
+                CI_KONG:      ['RURAL_WIDE_PLAINS', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET', 'CAMPAGNE_DIRT'],
+                CI_MAN:       ['RURAL_WOODED_FOREST', 'THIES_PLATEAU_FALAISE', 'RURAL_SCENIC_LAKES', 'RURAL_LOCAL_MARKET', 'VILLAGE_SLABS'],
+                CI_BOUAKE:    ['VILLAGE_SLABS', 'DAKAR_ALLEYS', 'RURAL_LOCAL_MARKET', 'THIES_GARDENS', 'URBAN'],
+                CI_YAKRO:     ['THIES_GARDENS', 'RURAL_SCENIC_LAKES', 'VDN', 'URBAN', 'VILLAGE_SLABS'],
+                CI_ABIDJAN:   ['ABIDJAN_NEW_BRIDGE', 'ABIDJAN_LAGUNE', 'VDN', 'URBAN', 'DAKAR_ALLEYS'],
+
+                // MALI : Siby (rural) -> Bandiagara (falaises/banco) -> Ségou (fleuve) -> Sikasso -> Bamako
+                ML_SIBY:      ['RURAL_WIDE_PLAINS', 'CAMPAGNE_DIRT', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET'],
+                ML_BANDIAGARA:['THIES_PLATEAU_FALAISE', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET', 'VILLAGE_SLABS'],
+                ML_SEGOU:     ['RURAL_SCENIC_LAKES', 'VILLAGE_SLABS', 'DAKAR_ALLEYS', 'CAMPAGNE_DIRT'],
+                ML_SIKASSO:   ['RURAL_WOODED_FOREST', 'THIES_GARDENS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS', 'URBAN'],
+                ML_BAMAKO:    ['ABIDJAN_NEW_BRIDGE', 'URBAN', 'DAKAR_ALLEYS', 'VDN', 'MAMELLES'],
+
+                // GUINÉE : Dalaba (Fouta rural) -> Nzérékoré (forêt dense) -> Kindia -> Kamsar -> Conakry
+                GN_DALABA:    ['THIES_PLATEAU_FALAISE', 'RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_SCENIC_LAKES'],
+                GN_NZEREKORE: ['RURAL_WOODED_FOREST', 'RURAL_LOCAL_MARKET', 'DJILOR_RURAL', 'VILLAGE_SLABS'],
+                GN_KINDIA:    ['THIES_GARDENS', 'CAMPAGNE_DIRT', 'VILLAGE_SLABS', 'DAKAR_ALLEYS'],
+                GN_KAMSAR:    ['CORNICHE', 'RURAL_SCENIC_LAKES', 'VILLAGE_SLABS', 'URBAN'],
+                GN_CONAKRY:   ['CORNICHE', 'ABIDJAN_LAGUNE', 'URBAN', 'VDN', 'DAKAR_ALLEYS'],
+
+                // BURKINA FASO : Tiébélé (rural peint) -> Banfora (cascades/lacs) -> Koudougou -> Bobo -> Ouagadougou
+                BF_TIEBELE:   ['DJILOR_RURAL', 'RURAL_WIDE_PLAINS', 'RURAL_LOCAL_MARKET', 'CAMPAGNE_DIRT'],
+                BF_BANFORA:   ['RURAL_SCENIC_LAKES', 'RURAL_WOODED_FOREST', 'THIES_PLATEAU_FALAISE', 'RURAL_LOCAL_MARKET'],
+                BF_KOUDOUGOU: ['VILLAGE_SLABS', 'CAMPAGNE_DIRT', 'DAKAR_ALLEYS', 'RURAL_LOCAL_MARKET'],
+                BF_BOBO:      ['THIES_GARDENS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS', 'URBAN'],
+                BF_OUAGA:     ['VDN', 'URBAN', 'DAKAR_ALLEYS', 'THIES_GARDENS', 'VILLAGE_SLABS'],
+
+                // GHANA : Larabanga (savane rurale) -> Aburi (collines boisées) -> Cape Coast -> Kumasi -> Accra
+                GH_LARABANGA: ['RURAL_WIDE_PLAINS', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET', 'CAMPAGNE_DIRT'],
+                GH_ABURI:     ['RURAL_WOODED_FOREST', 'THIES_PLATEAU_FALAISE', 'RURAL_LOCAL_MARKET', 'VILLAGE_SLABS'],
+                GH_CAPECOAST: ['CORNICHE', 'VILLAGE_SLABS', 'RURAL_SCENIC_LAKES', 'DAKAR_ALLEYS'],
+                GH_KUMASI:    ['DAKAR_ALLEYS', 'THIES_GARDENS', 'URBAN', 'VILLAGE_SLABS'],
+                GH_ACCRA:     ['ABIDJAN_NEW_BRIDGE', 'CORNICHE', 'VDN', 'URBAN', 'DAKAR_ALLEYS'],
+
+                // CAMEROUN : Rhumsiki (pics volcaniques ruraux) -> Foumban -> Bafoussam -> Yaoundé -> Douala
+                CM_RHUMSIKI:  ['THIES_PLATEAU_FALAISE', 'CAMPAGNE_DIRT', 'DJILOR_RURAL', 'RURAL_WIDE_PLAINS'],
+                CM_FOUMBAN:   ['DJILOR_RURAL', 'RURAL_LOCAL_MARKET', 'RURAL_WOODED_FOREST', 'VILLAGE_SLABS'],
+                CM_BAFOUSSAM: ['MAMELLES', 'CAMPAGNE_DIRT', 'VILLAGE_SLABS', 'DAKAR_ALLEYS', 'THIES_GARDENS'],
+                CM_YAOUNDE:   ['MAMELLES', 'THIES_GARDENS', 'URBAN', 'VDN', 'DAKAR_ALLEYS'],
+                CM_DOUALA:    ['ABIDJAN_NEW_BRIDGE', 'ABIDJAN_LAGUNE', 'VDN', 'URBAN', 'DAKAR_ALLEYS']
             };
 
             const fallbackZoneMap = {
                 COTE_DIVOIRE: ['ABIDJAN_NEW_BRIDGE', 'ABIDJAN_LAGUNE', 'DAKAR_ALLEYS', 'THIES_GARDENS', 'URBAN'],
-                MALI: ['THIES_RAIL_CROSSING', 'RURAL_SCENIC_LAKES', 'TOUBA_CITY', 'DAKAR_ALLEYS', 'CAMPAGNE_DIRT'],
-                GUINEE: ['CORNICHE', 'DAKAR_ALLEYS', 'MAMELLES', 'URBAN', 'CAMPAGNE_DIRT'],
-                BURKINA: ['THIES_CITY', 'THIES_GARDENS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS', 'RURAL_WOODED_FOREST'],
+                MALI: ['RURAL_SCENIC_LAKES', 'VILLAGE_SLABS', 'URBAN', 'DAKAR_ALLEYS', 'CAMPAGNE_DIRT'],
+                GUINEE: ['CORNICHE', 'DAKAR_ALLEYS', 'MAMELLES', 'URBAN', 'RURAL_WOODED_FOREST'],
+                BURKINA: ['VILLAGE_SLABS', 'URBAN', 'DAKAR_ALLEYS', 'CAMPAGNE_DIRT', 'RURAL_WIDE_PLAINS'],
                 GHANA: ['CORNICHE', 'ABIDJAN_NEW_BRIDGE', 'VDN', 'DAKAR_ALLEYS', 'URBAN'],
-                CAMEROUN: ['ABIDJAN_NEW_BRIDGE', 'MAMELLES', 'DAKAR_ALLEYS', 'THIES_GARDENS', 'VDN']
+                CAMEROUN: ['ABIDJAN_NEW_BRIDGE', 'MAMELLES', 'RURAL_WOODED_FOREST', 'DAKAR_ALLEYS', 'VDN']
             };
 
             return {
@@ -5022,6 +5084,49 @@ function initGame() {
             playTone(440.00, 440.00, 0.20, 'triangle', 0.055, 0.45);
         }
 
+        let endOfDayModalTimerId = null;
+        function clearPendingEndModalTimer() {
+            if (endOfDayModalTimerId !== null) {
+                clearTimeout(endOfDayModalTimerId);
+                endOfDayModalTimerId = null;
+            }
+        }
+
+        // Fanfare positive joyeuse quand la journée est réussie (jouée AVANT l'apparition de la fenêtre de bilan)
+        function sfxDaySuccessFanfare() {
+            if (isAudioMuted) return;
+            ensureAudio();
+            const fanfare = [
+                [523.25, 0.13, 0.00, 0.115], // Do5
+                [659.25, 0.13, 0.12, 0.115], // Mi5
+                [783.99, 0.15, 0.24, 0.125], // Sol5
+                [1046.50, 0.48, 0.38, 0.145] // Do6 tenu lumineux
+            ];
+            fanfare.forEach(([f, dur, dly, vol]) => {
+                playTone(f, f * 1.004, dur, 'triangle', vol, dly, sfxBus);
+                playTone(f * 0.5, f * 0.5, dur * 1.08, 'sine', vol * 0.52, dly, sfxBus);
+            });
+            // Accord majeur brillant de célébration
+            playTone(659.25, 659.25, 0.44, 'sine', 0.072, 0.38, sfxBus);
+            playTone(783.99, 783.99, 0.44, 'sine', 0.072, 0.38, sfxBus);
+        }
+
+        // Son déceptif expressif quand la journée échoue (joué AVANT l'apparition de la fenêtre d'échec)
+        function sfxDayFailDeceptive(withImpact = false) {
+            if (isAudioMuted) return;
+            ensureAudio();
+            const off = withImpact ? 0.16 : 0.0;
+            if (withImpact) {
+                playTone(160, 42, 0.24, 'sawtooth', 0.115, 0, sfxBus);
+            }
+            // Descente chromatique déceptive ("wah - wah - wah - waaaah")
+            playTone(392.00, 374.00, 0.17, 'triangle', 0.115, off + 0.00, sfxBus);
+            playTone(369.99, 351.00, 0.17, 'triangle', 0.115, off + 0.18, sfxBus);
+            playTone(349.23, 329.63, 0.19, 'triangle', 0.115, off + 0.36, sfxBus);
+            playTone(311.13, 207.65, 0.48, 'sawtooth', 0.078, off + 0.56, sfxBus);
+            playTone(155.56, 103.83, 0.52, 'sine',     0.105, off + 0.56, sfxBus);
+        }
+
         // =========================================================================
         // INITIALISATION SCÈNE 3D & CAMÉRA EXPLICITE (0, 6.2, 11.5) -> (0, 1.4, -18)
         // =========================================================================
@@ -5914,14 +6019,12 @@ function initGame() {
             }
 
             if (orderedPool.length === 1) return orderedPool[0];
-            // Avance dans la rotation en privilégiant un changement de revêtement de route pour casser la monotonie
-            sceneryCycleCursor = (sceneryCycleCursor + 1) % orderedPool.length;
-            let candidate = orderedPool[sceneryCycleCursor];
-            if (candidate.id === activeSceneryZone.id) {
-                sceneryCycleCursor = (sceneryCycleCursor + 1) % orderedPool.length;
-                candidate = orderedPool[sceneryCycleCursor];
-            }
-            return candidate;
+            // Sélection dynamique non-répétitive : exclut la zone actuelle et privilégie une variation de structure/ambiance
+            const diffPool = orderedPool.filter(z => z.id !== activeSceneryZone.id);
+            const diffSurfPool = diffPool.filter(z => z.surface !== activeSceneryZone.surface);
+            const bag = (diffSurfPool.length > 0 && Math.random() < 0.68) ? diffSurfPool : diffPool;
+            sceneryCycleCursor = (sceneryCycleCursor + 1 + Math.floor(Math.random() * bag.length)) % orderedPool.length;
+            return bag[Math.floor(Math.random() * bag.length)] || diffPool[0];
         }
 
         // =========================================================================
@@ -6009,6 +6112,8 @@ function initGame() {
         scene.add(mamellesHorizonGroup);
 
         let lhBeamPivot = null;
+        let mamellesLighthouseGroup = null;
+        let mountCameroonGroup = null;
         try {
             const hill1 = new THREE.Mesh(new THREE.ConeGeometry(34, 30, 12), matMamellesHill);
             hill1.position.set(0, 14.5, 0);
@@ -6021,6 +6126,7 @@ function initGame() {
             hill2Shoulder.position.set(42, 8, 15);
 
             const lighthouseGroup = new THREE.Group();
+            mamellesLighthouseGroup = lighthouseGroup;
             lighthouseGroup.position.set(0, 29.0, 0);
             const lhBase = new THREE.Mesh(new THREE.BoxGeometry(6.5, 2.8, 6.5), matWhite);
             lhBase.position.y = 1.4;
@@ -6041,7 +6147,19 @@ function initGame() {
             lhBeamPivot.add(beamCone);
 
             lighthouseGroup.add(lhBase, lhTower, lhRedBand, lhLantern, lhRoof, lhBeamPivot);
-            mamellesHorizonGroup.add(hill1, hill1Ridge, hill2, hill2Shoulder, lighthouseGroup);
+
+            // Silhouette volcanique majestueuse du Mont Cameroun ("Char des Dieux") couronnée de brume équatoriale
+            mountCameroonGroup = new THREE.Group();
+            mountCameroonGroup.visible = false;
+            const mtCamPeak = new THREE.Mesh(new THREE.ConeGeometry(42, 46, 12), matForestDeep);
+            mtCamPeak.position.set(8, 22, -12);
+            const mtCamCrater = new THREE.Mesh(new THREE.CylinderGeometry(9, 15, 6, 10), matBasalt);
+            mtCamCrater.position.set(8, 42, -12);
+            const mtCamMist = new THREE.Mesh(new THREE.BoxGeometry(36, 2.2, 12), matSeaFoam);
+            mtCamMist.position.set(8, 34, -6);
+            mountCameroonGroup.add(mtCamPeak, mtCamCrater, mtCamMist);
+
+            mamellesHorizonGroup.add(hill1, hill1Ridge, hill2, hill2Shoulder, lighthouseGroup, mountCameroonGroup);
         } catch (e) {}
 
         // =========================================================================
@@ -6264,11 +6382,32 @@ function initGame() {
         let turnAnimDir = 0;
         let roadDistance = 0;
 
+        // Profils structurels de tracé routier & topographie propres à chacun des 7 pays (fréquences incommensurables = zéro répétition !)
+        const COUNTRY_ROAD_PROFILES = {
+            SENEGAL:      { cAmp1: 2.10, cFreq1: 0.0131, cAmp2: 1.05, cFreq2: 0.0067, cAmp3: 0.38, cFreq3: 0.0227, eAmp1: 1.10, eFreq1: 0.0083, eAmp2: 0.60, eFreq2: 0.0041, carrefourSec: 38 },
+            COTE_DIVOIRE: { cAmp1: 2.65, cFreq1: 0.0108, cAmp2: 1.35, cFreq2: 0.0051, cAmp3: 0.28, cFreq3: 0.0193, eAmp1: 0.95, eFreq1: 0.0071, eAmp2: 0.55, eFreq2: 0.0033, carrefourSec: 43 },
+            MALI:         { cAmp1: 1.55, cFreq1: 0.0089, cAmp2: 1.25, cFreq2: 0.0039, cAmp3: 0.22, cFreq3: 0.0171, eAmp1: 0.85, eFreq1: 0.0062, eAmp2: 0.80, eFreq2: 0.0029, carrefourSec: 44 },
+            GUINEE:       { cAmp1: 2.85, cFreq1: 0.0162, cAmp2: 1.45, cFreq2: 0.0083, cAmp3: 0.62, cFreq3: 0.0279, eAmp1: 1.75, eFreq1: 0.0112, eAmp2: 0.95, eFreq2: 0.0053, carrefourSec: 36 },
+            BURKINA:      { cAmp1: 1.38, cFreq1: 0.0096, cAmp2: 0.92, cFreq2: 0.0047, cAmp3: 0.48, cFreq3: 0.0241, eAmp1: 0.72, eFreq1: 0.0068, eAmp2: 0.42, eFreq2: 0.0037, carrefourSec: 33 },
+            GHANA:        { cAmp1: 2.42, cFreq1: 0.0148, cAmp2: 1.18, cFreq2: 0.0074, cAmp3: 0.52, cFreq3: 0.0253, eAmp1: 1.28, eFreq1: 0.0094, eAmp2: 0.68, eFreq2: 0.0046, carrefourSec: 35 },
+            CAMEROUN:     { cAmp1: 2.58, cFreq1: 0.0154, cAmp2: 1.38, cFreq2: 0.0079, cAmp3: 0.58, cFreq3: 0.0267, eAmp1: 1.92, eFreq1: 0.0118, eAmp2: 1.08, eFreq2: 0.0057, carrefourSec: 37 }
+        };
+
+        function getActiveRoadProfile() {
+            return COUNTRY_ROAD_PROFILES[activeCountryId] || COUNTRY_ROAD_PROFILES.SENEGAL;
+        }
+
         function getRoadCurveX(zPos) {
             const safeZ = Number.isFinite(zPos) ? zPos : 0;
             const u = roadDistance - safeZ;
-            // Sinuosité légèrement accrue avec enchaînements en S fluides et dynamiques
-            let curve = Math.sin(u * 0.0135) * 2.15 + Math.cos(u * 0.0068) * 1.05 + Math.sin(u * 0.023) * 0.38;
+            const rp = getActiveRoadProfile();
+            // Modulation lente d'enveloppe apériodique : alterne naturellement lignes droites dégagées et grands enchaînements sinueux !
+            const modEnv = 0.72 + 0.38 * Math.sin(u * 0.0023 + activeCityIndex * 1.7);
+            let curve = (
+                Math.sin(u * rp.cFreq1) * rp.cAmp1 +
+                Math.cos(u * rp.cFreq2 + 0.8) * rp.cAmp2 +
+                Math.sin(u * rp.cFreq3 + 1.9) * rp.cAmp3
+            ) * modEnv;
             if (inCarrefourPhase && carrefourObj) {
                 const distToCross = Math.abs(safeZ - carrefourObj.position.z);
                 const flatten = Math.min(1, Math.max(0, (distToCross - 22) / 72));
@@ -6280,7 +6419,12 @@ function initGame() {
         function getRoadElevationY(zPos) {
             const safeZ = Number.isFinite(zPos) ? zPos : 0;
             const u = roadDistance - safeZ;
-            let elev = Math.sin(u * 0.0085) * 1.15 + Math.cos(u * 0.0042) * 0.65;
+            const rp = getActiveRoadProfile();
+            const reliefEnv = 0.75 + 0.35 * Math.cos(u * 0.0019 + activeCityIndex * 1.3);
+            let elev = (
+                Math.sin(u * rp.eFreq1) * rp.eAmp1 +
+                Math.cos(u * rp.eFreq2 + 0.6) * rp.eAmp2
+            ) * reliefEnv;
             if (inCarrefourPhase && carrefourObj) {
                 const distToCross = Math.abs(safeZ - carrefourObj.position.z);
                 const flatten = Math.min(1, Math.max(0, (distToCross - 22) / 75));
@@ -6360,12 +6504,46 @@ function initGame() {
                 if (slice.userData.railCrossingGroup) slice.userData.railCrossingGroup.visible = false;
             } else {
                 slice.userData.roadMesh.material = matAsphalt;
-                const curbMat = (idx % 2 === 0) ? matBrightRed : matWhite;
+                // Bordures et trottoirs distinctifs aux couleurs identitaires de chaque pays !
+                let curbMat = (idx % 2 === 0) ? matBrightRed : matWhite;
+                let walkMat = matSidewalk;
+                if (activeCountryId === 'COTE_DIVOIRE') {
+                    const m3 = idx % 3;
+                    curbMat = m3 === 0 ? matOrange : (m3 === 1 ? matWhite : matForestLush);
+                    walkMat = matBridgeConcrete;
+                } else if (activeCountryId === 'MALI') {
+                    curbMat = (idx % 2 === 0) ? matEmissiveYellow : matSudanoAdobe;
+                    walkMat = matSahelGround;
+                } else if (activeCountryId === 'GUINEE') {
+                    const m3 = idx % 3;
+                    curbMat = m3 === 0 ? matBrightRed : (m3 === 1 ? matEmissiveYellow : matForestLush);
+                    walkMat = matLateriteRed;
+                } else if (activeCountryId === 'BURKINA') {
+                    curbMat = (idx % 2 === 0) ? matLateriteRed : matEmissiveYellow;
+                    walkMat = matSudanoAdobe;
+                } else if (activeCountryId === 'GHANA') {
+                    const m3 = idx % 3;
+                    curbMat = m3 === 0 ? matEmissiveYellow : (m3 === 1 ? matBlack : matBrightRed);
+                    walkMat = matStoneCurb;
+                } else if (activeCountryId === 'CAMEROUN') {
+                    const m3 = idx % 3;
+                    curbMat = m3 === 0 ? matForestLush : (m3 === 1 ? matBrightRed : matEmissiveYellow);
+                    walkMat = matBasalt;
+                }
                 slice.userData.curbL.material = curbMat;
                 slice.userData.curbR.material = curbMat;
-                slice.userData.sideL.material = matSidewalk;
-                slice.userData.sideR.material = matSidewalk;
-                slice.userData.dashes.visible = true;
+                slice.userData.sideL.material = walkMat;
+                slice.userData.sideR.material = walkMat;
+                // Cadence et couleur des marquages routiers propres à la structure routière du pays :
+                const useGoldDashes = (activeCountryId === 'GHANA' || activeCountryId === 'CAMEROUN' || activeCountryId === 'MALI');
+                const dashMat = useGoldDashes ? matEmissiveYellow : matWhite;
+                if (slice.userData.dashes.children.length >= 2) {
+                    slice.userData.dashes.children[0].material = dashMat;
+                    slice.userData.dashes.children[1].material = dashMat;
+                }
+                // Rythme de pointillés distinct (boulevards espacés en CI/Burkina vs serrés à Accra/Douala)
+                const skipEvery4th = (activeCountryId === 'COTE_DIVOIRE' || activeCountryId === 'BURKINA') && (idx % 4 === 2);
+                slice.userData.dashes.visible = !skipEvery4th;
                 slice.userData.slabJoints.visible = false;
                 slice.userData.dirtDetails.visible = false;
                 if (slice.userData.railCrossingGroup) slice.userData.railCrossingGroup.visible = false;
@@ -6871,95 +7049,360 @@ function initGame() {
             return sg;
         }
 
+        // Mât de drapeau national tricolore / étoilé distinctif par pays
+        function createNationalFlagPole(countryId) {
+            const fg = new THREE.Group();
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.10, 5.8, 6), matSilver);
+            pole.position.y = 2.9;
+            const finial = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 6), matMosqueGold);
+            finial.position.y = 5.85;
+            fg.add(pole, finial);
+
+            // Drapeau à 3 bandes (verticales ou horizontales selon le pays !)
+            const isHorizontal = (countryId === 'GHANA' || countryId === 'BURKINA');
+            let c1 = matForestLush, c2 = matEmissiveYellow, c3 = matBrightRed;
+            if (countryId === 'COTE_DIVOIRE') { c1 = matOrange; c2 = matWhite; c3 = matForestLush; }
+            else if (countryId === 'GUINEE')  { c1 = matBrightRed; c2 = matEmissiveYellow; c3 = matForestLush; }
+            else if (countryId === 'GHANA')   { c1 = matBrightRed; c2 = matEmissiveYellow; c3 = matForestLush; }
+            else if (countryId === 'BURKINA') { c1 = matBrightRed; c2 = matForestLush; c3 = null; }
+
+            if (countryId === 'BURKINA') {
+                const topH = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.48, 0.08), matBrightRed);
+                topH.position.set(0.86, 5.38, 0);
+                const botH = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.48, 0.08), matForestLush);
+                botH.position.set(0.86, 4.90, 0);
+                const star = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.12), matEmissiveYellow);
+                star.position.set(0.86, 5.14, 0);
+                star.rotation.z = Math.PI / 4;
+                fg.add(topH, botH, star);
+            } else if (isHorizontal) {
+                const sTop = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.34, 0.08), c1);
+                sTop.position.set(0.86, 5.48, 0);
+                const sMid = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.34, 0.08), c2);
+                sMid.position.set(0.86, 5.14, 0);
+                const sBot = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.34, 0.08), c3);
+                sBot.position.set(0.86, 4.80, 0);
+                const blkStar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.12), matBlackStar);
+                blkStar.position.set(0.86, 5.14, 0);
+                blkStar.rotation.z = Math.PI / 4;
+                fg.add(sTop, sMid, sBot, blkStar);
+            } else {
+                const v1 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.98, 0.08), c1);
+                v1.position.set(0.32, 5.14, 0);
+                const v2 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.98, 0.08), c2);
+                v2.position.set(0.87, 5.14, 0);
+                const v3 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.98, 0.08), c3);
+                v3.position.set(1.42, 5.14, 0);
+                fg.add(v1, v2, v3);
+                if (countryId === 'SENEGAL' || countryId === 'CAMEROUN') {
+                    const stMat = countryId === 'CAMEROUN' ? matEmissiveYellow : matForestLush;
+                    const midStar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.12), stMat);
+                    midStar.position.set(countryId === 'CAMEROUN' ? 0.87 : 0.87, 5.14, 0);
+                    midStar.rotation.z = Math.PI / 4;
+                    fg.add(midStar);
+                }
+            }
+            return fg;
+        }
+
+        // Décor de rue permanent 100% distinctif par pays (présent sur CHAQUE segment de route pour une identité immédiate !)
+        function createCountryRoadsideSignaturePair(countryId, rowIdx) {
+            const grp = new THREE.Group();
+            const isEven = (rowIdx % 2 === 0);
+
+            // Drapeau national flottant régulièrement le long des avenues
+            if (rowIdx % 2 === 0) {
+                const flagL = createNationalFlagPole(countryId);
+                flagL.position.set(-9.15, 0, -3.5);
+                grp.add(flagL);
+            } else {
+                const flagR = createNationalFlagPole(countryId);
+                flagR.position.set(9.15, 0, 3.5);
+                flagR.rotation.y = Math.PI;
+                grp.add(flagR);
+            }
+
+            if (countryId === 'COTE_DIVOIRE') {
+                // ABIDJAN : Réverbères modernes Orange-Blanc-Vert, tours vitrées à brise-soleil orange & maquis ivoirien Attiéké/Alloco
+                const abjLamp = new THREE.Mesh(new THREE.BoxGeometry(0.24, 5.4, 0.24), matOrange);
+                abjLamp.position.set(9.3, 2.7, -2.0);
+                const abjTop = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.22, 0.42), matEmissiveWhite);
+                abjTop.position.set(8.95, 5.4, -2.0);
+                grp.add(abjLamp, abjTop);
+                if (isEven) {
+                    const cacaoTree = createPolishedCubicPalm(5.2);
+                    cacaoTree.position.set(-9.4, 0, 2.8);
+                    const cacaoPods = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.55, 0.65), matOrange);
+                    cacaoPods.position.set(-9.3, 3.8, 2.8);
+                    grp.add(cacaoTree, cacaoPods);
+                }
+            } else if (countryId === 'MALI') {
+                // BAMAKO : Murets & pilastres soudano-sahéliens en banco ocre à bois "toron", grandes jarres en terre cuite & tentures Bogolan
+                [-9.4, 9.4].forEach((mx, sIdx) => {
+                    const adobePillar = new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.85, 0.95), matSudanoAdobe);
+                    adobePillar.position.set(mx, 1.42, sIdx === 0 ? 3.2 : -3.2);
+                    const adobeCone = new THREE.Mesh(new THREE.ConeGeometry(0.58, 0.95, 4), matSudanoDarkClay);
+                    adobeCone.position.set(mx, 3.32, sIdx === 0 ? 3.2 : -3.2);
+                    adobeCone.rotation.y = Math.PI / 4;
+                    const toronStick = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.14, 0.14), matTrunk);
+                    toronStick.position.set(mx, 2.25, sIdx === 0 ? 3.2 : -3.2);
+                    grp.add(adobePillar, adobeCone, toronStick);
+                });
+                if (!isEven) {
+                    const bogolanBoard = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.65, 2.2), matSavannaGold);
+                    bogolanBoard.position.set(9.8, 1.35, 2.0);
+                    const clayJar = new THREE.Mesh(new THREE.SphereGeometry(0.52, 8, 7), matLateriteRed);
+                    clayJar.position.set(-9.6, 0.52, -2.2);
+                    grp.add(bogolanBoard, clayJar);
+                }
+            } else if (countryId === 'GUINEE') {
+                // CONAKRY : Grands manguiers touffus à fruits dorés/rouges, terre rouge latérite & bornes tricolores Rouge-Jaune-Vert
+                const mangoTree = createPolishedCubicTree(4.6, 4.0, matForestDeep, matForestLush, false);
+                mangoTree.position.set(isEven ? -10.2 : 10.2, 0, 1.8);
+                const mangoFruit1 = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.38), matBrightRed);
+                mangoFruit1.position.set((isEven ? -10.2 : 10.2) + (isEven ? 1.3 : -1.3), 4.4, 2.4);
+                const mangoFruit2 = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.38), matEmissiveYellow);
+                mangoFruit2.position.set((isEven ? -10.2 : 10.2) + (isEven ? 1.1 : -1.1), 4.7, 1.1);
+                const gnBollardR = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.55, 0.46), matBrightRed);
+                gnBollardR.position.set(9.1, 1.15, -4.2);
+                const gnBollardY = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.45, 0.46), matEmissiveYellow);
+                gnBollardY.position.set(9.1, 0.68, -4.2);
+                const gnBollardG = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.45, 0.46), matForestLush);
+                gnBollardG.position.set(9.1, 0.22, -4.2);
+                grp.add(mangoTree, mangoFruit1, mangoFruit2, gnBollardR, gnBollardY, gnBollardG);
+            } else if (countryId === 'BURKINA') {
+                // OUAGADOUGOU : Maisons Kassena / Tiébélé peintes à motifs géométriques noir-blanc-ocre + totems FESPACO étoilés !
+                const tiebeleWall = new THREE.Group();
+                const tbBase = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.4, 3.2), matLateriteRed);
+                tbBase.position.y = 1.2;
+                const tbBandW = new THREE.Mesh(new THREE.BoxGeometry(2.68, 0.36, 3.28), matWhite);
+                tbBandW.position.y = 1.65;
+                const tbBandB = new THREE.Mesh(new THREE.BoxGeometry(2.70, 0.26, 3.30), matBlackStar);
+                tbBandB.position.y = 1.15;
+                const tbCrest = new THREE.Mesh(new THREE.BoxGeometry(2.74, 0.28, 3.34), matHutWall);
+                tbCrest.position.y = 2.48;
+                tiebeleWall.add(tbBase, tbBandW, tbBandB, tbCrest);
+                tiebeleWall.position.set(isEven ? -11.2 : 11.2, 0, -1.5);
+                grp.add(tiebeleWall);
+
+                // Stèle étoile d'or du Faso en bordure
+                const bfPillar = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.6, 0.55), matLateriteRed);
+                bfPillar.position.set(isEven ? 9.3 : -9.3, 1.3, 3.0);
+                const bfStar = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.62, 0.22), matEmissiveYellow);
+                bfStar.position.set(isEven ? 9.3 : -9.3, 2.85, 3.0);
+                bfStar.rotation.z = Math.PI / 4;
+                grp.add(bfPillar, bfStar);
+            } else if (countryId === 'GHANA') {
+                // ACCRA : Totems Adinkra (Gye Nyame) & bannières royales Kente Or-Vert-Rouge-Noir + fortins blancs côtiers
+                const kentePost = new THREE.Mesh(new THREE.BoxGeometry(0.22, 4.8, 0.22), matBlackStar);
+                kentePost.position.set(isEven ? -9.25 : 9.25, 2.4, 2.6);
+                const kenteGold = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.1, 0.92), matEmissiveYellow);
+                kenteGold.position.set(isEven ? -9.25 : 9.25, 3.4, 2.6);
+                const kenteRed = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.52, 0.94), matBrightRed);
+                kenteRed.position.set(isEven ? -9.25 : 9.25, 4.15, 2.6);
+                const kenteGrn = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.52, 0.94), matForestLush);
+                kenteGrn.position.set(isEven ? -9.25 : 9.25, 2.65, 2.6);
+                const ghBlackStar = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.20), matBlackStar);
+                ghBlackStar.position.set(isEven ? -9.25 : 9.25, 4.95, 2.6);
+                ghBlackStar.rotation.z = Math.PI / 4;
+                grp.add(kentePost, kenteGold, kenteRed, kenteGrn, ghBlackStar);
+            } else if (countryId === 'CAMEROUN') {
+                // DOUALA / YAOUNDÉ : Cases patrimoniales de Chefferie Bamiléké à très haut toit conique sculpté & piliers bois + fougères équatoriales
+                const bamileke = new THREE.Group();
+                const bmPlinth = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.42, 3.1), matBasalt);
+                bmPlinth.position.y = 0.21;
+                const bmWalls = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.3, 2.5), matThiesBrick);
+                bmWalls.position.y = 1.45;
+                // Piliers sculptés en bois autour de la case Bamiléké
+                [[-1.32, -1.32], [1.32, -1.32], [-1.32, 1.32], [1.32, 1.32]].forEach(([px, pz]) => {
+                    const carvedPost = new THREE.Mesh(new THREE.BoxGeometry(0.28, 2.4, 0.28), matSavannaGold);
+                    carvedPost.position.set(px, 1.4, pz);
+                    bamileke.add(carvedPost);
+                });
+                const bmRoofLow = new THREE.Mesh(new THREE.ConeGeometry(2.55, 2.2, 4), matThatchRoof);
+                bmRoofLow.position.y = 3.6;
+                bmRoofLow.rotation.y = Math.PI / 4;
+                const bmRoofHigh = new THREE.Mesh(new THREE.ConeGeometry(1.55, 2.4, 4), matSudanoDarkClay);
+                bmRoofHigh.position.y = 5.2;
+                bmRoofHigh.rotation.y = Math.PI / 4;
+                bamileke.add(bmPlinth, bmWalls, bmRoofLow, bmRoofHigh);
+                bamileke.position.set(isEven ? -11.6 : 11.6, 0, -1.8);
+                grp.add(bamileke);
+            }
+            return grp;
+        }
+
         // Monument & Skyline par Pays/Ville Africaine pour personnaliser chaque destination (Dakar, Abidjan, Bamako, Conakry, Ouaga, Accra, Douala/Yaoundé)
         function createCitySignatureLandmark(countryId, cityId, variantIdx = 0) {
             const lg = new THREE.Group();
-            if (countryId === 'MALI' || countryId === 'BURKINA') {
-                // Bamako (Tour d'Afrique / Grande Mosquée en banco) ou Ouagadougou (Mémorial & Palais sahélien)
-                if (countryId === 'BURKINA' && variantIdx % 2 === 0) {
-                    // Monument des Héros Nationaux / Arche de Ouaga 2000 en latérite & or
-                    const ped = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.9, 5.6), matLateriteRed);
-                    ped.position.y = 0.45;
-                    const pillarL = new THREE.Mesh(new THREE.BoxGeometry(1.1, 7.8, 1.1), matHutWall);
-                    pillarL.position.set(-1.6, 4.3, 0);
-                    const pillarR = new THREE.Mesh(new THREE.BoxGeometry(1.1, 7.8, 1.1), matHutWall);
-                    pillarR.position.set(1.6, 4.3, 0);
-                    const crown = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.1, 2.0), matLateriteRed);
-                    crown.position.set(0, 8.4, 0);
-                    const torch = new THREE.Mesh(new THREE.ConeGeometry(0.85, 2.1, 6), matMosqueGold);
-                    torch.position.set(0, 9.9, 0);
-                    lg.add(ped, pillarL, pillarR, crown, torch);
+            if (countryId === 'MALI') {
+                if (variantIdx % 2 === 0) {
+                    // BAMAKO : La célèbre Tour d'Afrique (haute tour monumentale ocre surmontée de la flamme/carte d'Afrique dorée)
+                    const base = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.8, 1.2, 10), matSudanoDarkClay);
+                    base.position.y = 0.6;
+                    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 2.15, 10.5, 10), matSudanoAdobe);
+                    shaft.position.y = 6.4;
+                    const gallery = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.0, 1.2, 10), matHutWall);
+                    gallery.position.y = 11.8;
+                    const flame = new THREE.Mesh(new THREE.ConeGeometry(1.15, 2.8, 7), matMosqueGold);
+                    flame.position.y = 13.7;
+                    lg.add(base, shaft, gallery, flame);
                 } else {
-                    lg.add(createSudanoSahelianMonument(variantIdx % 2 === 0));
+                    // Grande Mosquée soudano-sahélienne en banco à bois toron
+                    lg.add(createSudanoSahelianMonument(true));
+                }
+            } else if (countryId === 'BURKINA') {
+                if (variantIdx % 2 === 0) {
+                    // OUAGADOUGOU : Mémorial des Héros Nationaux (Ouaga 2000) en latérite rouge & coupe dorée
+                    const ped = new THREE.Mesh(new THREE.BoxGeometry(5.8, 1.0, 5.8), matLateriteRed);
+                    ped.position.y = 0.5;
+                    [[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]].forEach(([px, pz]) => {
+                        const pil = new THREE.Mesh(new THREE.BoxGeometry(0.95, 8.2, 0.95), matHutWall);
+                        pil.position.set(px, 4.6, pz);
+                        lg.add(pil);
+                    });
+                    const ring = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.1, 4.8), matLateriteRed);
+                    ring.position.y = 8.9;
+                    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 0.9, 1.8, 10), matMosqueGold);
+                    bowl.position.y = 10.3;
+                    lg.add(ped, ring, bowl);
+                } else {
+                    // Colonne monumentale du FESPACO (bobines de cinéma empilées en or & noir)
+                    const base = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.0, 0.9, 12), matLateriteRed);
+                    base.position.y = 0.45;
+                    for (let r = 0; r < 5; r++) {
+                        const reel = new THREE.Mesh(new THREE.CylinderGeometry(1.65 - r * 0.12, 1.65 - r * 0.12, 0.52, 12), r % 2 === 0 ? matMosqueGold : matBlackStar);
+                        reel.position.y = 1.4 + r * 1.45;
+                        const core = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.95, 10), matSilver);
+                        core.position.y = 2.1 + r * 1.45;
+                        lg.add(reel, core);
+                    }
+                    lg.add(base);
                 }
             } else if (countryId === 'GHANA') {
-                // Accra : Black Star Gate (Arche de l'Indépendance couronnée de l'Étoile Noire) & tours dorées d'Osu/Circle
-                const plinth = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.65, 4.4), matStoneCurb);
-                plinth.position.y = 0.32;
-                const legL = new THREE.Mesh(new THREE.BoxGeometry(1.55, 6.2, 2.6), matMonumentMarble);
-                legL.position.set(-1.95, 3.4, 0);
-                const legR = new THREE.Mesh(new THREE.BoxGeometry(1.55, 6.2, 2.6), matMonumentMarble);
-                legR.position.set(1.95, 3.4, 0);
-                const archTop = new THREE.Mesh(new THREE.BoxGeometry(6.1, 1.55, 3.0), matMonumentMarble);
-                archTop.position.set(0, 6.95, 0);
-                const ghRed = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.24, 3.1), matBrightRed);
-                ghRed.position.set(0, 7.82, 0);
-                const ghGold = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.24, 3.1), matEmissiveYellow);
-                ghGold.position.set(0, 7.58, 0);
-                const ghGreen = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.24, 3.1), matForestLush);
-                ghGreen.position.set(0, 7.34, 0);
-                const starBase = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.55, 1.2), matMonumentMarble);
-                starBase.position.set(0, 8.15, 0);
-                const blackStar = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.35, 0.35), matBlackStar);
-                blackStar.position.set(0, 9.15, 0);
-                blackStar.rotation.z = Math.PI / 4;
-                lg.add(plinth, legL, legR, archTop, ghRed, ghGold, ghGreen, starBase, blackStar);
-            } else if (countryId === 'COTE_DIVOIRE') {
-                // Abidjan (Plateau / Cocody) : Pyramide moderniste & gratte-ciel vitré ivoirien orange-blanc-vert
-                const base = new THREE.Mesh(new THREE.BoxGeometry(6.4, 1.2, 7.4), matBridgeConcrete);
-                base.position.y = 0.6;
-                const tower = new THREE.Mesh(new THREE.BoxGeometry(4.8, 11.4, 5.4), matWindow);
-                tower.position.y = 6.8;
-                for (let py = 2.4; py <= 11.0; py += 2.1) {
-                    const briseSoleil = new THREE.Mesh(new THREE.BoxGeometry(5.25, 0.34, 5.85), matWhite);
-                    briseSoleil.position.y = py;
-                    lg.add(briseSoleil);
+                if (variantIdx % 2 === 0) {
+                    // ACCRA : Black Star Gate (Arche de l'Indépendance couronnée de l'Étoile Noire)
+                    const plinth = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.65, 4.4), matStoneCurb);
+                    plinth.position.y = 0.32;
+                    const legL = new THREE.Mesh(new THREE.BoxGeometry(1.55, 6.2, 2.6), matMonumentMarble);
+                    legL.position.set(-1.95, 3.4, 0);
+                    const legR = new THREE.Mesh(new THREE.BoxGeometry(1.55, 6.2, 2.6), matMonumentMarble);
+                    legR.position.set(1.95, 3.4, 0);
+                    const archTop = new THREE.Mesh(new THREE.BoxGeometry(6.1, 1.55, 3.0), matMonumentMarble);
+                    archTop.position.set(0, 6.95, 0);
+                    const ghRed = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.24, 3.1), matBrightRed);
+                    ghRed.position.set(0, 7.82, 0);
+                    const ghGold = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.24, 3.1), matEmissiveYellow);
+                    ghGold.position.set(0, 7.58, 0);
+                    const ghGreen = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.24, 3.1), matForestLush);
+                    ghGreen.position.set(0, 7.34, 0);
+                    const blackStar = new THREE.Mesh(new THREE.BoxGeometry(1.45, 1.45, 0.38), matBlackStar);
+                    blackStar.position.set(0, 8.95, 0);
+                    blackStar.rotation.z = Math.PI / 4;
+                    lg.add(plinth, legL, legR, archTop, ghRed, ghGold, ghGreen, blackStar);
+                } else {
+                    // ACCRA : Mausolée Kwame Nkrumah (grand pilier marbre & bronze en forme d'épée inversée) + Phare rayé Jamestown
+                    const pool = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.5, 6.2), matOcean);
+                    pool.position.y = 0.25;
+                    const swordL = new THREE.Mesh(new THREE.BoxGeometry(1.1, 9.6, 2.2), matMonumentMarble);
+                    swordL.position.set(-0.85, 5.0, 0);
+                    swordL.rotation.z = -0.06;
+                    const swordR = new THREE.Mesh(new THREE.BoxGeometry(1.1, 9.6, 2.2), matMonumentMarble);
+                    swordR.position.set(0.85, 5.0, 0);
+                    swordR.rotation.z = 0.06;
+                    const bronzeMid = new THREE.Mesh(new THREE.BoxGeometry(1.0, 7.2, 1.6), matBronzeHighlight);
+                    bronzeMid.position.set(0, 4.2, 0);
+                    lg.add(pool, swordL, swordR, bronzeMid);
                 }
-                const spire = new THREE.Mesh(new THREE.ConeGeometry(2.2, 3.4, 4), matOrange);
-                spire.position.set(0, 14.1, 0);
-                spire.rotation.y = Math.PI / 4;
-                lg.add(base, tower, spire);
+            } else if (countryId === 'COTE_DIVOIRE') {
+                if (variantIdx % 2 === 0) {
+                    // ABIDJAN : La Pyramide du Plateau & Tour Postel moderniste
+                    const base = new THREE.Mesh(new THREE.BoxGeometry(6.4, 1.4, 7.2), matBridgeConcrete);
+                    base.position.y = 0.7;
+                    for (let step = 0; step < 6; step++) {
+                        const w = 5.8 - step * 0.72;
+                        const tier = new THREE.Mesh(new THREE.BoxGeometry(w, 1.55, w + 0.6), step % 2 === 0 ? matBridgeConcrete : matWindow);
+                        tier.position.y = 2.1 + step * 1.55;
+                        lg.add(tier);
+                    }
+                    const spire = new THREE.Mesh(new THREE.ConeGeometry(1.4, 2.8, 4), matOrange);
+                    spire.position.set(0, 12.2, 0);
+                    spire.rotation.y = Math.PI / 4;
+                    lg.add(base, spire);
+                } else {
+                    // ABIDJAN : Silhouette élancée de la Cathédrale Saint-Paul du Plateau à grand arc haubané blanc & vitrail bleu/orange
+                    const nave = new THREE.Mesh(new THREE.ConeGeometry(3.6, 7.4, 6), matWindow);
+                    nave.position.set(0, 3.7, -0.8);
+                    const archTower = new THREE.Mesh(new THREE.BoxGeometry(1.3, 12.8, 1.5), matWhite);
+                    archTower.position.set(0, 6.4, 2.2);
+                    archTower.rotation.x = -0.18;
+                    const crossTop = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.38, 0.38), matOrange);
+                    crossTop.position.set(0, 11.6, 1.2);
+                    lg.add(nave, archTower, crossTop);
+                }
             } else if (countryId === 'CAMEROUN') {
-                // Douala (Arche/Statue Nouvelle Liberté au Rond-Point Deïdo & Akwa) ou Yaoundé (Monument de la Réunification en spirale)
-                const ped = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.85, 5.6), matStoneCurb);
-                ped.position.y = 0.42;
-                const coneTower = new THREE.Mesh(new THREE.ConeGeometry(2.4, 7.6, 8), matThiesCream);
-                coneTower.position.y = 4.6;
-                const ring1 = new THREE.Mesh(new THREE.TorusGeometry(1.9, 0.18, 8, 18), matForestLush);
-                ring1.rotation.x = Math.PI / 2;
-                ring1.position.y = 3.2;
-                const ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.16, 8, 18), matBrightRed);
-                ring2.rotation.x = Math.PI / 2;
-                ring2.position.y = 5.4;
-                const topStar = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 0.35), matEmissiveYellow);
-                topStar.position.y = 8.8;
-                topStar.rotation.z = Math.PI / 4;
-                lg.add(ped, coneTower, ring1, ring2, topStar);
+                if (variantIdx % 2 === 0) {
+                    // YAOUNDÉ : Monument de la Réunification en spirale ascendante
+                    const ped = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.85, 5.6), matStoneCurb);
+                    ped.position.y = 0.42;
+                    const coneTower = new THREE.Mesh(new THREE.ConeGeometry(2.5, 8.6, 8), matThiesCream);
+                    coneTower.position.y = 5.1;
+                    const ring1 = new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.20, 8, 18), matForestLush);
+                    ring1.rotation.x = Math.PI / 2 + 0.18;
+                    ring1.position.y = 3.2;
+                    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.18, 8, 18), matBrightRed);
+                    ring2.rotation.x = Math.PI / 2 - 0.18;
+                    ring2.position.y = 5.6;
+                    const topTorch = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.15, 0.38), matEmissiveYellow);
+                    topTorch.position.y = 9.8;
+                    topTorch.rotation.z = Math.PI / 4;
+                    lg.add(ped, coneTower, ring1, ring2, topTorch);
+                } else {
+                    // DOUALA : Statue "La Nouvelle Liberté" (Rond-Point Deïdo) portant le globe au-dessus du socle circulaire
+                    const rBase = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 3.2, 1.4, 12), matStoneCurb);
+                    rBase.position.y = 0.7;
+                    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.4, 3.2, 10), matRailIron);
+                    pedestal.position.y = 2.9;
+                    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.65, 3.8, 8), matBronzePatina);
+                    torso.position.y = 6.2;
+                    const armUp = new THREE.Mesh(new THREE.BoxGeometry(0.42, 3.2, 0.42), matBronzeHighlight);
+                    armUp.position.set(0.75, 8.4, 0);
+                    armUp.rotation.z = -0.25;
+                    const globe = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.16, 8, 16), matMosqueGold);
+                    globe.position.set(1.1, 10.4, 0);
+                    lg.add(rBase, pedestal, torso, armUp, globe);
+                }
             } else if (countryId === 'GUINEE') {
-                // Conakry (Kaloum / Dixinn) : Palais du Peuple à colonnades blanches & coupoles vert-or-rouge + grands manguiers
-                const base = new THREE.Mesh(new THREE.BoxGeometry(6.8, 4.6, 8.6), matWhite);
-                base.position.y = 2.3;
-                const bandR = new THREE.Mesh(new THREE.BoxGeometry(7.05, 0.34, 8.85), matBrightRed);
-                bandR.position.y = 4.55;
-                const bandY = new THREE.Mesh(new THREE.BoxGeometry(7.05, 0.34, 8.85), matEmissiveYellow);
-                bandY.position.y = 4.21;
-                const bandG = new THREE.Mesh(new THREE.BoxGeometry(7.05, 0.34, 8.85), matForestLush);
-                bandG.position.y = 3.87;
-                const roof = new THREE.Mesh(new THREE.BoxGeometry(5.4, 1.25, 7.0), matForestDeep);
-                roof.position.y = 5.35;
-                lg.add(base, bandR, bandY, bandG, roof);
+                if (variantIdx % 2 === 0) {
+                    // CONAKRY : Grande Mosquée Fayçal (blanche éclatante à coupoles vert émeraude & 4 minarets élancés)
+                    const mBase = new THREE.Mesh(new THREE.BoxGeometry(6.6, 4.4, 7.6), matMosqueWhite);
+                    mBase.position.y = 2.2;
+                    const mainDome = new THREE.Mesh(new THREE.SphereGeometry(2.3, 12, 10), matMosqueEmerald);
+                    mainDome.position.set(0, 4.6, 0);
+                    [[-2.9, -3.4], [2.9, -3.4], [-2.9, 3.4], [2.9, 3.4]].forEach(([mx, mz]) => {
+                        const min = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.48, 9.2, 8), matMosqueWhite);
+                        min.position.set(mx, 4.6, mz);
+                        const cap = new THREE.Mesh(new THREE.ConeGeometry(0.52, 1.4, 8), matMosqueEmerald);
+                        cap.position.set(mx, 9.8, mz);
+                        lg.add(min, cap);
+                    });
+                    lg.add(mBase, mainDome);
+                } else {
+                    // CONAKRY : Palais du Peuple à colonnades blanches & frise Rouge-Or-Vert
+                    const base = new THREE.Mesh(new THREE.BoxGeometry(6.8, 4.6, 8.6), matWhite);
+                    base.position.y = 2.3;
+                    const bandR = new THREE.Mesh(new THREE.BoxGeometry(7.05, 0.34, 8.85), matBrightRed);
+                    bandR.position.y = 4.55;
+                    const bandY = new THREE.Mesh(new THREE.BoxGeometry(7.05, 0.34, 8.85), matEmissiveYellow);
+                    bandY.position.y = 4.21;
+                    const bandG = new THREE.Mesh(new THREE.BoxGeometry(7.05, 0.34, 8.85), matForestLush);
+                    bandG.position.y = 3.87;
+                    const roof = new THREE.Mesh(new THREE.BoxGeometry(5.4, 1.25, 7.0), matForestDeep);
+                    roof.position.y = 5.35;
+                    lg.add(base, bandR, bandY, bandG, roof);
+                }
             } else {
-                // Sénégal • Dakar : Porte du Troisième Millénaire (3 arches monumentales ocre & blanc face à l'océan)
+                // SÉNÉGAL • DAKAR : Porte du Troisième Millénaire (3 arches monumentales ocre & blanc face à l'océan)
                 const pod = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.65, 6.2), matHutWall);
                 pod.position.y = 0.32;
                 const p1 = new THREE.Mesh(new THREE.BoxGeometry(1.45, 7.6, 4.8), matMamellesOchre);
@@ -7012,16 +7455,19 @@ function initGame() {
             palmL.position.set(-9.5, 0, 5);
             cornicheGroup.add(seaWall, wallCap, wallPillar, basaltRock, palmL);
 
-            // 2. Urbain Dakar / Abidjan (immeubles cubiques polis à corniches, balcons & étals abrités)
+            // 2. Urbain modulable sans répétition (hauteurs, retraits de façade & gabarits variés en quinconce !)
             const urbanLeftGroup = new THREE.Group();
-            const hL = 5.4 + (i % 4) * 2.0;
+            const hPatternL = [5.2, 8.8, 6.4, 11.2, 5.8, 9.6, 7.0, 4.8, 10.4, 6.2, 8.2, 5.5];
+            const zJitterL = ((i * 7) % 5 - 2) * 1.35;
+            const xSetbackL = -14.2 - ((i * 5) % 3) * 1.15;
+            const hL = hPatternL[i % hPatternL.length];
             const bL = createPolishedCubicBuilding(
-                5.4, hL, 10.8,
-                buildingPalette[i % buildingPalette.length],
-                (i % 2 === 0 ? matBrightRed : matBlue),
+                4.8 + (i % 3) * 0.7, hL, 8.6 + ((i * 3) % 3) * 1.2,
+                buildingPalette[(i * 3) % buildingPalette.length],
+                (i % 3 === 0 ? matBrightRed : (i % 3 === 1 ? matBlue : matOrange)),
                 -1, true
             );
-            bL.position.set(-14.5, 0, 0);
+            bL.position.set(xSetbackL, 0, zJitterL);
             const waxStallL = createAfricanWaxMarketStall(i);
             waxStallL.position.set(-9.9, 0, 5.5);
             urbanLeftGroup.add(bL, waxStallL);
@@ -7202,17 +7648,30 @@ function initGame() {
                 rowOverheadItems.push(alleyOverheadGrp);
             }
 
-            // 7. Côté droit ville standard (immeubles cubiques polis + arbres/palmiers voxels)
+            // 7. Côté droit ville asymétrique (quinconce, places aérées sur certains segments pour briser la monotonie !)
             const cityRightGroup = new THREE.Group();
-            const hR = 5.4 + ((i + 2) % 4) * 2.1;
-            const bR = createPolishedCubicBuilding(
-                5.4, hR, 10.8,
-                buildingPalette[(i + 1) % buildingPalette.length],
-                (i % 2 === 0 ? matOrange : matMosqueEmerald),
-                1, true
-            );
-            bR.position.set(14.5, 0, 0);
-            cityRightGroup.add(bR);
+            const hPatternR = [7.8, 5.0, 10.2, 6.0, 8.6, 5.4, 11.0, 6.8, 5.2, 9.4, 7.2, 6.2];
+            const hR = hPatternR[i % hPatternR.length];
+            const xSetbackR = 14.2 + ((i * 7 + 1) % 3) * 1.2;
+            const zJitterR = (((i * 5 + 2) % 5) - 2) * 1.3;
+            // Laisse respirer l'espace urbain 1 segment sur 6 avec un square arboré + kiosque au lieu d'un mur continu d'immeubles !
+            if (i % 6 === 4) {
+                const pocketPark = createPolishedCubicTree(4.4, 3.8, matForestDeep, matForestLush, true);
+                pocketPark.position.set(13.2, 0, -2.0);
+                const pocketKiosk = createAfricanStreetKiosk(i);
+                pocketKiosk.position.set(11.2, 0, 3.8);
+                pocketKiosk.rotation.y = -Math.PI / 2;
+                cityRightGroup.add(pocketPark, pocketKiosk);
+            } else {
+                const bR = createPolishedCubicBuilding(
+                    4.8 + ((i + 1) % 3) * 0.65, hR, 8.8 + ((i * 5) % 3) * 1.1,
+                    buildingPalette[(i * 5 + 1) % buildingPalette.length],
+                    (i % 3 === 0 ? matOrange : (i % 3 === 1 ? matMosqueEmerald : matBlue)),
+                    1, true
+                );
+                bR.position.set(xSetbackR, 0, zJitterR);
+                cityRightGroup.add(bR);
+            }
 
             if (i % 2 === 0) {
                 const cubicTreeR = createPolishedCubicTree(3.2, 3.3, matForestLush, matFoliage, true);
@@ -7593,21 +8052,28 @@ function initGame() {
                 abjBridgeBothSidesGroup.add(topCrossBeam, topCrossAccent);
             }
 
-            // 10. Monuments & Architectures Emblématiques Africaines par Pays/Ville (pré-assemblés et figés sur 1 rangée sur 3 = 0 coût CPU)
+            // 10. Monuments & Décor Identitaire National sur CHAQUE segment par Pays (pré-assemblés & figés = 0 coût CPU/GPU en course !)
             const cityLandmarksByCountry = {};
-            if (i % 3 === 2) {
-                ['SENEGAL', 'COTE_DIVOIRE', 'MALI', 'GUINEE', 'BURKINA', 'GHANA', 'CAMEROUN'].forEach(cid => {
+            const countryStreetDecorByCountry = {};
+            ['SENEGAL', 'COTE_DIVOIRE', 'MALI', 'GUINEE', 'BURKINA', 'GHANA', 'CAMEROUN'].forEach(cid => {
+                if (cid !== 'SENEGAL') {
+                    const sd = createCountryRoadsideSignaturePair(cid, i);
+                    sd.visible = false;
+                    row.add(sd);
+                    countryStreetDecorByCountry[cid] = sd;
+                }
+                if (i % 2 === 1) {
                     const cg = new THREE.Group();
                     cg.visible = false;
-                    const lm = createCitySignatureLandmark(cid, '', i);
-                    const sideX = (i % 2 === 0) ? 16.2 : -16.2;
+                    const lm = createCitySignatureLandmark(cid, '', Math.floor(i / 2));
+                    const sideX = (i % 4 === 1) ? 16.4 : -16.4;
                     lm.position.set(sideX, 0, 0);
                     lm.rotation.y = sideX > 0 ? -Math.PI / 2 : Math.PI / 2;
                     cg.add(lm);
                     row.add(cg);
                     cityLandmarksByCountry[cid] = cg;
-                });
-            }
+                }
+            });
 
             row.add(
                 cornicheGroup, urbanLeftGroup, sahelLeftGroup, vdnLeftGroup,
@@ -7634,7 +8100,9 @@ function initGame() {
                 scenicLakeBothSidesGroup: scenicLakeBothSidesGroup,
                 abjBridgeBothSidesGroup: abjBridgeBothSidesGroup,
                 cityLandmarksByCountry: cityLandmarksByCountry,
-                rowOverheadItems: rowOverheadItems
+                countryStreetDecorByCountry: countryStreetDecorByCountry,
+                rowOverheadItems: rowOverheadItems,
+                rowIndex: i
             };
 
             freezeStaticSubtree(row);
@@ -7666,16 +8134,24 @@ function initGame() {
                 !isThiesGardens && !isThies && !isAlleys && !isAbjBridge
             );
 
+            const rIdx = row.userData.rowIndex || 0;
+            // Structure urbaine propre à chaque pays (évite que deux capitales aient le même agencement de rue !)
+            const isSahelOpenLayout = (activeCountryId === 'MALI' || activeCountryId === 'BURKINA');
+            const isLushTropicalCity = (activeCountryId === 'GUINEE' || activeCountryId === 'CAMEROUN');
+            const isModernBoulevardCity = (activeCountryId === 'COTE_DIVOIRE' || activeCountryId === 'GHANA');
+
             row.userData.cornicheGroup.visible = (zoneId === 'CORNICHE' || zoneId === 'ABIDJAN_LAGUNE');
-            row.userData.urbanLeftGroup.visible = (zoneId === 'URBAN' || zoneId === 'VILLAGE_SLABS');
-            row.userData.sahelLeftGroup.visible = (zoneId === 'MAMELLES' || isPlateauFalaise);
-            row.userData.vdnLeftGroup.visible = (zoneId === 'VDN');
-            row.userData.toubaBothSidesGroup.visible = (isTouba || isToubaPalms);
-            if (row.userData.thiesRailBothSidesGroup) row.userData.thiesRailBothSidesGroup.visible = isThiesRail;
-            if (row.userData.thiesGardensBothSidesGroup) row.userData.thiesGardensBothSidesGroup.visible = isThiesGardens;
-            row.userData.thiesBothSidesGroup.visible = isThies;
+            row.userData.urbanLeftGroup.visible = (zoneId === 'URBAN' || zoneId === 'VILLAGE_SLABS') && !(isSahelOpenLayout && rIdx % 3 === 1);
+            row.userData.sahelLeftGroup.visible = (zoneId === 'MAMELLES' || isPlateauFalaise || (isSahelOpenLayout && zoneId === 'URBAN' && rIdx % 3 === 1));
+            row.userData.vdnLeftGroup.visible = (zoneId === 'VDN' || (isModernBoulevardCity && zoneId === 'URBAN' && rIdx % 2 === 0));
+            row.userData.toubaBothSidesGroup.visible = (activeCountryId === 'SENEGAL') && (isTouba || isToubaPalms);
+            if (row.userData.thiesRailBothSidesGroup) row.userData.thiesRailBothSidesGroup.visible = (activeCountryId === 'SENEGAL') && isThiesRail;
+            if (row.userData.thiesGardensBothSidesGroup) {
+                row.userData.thiesGardensBothSidesGroup.visible = isThiesGardens || (isLushTropicalCity && zoneId === 'URBAN' && rIdx % 3 === 2);
+            }
+            row.userData.thiesBothSidesGroup.visible = (activeCountryId === 'SENEGAL') && isThies;
             if (row.userData.alleysBothSidesGroup) row.userData.alleysBothSidesGroup.visible = isAlleys;
-            row.userData.cityRightGroup.visible = isStandardCity;
+            row.userData.cityRightGroup.visible = isStandardCity && !(isSahelOpenLayout && rIdx % 4 === 2);
             row.userData.ruralBothSidesGroup.visible = (isRuralVillage || isPlateauFalaise);
             if (row.userData.widePlainsBothSidesGroup) row.userData.widePlainsBothSidesGroup.visible = isWidePlains;
             if (row.userData.woodedForestBothSidesGroup) row.userData.woodedForestBothSidesGroup.visible = isWoodedForest;
@@ -7683,10 +8159,16 @@ function initGame() {
             if (row.userData.scenicLakeBothSidesGroup) row.userData.scenicLakeBothSidesGroup.visible = isScenicLakes;
             if (row.userData.abjBridgeBothSidesGroup) row.userData.abjBridgeBothSidesGroup.visible = isAbjBridge;
 
+            if (row.userData.countryStreetDecorByCountry) {
+                const allowStreetIdentity = (!isAbjBridge && activeCountryId !== 'SENEGAL');
+                for (const cid in row.userData.countryStreetDecorByCountry) {
+                    row.userData.countryStreetDecorByCountry[cid].visible = (allowStreetIdentity && cid === activeCountryId);
+                }
+            }
             if (row.userData.cityLandmarksByCountry) {
                 const allowCityMonument = (
-                    !isWidePlains && !isWoodedForest && !isRuralMarket && !isScenicLakes && !isRuralVillage && !isAbjBridge &&
-                    !(activeCountryId === 'SENEGAL' && currentDay < 11)
+                    !isWidePlains && !isWoodedForest && !isRuralMarket && !isScenicLakes && !isAbjBridge &&
+                    !isCurrentStageRural(activeCountryId, currentDay) && !(activeCountryId === 'SENEGAL' && currentDay < 11)
                 );
                 for (const cid in row.userData.cityLandmarksByCountry) {
                     row.userData.cityLandmarksByCountry[cid].visible = (allowCityMonument && cid === activeCountryId);
@@ -7713,8 +8195,9 @@ function initGame() {
         function canSpawnSparseTunnel() {
             if (screenMode !== 'playing') return false;
             if (splitTrackState.active || splitTrackState.committed || Math.abs(playerTrackElevOffset) > 0.15) return false;
-            // Uniquement à partir de Dakar (Jour 11+ au Sénégal) ou dans les autres pays débloqués
+            // Uniquement dans les grandes métropoles (Dakar Jour 11+ au Sénégal, ou étapes urbaines 4-5 ailleurs — jamais dans les villes rurales !)
             if (activeCountryId === 'SENEGAL' && currentDay < 11) return false;
+            if (activeCountryId !== 'SENEGAL' && activeCityIndex < 3) return false;
             if (!activeSceneryZone) return false;
             // Jamais sur piste rurale en terre battue ni sur le tablier du pont à haubans sur l'eau
             if (activeSceneryZone.surface === 'dirt' || activeSceneryZone.id === 'ABIDJAN_NEW_BRIDGE') return false;
@@ -8836,7 +9319,7 @@ function initGame() {
         function switchSceneryZone(zoneObj, immediate = false, showBadge = true, customBadgeLabel = null) {
             activeSceneryZone = zoneObj;
             scenerySwitchTimer = 0;
-            nextSceneryInterval = 14 + Math.random() * 5;
+            nextSceneryInterval = 15 + Math.random() * 9;
 
             const locCtx = getLocationContextForDay(currentDay, activeCountryId);
             const hudFlagEl = document.getElementById('hud-city-flag');
@@ -8856,6 +9339,12 @@ function initGame() {
             const isRuralLake = (zoneObj.id === 'RURAL_SCENIC_LAKES');
             if (goreeIslandGroup) {
                 goreeIslandGroup.visible = (!isRuralLake && activeCountryId === 'SENEGAL' && currentDay >= 11);
+            }
+            if (mamellesLighthouseGroup) {
+                mamellesLighthouseGroup.visible = (activeCountryId === 'SENEGAL');
+            }
+            if (mountCameroonGroup) {
+                mountCameroonGroup.visible = (activeCountryId === 'CAMEROUN');
             }
             if (seaFoamStrip) {
                 seaFoamStrip.visible = !isRuralLake;
@@ -9822,12 +10311,11 @@ function initGame() {
 
         function canTriggerTrafficJam() {
             if (screenMode !== 'playing' || inCarrefourPhase || isTurning) return false;
-            // Au Sénégal, les embouteillages apparaissent uniquement à Dakar (Jour 11+).
-            // Dans les pays internationaux débloqués (Côte d'Ivoire, Mali, etc.), le trafic dense des capitales est actif.
+            // Les embouteillages n'apparaissent que dans les grandes villes et capitales (Dakar J11+ au Sénégal, ou étapes urbaines 4-5 dans les autres pays) !
             if (activeCountryId === 'SENEGAL') {
                 return currentDay >= 11;
             }
-            return true;
+            return activeCityIndex >= 3;
         }
 
         function startTrafficJamWave() {
@@ -9909,7 +10397,8 @@ function initGame() {
 
         let currentLane = 1;
         // Vitesse initiale réduite de 15% (0.95 * 0.85 = 0.8075) pour un démarrage plus progressif et maîtrisé
-        let baseSpeed = 0.8075;
+        const GLOBAL_SPEED_BOOST = 1.10; // Vitesse globale augmentée de +10 %
+        let baseSpeed = 0.8075 * GLOBAL_SPEED_BOOST;
         let isBraking = false;
         let isAccelerating = false;
         let accelHoldTimeout = null;
@@ -10827,14 +11316,30 @@ function initGame() {
 
         function createDakarTaxiMesh(lane, inJam = false) {
             const group = new THREE.Group();
-            const taxiBodyMat = activeCountryId === 'COTE_DIVOIRE' ? matOrange : matYellow;
-            const taxiCabinMat = activeCountryId === 'COTE_DIVOIRE' ? matOrange : matBlack;
+            // Livrées authentiques des taxis urbains propres à chacun des 7 pays !
+            let taxiBodyMat = matYellow;
+            let taxiCabinMat = matBlack;
+            let taxiHoodTrunkMat = null;
+            if (activeCountryId === 'COTE_DIVOIRE') {
+                taxiBodyMat = matOrange; taxiCabinMat = matOrange; // Taxi-compteur orange d'Abidjan
+            } else if (activeCountryId === 'BURKINA') {
+                taxiBodyMat = matForestLush; taxiCabinMat = matForestLush; // Taxi vert emblématique de Ouagadougou
+            } else if (activeCountryId === 'GHANA') {
+                taxiBodyMat = matPoliceBlue; taxiCabinMat = matSilver; taxiHoodTrunkMat = matOrange; // Taxi d'Accra à ailes/capot orange vif !
+            } else if (activeCountryId === 'GUINEE') {
+                taxiBodyMat = matYellow; taxiCabinMat = matBrightRed; // Taxi jaune & rouge de Conakry
+            } else if (activeCountryId === 'MALI') {
+                taxiBodyMat = matForestLush; taxiCabinMat = matYellow; // Couleurs Sotrama / Taxi de Bamako
+            } else if (activeCountryId === 'CAMEROUN') {
+                taxiBodyMat = matYellow; taxiCabinMat = matYellow; // Taxi jaune intégral de Douala / Yaoundé
+            }
+            const fenderMat = taxiHoodTrunkMat || taxiBodyMat;
 
             const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.58, 4.15), taxiBodyMat);
             lowerBody.position.set(0, 0.54, 0);
-            const hood = new THREE.Mesh(new THREE.BoxGeometry(1.90, 0.22, 1.15), taxiBodyMat);
+            const hood = new THREE.Mesh(new THREE.BoxGeometry(1.90, 0.22, 1.15), fenderMat);
             hood.position.set(0, 0.88, -1.42);
-            const trunk = new THREE.Mesh(new THREE.BoxGeometry(1.90, 0.24, 0.92), taxiBodyMat);
+            const trunk = new THREE.Mesh(new THREE.BoxGeometry(1.90, 0.24, 0.92), fenderMat);
             trunk.position.set(0, 0.90, 1.54);
             const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.58, 2.02), taxiCabinMat);
             cabin.position.set(0, 1.24, 0.04);
@@ -11177,6 +11682,18 @@ function initGame() {
                 pHead.position.set(0, 1.56, 0.40);
                 pax.add(pTorso, pLegs, pHead);
                 group.add(pax);
+            }
+
+            // Parasol coloré typique des moto-taxis "Bendskin" au Cameroun (Douala/Yaoundé) & Zemidjan/Basse-Côte
+            if (activeCountryId === 'CAMEROUN' || activeCountryId === 'GUINEE') {
+                const umbPole = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.35, 0.05), matSilver);
+                umbPole.position.set(0, 1.68, -0.36);
+                const umbTop = new THREE.Mesh(
+                    new THREE.ConeGeometry(0.88, 0.34, 7),
+                    activeCountryId === 'CAMEROUN' ? matAfricanWaxCanopy : matBrightRed
+                );
+                umbTop.position.set(0, 2.38, -0.12);
+                group.add(umbPole, umbTop);
             }
 
             group.add(
@@ -12514,6 +13031,7 @@ function initGame() {
         }
 
         function hideAllModals() {
+            clearPendingEndModalTimer();
             titleScreenOverlay.style.display = 'none';
             onboardingOverlay.style.display = 'none';
             howToPlayOverlay.style.display = 'none';
@@ -15107,9 +15625,18 @@ function initGame() {
         function endDay() {
             resetGestureTracking();
             clearInputStates();
+            clearPendingEndModalTimer();
             if (score >= targetScore) {
-                sfxDropoff();
                 isPaused = true;
+                pauseReason = 'dayVictoryPending';
+
+                // 1) Joue d'abord la fanfare positive de réussite + étincelles de victoire autour du Car Rapide !
+                sfxDaySuccessFanfare();
+                if (typeof spawnCelebrationSparks === 'function' && carRapide) {
+                    spawnCelebrationSparks(carRapide.position.x, carRapide.position.y + 1.2, carRapide.position.z, 0xfde047);
+                    spawnCelebrationSparks(carRapide.position.x, carRapide.position.y + 1.8, carRapide.position.z, 0x4ade80);
+                }
+                showFloatingGain('🎉 JOURNÉE VALIDÉE !', '#4ade80');
 
                 if (!countryStats[activeCountryId]) {
                     countryStats[activeCountryId] = { earnings: 0, passengers: 0, daysCompleted: 0, bestRank: '-' };
@@ -15130,16 +15657,21 @@ function initGame() {
                 pendingNextDayAdvanced = true;
                 saveCareerToStorage();
 
-                if (completedDay === 1 && maxDayReached <= 2) {
-                    pauseReason = 'mbayeDay1';
-                    openMbayeDay1Modal();
-                } else if (completedDay === 11 && !africaMapUnlocked) {
-                    pauseReason = 'mbayeDay11';
-                    openMbayeDay11Modal();
-                } else {
-                    pauseReason = 'daySummary';
-                    openDaySummaryModal();
-                }
+                // 2) Ouvre la fenêtre de félicitations / bilan APRÈS l'écoute du jingle positif (~820 ms)
+                endOfDayModalTimerId = setTimeout(() => {
+                    endOfDayModalTimerId = null;
+                    if (screenMode !== 'playing') return;
+                    if (completedDay === 1 && maxDayReached <= 2) {
+                        pauseReason = 'mbayeDay1';
+                        openMbayeDay1Modal();
+                    } else if (completedDay === 11 && !africaMapUnlocked) {
+                        pauseReason = 'mbayeDay11';
+                        openMbayeDay11Modal();
+                    } else {
+                        pauseReason = 'daySummary';
+                        openDaySummaryModal();
+                    }
+                }, 820);
             } else {
                 gameOver('OBJECTIF NON ATTEINT !');
             }
@@ -15166,7 +15698,11 @@ function initGame() {
         // GAME OVER & CONTINUER GRÂCE AU PETIT BOUTON JAUNE BITAKOLA
         // =========================================================================
         function gameOver(reason) {
-            sfxCrash();
+            clearPendingEndModalTimer();
+            const isObjectiveFail = String(reason || '').indexOf('OBJECTIF') !== -1;
+            // 1) Joue d'abord le son déceptif d'échec (avec impact uniquement s'il s'agit d'une collision) !
+            sfxDayFailDeceptive(!isObjectiveFail);
+
             trackBadge('gameOvers');
             badgeStats.dayStreak = 0;
             isGameOver = true;
@@ -15192,8 +15728,13 @@ function initGame() {
 
             renderBitakolaGameOverUI();
 
-            sfxSlidePopup('open');
-            document.getElementById('game-over').style.display = 'flex';
+            // 2) Fait apparaître la fenêtre d'échec APRÈS le jingle déceptif (~820 ms)
+            endOfDayModalTimerId = setTimeout(() => {
+                endOfDayModalTimerId = null;
+                if (!isGameOver || screenMode !== 'playing') return;
+                sfxSlidePopup('open');
+                document.getElementById('game-over').style.display = 'flex';
+            }, 820);
         }
 
         // Relance la journée là où le joueur s'est arrêté (utilisé par le Bitakola et par la pub récompensée)
@@ -15511,7 +16052,7 @@ function initGame() {
             const delta = Math.min(Math.max(rawDelta, 0), 0.06);
 
             if (screenMode !== 'playing') {
-                const demoSpeed = 20 * delta;
+                const demoSpeed = 22 * delta;
                 roadDistance += demoSpeed;
                 wheelMeshes.forEach(w => { w.rotation.x -= demoSpeed * 0.45; });
                 roadSlices.forEach(slice => {
@@ -15550,6 +16091,9 @@ function initGame() {
 
             if (isGameOver || isPaused) {
                 updateSoundscape(delta, 0, false);
+                if (pauseReason === 'dayVictoryPending' || endOfDayModalTimerId !== null) {
+                    updateFxParticles(delta, 0);
+                }
                 if (pauseReason === 'dayEnd') {
                     renderGarage3D(now, delta);
                 } else {
@@ -15787,7 +16331,7 @@ function initGame() {
             const intraDayMult = getIntraDaySpeedMultiplier();
             // Vitesse du véhicule identique au Jour 1 sur TOUTES les journées et pendant toute la journée.
             // Seule la gestion des obstacles (cadence, densité, vitesse des autres véhicules via intraDayMult) évolue.
-            let currentSpeed = baseSpeed + activeVeh.speedBonus;
+            let currentSpeed = baseSpeed + (activeVeh.speedBonus * GLOBAL_SPEED_BOOST);
 
             const accelSpeedMult = 1.85 + Math.min(MAX_UPGRADE_LEVEL, upgrades.boost) * 0.055;
             const accelFuelBurn = Math.max(3.2, 7.8 - Math.min(MAX_UPGRADE_LEVEL, upgrades.boost) * 0.45);
@@ -16068,7 +16612,8 @@ function initGame() {
 
             // Gestion du Carrefour en T strict
             carrefourTimer += delta;
-            if (carrefourTimer > CARREFOUR_INTERVAL && !inCarrefourPhase) {
+            const activeCarrefourInterval = getActiveRoadProfile().carrefourSec || CARREFOUR_INTERVAL;
+            if (carrefourTimer > activeCarrefourInterval && !inCarrefourPhase) {
                 triggerCarrefour();
                 carrefourTimer = 0;
             }
@@ -16125,7 +16670,7 @@ function initGame() {
             for (let i = obstacles.length - 1; i >= 0; i--) {
                 const obs = obstacles[i];
                 const obsSpeedScale = currentDay >= 4 ? (1 + (intraDayMult - 1) * 0.45) : 1;
-                obs.position.z += moveZ - (obs.userData.speed * obsSpeedScale * 58 * delta);
+                obs.position.z += moveZ - (obs.userData.speed * obsSpeedScale * GLOBAL_SPEED_BOOST * 58 * delta);
 
                 if (isZInsideCarrefourSafeZone(obs.position.z)) {
                     scene.remove(obs);
