@@ -1611,6 +1611,60 @@
         .shop-buy { padding: 6px 10px; font-size: 0.8rem; background: #facc15; color: #422006; white-space: nowrap; }
         .shop-buy:disabled { background: #475569; color: #cbd5e1; cursor: not-allowed; }
         .shop-note { font-size: 0.66rem; color: #cbd5e1; line-height: 1.4; background: rgba(2, 6, 23, 0.7); border-radius: 10px; padding: 6px 8px; text-align: left; }
+        
+        .bitakola-wait-card {
+            width: 100%;
+            box-sizing: border-box;
+            background: linear-gradient(180deg, rgba(30, 41, 59, 0.96) 0%, rgba(15, 23, 42, 0.98) 100%);
+            border: 2.5px solid #facc15;
+            border-radius: 16px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 0 #000, inset 0 0 18px rgba(250, 204, 21, 0.12);
+        }
+        .bitakola-wait-card.ready {
+            border-color: #4ade80;
+            background: linear-gradient(180deg, rgba(20, 83, 45, 0.55) 0%, rgba(15, 23, 42, 0.98) 100%);
+            animation: ctaPulse 1.4s ease-in-out infinite;
+        }
+        .bitakola-wait-header {
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: #fde047;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+        .bitakola-wait-clock {
+            font-family: 'Titan One', 'Luckiest Guy', cursive;
+            font-size: 1.65rem;
+            color: #ffffff;
+            letter-spacing: 1.5px;
+            line-height: 1.05;
+            text-shadow: 2px 2px 0 #000;
+        }
+        .bitakola-wait-bar {
+            width: 100%;
+            height: 9px;
+            background: #090d16;
+            border: 1.5px solid #64748b;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .bitakola-wait-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #f59e0b, #fde047, #4ade80);
+            transition: width 0.4s linear;
+        }
+        .bitakola-wait-sub {
+            font-size: 0.7rem;
+            color: #cbd5e1;
+            line-height: 1.3;
+        }
+
         .btn-bitakola-revive.exhausted, .btn-bitakola-revive:disabled {
             background: #475569; color: #cbd5e1; border-color: #94a3b8; box-shadow: none; filter: grayscale(1); cursor: not-allowed; opacity: 0.85;
         }
@@ -1732,6 +1786,7 @@
             <div style="text-align: right;">
                 <div style="font-size: 0.76rem; font-weight: 700; color: #4ade80;" id="saved-driver-day">JOUR 1</div>
                 <div style="font-size: 0.72rem; color: #cbd5e1;" id="saved-driver-funds">0 FCFA</div>
+                <div style="font-size: 0.68rem; font-weight: 700; color: #fde047; margin-top: 2px;" id="saved-driver-bitakola">🌰 5 Bitakolas</div>
             </div>
         </div>
 
@@ -2455,8 +2510,13 @@
                     <span style="display: flex; flex-direction: column; line-height: 1.1; text-align: left;"><span>RECOMMENCER</span><small style="font-size: 0.68rem; font-weight: 600;">avec une pub</small></span>
                 </button>
             </div>
-            <div id="go-bitakola-extra" style="display: none; flex-direction: column; gap: 6px; align-items: center;">
-                <div id="go-bitakola-timer" style="font-size: 0.82rem; font-weight: 700; color: #fde047; background: rgba(2, 6, 23, 0.7); border-radius: 999px; padding: 4px 12px;">⏳ Nouveau Bitakola gratuit dans 30:00</div>
+            <div id="go-bitakola-extra" class="bitakola-wait-card" style="display: none;">
+                <div class="bitakola-wait-header" id="go-bitakola-wait-title">⏳ SANS PUB : PATIENTE POUR 1 BITAKOLA GRATUIT</div>
+                <div class="bitakola-wait-clock" id="go-bitakola-timer">30:00</div>
+                <div class="bitakola-wait-bar">
+                    <div class="bitakola-wait-bar-fill" id="go-bitakola-wait-fill"></div>
+                </div>
+                <div class="bitakola-wait-sub" id="go-bitakola-wait-sub">Dès la fin du décompte de 30 min, tu reçois automatiquement <strong>1 🌰 Bitakola gratuit</strong> pour continuer ta partie !</div>
             </div>
             <p id="go-bitakola-help" style="display: none; font-size: 0.74rem; margin: -4px 0 0 0; color: #fde68a; line-height: 1.35;">🌰 Le Bitakola te relance là où tu t'es arrêté, avec quelques secondes de protection.</p>
             <p id="go-ad-msg" style="display: none; font-size: 0.76rem; margin: 0; color: #fdba74; font-weight: 700; line-height: 1.35;"></p>
@@ -4074,28 +4134,68 @@ function initGame() {
             return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
         }
 
-        // Un Bitakola gratuit tous les 30 min quand le stock est vide
+        let bitakolaJustUnlockedByTimer = false;
+
+        function updateBitakolaCountdownVisuals() {
+            const remMs = Math.max(0, bitakolaRefillAt - Date.now());
+            const waitStr = formatWait(remMs);
+            const pct = Math.min(100, Math.max(0, ((BITAKOLA_WAIT_MS - remMs) / BITAKOLA_WAIT_MS) * 100));
+
+            const tEl = document.getElementById('go-bitakola-timer');
+            if (tEl) tEl.innerText = waitStr;
+
+            const fillEl = document.getElementById('go-bitakola-wait-fill');
+            if (fillEl) fillEl.style.width = pct.toFixed(1) + '%';
+
+            // Met aussi à jour le compteur sur la carte du chauffeur à l'accueil si visible
+            const homeBitEl = document.getElementById('saved-driver-bitakola');
+            if (homeBitEl) {
+                if (bitakolas > 0) {
+                    homeBitEl.innerText = `🌰 ${bitakolas} Bitakola${bitakolas > 1 ? 's' : ''}`;
+                    homeBitEl.style.color = '#fde047';
+                } else if (bitakolaRefillAt > Date.now()) {
+                    homeBitEl.innerText = `⏳ +1 🌰 gratuit dans ${waitStr}`;
+                    homeBitEl.style.color = '#38bdf8';
+                } else {
+                    homeBitEl.innerText = '🌰 0 Bitakola';
+                }
+            }
+        }
+
+        // Un Bitakola gratuit après 30 min de patience quand le stock est épuisé
         function tickBitakolaRefill() {
             if (bitakolas > 0) {
-                if (bitakolaRefillAt) { bitakolaRefillAt = 0; saveCareerToStorage(); }
+                if (bitakolaRefillAt) {
+                    bitakolaRefillAt = 0;
+                    saveCareerToStorage();
+                }
+                updateBitakolaCountdownVisuals();
                 return;
             }
-            if (!bitakolaRefillAt) return;
+            if (!bitakolaRefillAt) {
+                bitakolaRefillAt = Date.now() + BITAKOLA_WAIT_MS;
+                saveCareerToStorage();
+            }
             const goVisible = document.getElementById('game-over').style.display === 'flex';
             if (Date.now() >= bitakolaRefillAt) {
                 bitakolas = 1;
                 bitakolaRefillAt = 0;
+                bitakolaJustUnlockedByTimer = true;
                 saveCareerToStorage();
-                showFloatingGain('🌰 +1 BITAKOLA (30 min écoulées) !', '#fde047');
+                try { sfxBitakolaRevive(); } catch (e) {}
+                showFloatingGain('🌰 +1 BITAKOLA GRATUIT PRÊT !', '#4ade80');
+                updateBitakolaCountdownVisuals();
                 if (goVisible) renderBitakolaGameOverUI();
-            } else if (goVisible) {
-                const t = document.getElementById('go-bitakola-timer');
-                if (t) t.innerText = '⏳ Nouveau Bitakola gratuit dans ' + formatWait(bitakolaRefillAt - Date.now());
+            } else {
+                updateBitakolaCountdownVisuals();
             }
         }
         setInterval(tickBitakolaRefill, 1000);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) tickBitakolaRefill();
+        });
 
-        // ----- Game Over / Objectif non atteint : Bitakola, pub, attente 30 min -----
+        // ----- Game Over / Objectif non atteint : Bitakola, Pub OU Décompte de 30 min -----
         function renderBitakolaGameOverUI() {
             const row = document.getElementById('go-bitakola-row');
             const btn = document.getElementById('btn-bitakola-revive');
@@ -4104,51 +4204,105 @@ function initGame() {
             const retryBitBtn = document.getElementById('btn-bitakola-retry-day');
             const retryAdBtn = document.getElementById('btn-ad-retry-day');
             const extra = document.getElementById('go-bitakola-extra');
+            const waitTitle = document.getElementById('go-bitakola-wait-title');
+            const waitSub = document.getElementById('go-bitakola-wait-sub');
             const help = document.getElementById('go-bitakola-help');
             const note = document.getElementById('go-continue-note');
             if (!row || !btn || !adBtn || !retryRow || !retryBitBtn || !retryAdBtn || !extra || !help || !note) return;
 
-            const empty = bitakolas <= 0;
-            if (empty && !bitakolaRefillAt) { bitakolaRefillAt = Date.now() + BITAKOLA_WAIT_MS; saveCareerToStorage(); }
+            // Vérifie immédiatement si les 30 minutes sont déjà écoulées
+            if (bitakolas <= 0 && bitakolaRefillAt > 0 && Date.now() >= bitakolaRefillAt) {
+                bitakolas = 1;
+                bitakolaRefillAt = 0;
+                bitakolaJustUnlockedByTimer = true;
+                saveCareerToStorage();
+            }
 
-            if (!(playTime > 0)) {
-                // Fenêtre Objectif non atteint / Temps écoulé : proposer Recommencer la journée (1 Bitakola ou Pub)
+            const empty = bitakolas <= 0;
+            if (empty && !bitakolaRefillAt) {
+                bitakolaRefillAt = Date.now() + BITAKOLA_WAIT_MS;
+                saveCareerToStorage();
+            }
+
+            const isMidRunContinue = (playTime > 0);
+
+            if (!isMidRunContinue) {
+                // Fin du chrono / Objectif non atteint : Recommencer la journée (1 Bitakola, Pub, ou patienter 30 min)
                 row.style.display = 'none';
                 note.style.display = 'none';
                 retryRow.style.display = 'flex';
                 help.style.display = 'block';
-                document.getElementById('go-retry-bitakola-count').innerText = bitakolas;
+                const cSpan = document.getElementById('go-retry-bitakola-count');
+                if (cSpan) cSpan.innerText = bitakolas;
                 retryBitBtn.disabled = empty;
                 retryBitBtn.classList.toggle('exhausted', empty);
                 retryAdBtn.disabled = adBusy;
-                extra.style.display = empty ? 'flex' : 'none';
 
                 if (empty) {
-                    document.getElementById('go-bitakola-timer').innerText = '⏳ Nouveau Bitakola gratuit dans ' + formatWait(bitakolaRefillAt - Date.now());
-                    help.innerText = "🌰 Plus de Bitakola ! Regarde une pub ou attends 30 min pour recommencer la journée.";
+                    extra.style.display = 'flex';
+                    extra.classList.remove('ready');
+                    if (waitTitle) waitTitle.innerText = '⏳ SANS PUB : PATIENTE 30 MIN (1 BITAKOLA GRATUIT)';
+                    if (waitSub) waitSub.innerHTML = 'À défaut de regarder une pub, patiente jusqu’à <strong>00:00</strong> pour recevoir <strong>1 🌰 Bitakola gratuit</strong> et relancer ta journée !';
+                    updateBitakolaCountdownVisuals();
+                    help.innerText = '📺 Regarde une pub pour repartir tout de suite, ou patiente pendant le décompte ci-dessus.';
                 } else {
-                    help.innerText = "🔄 Utilise 1 Bitakola ou regarde une pub pour recommencer la journée immédiatement !";
+                    if (bitakolaJustUnlockedByTimer) {
+                        extra.style.display = 'flex';
+                        extra.classList.add('ready');
+                        if (waitTitle) waitTitle.innerText = '✅ BITAKOLA GRATUIT DÉBLOQUÉ !';
+                        document.getElementById('go-bitakola-timer').innerText = '00:00 • PRÊT';
+                        document.getElementById('go-bitakola-wait-fill').style.width = '100%';
+                        if (waitSub) waitSub.innerHTML = 'Ton <strong>🌰 Bitakola gratuit</strong> est prêt : touche <strong>RECOMMENCER</strong> ci-dessus pour repartir !';
+                    } else {
+                        extra.style.display = 'none';
+                    }
+                    help.innerText = '🔄 Utilise 1 Bitakola ou regarde une pub pour recommencer la journée immédiatement !';
                 }
                 return;
             }
 
+            // Crash / Panne sèche / Police en cours de route : Continuer là où on s'est arrêté
             retryRow.style.display = 'none';
             note.style.display = 'none';
-
             row.style.display = 'flex';
             help.style.display = 'block';
-            document.getElementById('go-bitakola-count').innerText = bitakolas;
+            const countEl = document.getElementById('go-bitakola-count');
+            if (countEl) countEl.innerText = bitakolas;
             btn.disabled = empty;
             btn.classList.toggle('exhausted', empty);
             adBtn.disabled = adBusy;
-            extra.style.display = empty ? 'flex' : 'none';
 
             if (empty) {
-                document.getElementById('go-bitakola-timer').innerText = '⏳ Nouveau Bitakola gratuit dans ' + formatWait(bitakolaRefillAt - Date.now());
-                help.innerText = "🌰 Plus de Bitakola ! Regarde une pub ou attends 30 min pour recevoir un nouveau Bitakola gratuit.";
+                extra.style.display = 'flex';
+                extra.classList.remove('ready');
+                if (waitTitle) waitTitle.innerText = '⏳ SANS PUB : PATIENTE 30 MIN (1 BITAKOLA GRATUIT)';
+                if (waitSub) waitSub.innerHTML = 'À défaut de regarder une pub, patiente jusqu’à <strong>00:00</strong> pour recevoir <strong>1 🌰 Bitakola gratuit</strong> et continuer ta partie exactement ici !';
+                updateBitakolaCountdownVisuals();
+                help.innerText = '📺 Regarde une pub pour continuer tout de suite, ou laisse tourner ce décompte de 30 min.';
             } else {
+                if (bitakolaJustUnlockedByTimer) {
+                    extra.style.display = 'flex';
+                    extra.classList.add('ready');
+                    if (waitTitle) waitTitle.innerText = '✅ BITAKOLA GRATUIT REÇU !';
+                    document.getElementById('go-bitakola-timer').innerText = '00:00 • PRÊT';
+                    document.getElementById('go-bitakola-wait-fill').style.width = '100%';
+                    if (waitSub) waitSub.innerHTML = 'Tu as reçu <strong>1 🌰 Bitakola gratuit</strong> ! Touche le bouton jaune <strong>Bitakola (1)</strong> pour continuer ta course !';
+                } else {
+                    extra.style.display = 'none';
+                }
                 help.innerText = "🌰 Le Bitakola ou une pub te relance là où tu t'es arrêté, avec quelques secondes de protection.";
             }
+        }
+
+        function resetBitakolaWaitTimerTo30Min() {
+            bitakolaJustUnlockedByTimer = false;
+            if (bitakolas <= 0) {
+                bitakolaRefillAt = Date.now() + BITAKOLA_WAIT_MS;
+            } else {
+                bitakolaRefillAt = 0;
+            }
+            saveCareerToStorage();
+            updateBitakolaCountdownVisuals();
         }
 
         function continueWithAd() {
@@ -4156,7 +4310,10 @@ function initGame() {
             ensureAudio();
             document.getElementById('go-ad-msg').style.display = 'none';
             requestRewardedAd('continue_after_crash', {
-                onReward: () => { performRevive('📺 MERCI ! ON REPART'); },
+                onReward: () => {
+                    resetBitakolaWaitTimerTo30Min();
+                    performRevive('📺 MERCI ! ON REPART');
+                },
                 onDismissed: () => { showAdMessage('📺 Pub interrompue : pas de récompense cette fois.'); renderBitakolaGameOverUI(); },
                 onUnavailable: () => { showAdMessage('📺 Aucune pub disponible pour le moment. Réessaie dans un instant, utilise un Bitakola ou attends le prochain.'); renderBitakolaGameOverUI(); }
             });
@@ -4178,9 +4335,9 @@ function initGame() {
                 if (dayNum <= 3) {
                     // Djilor (J1-3) : 100 % route en terre battue ! J1 = plaines, forêts ombragées, lacs & villages ; J2-3 ajoutent les marchés locaux ruraux (Louma) !
                     const djilorByDay = {
-                        1: ['RURAL_WIDE_PLAINS', 'RURAL_WOODED_FOREST', 'RURAL_SCENIC_LAKES', 'DJILOR_RURAL'],
-                        2: ['RURAL_LOCAL_MARKET', 'RURAL_WOODED_FOREST', 'RURAL_SCENIC_LAKES', 'DJILOR_RURAL', 'RURAL_WIDE_PLAINS'],
-                        3: ['RURAL_WOODED_FOREST', 'RURAL_LOCAL_MARKET', 'RURAL_WIDE_PLAINS', 'RURAL_SCENIC_LAKES', 'DJILOR_RURAL']
+                        1: ['RURAL_WOODED_FOREST', 'RURAL_FOREST_TALL_GRASS', 'RURAL_FOREST_FORD', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_WIDE_PLAINS', 'DJILOR_RURAL'],
+                        2: ['RURAL_FOREST_TALL_GRASS', 'RURAL_FOREST_FORD', 'RURAL_LOCAL_MARKET', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_SCENIC_LAKES', 'DJILOR_RURAL'],
+                        3: ['RURAL_FOREST_FORD', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_TALL_GRASS', 'RURAL_WOODED_FOREST', 'RURAL_LOCAL_MARKET', 'RURAL_SCENIC_LAKES']
                     };
                     return {
                         countryId: 'SENEGAL',
@@ -4213,7 +4370,7 @@ function initGame() {
                 } else if (dayNum <= 6) {
                     // Touba (J5-6) : ZÉRO asphalte avant Thiès ! Uniquement dalles pavées (Esplanade, Palmeraies) & pistes rurales (Forêts, Plaines, Lacs)
                     const toubaZones = (dayNum === 5)
-                        ? ['TOUBA_ESPLANADE', 'RURAL_WOODED_FOREST', 'TOUBA_PAVED_PALMS', 'TOUBA_RURAL_OUTSKIRTS']
+                        ? ['TOUBA_ESPLANADE', 'RURAL_FOREST_TALL_GRASS', 'RURAL_FOREST_FORD', 'TOUBA_PAVED_PALMS', 'RURAL_BAMBOO_FLAMBOYANT']
                         : ['TOUBA_PAVED_PALMS', 'RURAL_WIDE_PLAINS', 'TOUBA_ESPLANADE', 'RURAL_SCENIC_LAKES', 'VILLAGE_SLABS'];
                     return {
                         countryId: 'SENEGAL',
@@ -4237,7 +4394,7 @@ function initGame() {
                         subtitle: 'Premières Routes Asphaltées, Rail & Jardins',
                         hudLabel: '🇸🇳 THIÈS',
                         toastLabel: '🛣️ THIÈS • ASPHALTE, RAIL & JARDINS (J7-10)',
-                        preferredZones: ['THIES_GARDENS', 'THIES_RAIL_CROSSING', 'THIES_CITY', 'RURAL_WOODED_FOREST', 'DAKAR_ALLEYS', 'THIES_PLATEAU_FALAISE']
+                        preferredZones: ['THIES_GARDENS', 'THIES_RAIL_CROSSING', 'RURAL_BAMBOO_FLAMBOYANT', 'THIES_CITY', 'RURAL_FOREST_FORD', 'DAKAR_ALLEYS', 'THIES_PLATEAU_FALAISE']
                     };
                 } else {
                     // Dakar (J11+) : ruelles animées, corniche océanique, collines des Mamelles, Plateau, VDN, rail périurbain & pavés
@@ -4263,43 +4420,43 @@ function initGame() {
             // Évolution authentique Rural -> Bourgade -> Ville Régionale -> Grande Ville -> Métropole dans CHAQUE pays !
             const citySpecificZones = {
                 // CÔTE D'IVOIRE : Kong (forêts & ruisseaux ruraux) -> Man (forêt/ruisseaux/montagnes) -> Bouaké -> Yamoussoukro -> Abidjan
-                CI_KONG:      ['RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET'],
-                CI_MAN:       ['RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'THIES_PLATEAU_FALAISE', 'RURAL_LOCAL_MARKET', 'VILLAGE_SLABS'],
+                CI_KONG:      ['RURAL_FOREST_TALL_GRASS', 'RURAL_FOREST_FORD', 'RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'DJILOR_RURAL'],
+                CI_MAN:       ['RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_FORD', 'RURAL_WOODED_FOREST', 'RURAL_FOREST_STREAMS', 'THIES_PLATEAU_FALAISE'],
                 CI_BOUAKE:    ['VILLAGE_SLABS', 'RURAL_FOREST_STREAMS', 'DAKAR_ALLEYS', 'THIES_GARDENS', 'URBAN'],
                 CI_YAKRO:     ['SKYSCRAPER_CBD', 'THIES_GARDENS', 'RURAL_SCENIC_LAKES', 'VDN', 'URBAN'],
                 CI_ABIDJAN:   ['ABIDJAN_NEW_BRIDGE', 'SKYSCRAPER_CBD', 'ABIDJAN_LAGUNE', 'VDN', 'DAKAR_ALLEYS'],
 
                 // MALI : Siby (ruisseaux & vergers de mangues) -> Bandiagara -> Ségou -> Sikasso -> Bamako
-                ML_SIBY:      ['RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET'],
+                ML_SIBY:      ['RURAL_FOREST_TALL_GRASS', 'RURAL_FOREST_FORD', 'RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET'],
                 ML_BANDIAGARA:['RURAL_FOREST_STREAMS', 'THIES_PLATEAU_FALAISE', 'DJILOR_RURAL', 'VILLAGE_SLABS'],
                 ML_SEGOU:     ['RURAL_SCENIC_LAKES', 'RURAL_FOREST_STREAMS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS'],
                 ML_SIKASSO:   ['RURAL_FOREST_STREAMS', 'THIES_GARDENS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS', 'URBAN'],
                 ML_BAMAKO:    ['SKYSCRAPER_CBD', 'ABIDJAN_NEW_BRIDGE', 'URBAN', 'DAKAR_ALLEYS', 'VDN'],
 
                 // GUINÉE : Dalaba (ruisseaux du Fouta & forêts) -> Nzérékoré (forêt dense & cours d'eau) -> Kindia -> Kamsar -> Conakry
-                GN_DALABA:    ['RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'THIES_PLATEAU_FALAISE', 'DJILOR_RURAL'],
-                GN_NZEREKORE: ['RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'RURAL_LOCAL_MARKET', 'VILLAGE_SLABS'],
+                GN_DALABA:    ['RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_FORD', 'RURAL_WOODED_FOREST', 'RURAL_FOREST_STREAMS', 'THIES_PLATEAU_FALAISE'],
+                GN_NZEREKORE: ['RURAL_FOREST_FORD', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_TALL_GRASS', 'RURAL_WOODED_FOREST', 'RURAL_LOCAL_MARKET'],
                 GN_KINDIA:    ['RURAL_FOREST_STREAMS', 'THIES_GARDENS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS'],
                 GN_KAMSAR:    ['CORNICHE', 'RURAL_SCENIC_LAKES', 'VILLAGE_SLABS', 'URBAN'],
                 GN_CONAKRY:   ['SKYSCRAPER_CBD', 'CORNICHE', 'ABIDJAN_LAGUNE', 'VDN', 'DAKAR_ALLEYS'],
 
                 // BURKINA FASO : Tiébélé (ruisseaux boisés & cases peintes) -> Banfora (cascades & ruisseaux) -> Koudougou -> Bobo -> Ouagadougou
-                BF_TIEBELE:   ['RURAL_FOREST_STREAMS', 'DJILOR_RURAL', 'RURAL_WOODED_FOREST', 'RURAL_LOCAL_MARKET'],
-                BF_BANFORA:   ['RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'RURAL_SCENIC_LAKES', 'RURAL_LOCAL_MARKET'],
+                BF_TIEBELE:   ['RURAL_FOREST_TALL_GRASS', 'DJILOR_RURAL', 'RURAL_FOREST_FORD', 'RURAL_WOODED_FOREST', 'RURAL_LOCAL_MARKET'],
+                BF_BANFORA:   ['RURAL_FOREST_FORD', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_STREAMS', 'RURAL_SCENIC_LAKES', 'RURAL_LOCAL_MARKET'],
                 BF_KOUDOUGOU: ['VILLAGE_SLABS', 'RURAL_FOREST_STREAMS', 'DAKAR_ALLEYS', 'RURAL_LOCAL_MARKET'],
                 BF_BOBO:      ['THIES_GARDENS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS', 'URBAN'],
                 BF_OUAGA:     ['SKYSCRAPER_CBD', 'VDN', 'URBAN', 'DAKAR_ALLEYS', 'THIES_GARDENS'],
 
                 // GHANA : Larabanga (forêt galerie & ruisseaux) -> Aburi (forêts & ruisseaux des collines) -> Cape Coast -> Kumasi -> Accra
-                GH_LARABANGA: ['RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET'],
-                GH_ABURI:     ['RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'THIES_PLATEAU_FALAISE', 'VILLAGE_SLABS'],
+                GH_LARABANGA: ['RURAL_FOREST_TALL_GRASS', 'RURAL_WOODED_FOREST', 'RURAL_FOREST_FORD', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET'],
+                GH_ABURI:     ['RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_FORD', 'RURAL_WOODED_FOREST', 'THIES_PLATEAU_FALAISE', 'VILLAGE_SLABS'],
                 GH_CAPECOAST: ['CORNICHE', 'VILLAGE_SLABS', 'RURAL_SCENIC_LAKES', 'DAKAR_ALLEYS'],
                 GH_KUMASI:    ['DAKAR_ALLEYS', 'THIES_GARDENS', 'URBAN', 'VILLAGE_SLABS'],
                 GH_ACCRA:     ['SKYSCRAPER_CBD', 'ABIDJAN_NEW_BRIDGE', 'CORNICHE', 'VDN', 'DAKAR_ALLEYS'],
 
                 // CAMEROUN : Rhumsiki & Foumban (forêts équatoriales, ruisseaux, lavage des fruits & pêcheurs) -> Bafoussam -> Yaoundé -> Douala
-                CM_RHUMSIKI:  ['RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'THIES_PLATEAU_FALAISE', 'DJILOR_RURAL'],
-                CM_FOUMBAN:   ['RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'RURAL_LOCAL_MARKET', 'VILLAGE_SLABS'],
+                CM_RHUMSIKI:  ['RURAL_FOREST_TALL_GRASS', 'RURAL_FOREST_FORD', 'RURAL_BAMBOO_FLAMBOYANT', 'THIES_PLATEAU_FALAISE', 'DJILOR_RURAL'],
+                CM_FOUMBAN:   ['RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_FORD', 'RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'RURAL_LOCAL_MARKET'],
                 CM_BAFOUSSAM: ['MAMELLES', 'CAMPAGNE_DIRT', 'VILLAGE_SLABS', 'DAKAR_ALLEYS', 'THIES_GARDENS'],
                 CM_YAOUNDE:   ['SKYSCRAPER_CBD', 'MAMELLES', 'THIES_GARDENS', 'VDN', 'URBAN'],
                 CM_DOUALA:    ['SKYSCRAPER_CBD', 'ABIDJAN_NEW_BRIDGE', 'ABIDJAN_LAGUNE', 'VDN', 'URBAN']
@@ -4453,6 +4610,7 @@ function initGame() {
                     dayStartFuel: Math.round(payload.dayStartFuel || 100),
                     savings: payload.savings,
                     bitakolas: payload.bitakolas,
+                    bitakolaRefillAt: payload.bitakolaRefillAt || 0,
                     africaMapUnlocked: payload.africaMapUnlocked,
                     unlockedCountries: payload.unlockedCountries,
                     activeCountryId: payload.activeCountryId,
@@ -5578,13 +5736,13 @@ function initGame() {
             stencil: false,
             depth: true,
             precision: 'highp',
-            powerPreference: 'default'
+            powerPreference: 'high-performance'
         });
         renderer.shadowMap.enabled = false;
         function applyRendererQuality() {
             const dpr = window.devicePixelRatio || 1;
-            // Rendu 3D net et sans pixelisation (DPR 1.45 sur mobile, 1.85 sur écran PC, 1.0 natif en mode Éco) tout en évitant le sur-échantillonnage 3x coûteux
-            const maxRatio = ecoBatteryMode ? 1.0 : (isMobileDevice ? 1.45 : 1.85);
+            // Finesse Voxel HD façon Minecraft tout en restant léger sur mobile (DPR plafonné à 1.50 mobile / 1.95 PC / 1.0 Éco)
+            const maxRatio = ecoBatteryMode ? 1.0 : (isMobileDevice ? 1.50 : 1.95);
             renderer.setPixelRatio(Math.min(dpr, maxRatio));
             const w = Math.max(320, window.innerWidth || document.documentElement.clientWidth);
             const h = Math.max(240, window.innerHeight || document.documentElement.clientHeight);
@@ -5764,7 +5922,7 @@ function initGame() {
                     baseDirInt *= (1 - rainFactor * 0.22);
                 }
 
-                const underDenseCanopyShade = (screenMode === 'playing' && ((typeof playerInMangroveWater !== 'undefined' && playerInMangroveWater && splitTrackState.theme === 'DOWN_MANGROVE') || (typeof activeSceneryZone !== 'undefined' && activeSceneryZone && (activeSceneryZone.id === 'RURAL_WOODED_FOREST' || activeSceneryZone.id === 'RURAL_FOREST_STREAMS'))));
+                const underDenseCanopyShade = (screenMode === 'playing' && ((typeof playerInMangroveWater !== 'undefined' && playerInMangroveWater && splitTrackState.theme === 'DOWN_MANGROVE') || (typeof activeSceneryZone !== 'undefined' && activeSceneryZone && isCoveredCanopyForestZone(activeSceneryZone.id))));
                 dirLight.intensity = Math.max(0.34, baseDirInt * (underDenseCanopyShade ? 0.72 : 1.0));
                 dirLight.color.copy(tempSunCoreColor).lerp(skyDiffuseLightTint, Math.max(ov, rainFactor) * 0.65);
                 dirLight.position.set(arcX * 0.65, Math.max(10, arcY * 0.62), -30);
@@ -5787,17 +5945,243 @@ function initGame() {
         }
 
         // =========================================================================
+        // MOTEUR DE TEXTURES VOXEL HAUTE FINESSE STYLE MINECRAFT (NearestFilter)
+        // Ultra-léger pour mobile : micro-textures 16x16 / 32x32 partagées (< 24 Ko VRAM, 0 draw call ajouté)
+        // =========================================================================
+        function createVoxelBlockTexture(w, h, rx, ry, smoothMinFilter, paintFn) {
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.imageSmoothingEnabled = false;
+            paintFn(ctx, w, h);
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(rx, ry);
+            // NearestFilter en grossissement = pixels ciselés façon Minecraft sans aucun flou !
+            tex.magFilter = THREE.NearestFilter;
+            tex.minFilter = smoothMinFilter ? THREE.LinearMipMapLinearFilter : THREE.NearestFilter;
+            tex.generateMipmaps = Boolean(smoothMinFilter);
+            tex.needsUpdate = true;
+            tex.__protectedShared = true;
+            return tex;
+        }
+
+        function vHash(x, y, seed) {
+            const n = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
+            return n - Math.floor(n);
+        }
+
+        // 1) Feuillage d'arbre façon Minecraft (grappes de feuilles pixelisées en relief clair/moyen/ombre)
+        const texVoxelFoliage = createVoxelBlockTexture(16, 16, 2, 2, false, (ctx, w, h) => {
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const r = vHash(x, y, 11);
+                    const v = r < 0.22 ? 178 : (r < 0.58 ? 226 : (r < 0.86 ? 245 : 255));
+                    ctx.fillStyle = `rgb(${v},${v},${v})`;
+                    ctx.fillRect(x, y, 1, 1);
+                }
+            }
+            // Petits creux d'ombre feuillus façon Oak/Jungle Leaves Minecraft
+            [[2,3],[7,1],[12,4],[4,9],[10,8],[14,12],[1,13],[8,14]].forEach(([px, py]) => {
+                ctx.fillStyle = 'rgb(142,142,142)';
+                ctx.fillRect(px, py, 1, 1);
+                ctx.fillStyle = 'rgb(255,255,255)';
+                ctx.fillRect((px + 1) % 16, (py + 15) % 16, 1, 1);
+            });
+        });
+
+        // 2) Écorce d'arbre rainurée façon bûche Minecraft (veines verticales pixelisées)
+        const texVoxelBark = createVoxelBlockTexture(16, 16, 1, 3, false, (ctx, w, h) => {
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const colBand = (x % 4 === 0) ? -36 : ((x % 4 === 2) ? 16 : 0);
+                    const grain = Math.floor((vHash(x, y, 23) - 0.5) * 28);
+                    const v = Math.max(135, Math.min(255, 224 + colBand + grain));
+                    ctx.fillStyle = `rgb(${v},${v},${v})`;
+                    ctx.fillRect(x, y, 1, 1);
+                }
+            }
+        });
+
+        // 3) Bloc d'herbe & prairie façon Grass Block Minecraft
+        const texVoxelGrass = createVoxelBlockTexture(16, 16, 4, 4, true, (ctx, w, h) => {
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const r = vHash(x, y, 37);
+                    const v = r < 0.20 ? 196 : (r < 0.72 ? 232 : 252);
+                    ctx.fillStyle = `rgb(${v},${v},${v})`;
+                    ctx.fillRect(x, y, 1, 1);
+                }
+            }
+        });
+
+        // 4) Piste en terre battue & latérite façon Dirt Path Minecraft (grains minéraux & petits galets)
+        const texVoxelDirt = createVoxelBlockTexture(32, 32, 3, 2, true, (ctx, w, h) => {
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const r = vHash(x, y, 51);
+                    const v = r < 0.16 ? 186 : (r < 0.76 ? 230 : 250);
+                    ctx.fillStyle = `rgb(${v},${v},${v})`;
+                    ctx.fillRect(x, y, 1, 1);
+                }
+            }
+            [[5,6],[19,4],[12,15],[26,18],[7,25],[22,28]].forEach(([px, py]) => {
+                ctx.fillStyle = 'rgb(165,165,165)';
+                ctx.fillRect(px, py, 2, 1);
+            });
+        });
+
+        // 5) Asphalte grainé façon Black Concrete Powder Minecraft
+        const texVoxelAsphalt = createVoxelBlockTexture(32, 32, 3, 2, true, (ctx, w, h) => {
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const r = vHash(x, y, 67);
+                    const v = r < 0.20 ? 204 : (r < 0.80 ? 234 : 252);
+                    ctx.fillStyle = `rgb(${v},${v},${v})`;
+                    ctx.fillRect(x, y, 1, 1);
+                }
+            }
+        });
+
+        // 6) Dalles de pierre taillée façon Stone Bricks Minecraft (joints nets & biseaux lumineux)
+        const texVoxelSlabs = createVoxelBlockTexture(32, 32, 2, 2, true, (ctx, w, h) => {
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const r = vHash(x, y, 83);
+                    let v = 228 + Math.floor((r - 0.5) * 24);
+                    const row = Math.floor(y / 8);
+                    const offX = (row % 2) * 8;
+                    if (y % 8 === 0 || (x + offX) % 16 === 0) v = 168;
+                    else if (y % 8 === 1 || (x + offX) % 16 === 1) v = 248;
+                    ctx.fillStyle = `rgb(${v},${v},${v})`;
+                    ctx.fillRect(x, y, 1, 1);
+                }
+            }
+        });
+
+        // 7) Maçonnerie / Enduit / Banco ciselé façon Sandstone & Terracotta Minecraft pour immeubles & maisons
+        const texVoxelWallStucco = createVoxelBlockTexture(16, 16, 2, 3, false, (ctx, w, h) => {
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const r = vHash(x, y, 97);
+                    let v = 234 + Math.floor((r - 0.5) * 20);
+                    const row = Math.floor(y / 4);
+                    const shift = (row % 2) * 4;
+                    if (y % 4 === 0) v -= 20;
+                    else if ((x + shift) % 8 === 0) v -= 14;
+                    else if (y % 4 === 1) v = Math.min(255, v + 10);
+                    ctx.fillStyle = `rgb(${v},${v},${v})`;
+                    ctx.fillRect(x, y, 1, 1);
+                }
+            }
+        });
+
+        // 8) Chaume tressé façon Hay Bale Minecraft
+        const texVoxelThatch = createVoxelBlockTexture(16, 16, 2, 2, false, (ctx, w, h) => {
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const stripe = ((x + y) % 3 === 0) ? -26 : 8;
+                    const v = Math.max(155, Math.min(255, 228 + stripe + Math.floor((vHash(x, y, 109) - 0.5) * 20)));
+                    ctx.fillStyle = `rgb(${v},${v},${v})`;
+                    ctx.fillRect(x, y, 1, 1);
+                }
+            }
+        });
+
+        // 9) Eau vive & Océan pixelisé façon Water Block Minecraft
+        const texVoxelWater = createVoxelBlockTexture(16, 16, 5, 5, false, (ctx, w, h) => {
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const r = vHash(x, y, 131);
+                    const wave = ((x + y * 2) % 7 === 0) ? 255 : (r < 0.25 ? 206 : 232);
+                    ctx.fillStyle = `rgb(${wave},${wave},${wave})`;
+                    ctx.fillRect(x, y, 1, 1);
+                }
+            }
+        });
+
+        // 10) Esplanade mosaïque colorée (terracotta, ivoire & turquoise) au pied des gratte-ciels — zéro gris !
+        const matVoxelPlazaMosaic = (() => {
+            const tex = createVoxelBlockTexture(16, 16, 4, 4, true, (ctx) => {
+                ctx.fillStyle = '#fde68a';
+                ctx.fillRect(0, 0, 16, 16);
+                ctx.fillStyle = '#fdba74';
+                ctx.fillRect(0, 0, 8, 8);
+                ctx.fillRect(8, 8, 8, 8);
+                ctx.fillStyle = '#ea580c';
+                ctx.fillRect(3, 3, 2, 2);
+                ctx.fillRect(11, 11, 2, 2);
+                ctx.fillStyle = '#0ea5e9';
+                ctx.fillRect(11, 3, 2, 2);
+                ctx.fillRect(3, 11, 2, 2);
+                ctx.fillStyle = 'rgba(120, 53, 15, 0.28)';
+                ctx.fillRect(0, 0, 16, 1);
+                ctx.fillRect(0, 8, 16, 1);
+                ctx.fillRect(0, 0, 1, 16);
+                ctx.fillRect(8, 0, 1, 16);
+            });
+            const m = new THREE.MeshLambertMaterial({ map: tex });
+            m.__protectedShared = true;
+            return m;
+        })();
+
+        // 11) Fenêtres voxel d'immeubles façon Glass Pane Minecraft (jour avec reflets blancs nets / nuit illuminée)
+        const texVoxelWindowDay = createVoxelBlockTexture(16, 16, 2, 2, false, (ctx) => {
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(0, 0, 16, 16);
+            // Cadre menuiserie pixel-art
+            ctx.fillStyle = '#0369a1';
+            ctx.fillRect(0, 0, 16, 1); ctx.fillRect(0, 15, 16, 1);
+            ctx.fillRect(0, 0, 1, 16); ctx.fillRect(15, 0, 1, 16);
+            ctx.fillRect(7, 0, 2, 16); ctx.fillRect(0, 7, 16, 2);
+            // Éclats diagonaux blancs typiques du bloc de verre Minecraft
+            ctx.fillStyle = '#e0f2fe';
+            ctx.fillRect(2, 2, 2, 1); ctx.fillRect(2, 3, 1, 2);
+            ctx.fillRect(10, 2, 2, 1); ctx.fillRect(10, 10, 2, 1);
+            ctx.fillRect(3, 11, 2, 1);
+        });
+
+        const matWindowNightVoxel = (() => {
+            const tex = createVoxelBlockTexture(16, 16, 2, 2, false, (ctx) => {
+                ctx.fillStyle = '#fde047';
+                ctx.fillRect(0, 0, 16, 16);
+                ctx.fillStyle = '#fef9c3';
+                ctx.fillRect(2, 2, 4, 4); ctx.fillRect(10, 10, 4, 4);
+                ctx.fillStyle = '#b45309';
+                ctx.fillRect(0, 0, 16, 1); ctx.fillRect(0, 15, 16, 1);
+                ctx.fillRect(0, 0, 1, 16); ctx.fillRect(15, 0, 1, 16);
+                ctx.fillRect(7, 0, 2, 16); ctx.fillRect(0, 7, 16, 2);
+            });
+            const m = new THREE.MeshLambertMaterial({ map: tex, emissive: 0xf59e0b, emissiveMap: tex, emissiveIntensity: 0.75 });
+            m.__protectedShared = true;
+            return m;
+        })();
+
+        const __voxelWallMatPool = new Map();
+        function getSharedVoxelWallMat(hex) {
+            let mt = __voxelWallMatPool.get(hex);
+            if (!mt) {
+                mt = new THREE.MeshLambertMaterial({ color: hex, map: texVoxelWallStucco });
+                mt.__protectedShared = true;
+                __voxelWallMatPool.set(hex, mt);
+            }
+            return mt;
+        }
+
+        // =========================================================================
         // MATÉRIAUX DE BASE, REVÊTEMENTS & VÉHICULES OBSTACLES
         // =========================================================================
-        const matAsphalt = new THREE.MeshLambertMaterial({ color: 0x333333 });
-        const matDirtRoad = new THREE.MeshLambertMaterial({ color: 0xb45309 });
-        const matDirtRut = new THREE.MeshLambertMaterial({ color: 0x78350f });
-        const matSlabRoad = new THREE.MeshLambertMaterial({ color: 0x525b68 });
-        const matSlabAlt = new THREE.MeshLambertMaterial({ color: 0x464f5b });
+        const matAsphalt = new THREE.MeshLambertMaterial({ color: 0x333333, map: texVoxelAsphalt });
+        const matDirtRoad = new THREE.MeshLambertMaterial({ color: 0xb45309, map: texVoxelDirt });
+        const matDirtRut = new THREE.MeshLambertMaterial({ color: 0x78350f, map: texVoxelDirt });
+        const matSlabRoad = new THREE.MeshLambertMaterial({ color: 0x525b68, map: texVoxelSlabs });
+        const matSlabAlt = new THREE.MeshLambertMaterial({ color: 0x464f5b, map: texVoxelSlabs });
         const matSlabJoint = new THREE.MeshLambertMaterial({ color: 0x272e38 });
-        const matStoneCurb = new THREE.MeshLambertMaterial({ color: 0xd6d3d1 });
+        const matStoneCurb = new THREE.MeshLambertMaterial({ color: 0xfde68a, map: texVoxelSlabs });
 
-        const matSidewalk = new THREE.MeshLambertMaterial({ color: 0xd97706 });
+        const matSidewalk = new THREE.MeshLambertMaterial({ color: 0xd97706, map: texVoxelSlabs });
         const matWhite = new THREE.MeshLambertMaterial({ color: 0xffffff });
         const matBlack = new THREE.MeshLambertMaterial({ color: 0x111111 });
         const matBlue = new THREE.MeshLambertMaterial({ color: 0x0055ff });
@@ -5805,10 +6189,10 @@ function initGame() {
         const matRed = new THREE.MeshLambertMaterial({ color: 0x991b1b });
         const matBrightRed = new THREE.MeshLambertMaterial({ color: 0xef4444 });
         const matDarkRed = new THREE.MeshLambertMaterial({ color: 0x7f1d1d });
-        const matWindow = new THREE.MeshLambertMaterial({ color: 0xbae6fd });
-        const matFoliage = new THREE.MeshLambertMaterial({ color: 0x15803d });
-        const matSavannaGrass = new THREE.MeshLambertMaterial({ color: 0x65a30d });
-        const matTrunk = new THREE.MeshLambertMaterial({ color: 0x78350f });
+        const matWindow = new THREE.MeshLambertMaterial({ color: 0xffffff, map: texVoxelWindowDay });
+        const matFoliage = new THREE.MeshLambertMaterial({ color: 0x16a34a, map: texVoxelFoliage });
+        const matSavannaGrass = new THREE.MeshLambertMaterial({ color: 0x65a30d, map: texVoxelGrass });
+        const matTrunk = new THREE.MeshLambertMaterial({ color: 0x78350f, map: texVoxelBark });
         const matDarkHeadlight = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
         const matEmissiveWhite = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0xffffff });
         const matEmissiveRed = new THREE.MeshLambertMaterial({ color: 0xff2222, emissive: 0xdd0000 });
@@ -6031,41 +6415,41 @@ function initGame() {
         }
 
         // Matériaux des décors (Océan, Mamelles, Monument de la Renaissance Africaine, Ponts VDN, Djilor, Touba, Thiès & Abidjan)
-        const matOcean = new THREE.MeshLambertMaterial({ color: 0x0284c7 });
+        const matOcean = new THREE.MeshLambertMaterial({ color: 0x0284c7, map: texVoxelWater });
         const matSeaFoam = new THREE.MeshLambertMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.88 });
         const matBasalt = new THREE.MeshLambertMaterial({ color: 0x292524 });
-        const matCornicheWall = new THREE.MeshLambertMaterial({ color: 0xfef3c7 });
-        const matMamellesHill = new THREE.MeshLambertMaterial({ color: 0x166534 });
+        const matCornicheWall = new THREE.MeshLambertMaterial({ color: 0xfef3c7, map: texVoxelWallStucco });
+        const matMamellesHill = new THREE.MeshLambertMaterial({ color: 0x166534, map: texVoxelGrass });
         const matMamellesOchre = new THREE.MeshLambertMaterial({ color: 0xb45309 });
         const matBronzeMonument = new THREE.MeshLambertMaterial({ color: 0x854d0e, emissive: 0x291503 });
         const matBronzeHighlight = new THREE.MeshLambertMaterial({ color: 0xb45309, emissive: 0x3b1d05 });
         const matBronzePatina = new THREE.MeshLambertMaterial({ color: 0x57534e, emissive: 0x1c1917 });
         const matMonumentMarble = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
         const matMonumentStairShadow = new THREE.MeshLambertMaterial({ color: 0xcbd5e1 });
-        const matSahelGround = new THREE.MeshLambertMaterial({ color: 0xd97706 });
-        const matSavannaGold = new THREE.MeshLambertMaterial({ color: 0xeab308 });
-        const matHutWall = new THREE.MeshLambertMaterial({ color: 0xfde68a });
-        const matThatchRoof = new THREE.MeshLambertMaterial({ color: 0x92400e });
+        const matSahelGround = new THREE.MeshLambertMaterial({ color: 0xd97706, map: texVoxelDirt });
+        const matSavannaGold = new THREE.MeshLambertMaterial({ color: 0xeab308, map: texVoxelGrass });
+        const matHutWall = new THREE.MeshLambertMaterial({ color: 0xfde68a, map: texVoxelWallStucco });
+        const matThatchRoof = new THREE.MeshLambertMaterial({ color: 0x92400e, map: texVoxelThatch });
         const matZebuWhite = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
         const matZebuBrown = new THREE.MeshLambertMaterial({ color: 0x7c2d12 });
-        const matBridgeConcrete = new THREE.MeshLambertMaterial({ color: 0xd6d3d1 });
+        const matBridgeConcrete = new THREE.MeshLambertMaterial({ color: 0xfef3c7, map: texVoxelSlabs });
         const matBridgeRail = new THREE.MeshLambertMaterial({ color: 0x0284c7 });
         const matBridgeSteel = new THREE.MeshLambertMaterial({ color: 0xef4444 });
         const matLightBeam = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.28, side: THREE.DoubleSide });
-        const matMosqueWhite = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
+        const matMosqueWhite = new THREE.MeshLambertMaterial({ color: 0xf8fafc, map: texVoxelWallStucco });
         const matMosqueEmerald = new THREE.MeshLambertMaterial({ color: 0x059669 });
         const matMosqueGold = new THREE.MeshLambertMaterial({ color: 0xfacc15, emissive: 0x713f12 });
-        const matThiesBrick = new THREE.MeshLambertMaterial({ color: 0xb45309 });
-        const matThiesCream = new THREE.MeshLambertMaterial({ color: 0xfef3c7 });
+        const matThiesBrick = new THREE.MeshLambertMaterial({ color: 0xb45309, map: texVoxelWallStucco });
+        const matThiesCream = new THREE.MeshLambertMaterial({ color: 0xfef3c7, map: texVoxelWallStucco });
         const matRailIron = new THREE.MeshLambertMaterial({ color: 0x334155 });
         const matChrome = new THREE.MeshLambertMaterial({ color: 0xe2e8f0, emissive: 0x334155 });
-        const matForestDeep = new THREE.MeshLambertMaterial({ color: 0x14532d });
-        const matForestLush = new THREE.MeshLambertMaterial({ color: 0x15803d });
-        const matForestMeadow = new THREE.MeshLambertMaterial({ color: 0x4d7c0f });
+        const matForestDeep = new THREE.MeshLambertMaterial({ color: 0x14532d, map: texVoxelFoliage });
+        const matForestLush = new THREE.MeshLambertMaterial({ color: 0x15803d, map: texVoxelFoliage });
+        const matForestMeadow = new THREE.MeshLambertMaterial({ color: 0x4d7c0f, map: texVoxelGrass });
         const matLakeReed = new THREE.MeshLambertMaterial({ color: 0x3f6212 });
-        const matSudanoAdobe = new THREE.MeshLambertMaterial({ color: 0xc26d2d });
+        const matSudanoAdobe = new THREE.MeshLambertMaterial({ color: 0xc26d2d, map: texVoxelWallStucco });
         const matSudanoDarkClay = new THREE.MeshLambertMaterial({ color: 0x854d0e });
-        const matLateriteRed = new THREE.MeshLambertMaterial({ color: 0x9a3412 });
+        const matLateriteRed = new THREE.MeshLambertMaterial({ color: 0x9a3412, map: texVoxelDirt });
         const matBlackStar = new THREE.MeshBasicMaterial({ color: 0x090d16 });
         const matSignHighwayGreen = new THREE.MeshLambertMaterial({ color: 0x065f46, emissive: 0x022c22 });
         const matArrowNeonGreen = new THREE.MeshBasicMaterial({ color: 0x4ade80 });
@@ -6180,6 +6564,9 @@ function initGame() {
         const SCENERY_ZONES = [
             { id: 'RURAL_WIDE_PLAINS', label: '🌾 GRANDES PLAINES HERBEUSES & HORIZON', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'RURAL_WOODED_FOREST', label: '🌳 FORÊT BOISÉE & OMBRES DE SOUS-BOIS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'RURAL_FOREST_TALL_GRASS', label: '🌿 FORÊT COUVRANTE & PISTE DANS LES HAUTES HERBES', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'RURAL_FOREST_FORD', label: '💦 FORÊT COUVRANTE & RUISSEAU TRAVERSANT LA ROUTE', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'RURAL_BAMBOO_FLAMBOYANT', label: '🌺 VOÛTE DE BAMBOUS GÉANTS & FLAMBOYANTS EN FLEURS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'RURAL_FOREST_STREAMS', label: '🏞️ FORÊT & RUISSEAUX • FRUITS LAVÉS & PÊCHEURS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'RURAL_SCENIC_LAKES', label: '🏞️ LACS NATURELS, BERGES & PIROGUES', surface: 'dirt', minDay: 1, showOcean: true, showMamelles: false, showBridges: false },
             { id: 'DJILOR_RURAL', label: '🛖 VILLAGES RURAUX • CASES & GRENIERS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
@@ -6251,9 +6638,12 @@ function initGame() {
 
         // Graphe d'affinité géographique pour connecter deux décors cohérents de part et d'autre d'un carrefour
         const COHERENT_ZONE_LINKS = {
-            RURAL_WIDE_PLAINS:     ['RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET', 'RURAL_SCENIC_LAKES', 'CAMPAGNE_DIRT'],
-            RURAL_WOODED_FOREST:   ['RURAL_FOREST_STREAMS', 'RURAL_SCENIC_LAKES', 'DJILOR_RURAL', 'RURAL_WIDE_PLAINS', 'TOUBA_RURAL_OUTSKIRTS', 'THIES_GARDENS'],
-            RURAL_FOREST_STREAMS:  ['RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET', 'RURAL_SCENIC_LAKES', 'VILLAGE_SLABS'],
+            RURAL_WIDE_PLAINS:       ['RURAL_FOREST_TALL_GRASS', 'RURAL_WOODED_FOREST', 'RURAL_FOREST_FORD', 'DJILOR_RURAL', 'RURAL_SCENIC_LAKES'],
+            RURAL_WOODED_FOREST:     ['RURAL_FOREST_FORD', 'RURAL_FOREST_TALL_GRASS', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_STREAMS', 'RURAL_SCENIC_LAKES', 'DJILOR_RURAL'],
+            RURAL_FOREST_TALL_GRASS: ['RURAL_FOREST_FORD', 'RURAL_WOODED_FOREST', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_WIDE_PLAINS', 'DJILOR_RURAL'],
+            RURAL_FOREST_FORD:       ['RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_TALL_GRASS', 'RURAL_WOODED_FOREST', 'RURAL_SCENIC_LAKES', 'RURAL_FOREST_STREAMS'],
+            RURAL_BAMBOO_FLAMBOYANT: ['RURAL_WOODED_FOREST', 'RURAL_FOREST_FORD', 'RURAL_FOREST_TALL_GRASS', 'DJILOR_RURAL', 'THIES_GARDENS'],
+            RURAL_FOREST_STREAMS:    ['RURAL_FOREST_FORD', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET'],
             RURAL_SCENIC_LAKES:    ['RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_WIDE_PLAINS', 'ABIDJAN_LAGUNE'],
             DJILOR_RURAL:          ['RURAL_LOCAL_MARKET', 'RURAL_WOODED_FOREST', 'RURAL_WIDE_PLAINS', 'VILLAGE_SLABS'],
             RURAL_LOCAL_MARKET:    ['DJILOR_RURAL', 'RURAL_WOODED_FOREST', 'RURAL_WIDE_PLAINS', 'VILLAGE_SLABS'],
@@ -6286,20 +6676,46 @@ function initGame() {
             const preferredIds = locCtx.preferredZones || ['RURAL_WIDE_PLAINS'];
             const allowedSet = new Set(preferredIds);
             const curId = fromZone ? fromZone.id : '';
+
+            // 1) Voisins géographiques directs autorisés dans la ville/journée actuelle
             const neighbors = (COHERENT_ZONE_LINKS[curId] || []).filter(id => id !== curId && allowedSet.has(id));
             if (neighbors.length > 0) {
-                // Privilégie un voisin qui partage le même revêtement ou une transition douce de quartier
                 const sameSurface = neighbors.filter(id => {
                     const z = SCENERY_ZONES.find(s => s.id === id);
                     return z && fromZone && z.surface === fromZone.surface;
                 });
-                const pickList = (sameSurface.length > 0 && Math.random() < 0.65) ? sameSurface : neighbors;
+                const gentleBridge = neighbors.filter(id => {
+                    const z = SCENERY_ZONES.find(s => s.id === id);
+                    if (!z || !fromZone) return false;
+                    if (fromZone.surface === 'dirt') return z.surface === 'dirt' || z.surface === 'slabs';
+                    if (fromZone.surface === 'asphalt') return z.surface !== 'dirt';
+                    return true;
+                });
+                const fromCovered = fromZone && isCoveredCanopyForestZone(fromZone.id) && fromZone.id !== 'RURAL_FOREST_STREAMS';
+                const openSkyNeighbors = fromCovered
+                    ? neighbors.filter(id => !isCoveredCanopyForestZone(id) || id === 'RURAL_FOREST_STREAMS')
+                    : [];
+                const pickList = (openSkyNeighbors.length > 0 && Math.random() < 0.78)
+                    ? openSkyNeighbors
+                    : ((sameSurface.length > 0 && Math.random() < 0.55)
+                        ? sameSurface
+                        : (gentleBridge.length > 0 ? gentleBridge : neighbors));
                 const chosenId = pickList[sceneryCycleCursor % pickList.length];
                 sceneryCycleCursor++;
                 const found = SCENERY_ZONES.find(z => z.id === chosenId);
                 if (found) return found;
             }
-            return pickRandomSceneryZone(true);
+
+            // 2) Repli ordonné et cohérent dans preferredZones (même famille de revêtement en priorité)
+            const orderedPool = preferredIds.map(id => SCENERY_ZONES.find(z => z.id === id)).filter(z => z && z.id !== curId);
+            const sameSurfPool = orderedPool.filter(z => fromZone && z.surface === fromZone.surface);
+            if (sameSurfPool.length > 0) {
+                return sameSurfPool[sceneryCycleCursor++ % sameSurfPool.length];
+            }
+            if (orderedPool.length > 0) {
+                return orderedPool[sceneryCycleCursor++ % orderedPool.length];
+            }
+            return fromZone || SCENERY_ZONES[0];
         }
 
         function pickRandomSceneryZone(excludeCurrent = true) {
@@ -6383,26 +6799,51 @@ function initGame() {
         let goreeIslandGroup = null;
         const pirogues = [];
         try {
-            const oceanPlane = new THREE.Mesh(new THREE.PlaneGeometry(210, 460), matOcean);
+            const matTurquoiseLagoonShelf = new THREE.MeshLambertMaterial({ color: 0x06b6d4, map: texVoxelWater });
+            matTurquoiseLagoonShelf.__protectedShared = true;
+            const oceanPlane = new THREE.Mesh(new THREE.PlaneGeometry(240, 470), matOcean);
             oceanPlane.rotation.x = -Math.PI / 2;
-            oceanPlane.position.set(-116, 0, -140);
-            oceanHorizonGroup.add(oceanPlane);
+            oceanPlane.position.set(-128, 0, -145);
+            // Hauts-fonds turquoise & récifs cubiques style Minecraft le long du rivage et autour des îlots
+            const shallowLagoon = new THREE.Mesh(new THREE.PlaneGeometry(26, 465), matTurquoiseLagoonShelf);
+            shallowLagoon.rotation.x = -Math.PI / 2;
+            shallowLagoon.position.set(-24.5, 0.06, -145);
+            oceanHorizonGroup.add(oceanPlane, shallowLagoon);
 
             seaFoamStrip = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 460), matSeaFoam);
             seaFoamStrip.rotation.x = -Math.PI / 2;
             seaFoamStrip.position.set(-13.8, 0.12, -140);
             oceanHorizonGroup.add(seaFoamStrip);
 
+            // Îlots rocheux et bancs de sable étagés façon Minecraft au large
+            [[-58, -155, 14], [-118, -185, 18], [-74, -242, 16]].forEach(([ix, iz, iw], idx) => {
+                const reef = new THREE.Mesh(new THREE.PlaneGeometry(iw + 10, iw + 8), matTurquoiseLagoonShelf);
+                reef.rotation.x = -Math.PI / 2;
+                reef.position.set(ix, 0.08, iz);
+                const sandTerrace = new THREE.Mesh(new THREE.BoxGeometry(iw, 1.3, iw * 0.72), matHutWall);
+                sandTerrace.position.set(ix, 0.65, iz);
+                const greenTop = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.62, 2.4 + idx, iw * 0.48), matMamellesHill);
+                greenTop.position.set(ix, 2.2, iz);
+                oceanHorizonGroup.add(reef, sandTerrace, greenTop);
+            });
+
             const goreeGroup = new THREE.Group();
             goreeIslandGroup = goreeGroup;
             goreeGroup.position.set(-92, 0.1, -220);
-            const goreeBase = new THREE.Mesh(new THREE.BoxGeometry(30, 2.8, 14), matMamellesOchre);
+            const goreeReef = new THREE.Mesh(new THREE.PlaneGeometry(42, 22), matTurquoiseLagoonShelf);
+            goreeReef.rotation.x = -Math.PI / 2;
+            goreeReef.position.y = 0.08;
+            const goreeBase = new THREE.Mesh(new THREE.BoxGeometry(32, 2.8, 15), matMamellesOchre);
             goreeBase.position.y = 1.4;
-            const goreeCastel = new THREE.Mesh(new THREE.CylinderGeometry(6.5, 11, 7.5, 8), matBasalt);
-            goreeCastel.position.set(-5, 4.6, 0);
-            const goreeFort = new THREE.Mesh(new THREE.BoxGeometry(9, 2.2, 6), matCornicheWall);
-            goreeFort.position.set(6, 3.6, 1);
-            goreeGroup.add(goreeBase, goreeCastel, goreeFort);
+            const goreeCastelLow = new THREE.Mesh(new THREE.BoxGeometry(15, 4.6, 12), matBasalt);
+            goreeCastelLow.position.set(-6, 5.1, 0);
+            const goreeCastelTop = new THREE.Mesh(new THREE.BoxGeometry(10, 3.6, 8.5), matMamellesHill);
+            goreeCastelTop.position.set(-6, 9.2, 0);
+            const goreeFort = new THREE.Mesh(new THREE.BoxGeometry(11, 2.8, 7), matCornicheWall);
+            goreeFort.position.set(7, 4.1, 1);
+            const goreeHouse = new THREE.Mesh(new THREE.BoxGeometry(5.5, 3.2, 5.0), matOrange);
+            goreeHouse.position.set(2, 4.3, 2);
+            goreeGroup.add(goreeReef, goreeBase, goreeCastelLow, goreeCastelTop, goreeFort, goreeHouse);
             oceanHorizonGroup.add(goreeGroup);
 
             const piroguePalette = [0xfacc15, 0xef4444, 0x22c55e, 0xf97316, 0x38bdf8, 0xffffff];
@@ -6475,32 +6916,57 @@ function initGame() {
         let mamellesLighthouseGroup = null;
         let mountCameroonGroup = null;
         try {
-            const hill1 = new THREE.Mesh(new THREE.ConeGeometry(34, 30, 12), matMamellesHill);
-            hill1.position.set(0, 14.5, 0);
-            const hill1Ridge = new THREE.Mesh(new THREE.ConeGeometry(26, 22, 10), matMamellesOchre);
-            hill1Ridge.position.set(-14, 10.5, 8);
+            // Massifs volcaniques étagés en blocs cubiques façon Minecraft (strates rocheuses ocre/basalte + terrasses herbeuses + cascade voxel)
+            const voxelMassif = new THREE.Group();
+            const h1Tiers = [
+                [56, 6.5, 42, 0, 3.25, 0, matMamellesOchre],
+                [46, 6.2, 34, -1, 9.6, 1, matMamellesHill],
+                [35, 6.0, 26, 0.5, 15.7, 0, matForestLush],
+                [24, 5.6, 18, 0, 21.5, -0.5, matMamellesHill],
+                [15, 4.8, 13, 0, 26.7, 0, matForestDeep]
+            ];
+            h1Tiers.forEach(([w, h, d, x, y, z, mt]) => {
+                const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mt);
+                b.position.set(x, y, z);
+                voxelMassif.add(b);
+            });
 
-            const hill2 = new THREE.Mesh(new THREE.ConeGeometry(30, 25, 12), matMamellesHill);
-            hill2.position.set(28, 12, 10);
-            const hill2Shoulder = new THREE.Mesh(new THREE.ConeGeometry(21, 17, 10), matMamellesOchre);
-            hill2Shoulder.position.set(42, 8, 15);
+            const h2Tiers = [
+                [48, 6.0, 36, 36, 3.0, 10, matSudanoAdobe],
+                [38, 5.8, 28, 35, 8.9, 10, matMamellesHill],
+                [27, 5.5, 20, 36, 14.5, 9, matForestLush],
+                [17, 4.8, 13, 36, 19.6, 9, matMamellesHill]
+            ];
+            h2Tiers.forEach(([w, h, d, x, y, z, mt]) => {
+                const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mt);
+                b.position.set(x, y, z);
+                voxelMassif.add(b);
+            });
+
+            // Cascade d'eau vive voxel tombant le long des terrasses rocheuses
+            const mtnWaterfall = new THREE.Mesh(new THREE.BoxGeometry(3.2, 18.5, 1.6), matOcean);
+            mtnWaterfall.position.set(16.5, 11.2, 12.5);
+            const mtnWaterfallFoam = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.4, 3.2), matSeaFoam);
+            mtnWaterfallFoam.position.set(16.5, 2.2, 13.5);
+            voxelMassif.add(mtnWaterfall, mtnWaterfallFoam);
 
             const lighthouseGroup = new THREE.Group();
             mamellesLighthouseGroup = lighthouseGroup;
-            lighthouseGroup.position.set(0, 29.0, 0);
-            const lhBase = new THREE.Mesh(new THREE.BoxGeometry(6.5, 2.8, 6.5), matWhite);
+            lighthouseGroup.position.set(0, 29.1, 0);
+            const lhBase = new THREE.Mesh(new THREE.BoxGeometry(7.0, 2.8, 7.0), matWhite);
             lhBase.position.y = 1.4;
-            const lhTower = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 2.0, 7.5, 12), matWhite);
-            lhTower.position.y = 6.4;
-            const lhRedBand = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 1.8, 2.1, 12), matBrightRed);
+            const lhTower = new THREE.Mesh(new THREE.BoxGeometry(3.2, 7.6, 3.2), matWhite);
+            lhTower.position.y = 6.5;
+            const lhRedBand = new THREE.Mesh(new THREE.BoxGeometry(3.45, 2.2, 3.45), matBrightRed);
             lhRedBand.position.y = 6.6;
-            const lhLantern = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.55, 1.8, 12), matEmissiveYellow);
-            lhLantern.position.y = 10.8;
-            const lhRoof = new THREE.Mesh(new THREE.ConeGeometry(2.0, 2.0, 12), matBrightRed);
-            lhRoof.position.y = 12.6;
+            const lhLantern = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.0, 2.8), matEmissiveYellow);
+            lhLantern.position.y = 11.0;
+            const lhRoof = new THREE.Mesh(new THREE.ConeGeometry(2.3, 2.2, 4), matBrightRed);
+            lhRoof.position.y = 13.0;
+            lhRoof.rotation.y = Math.PI / 4;
 
             lhBeamPivot = new THREE.Group();
-            lhBeamPivot.position.y = 10.8;
+            lhBeamPivot.position.y = 11.0;
             const beamCone = new THREE.Mesh(new THREE.ConeGeometry(7.5, 52, 12, 1, true), matLightBeam);
             beamCone.rotation.z = Math.PI / 2;
             beamCone.position.x = 26;
@@ -6508,18 +6974,27 @@ function initGame() {
 
             lighthouseGroup.add(lhBase, lhTower, lhRedBand, lhLantern, lhRoof, lhBeamPivot);
 
-            // Silhouette volcanique majestueuse du Mont Cameroun ("Char des Dieux") couronnée de brume équatoriale
+            // Silhouette volcanique cubique étagée du Mont Cameroun ("Char des Dieux") couronnée de nuages voxel
             mountCameroonGroup = new THREE.Group();
             mountCameroonGroup.visible = false;
-            const mtCamPeak = new THREE.Mesh(new THREE.ConeGeometry(42, 46, 12), matForestDeep);
-            mtCamPeak.position.set(8, 22, -12);
-            const mtCamCrater = new THREE.Mesh(new THREE.CylinderGeometry(9, 15, 6, 10), matBasalt);
-            mtCamCrater.position.set(8, 42, -12);
-            const mtCamMist = new THREE.Mesh(new THREE.BoxGeometry(36, 2.2, 12), matSeaFoam);
-            mtCamMist.position.set(8, 34, -6);
-            mountCameroonGroup.add(mtCamPeak, mtCamCrater, mtCamMist);
+            [
+                [66, 9, 44, 10, 4.5, -14, matForestDeep],
+                [52, 9, 34, 10, 13.5, -14, matMamellesHill],
+                [38, 9, 26, 10, 22.5, -14, matForestDeep],
+                [26, 9, 18, 10, 31.5, -14, matBasalt],
+                [16, 7, 12, 10, 39.5, -14, matBasalt]
+            ].forEach(([w, h, d, x, y, z, mt]) => {
+                const blk = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mt);
+                blk.position.set(x, y, z);
+                mountCameroonGroup.add(blk);
+            });
+            const mtCamMist = new THREE.Mesh(new THREE.BoxGeometry(42, 2.4, 14), matSeaFoam);
+            mtCamMist.position.set(10, 33.5, -5);
+            mountCameroonGroup.add(mtCamMist);
 
-            mamellesHorizonGroup.add(hill1, hill1Ridge, hill2, hill2Shoulder, lighthouseGroup, mountCameroonGroup);
+            freezeStaticSubtree(voxelMassif);
+            freezeStaticSubtree(mountCameroonGroup);
+            mamellesHorizonGroup.add(voxelMassif, lighthouseGroup, mountCameroonGroup);
         } catch (e) {}
 
         // =========================================================================
@@ -6742,15 +7217,16 @@ function initGame() {
         let turnAnimDir = 0;
         let roadDistance = 0;
 
-        // Profils structurels de tracé routier & topographie propres à chacun des 7 pays (fréquences incommensurables = zéro répétition !)
+        // Profils structurels de tracé routier & relief vallonné non-linéaire propres à chacun des 7 pays
+        // Montées et descentes fréquentes à angle doux et parfaitement lisible (~3° à ~5.6° max, jamais de mur aveugle !)
         const COUNTRY_ROAD_PROFILES = {
-            SENEGAL:      { cAmp1: 2.10, cFreq1: 0.0131, cAmp2: 1.05, cFreq2: 0.0067, cAmp3: 0.38, cFreq3: 0.0227, eAmp1: 1.10, eFreq1: 0.0083, eAmp2: 0.60, eFreq2: 0.0041, carrefourSec: 38 },
-            COTE_DIVOIRE: { cAmp1: 2.65, cFreq1: 0.0108, cAmp2: 1.35, cFreq2: 0.0051, cAmp3: 0.28, cFreq3: 0.0193, eAmp1: 0.95, eFreq1: 0.0071, eAmp2: 0.55, eFreq2: 0.0033, carrefourSec: 43 },
-            MALI:         { cAmp1: 1.55, cFreq1: 0.0089, cAmp2: 1.25, cFreq2: 0.0039, cAmp3: 0.22, cFreq3: 0.0171, eAmp1: 0.85, eFreq1: 0.0062, eAmp2: 0.80, eFreq2: 0.0029, carrefourSec: 44 },
-            GUINEE:       { cAmp1: 2.85, cFreq1: 0.0162, cAmp2: 1.45, cFreq2: 0.0083, cAmp3: 0.62, cFreq3: 0.0279, eAmp1: 1.75, eFreq1: 0.0112, eAmp2: 0.95, eFreq2: 0.0053, carrefourSec: 36 },
-            BURKINA:      { cAmp1: 1.38, cFreq1: 0.0096, cAmp2: 0.92, cFreq2: 0.0047, cAmp3: 0.48, cFreq3: 0.0241, eAmp1: 0.72, eFreq1: 0.0068, eAmp2: 0.42, eFreq2: 0.0037, carrefourSec: 33 },
-            GHANA:        { cAmp1: 2.42, cFreq1: 0.0148, cAmp2: 1.18, cFreq2: 0.0074, cAmp3: 0.52, cFreq3: 0.0253, eAmp1: 1.28, eFreq1: 0.0094, eAmp2: 0.68, eFreq2: 0.0046, carrefourSec: 35 },
-            CAMEROUN:     { cAmp1: 2.58, cFreq1: 0.0154, cAmp2: 1.38, cFreq2: 0.0079, cAmp3: 0.58, cFreq3: 0.0267, eAmp1: 1.92, eFreq1: 0.0118, eAmp2: 1.08, eFreq2: 0.0057, carrefourSec: 37 }
+            SENEGAL:      { cAmp1: 2.10, cFreq1: 0.0131, cAmp2: 1.05, cFreq2: 0.0067, cAmp3: 0.38, cFreq3: 0.0227, eAmp1: 2.85, eFreq1: 0.0128, eAmp2: 1.95, eFreq2: 0.0059, eAmp3: 0.92, eFreq3: 0.0235, carrefourSec: 38 },
+            COTE_DIVOIRE: { cAmp1: 2.65, cFreq1: 0.0108, cAmp2: 1.35, cFreq2: 0.0051, cAmp3: 0.28, cFreq3: 0.0193, eAmp1: 2.75, eFreq1: 0.0122, eAmp2: 1.85, eFreq2: 0.0054, eAmp3: 0.88, eFreq3: 0.0221, carrefourSec: 43 },
+            MALI:         { cAmp1: 1.55, cFreq1: 0.0089, cAmp2: 1.25, cFreq2: 0.0039, cAmp3: 0.22, cFreq3: 0.0171, eAmp1: 2.45, eFreq1: 0.0114, eAmp2: 1.75, eFreq2: 0.0049, eAmp3: 0.78, eFreq3: 0.0207, carrefourSec: 44 },
+            GUINEE:       { cAmp1: 2.85, cFreq1: 0.0162, cAmp2: 1.45, cFreq2: 0.0083, cAmp3: 0.62, cFreq3: 0.0279, eAmp1: 3.45, eFreq1: 0.0138, eAmp2: 2.35, eFreq2: 0.0064, eAmp3: 1.12, eFreq3: 0.0249, carrefourSec: 36 },
+            BURKINA:      { cAmp1: 1.38, cFreq1: 0.0096, cAmp2: 0.92, cFreq2: 0.0047, cAmp3: 0.48, cFreq3: 0.0241, eAmp1: 2.35, eFreq1: 0.0116, eAmp2: 1.60, eFreq2: 0.0052, eAmp3: 0.82, eFreq3: 0.0219, carrefourSec: 33 },
+            GHANA:        { cAmp1: 2.42, cFreq1: 0.0148, cAmp2: 1.18, cFreq2: 0.0074, cAmp3: 0.52, cFreq3: 0.0253, eAmp1: 2.95, eFreq1: 0.0132, eAmp2: 2.05, eFreq2: 0.0061, eAmp3: 0.96, eFreq3: 0.0239, carrefourSec: 35 },
+            CAMEROUN:     { cAmp1: 2.58, cFreq1: 0.0154, cAmp2: 1.38, cFreq2: 0.0079, cAmp3: 0.58, cFreq3: 0.0267, eAmp1: 3.55, eFreq1: 0.0141, eAmp2: 2.40, eFreq2: 0.0066, eAmp3: 1.15, eFreq3: 0.0253, carrefourSec: 37 }
         };
 
         function getActiveRoadProfile() {
@@ -6780,14 +7256,21 @@ function initGame() {
             const safeZ = Number.isFinite(zPos) ? zPos : 0;
             const u = roadDistance - safeZ;
             const rp = getActiveRoadProfile();
-            const reliefEnv = 0.75 + 0.35 * Math.cos(u * 0.0019 + activeCityIndex * 1.3);
+            // Superposition de 3 harmoniques incommensurables (grandes collines + côtes/descentes régulières + vallonnements souples)
+            // Pente maximale bornée à ~5.5° pour ressentir pleinement le relief tout en gardant 100% de visibilité sur les obstacles au loin !
+            const zoneId = (typeof activeSceneryZone !== 'undefined' && activeSceneryZone) ? activeSceneryZone.id : '';
+            const zoneReliefScale = (zoneId === 'ABIDJAN_NEW_BRIDGE')
+                ? 0.42
+                : (zoneId === 'RURAL_WIDE_PLAINS' ? 0.68 : 1.0);
+            const reliefEnv = (0.78 + 0.28 * Math.cos(u * 0.0027 + activeCityIndex * 1.3)) * zoneReliefScale;
             let elev = (
                 Math.sin(u * rp.eFreq1) * rp.eAmp1 +
-                Math.cos(u * rp.eFreq2 + 0.6) * rp.eAmp2
+                Math.cos(u * rp.eFreq2 + 0.7) * rp.eAmp2 +
+                Math.sin(u * (rp.eFreq3 || 0.023) + 1.8) * (rp.eAmp3 || 0.9)
             ) * reliefEnv;
             if (inCarrefourPhase && carrefourObj) {
                 const distToCross = Math.abs(safeZ - carrefourObj.position.z);
-                const flatten = Math.min(1, Math.max(0, (distToCross - 22) / 75));
+                const flatten = Math.min(1, Math.max(0, (distToCross - 24) / 85));
                 elev *= flatten;
             }
             return elev;
@@ -6810,13 +7293,44 @@ function initGame() {
         const sharedSlabJointGeo = new THREE.PlaneGeometry(11.8, 0.16);
         const sharedSlabLongJointGeo = new THREE.PlaneGeometry(0.14, SLICE_LEN + 0.18);
         const sharedDirtPebbleGeo = new THREE.BoxGeometry(0.45, 0.06, 0.55);
+        const matBambooCulm = new THREE.MeshLambertMaterial({ color: 0x65a30d, map: texVoxelBark });
+        const matBambooGold = new THREE.MeshLambertMaterial({ color: 0xca8a04, map: texVoxelBark });
+        const matFlamboyantRed = new THREE.MeshLambertMaterial({ color: 0xef4444, map: texVoxelFoliage });
+        const matFlamboyantCoral = new THREE.MeshLambertMaterial({ color: 0xf97316, map: texVoxelFoliage });
+        const matElephantGrass = new THREE.MeshLambertMaterial({ color: 0x84cc16, map: texVoxelFoliage });
+        const matElephantPlume = new THREE.MeshLambertMaterial({ color: 0xfde68a });
+        const matFordWater = new THREE.MeshLambertMaterial({ color: 0x0ea5e9, map: texVoxelWater, transparent: true, opacity: 0.86 });
+
+        function isCoveredCanopyForestZone(zoneId) {
+            return (
+                zoneId === 'RURAL_WOODED_FOREST' ||
+                zoneId === 'RURAL_FOREST_TALL_GRASS' ||
+                zoneId === 'RURAL_FOREST_FORD' ||
+                zoneId === 'RURAL_BAMBOO_FLAMBOYANT' ||
+                zoneId === 'RURAL_FOREST_STREAMS'
+            );
+        }
 
         function applySurfaceStyleToSlice(slice, surfaceType) {
             const idx = slice.userData.sliceIndex;
             slice.userData.surfaceType = surfaceType;
-            const isWoodedForest = (typeof activeSceneryZone !== 'undefined' && activeSceneryZone && (activeSceneryZone.id === 'RURAL_WOODED_FOREST' || activeSceneryZone.id === 'RURAL_FOREST_STREAMS'));
+            const curZoneId = (typeof activeSceneryZone !== 'undefined' && activeSceneryZone) ? activeSceneryZone.id : '';
+            slice.userData.zoneId = curZoneId;
+            const isWoodedForest = isCoveredCanopyForestZone(curZoneId);
             if (slice.userData.forestCanopyShadow) {
-                slice.userData.forestCanopyShadow.visible = isWoodedForest;
+                const inGroveBout = Math.sin((roadDistance - slice.position.z) * 0.025) > -0.05;
+                slice.userData.forestCanopyShadow.visible = (isWoodedForest && inGroveBout);
+            }
+            if (slice.userData.tallGrassRoadGroup) {
+                slice.userData.tallGrassRoadGroup.visible = (curZoneId === 'RURAL_FOREST_TALL_GRASS');
+            }
+            const showFord = (curZoneId === 'RURAL_FOREST_FORD' && slice.userData.isFordSlice);
+            if (slice.userData.streamFordRoadGroup) {
+                slice.userData.streamFordRoadGroup.visible = showFord;
+            }
+            slice.userData.hasActiveFordWater = Boolean(showFord && slice.userData.isFordCoreWater);
+            if (slice.userData.petalCarpetGroup) {
+                slice.userData.petalCarpetGroup.visible = (curZoneId === 'RURAL_BAMBOO_FLAMBOYANT');
             }
 
             if (surfaceType === 'dirt') {
@@ -6910,7 +7424,7 @@ function initGame() {
             }
         }
 
-        function getCurrentPlayerRoadSurface() {
+        function getCurrentPlayerRoadSlice() {
             let closest = roadSlices[0];
             let bestDist = Infinity;
             for (let i = 0; i < roadSlices.length; i++) {
@@ -6920,7 +7434,12 @@ function initGame() {
                     closest = roadSlices[i];
                 }
             }
-            return closest ? closest.userData.surfaceType : 'asphalt';
+            return closest || null;
+        }
+
+        function getCurrentPlayerRoadSurface() {
+            const sl = getCurrentPlayerRoadSlice();
+            return sl ? sl.userData.surfaceType : 'asphalt';
         }
 
         const DETOUR_POOL_COUNT = 38;
@@ -6943,7 +7462,7 @@ function initGame() {
             theme: 'UP_MOUNTAIN',
             peakY: SPLIT_UP_HEIGHT,
             leadZ: -235,             // Position Z mondiale du début (localDist = 0) du raccourci
-            cooldown: 26 + Math.random() * 14,
+            cooldown: 24.1 + Math.random() * 12.9,
             waterSplashTimer: 0,
             committed: false,        // true dès que le joueur s'engage sur la rampe du raccourci
             subLane: 0,              // 0 = voie gauche du raccourci, 1 = voie droite du raccourci
@@ -7059,6 +7578,87 @@ function initGame() {
             forestCanopyShadow.visible = false;
             slice.add(forestCanopyShadow);
 
+            // Variété 1 sur la route : Piste sauvage envahie par les HAUTES HERBES (bordures denses + touffes souples entre les voies/ornières !)
+            const tallGrassRoadGroup = new THREE.Group();
+            tallGrassRoadGroup.visible = false;
+            const grassSpots = [
+                [-5.55, -1.1, 1.08], [5.55, 1.0, 1.05],
+                [-4.85, 0.9, 0.90],  [4.85, -0.9, 0.92],
+                [-1.72, (i % 2 === 0 ? -0.8 : 0.8), 0.78],
+                [1.72,  (i % 2 === 0 ? 0.85 : -0.85), 0.76],
+                [(i % 3 - 1) * 3.35, (i % 2 === 0 ? 0.2 : -0.3), 0.68]
+            ];
+            grassSpots.forEach(([gx, gz, gh], gIdx) => {
+                const bladeMat = ((i + gIdx) % 3 === 0) ? matSavannaGold : (((i + gIdx) % 2 === 0) ? matElephantGrass : matSavannaGrass);
+                const bladeL = new THREE.Mesh(new THREE.BoxGeometry(0.14, gh, 0.22), bladeMat);
+                bladeL.position.set(gx - 0.12, gh * 0.48, gz);
+                bladeL.rotation.z = 0.18;
+                const bladeC = new THREE.Mesh(new THREE.BoxGeometry(0.15, gh * 1.12, 0.20), bladeMat);
+                bladeC.position.set(gx, gh * 0.54, gz + 0.06);
+                const bladeR = new THREE.Mesh(new THREE.BoxGeometry(0.14, gh * 0.95, 0.22), matSavannaGold);
+                bladeR.position.set(gx + 0.13, gh * 0.46, gz - 0.05);
+                bladeR.rotation.z = -0.20;
+                tallGrassRoadGroup.add(bladeL, bladeC, bladeR);
+                if ((i + gIdx) % 2 === 0) {
+                    const plume = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.26, 0.10), matElephantPlume);
+                    plume.position.set(gx, gh * 1.12 + 0.10, gz + 0.06);
+                    tallGrassRoadGroup.add(plume);
+                }
+            });
+            slice.add(tallGrassRoadGroup);
+
+            // Variété 2 sur la route : RUISSEAU / GUÉ D'EAU VIVE TRAVERSANT LA PISTE (toutes les 10 tranches, sur 3 tranches = ~12m de large !)
+            const streamFordRoadGroup = new THREE.Group();
+            streamFordRoadGroup.visible = false;
+            const fordMod = i % 10;
+            const isFordSlice = (fordMod === 2 || fordMod === 3 || fordMod === 4);
+            const isFordCoreWater = (fordMod === 3 || fordMod === 4);
+            if (isFordSlice) {
+                const wetSand = new THREE.Mesh(new THREE.PlaneGeometry(16.4, SLICE_LEN + 0.42), matHutWall);
+                wetSand.rotation.x = -Math.PI / 2;
+                wetSand.position.set(0, 0.036, 0);
+                streamFordRoadGroup.add(wetSand);
+
+                const waterW = 16.8;
+                const waterLen = (fordMod === 3) ? (SLICE_LEN + 0.46) : (SLICE_LEN * 0.82);
+                const waterSheet = new THREE.Mesh(new THREE.PlaneGeometry(waterW, waterLen), matFordWater);
+                waterSheet.rotation.x = -Math.PI / 2;
+                waterSheet.position.set(0, 0.052, fordMod === 2 ? -0.35 : (fordMod === 4 ? 0.35 : 0));
+                streamFordRoadGroup.add(waterSheet);
+
+                // Filets d'écume blanche du courant qui traverse la route de gauche à droite + galets ronds sur les bords
+                const foamRipple1 = new THREE.Mesh(new THREE.PlaneGeometry(15.6, 0.38), matSeaFoam);
+                foamRipple1.rotation.x = -Math.PI / 2;
+                foamRipple1.position.set(0, 0.062, -0.75);
+                const foamRipple2 = new THREE.Mesh(new THREE.PlaneGeometry(15.2, 0.28), matSeaFoam);
+                foamRipple2.rotation.x = -Math.PI / 2;
+                foamRipple2.position.set(0, 0.062, 0.85);
+                streamFordRoadGroup.add(foamRipple1, foamRipple2);
+
+                [-6.1, -5.5, 5.5, 6.1].forEach((rx, rIdx) => {
+                    const riverStone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.36, 0), (rIdx % 2 === 0) ? matStoneCurb : matBasalt);
+                    riverStone.scale.set(1.2, 0.55, 1.0);
+                    riverStone.position.set(rx, 0.22, (rIdx % 2 === 0 ? -0.9 : 0.9));
+                    streamFordRoadGroup.add(riverStone);
+                });
+            }
+            slice.add(streamFordRoadGroup);
+
+            // Variété 3 sur la route : TAPIS DE PÉTALES ROUGES & OR SOUS LA VOÛTE DE BAMBOUS & FLAMBOYANTS
+            const petalCarpetGroup = new THREE.Group();
+            petalCarpetGroup.visible = false;
+            for (let pIdx = 0; pIdx < 6; pIdx++) {
+                const px = ((i * 5 + pIdx * 7) % 11) - 5.0;
+                const pz = ((i * 3 + pIdx * 5) % 4) - 1.6;
+                const petalMat = (pIdx % 3 === 0) ? matEmissiveYellow : ((pIdx % 2 === 0) ? matFlamboyantRed : matFlamboyantCoral);
+                const petalPatch = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.44), petalMat);
+                petalPatch.rotation.x = -Math.PI / 2;
+                petalPatch.rotation.z = (pIdx * 0.7);
+                petalPatch.position.set(px, 0.038, pz);
+                petalCarpetGroup.add(petalPatch);
+            }
+            slice.add(petalCarpetGroup);
+
             // Passage à niveau ferroviaire (traverses en bois + doubles rails acier traversant la chaussée à Thiès)
             const railCrossingGroup = new THREE.Group();
             railCrossingGroup.visible = false;
@@ -7080,6 +7680,7 @@ function initGame() {
             slice.userData = {
                 sliceIndex: i,
                 surfaceType: 'asphalt',
+                zoneId: '',
                 roadMesh: road,
                 curbL: curbL,
                 curbR: curbR,
@@ -7089,7 +7690,13 @@ function initGame() {
                 slabJoints: slabJoints,
                 dirtDetails: dirtDetails,
                 railCrossingGroup: railCrossingGroup,
-                forestCanopyShadow: forestCanopyShadow
+                forestCanopyShadow: forestCanopyShadow,
+                tallGrassRoadGroup: tallGrassRoadGroup,
+                streamFordRoadGroup: streamFordRoadGroup,
+                petalCarpetGroup: petalCarpetGroup,
+                isFordSlice: isFordSlice,
+                isFordCoreWater: isFordCoreWater,
+                hasActiveFordWater: false
             };
 
             freezeStaticSubtree(slice);
@@ -7104,7 +7711,7 @@ function initGame() {
         // =========================================================================
         const roadsideProps = [];
         const windowMeshes = [];
-        const buildingPalette = [0xfef3c7, 0xfde68a, 0xfed7aa, 0xe2e8f0, 0xfecaca];
+        const buildingPalette = [0xfef08a, 0xfdba74, 0x7dd3fc, 0x86efac, 0xfda4af, 0xfcd34d, 0xc4b5fd];
         const PROP_STEP = 22;
         const NUM_PROPS = 12;
 
@@ -7168,7 +7775,7 @@ function initGame() {
         // Immeuble cubique poli (soubassement, pilastres d'angle, balcons, bandeaux et corniche en relief)
         function createPolishedCubicBuilding(w, h, d, wallColorHex, accentMat, sideSign = 1, trackWindows = true) {
             const bg = new THREE.Group();
-            const wallMat = getSharedLambertColorMat(wallColorHex);
+            const wallMat = getSharedVoxelWallMat(wallColorHex);
             const plinth = new THREE.Mesh(new THREE.BoxGeometry(w + 0.34, 0.75, d + 0.34), matStoneCurb);
             plinth.position.y = 0.375;
 
@@ -7873,82 +8480,297 @@ function initGame() {
             return zebu;
         }
 
-        // Constructeur de Gratte-Ciel Moderne Africain (Plateau d'Abidjan, Dakar, Accra, Douala : 20m à 34m de haut, murs-rideaux vitrés, flèche & balise aérienne)
+        // =========================================================================
+        // GRATTE-CIELS AFRICAINS COLORÉS & VARIÉS EN 7 ARCHITECTURES VOXEL (ZÉRO GRIS !)
+        // =========================================================================
+        const SKYSCRAPER_COLOR_PALETTES = [
+            // 0: Terracotta Solaire & Or (esprit Villaggio Accra / BCEAO)
+            { wall: 0xea580c, sec: 0xfde047, pod: 0x9a3412, glassBase: '#0284c7', glassHi: '#bae6fd', mullion: '#facc15', crown: matGoldRim },
+            // 1: Turquoise Lagune & Corail (esprit Plateau Abidjan / Corniche Dakar)
+            { wall: 0x0891b2, sec: 0xfb923c, pod: 0x155e75, glassBase: '#0d9488', glassHi: '#99f6e4', mullion: '#fef08a', crown: matOrange },
+            // 2: Émeraude Tropicale & Champagne Doré
+            { wall: 0x059669, sec: 0xfef08a, pod: 0x065f46, glassBase: '#047857', glassHi: '#a7f3d0', mullion: '#fde68a', crown: matEmissiveYellow },
+            // 3: Saphir Royal & Or Éclatant
+            { wall: 0x2563eb, sec: 0xfacc15, pod: 0x1e40af, glassBase: '#1d4ed8', glassHi: '#bfdbfe', mullion: '#fde047', crown: matGoldRim },
+            // 4: Ambre Mangue & Rubis
+            { wall: 0xd97706, sec: 0xef4444, pod: 0x92400e, glassBase: '#b45309', glassHi: '#fef08a', mullion: '#fffbeb', crown: matBrightRed },
+            // 5: Corail Hibiscus & Turquoise
+            { wall: 0xe11d48, sec: 0x38bdf8, pod: 0x9f1239, glassBase: '#0369a1', glassHi: '#e0f2fe', mullion: '#fecdd3', crown: matEmissiveYellow },
+            // 6: Indigo Améthyste & Néon Cyan
+            { wall: 0x7c3aed, sec: 0x22d3ee, pod: 0x4c1d95, glassBase: '#4338ca', glassHi: '#c7d2fe', mullion: '#67e8f9', crown: matEmissiveBlue },
+            // 7: Sable d'Or & Vert Palmeraie
+            { wall: 0xf59e0b, sec: 0x16a34a, pod: 0xb45309, glassBase: '#0f766e', glassHi: '#5eead4', mullion: '#fef3c7', crown: matEmissiveGreen }
+        ];
+
+        const __skyscraperCurtainCache = new Map();
+        let __sharedSkyscraperNightMat = null;
+
+        function getSkyscraperNightMat() {
+            if (__sharedSkyscraperNightMat) return __sharedSkyscraperNightMat;
+            const tex = createVoxelBlockTexture(32, 64, 1, 1, false, (ctx, w, h) => {
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(0, 0, w, h);
+                // Mosaïque pixel-art de fenêtres d'immeubles éclairées la nuit façon ville Minecraft
+                for (let fy = 2; fy < h - 2; fy += 4) {
+                    for (let fx = 2; fx < w - 2; fx += 4) {
+                        const r = vHash(fx, fy, 211);
+                        if (r > 0.38) {
+                            ctx.fillStyle = r > 0.82 ? '#ffffff' : (r > 0.60 ? '#fde047' : '#fb923c');
+                        } else {
+                            ctx.fillStyle = '#1e293b';
+                        }
+                        ctx.fillRect(fx, fy, 3, 2);
+                    }
+                }
+            });
+            __sharedSkyscraperNightMat = new THREE.MeshLambertMaterial({
+                map: tex,
+                emissive: 0xfacc15,
+                emissiveMap: tex,
+                emissiveIntensity: 0.88
+            });
+            __sharedSkyscraperNightMat.__protectedShared = true;
+            return __sharedSkyscraperNightMat;
+        }
+
+        function getSkyscraperCurtainDayMat(palIdx) {
+            const key = palIdx % SKYSCRAPER_COLOR_PALETTES.length;
+            if (__skyscraperCurtainCache.has(key)) return __skyscraperCurtainCache.get(key);
+            const pal = SKYSCRAPER_COLOR_PALETTES[key];
+            const tex = createVoxelBlockTexture(32, 64, 1, 1, false, (ctx, w, h) => {
+                ctx.fillStyle = pal.mullion;
+                ctx.fillRect(0, 0, w, h);
+                for (let fy = 1; fy < h; fy += 4) {
+                    // Bandeau d'allège coloré entre chaque étage
+                    ctx.fillStyle = pal.mullion;
+                    ctx.fillRect(0, fy - 1, w, 1);
+                    for (let fx = 1; fx < w; fx += 4) {
+                        const r = vHash(fx, fy, 157 + key * 13);
+                        ctx.fillStyle = r > 0.76 ? pal.glassHi : pal.glassBase;
+                        ctx.fillRect(fx, fy, 3, 3);
+                        // Reflet diagonal pixelisé style bloc de verre Minecraft
+                        if (((fx + fy) % 8 === 2) || r > 0.88) {
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(fx, fy, 1, 1);
+                        }
+                    }
+                }
+            });
+            const mt = new THREE.MeshLambertMaterial({ map: tex });
+            mt.__protectedShared = true;
+            __skyscraperCurtainCache.set(key, mt);
+            return mt;
+        }
+
+        function addVoxelCladVolume(parentGrp, w, h, d, cx, cy, cz, wallMat, glassDayMat, glassNightMat, sideSign, trackWin) {
+            const core = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
+            core.position.set(cx, cy, cz);
+            parentGrp.add(core);
+
+            const gThick = 0.14;
+            const gFront = new THREE.Mesh(new THREE.BoxGeometry(gThick, h * 0.90, d * 0.82), glassDayMat);
+            gFront.position.set(cx - sideSign * (w * 0.5 + 0.04), cy, cz);
+
+            const gSide1 = new THREE.Mesh(new THREE.BoxGeometry(w * 0.80, h * 0.90, gThick), glassDayMat);
+            gSide1.position.set(cx, cy, cz + d * 0.5 + 0.04);
+            const gSide2 = new THREE.Mesh(new THREE.BoxGeometry(w * 0.80, h * 0.90, gThick), glassDayMat);
+            gSide2.position.set(cx, cy, cz - d * 0.5 - 0.04);
+
+            [gFront, gSide1, gSide2].forEach(gm => {
+                gm.userData.dayMat = glassDayMat;
+                gm.userData.nightMat = glassNightMat;
+                if (trackWin) windowMeshes.push(gm);
+            });
+            parentGrp.add(gFront, gSide1, gSide2);
+        }
+
         function createModernAfricanSkyscraper(styleIdx = 0, sideSign = 1, trackWin = true) {
             const sg = new THREE.Group();
-            const mod = styleIdx % 3;
-            const totalH = 20.5 + (styleIdx % 4) * 3.8;
-            const baseW = 6.2 + (styleIdx % 2) * 0.9;
-            const baseD = 7.4 + ((styleIdx + 1) % 2) * 1.1;
+            const palIdx = (styleIdx * 3 + (sideSign > 0 ? 5 : 0)) % SKYSCRAPER_COLOR_PALETTES.length;
+            const pal = SKYSCRAPER_COLOR_PALETTES[palIdx];
+            const archType = styleIdx % 7; // 7 silhouettes architecturales distinctes !
 
-            const coreWallPalette = [0xe2e8f0, 0xcbd5e1, 0xfef3c7, 0xbae6fd, 0xf8fafc];
-            const frameMat = getSharedLambertColorMat(coreWallPalette[styleIdx % coreWallPalette.length]);
-            const accentMat = (styleIdx % 3 === 0) ? matOrange : ((styleIdx % 3 === 1) ? matEmissiveBlue : matGoldRim);
+            const wallMat = getSharedVoxelWallMat(pal.wall);
+            const secMat = getSharedVoxelWallMat(pal.sec);
+            const podMat = getSharedVoxelWallMat(pal.pod);
+            const glassDayMat = getSkyscraperCurtainDayMat(palIdx);
+            const glassNightMat = getSkyscraperNightMat();
+            const crownMat = pal.crown;
 
-            const podium = new THREE.Mesh(new THREE.BoxGeometry(baseW + 1.2, 2.2, baseD + 1.2), matStoneCurb);
+            const baseW = 6.2 + (styleIdx % 3) * 0.55;
+            const baseD = 7.0 + ((styleIdx + 1) % 3) * 0.65;
+
+            // Socle / Hall d'accueil coloré en maçonnerie voxel + auvent lumineux (fini le socle gris !)
+            const podium = new THREE.Mesh(new THREE.BoxGeometry(baseW + 1.2, 2.2, baseD + 1.2), podMat);
             podium.position.y = 1.1;
-            const lobbyCanopy = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.28, baseD * 0.62), accentMat);
-            lobbyCanopy.position.set(-sideSign * (baseW * 0.5 + 0.55), 2.35, 0);
-            sg.add(podium, lobbyCanopy);
+            const podiumTrim = new THREE.Mesh(new THREE.BoxGeometry(baseW + 1.4, 0.30, baseD + 1.4), secMat);
+            podiumTrim.position.y = 2.25;
+            const lobbyCanopy = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.32, baseD * 0.58), crownMat);
+            lobbyCanopy.position.set(-sideSign * (baseW * 0.5 + 0.62), 2.38, 0);
+            sg.add(podium, podiumTrim, lobbyCanopy);
 
-            const shaftH = totalH * 0.72;
-            const shaftCore = new THREE.Mesh(new THREE.BoxGeometry(baseW, shaftH, baseD), frameMat);
-            shaftCore.position.y = 2.2 + shaftH * 0.5;
+            let topY = 24.0;
 
-            const glassFront = new THREE.Mesh(new THREE.BoxGeometry(0.16, shaftH * 0.92, baseD * 0.84), matWindow);
-            glassFront.position.set(-sideSign * (baseW * 0.5 + 0.05), 2.2 + shaftH * 0.5, 0);
-            const glassSideF = new THREE.Mesh(new THREE.BoxGeometry(baseW * 0.82, shaftH * 0.92, 0.16), matWindow);
-            glassSideF.position.set(0, 2.2 + shaftH * 0.5, baseD * 0.5 + 0.05);
-            const glassSideB = glassSideF.clone();
-            glassSideB.position.z = -(baseD * 0.5 + 0.05);
-            if (trackWin) {
-                windowMeshes.push(glassFront, glassSideF, glassSideB);
-            }
-            sg.add(shaftCore, glassFront, glassSideF, glassSideB);
+            if (archType === 0) {
+                // FORME 0 : ZIGGOURAT COLORÉE EN ESCALIER & JARDINS SUSPENDUS (style Villaggio Accra)
+                const h1 = 8.4, h2 = 8.0, h3 = 7.2;
+                addVoxelCladVolume(sg, baseW, h1, baseD, 0, 2.3 + h1 * 0.5, -0.5, wallMat, glassDayMat, glassNightMat, sideSign, trackWin);
+                const garden1 = new THREE.Mesh(new THREE.BoxGeometry(baseW * 0.92, 0.55, baseD * 0.92), matForestLush);
+                garden1.position.set(0, 2.3 + h1 + 0.25, -0.5);
+                sg.add(garden1);
 
-            for (let by = 4.8; by < 2.0 + shaftH; by += 3.6) {
-                const band = new THREE.Mesh(new THREE.BoxGeometry(baseW + 0.36, 0.26, baseD + 0.36), matWhite);
-                band.position.y = by;
-                sg.add(band);
-            }
-            [-0.26, 0.26].forEach(fz => {
-                const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.24, shaftH * 0.94, 0.22), matWhite);
-                mullion.position.set(-sideSign * (baseW * 0.5 + 0.09), 2.2 + shaftH * 0.5, fz * baseD);
-                sg.add(mullion);
-            });
+                addVoxelCladVolume(sg, baseW * 0.82, h2, baseD * 0.82, -sideSign * 0.65, 2.3 + h1 + h2 * 0.5, 0.85, secMat, glassDayMat, glassNightMat, sideSign, trackWin);
+                const garden2 = new THREE.Mesh(new THREE.BoxGeometry(baseW * 0.76, 0.50, baseD * 0.76), matFoliage);
+                garden2.position.set(-sideSign * 0.65, 2.3 + h1 + h2 + 0.22, 0.85);
+                sg.add(garden2);
 
-            const topBaseY = 2.2 + shaftH;
-            const upperH = totalH * 0.28;
-            if (mod === 1) {
-                const upperTier = new THREE.Mesh(new THREE.BoxGeometry(baseW * 0.72, upperH * 0.7, baseD * 0.72), matWindow);
-                upperTier.position.y = topBaseY + upperH * 0.35;
-                if (trackWin) windowMeshes.push(upperTier);
-                const pyramidCrown = new THREE.Mesh(new THREE.ConeGeometry(baseW * 0.48, upperH * 0.65, 4), accentMat);
-                pyramidCrown.position.y = topBaseY + upperH * 0.98;
-                pyramidCrown.rotation.y = Math.PI / 4;
-                sg.add(upperTier, pyramidCrown);
+                addVoxelCladVolume(sg, baseW * 0.64, h3, baseD * 0.66, sideSign * 0.45, 2.3 + h1 + h2 + h3 * 0.5, -0.35, wallMat, glassDayMat, glassNightMat, sideSign, trackWin);
+                topY = 2.3 + h1 + h2 + h3;
+                const cap = new THREE.Mesh(new THREE.BoxGeometry(baseW * 0.70, 0.52, baseD * 0.72), crownMat);
+                cap.position.set(sideSign * 0.45, topY + 0.26, -0.35);
+                sg.add(cap);
+
+            } else if (archType === 1) {
+                // FORME 1 : TOURS JUMELLES ASYMÉTRIQUES RELIÉES PAR PASSERELLE AÉRIENNE ("SKYBRIDGE")
+                const towerD = baseD * 0.42;
+                const hA = 23.5, hB = 19.2;
+                const zOff = baseD * 0.30;
+                addVoxelCladVolume(sg, baseW * 0.86, hA, towerD, 0, 2.3 + hA * 0.5, -zOff, wallMat, glassDayMat, glassNightMat, sideSign, trackWin);
+                addVoxelCladVolume(sg, baseW * 0.82, hB, towerD, 0, 2.3 + hB * 0.5, zOff, secMat, glassDayMat, glassNightMat, sideSign, trackWin);
+
+                // Passerelle vitrée suspendue reliant les deux tours à 14.5m de haut !
+                const bridgeBody = new THREE.Mesh(new THREE.BoxGeometry(baseW * 0.58, 2.2, zOff * 2.1), crownMat);
+                bridgeBody.position.set(0, 14.8, 0);
+                const bridgeGlass = new THREE.Mesh(new THREE.BoxGeometry(baseW * 0.62, 1.35, zOff * 1.6), glassDayMat);
+                bridgeGlass.position.set(0, 14.8, 0);
+                bridgeGlass.userData.dayMat = glassDayMat;
+                bridgeGlass.userData.nightMat = glassNightMat;
+                if (trackWin) windowMeshes.push(bridgeGlass);
+                sg.add(bridgeBody, bridgeGlass);
+
+                const capA = new THREE.Mesh(new THREE.BoxGeometry(baseW * 0.92, 0.50, towerD + 0.35), crownMat);
+                capA.position.set(0, 2.3 + hA + 0.25, -zOff);
+                const capB = new THREE.Mesh(new THREE.BoxGeometry(baseW * 0.88, 0.50, towerD + 0.35), wallMat);
+                capB.position.set(0, 2.3 + hB + 0.25, zOff);
+                sg.add(capA, capB);
+                topY = 2.3 + hA;
+
+            } else if (archType === 2) {
+                // FORME 2 : TOUR SABLIER À JARDIN SUSPENDU PANORAMIQUE (style Postel 2001 / Eco-Tower)
+                const hLow = 9.5, hMid = 4.6, hHigh = 9.2;
+                addVoxelCladVolume(sg, baseW, hLow, baseD, 0, 2.3 + hLow * 0.5, 0, wallMat, glassDayMat, glassNightMat, sideSign, trackWin);
+
+                // Étage central cintré avec jardin suspendu verdoyant et 4 colonnes dorées d'angle
+                const midY = 2.3 + hLow + hMid * 0.5;
+                addVoxelCladVolume(sg, baseW * 0.60, hMid, baseD * 0.60, 0, midY, 0, secMat, glassDayMat, glassNightMat, sideSign, trackWin);
+                const skyGarden = new THREE.Mesh(new THREE.BoxGeometry(baseW * 0.96, 0.68, baseD * 0.96), matForestLush);
+                skyGarden.position.set(0, 2.3 + hLow + 0.34, 0);
+                sg.add(skyGarden);
+                [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([px, pz]) => {
+                    const col = new THREE.Mesh(new THREE.BoxGeometry(0.48, hMid, 0.48), crownMat);
+                    col.position.set(px * baseW * 0.42, midY, pz * baseD * 0.42);
+                    sg.add(col);
+                });
+
+                // Couronne supérieure en porte-à-faux au sommet
+                const hiY = 2.3 + hLow + hMid + hHigh * 0.5;
+                addVoxelCladVolume(sg, baseW * 0.96, hHigh, baseD * 0.94, 0, hiY, 0, wallMat, glassDayMat, glassNightMat, sideSign, trackWin);
+                topY = 2.3 + hLow + hMid + hHigh;
+                const visor = new THREE.Mesh(new THREE.BoxGeometry(baseW + 0.55, 0.58, baseD + 0.55), crownMat);
+                visor.position.set(0, topY + 0.28, 0);
+                sg.add(visor);
+
+            } else if (archType === 3) {
+                // FORME 3 : FLÈCHE OBÉLISQUE ÉTAGÉE À AILETTES COLORÉES (inspirée de la Tour F d'Abidjan)
+                const tiers = [
+                    [1.00, 7.6, wallMat],
+                    [0.82, 7.2, secMat],
+                    [0.64, 6.6, wallMat],
+                    [0.46, 5.4, secMat]
+                ];
+                let curY = 2.3;
+                tiers.forEach(([scale, th, mt]) => {
+                    addVoxelCladVolume(sg, baseW * scale, th, baseD * scale, 0, curY + th * 0.5, 0, mt, glassDayMat, glassNightMat, sideSign, trackWin);
+                    const belt = new THREE.Mesh(new THREE.BoxGeometry(baseW * scale + 0.42, 0.34, baseD * scale + 0.42), crownMat);
+                    belt.position.y = curY + th;
+                    sg.add(belt);
+                    curY += th;
+                });
+                // Coiffe pyramidale voxel dorée à 4 pans
+                const pyr = new THREE.Mesh(new THREE.ConeGeometry(baseW * 0.34, 3.6, 4), crownMat);
+                pyr.position.y = curY + 1.8;
+                pyr.rotation.y = Math.PI / 4;
+                sg.add(pyr);
+                topY = curY + 3.4;
+
+            } else if (archType === 4) {
+                // FORME 4 : TOUR PRISME TWISTÉE À 45° ("DIAMANT ROTATIF")
+                const h1 = 10.2, h2 = 10.6, h3 = 4.2;
+                addVoxelCladVolume(sg, baseW * 0.92, h1, baseD * 0.92, 0, 2.3 + h1 * 0.5, 0, wallMat, glassDayMat, glassNightMat, sideSign, trackWin);
+
+                const twistGrp = new THREE.Group();
+                twistGrp.position.set(0, 2.3 + h1 + h2 * 0.5, 0);
+                twistGrp.rotation.y = Math.PI / 4;
+                const dSize = Math.min(baseW, baseD) * 0.80;
+                addVoxelCladVolume(twistGrp, dSize, h2, dSize, 0, 0, 0, secMat, glassDayMat, glassNightMat, 1, trackWin);
+                const twistBelt = new THREE.Mesh(new THREE.BoxGeometry(dSize + 0.45, 0.42, dSize + 0.45), crownMat);
+                twistBelt.position.y = h2 * 0.5;
+                twistGrp.add(twistBelt);
+                sg.add(twistGrp);
+
+                addVoxelCladVolume(sg, baseW * 0.58, h3, baseD * 0.58, 0, 2.3 + h1 + h2 + h3 * 0.5, 0, wallMat, glassDayMat, glassNightMat, sideSign, trackWin);
+                topY = 2.3 + h1 + h2 + h3;
+
+            } else if (archType === 5) {
+                // FORME 5 : TOUR VOILE SOLAIRE EN BISEAU ("VOILE DE PIROGUE / CORNICHE")
+                const mainH = 18.5;
+                addVoxelCladVolume(sg, baseW * 0.88, mainH, baseD * 0.92, 0, 2.3 + mainH * 0.5, 0, wallMat, glassDayMat, glassNightMat, sideSign, trackWin);
+
+                // Brise-soleil verticaux colorés sur la façade côté route
+                [-0.30, 0, 0.30].forEach(fz => {
+                    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.36, mainH * 0.96, 0.28), secMat);
+                    fin.position.set(-sideSign * (baseW * 0.44 + 0.14), 2.3 + mainH * 0.5, fz * baseD);
+                    sg.add(fin);
+                });
+
+                // Crête en gradins montants façon voile voxel au sommet !
+                for (let step = 0; step < 4; step++) {
+                    const stH = 1.8 + step * 1.35;
+                    const stD = (baseD * 0.86) / 4;
+                    const stZ = -baseD * 0.32 + step * stD;
+                    const sailBlock = new THREE.Mesh(
+                        new THREE.BoxGeometry(baseW * 0.82, stH, stD - 0.08),
+                        step % 2 === 0 ? secMat : crownMat
+                    );
+                    sailBlock.position.set(0, 2.3 + mainH + stH * 0.5, stZ);
+                    sg.add(sailBlock);
+                }
+                topY = 2.3 + mainH + 5.8;
+
             } else {
-                const upperW = baseW * (mod === 0 ? 0.78 : 0.66);
-                const upperD = baseD * (mod === 0 ? 0.78 : 0.66);
-                const upperBox = new THREE.Mesh(new THREE.BoxGeometry(upperW, upperH, upperD), frameMat);
-                upperBox.position.y = topBaseY + upperH * 0.5;
-                const upperGlass = new THREE.Mesh(new THREE.BoxGeometry(0.16, upperH * 0.84, upperD * 0.80), matWindow);
-                upperGlass.position.set(-sideSign * (upperW * 0.5 + 0.05), topBaseY + upperH * 0.5, 0);
-                if (trackWin) windowMeshes.push(upperGlass);
-
-                const neonCrown = new THREE.Mesh(
-                    new THREE.BoxGeometry(upperW + 0.42, 0.44, upperD + 0.42),
-                    (styleIdx % 2 === 0) ? matEmissiveYellow : accentMat
-                );
-                neonCrown.position.y = topBaseY + upperH + 0.15;
-                sg.add(upperBox, upperGlass, neonCrown);
+                // FORME 6 : CITADELLE CRUCIFORME ART-DÉCO AFRICAIN (tour centrale + 2 ailes latérales colorées + dôme à degrés)
+                const centerH = 24.2;
+                const wingH = 14.6;
+                addVoxelCladVolume(sg, baseW * 0.72, centerH, baseD * 0.62, 0, 2.3 + centerH * 0.5, 0, wallMat, glassDayMat, glassNightMat, sideSign, trackWin);
+                [-1, 1].forEach(wz => {
+                    addVoxelCladVolume(sg, baseW * 0.56, wingH, baseD * 0.28, 0, 2.3 + wingH * 0.5, wz * baseD * 0.42, secMat, glassDayMat, glassNightMat, sideSign, trackWin);
+                    const wingCap = new THREE.Mesh(new THREE.BoxGeometry(baseW * 0.62, 0.42, baseD * 0.32), crownMat);
+                    wingCap.position.set(0, 2.3 + wingH + 0.21, wz * baseD * 0.42);
+                    sg.add(wingCap);
+                });
+                const dome1 = new THREE.Mesh(new THREE.BoxGeometry(baseW * 0.52, 1.4, baseD * 0.44), secMat);
+                dome1.position.y = 2.3 + centerH + 0.7;
+                const dome2 = new THREE.Mesh(new THREE.BoxGeometry(baseW * 0.32, 1.2, baseD * 0.28), crownMat);
+                dome2.position.y = 2.3 + centerH + 2.0;
+                sg.add(dome1, dome2);
+                topY = 2.3 + centerH + 2.6;
             }
 
-            const spireY = topBaseY + upperH;
-            const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.16, 4.2, 6), matChrome);
-            spire.position.y = spireY + 2.1;
-            const aviationBeacon = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.38), matEmissiveRed);
-            aviationBeacon.position.y = spireY + 4.3;
+            // Mât voxel carré élancé + balise lumineuse aérienne au sommet
+            const spire = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.6, 0.24), crownMat);
+            spire.position.set(0, topY + 1.8, 0);
+            const aviationBeacon = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.44, 0.44), matEmissiveRed);
+            aviationBeacon.position.set(0, topY + 3.8, 0);
             sg.add(spire, aviationBeacon);
 
             return sg;
@@ -8166,6 +8988,7 @@ function initGame() {
                 }
             });
             const rowOverheadItems = [];
+            const rowCanopyItems = [];
             // Guirlandes / arches colorées traversant au-dessus de la ruelle tous les 3 segments
             if (i % 3 === 1) {
                 const alleyOverheadGrp = new THREE.Group();
@@ -8372,7 +9195,7 @@ function initGame() {
                 const forestOverSideGrp = new THREE.Group();
                 forestOverSideGrp.add(bough, overLeaf1, overLeaf2);
                 woodedForestBothSidesGroup.add(forestOverSideGrp);
-                rowOverheadItems.push(forestOverSideGrp);
+                rowOverheadItems.push(forestOverSideGrp); rowCanopyItems.push(forestOverSideGrp);
             });
 
             // Arche centrale de canopée reliant les deux rives au-dessus de la piste un segment sur deux
@@ -8390,7 +9213,218 @@ function initGame() {
                 bridgeHighlight.position.set(0, 9.65 + (i % 3) * 0.35, 0.2);
                 forestArchGrp.add(bridgeCanopy, bridgeHighlight);
                 woodedForestBothSidesGroup.add(forestArchGrp);
-                rowOverheadItems.push(forestArchGrp);
+                rowOverheadItems.push(forestArchGrp); rowCanopyItems.push(forestArchGrp);
+            }
+
+            // 8C-var1. VARIÉTÉ FORÊT COUVRANTE 1 : PISTE SAUVAGE DANS LES HAUTES HERBES & VOÛTE D'ACACIAS / FROMAGERS
+            const forestTallGrassBothSidesGroup = new THREE.Group();
+            forestTallGrassBothSidesGroup.visible = false;
+
+            const ftgFloorL = new THREE.Mesh(new THREE.BoxGeometry(62, 0.4, 22.4), matSavannaGrass);
+            ftgFloorL.position.set(-41, -0.08, 0);
+            const ftgFloorR = new THREE.Mesh(new THREE.BoxGeometry(62, 0.4, 22.4), matSavannaGrass);
+            ftgFloorR.position.set(41, -0.08, 0);
+            forestTallGrassBothSidesGroup.add(ftgFloorL, ftgFloorR);
+
+            [-1, 1].forEach((sideSign, sIdx) => {
+                // Rideau dense de hautes herbes d'éléphant dorées et vertes encadrant immédiatement les bas-côtés
+                for (let gz = -8.5; gz <= 8.5; gz += 4.25) {
+                    const gH = 1.45 + ((i + sIdx + Math.abs(Math.round(gz))) % 3) * 0.32;
+                    const gWall = new THREE.Mesh(
+                        new THREE.BoxGeometry(1.65, gH, 2.8),
+                        ((i + Math.round(gz)) % 2 === 0) ? matElephantGrass : matSavannaGold
+                    );
+                    gWall.position.set(sideSign * (9.2 + (Math.abs(Math.round(gz)) % 2) * 0.8), gH * 0.48, gz);
+                    const gTop = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.32, 2.1), matElephantPlume);
+                    gTop.position.set(gWall.position.x, gH + 0.12, gz);
+                    forestTallGrassBothSidesGroup.add(gWall, gTop);
+                }
+
+                // Grands arbres parasols & fromagers à contreforts étendant leurs branches au-dessus des hautes herbes et de la route !
+                const tx = sideSign * (11.6 + ((i + sIdx) % 2) * 1.3);
+                const tz = (sIdx === 0 ? -4.2 : 4.2);
+                const tH = 5.6 + ((i + sIdx) % 3) * 0.95;
+
+                const sh = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 8.2), matSoftShadowBlob);
+                sh.rotation.x = -Math.PI / 2;
+                sh.position.set(tx + 0.6, 0.14, tz - 0.3);
+
+                const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.92, tH, 0.92), matTrunk);
+                trunk.position.set(tx, tH * 0.5, tz);
+                const canopyFlat1 = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.25, 5.2), matForestLush);
+                canopyFlat1.position.set(tx - sideSign * 0.8, tH + 0.55, tz);
+                const canopyFlat2 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.0, 4.0), matSavannaGrass);
+                canopyFlat2.position.set(tx - sideSign * 1.1, tH + 1.55, tz);
+                forestTallGrassBothSidesGroup.add(sh, trunk, canopyFlat1, canopyFlat2);
+
+                // Voûte aérienne couvrante au-dessus de la piste herbeuse
+                const overGrp = new THREE.Group();
+                const limb = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.46, 0.50), matTrunk);
+                limb.position.set(sideSign * 7.2, tH + 1.25, tz);
+                limb.rotation.z = -sideSign * 0.22;
+                const vaultLeafA = new THREE.Mesh(new THREE.BoxGeometry(5.8, 1.18, 4.8), (i % 2 === 0) ? matForestLush : matForestDeep);
+                vaultLeafA.position.set(sideSign * 4.2, tH + 2.15, tz);
+                const vaultLeafB = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.95, 4.0), matElephantGrass);
+                vaultLeafB.position.set(sideSign * 1.5, tH + 2.85, tz + 0.3);
+                overGrp.add(limb, vaultLeafA, vaultLeafB);
+                forestTallGrassBothSidesGroup.add(overGrp);
+                rowOverheadItems.push(overGrp); rowCanopyItems.push(overGrp);
+            });
+            if (i % 2 === 1) {
+                const tgArch = new THREE.Group();
+                const crownBridge = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.10, 4.6), matForestLush);
+                crownBridge.position.set(0, 8.75, 0);
+                tgArch.add(crownBridge);
+                forestTallGrassBothSidesGroup.add(tgArch);
+                rowOverheadItems.push(tgArch); rowCanopyItems.push(tgArch);
+            }
+
+            // 8C-var2. VARIÉTÉ FORÊT COUVRANTE 2 : SOUS-BOIS ÉQUATORIAL & RUISSEAU TRAVERSANT LA ROUTE (GUÉ FORESTIER)
+            const forestFordBothSidesGroup = new THREE.Group();
+            forestFordBothSidesGroup.visible = false;
+
+            const ffdFloorL = new THREE.Mesh(new THREE.BoxGeometry(62, 0.4, 22.4), matForestDeep);
+            ffdFloorL.position.set(-41, -0.08, 0);
+            const ffdFloorR = new THREE.Mesh(new THREE.BoxGeometry(62, 0.4, 22.4), matForestDeep);
+            ffdFloorR.position.set(41, -0.08, 0);
+            forestFordBothSidesGroup.add(ffdFloorL, ffdFloorR);
+
+            // Ruisseau transversal arrivant d'une rive, traversant la piste et repartant dans le sous-bois opposé !
+            if (i % 2 === 1) {
+                [-1, 1].forEach(sideSign => {
+                    const sideStreamBed = new THREE.Mesh(new THREE.BoxGeometry(26.0, 0.20, 6.2), matHutWall);
+                    sideStreamBed.position.set(sideSign * 21.5, 0.02, 0);
+                    const sideStreamWater = new THREE.Mesh(new THREE.BoxGeometry(26.0, 0.24, 5.0), matFordWater);
+                    sideStreamWater.position.set(sideSign * 21.5, 0.07, 0);
+                    const sideFoam = new THREE.Mesh(new THREE.PlaneGeometry(24.0, 0.85), matSeaFoam);
+                    sideFoam.rotation.x = -Math.PI / 2;
+                    sideFoam.position.set(sideSign * 20.5, 0.21, -1.1);
+                    const boulderA = new THREE.Mesh(new THREE.DodecahedronGeometry(0.88, 0), matBasalt);
+                    boulderA.scale.set(1.3, 0.75, 1.1);
+                    boulderA.position.set(sideSign * 10.6, 0.42, -3.1);
+                    const boulderB = new THREE.Mesh(new THREE.DodecahedronGeometry(0.72, 0), matStoneCurb);
+                    boulderB.scale.set(1.1, 0.7, 1.1);
+                    boulderB.position.set(sideSign * 11.4, 0.36, 3.0);
+                    forestFordBothSidesGroup.add(sideStreamBed, sideStreamWater, sideFoam, boulderA, boulderB);
+                });
+            }
+
+            [-1, 1].forEach((sideSign, sIdx) => {
+                const tx = sideSign * (11.4 + ((i + sIdx) % 2) * 1.2);
+                const tz = (sIdx === 0 ? -5.6 : 5.4);
+                const tH = 5.8 + (i % 3) * 0.9;
+
+                const sh = new THREE.Mesh(new THREE.PlaneGeometry(7.8, 7.8), matSoftShadowBlob);
+                sh.rotation.x = -Math.PI / 2;
+                sh.position.set(tx + 0.65, 0.14, tz - 0.3);
+
+                const tr = new THREE.Mesh(new THREE.BoxGeometry(0.82, tH, 0.82), matTrunk);
+                tr.position.set(tx, tH * 0.5, tz);
+                const crA = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.6, 4.8), matForestDeep);
+                crA.position.set(tx, tH + 0.5, tz);
+                const crB = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.3, 3.6), matForestLush);
+                crB.position.set(tx - sideSign * 0.3, tH + 1.8, tz);
+
+                // Palmiers-raphia & fougères humides au bord de l'eau
+                const raphia = createPolishedCubicPalm(4.4);
+                raphia.position.set(sideSign * 15.2, 0, -tz * 0.75);
+                forestFordBothSidesGroup.add(sh, tr, crA, crB, raphia);
+
+                // Voûte humide épaisse à lianes pendantes couvrant le haut du véhicule
+                const fordOverGrp = new THREE.Group();
+                const bough = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.50, 0.54), matTrunk);
+                bough.position.set(sideSign * 7.1, tH + 1.3, tz);
+                bough.rotation.z = -sideSign * 0.25;
+                const leaf1 = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.35, 5.0), matForestDeep);
+                leaf1.position.set(sideSign * 4.3, tH + 2.25, tz);
+                const leaf2 = new THREE.Mesh(new THREE.BoxGeometry(4.5, 1.10, 4.2), matForestLush);
+                leaf2.position.set(sideSign * 1.6, tH + 2.95, tz * 0.5);
+                const vine = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.95, 0.14), matLakeReed);
+                vine.position.set(sideSign * 4.8, tH + 0.95, tz + 0.8);
+                fordOverGrp.add(bough, leaf1, leaf2, vine);
+                forestFordBothSidesGroup.add(fordOverGrp);
+                rowOverheadItems.push(fordOverGrp); rowCanopyItems.push(fordOverGrp);
+            });
+            const fordCenterVault = new THREE.Group();
+            const fordVaultMesh = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.20, 5.2), (i % 2 === 0) ? matForestDeep : matForestLush);
+            fordVaultMesh.position.set(0, 8.65 + (i % 2) * 0.3, 0);
+            fordCenterVault.add(fordVaultMesh);
+            forestFordBothSidesGroup.add(fordCenterVault);
+            rowOverheadItems.push(fordCenterVault); rowCanopyItems.push(fordCenterVault);
+
+            // 8C-var3. VARIÉTÉ FORÊT COUVRANTE 3 : CATHÉDRALE DE BAMBOUS GÉANTS & FLAMBOYANTS ROUGES-OR EN FLEURS
+            const bambooFlamboyantBothSidesGroup = new THREE.Group();
+            bambooFlamboyantBothSidesGroup.visible = false;
+
+            const bfFloorL = new THREE.Mesh(new THREE.BoxGeometry(62, 0.4, 22.4), matForestMeadow);
+            bfFloorL.position.set(-41, -0.08, 0);
+            const bfFloorR = new THREE.Mesh(new THREE.BoxGeometry(62, 0.4, 22.4), matForestMeadow);
+            bfFloorR.position.set(41, -0.08, 0);
+            bambooFlamboyantBothSidesGroup.add(bfFloorL, bfFloorR);
+
+            [-1, 1].forEach((sideSign, sIdx) => {
+                // Bosquets de bambous géants élancés (tiges vertes et dorées inclinées en voûte au-dessus de la piste)
+                for (let bIdx = 0; bIdx < 3; bIdx++) {
+                    const bz = -6.5 + bIdx * 6.5;
+                    const bx = sideSign * (10.2 + (bIdx % 2) * 0.9);
+                    const culmMat = ((i + bIdx + sIdx) % 2 === 0) ? matBambooCulm : matBambooGold;
+                    const culmLow = new THREE.Mesh(new THREE.BoxGeometry(0.26, 5.2, 0.26), culmMat);
+                    culmLow.position.set(bx, 2.55, bz);
+                    culmLow.rotation.z = -sideSign * 0.10;
+                    bambooFlamboyantBothSidesGroup.add(culmLow);
+
+                    const culmArchGrp = new THREE.Group();
+                    const culmHigh = new THREE.Mesh(new THREE.BoxGeometry(0.22, 5.0, 0.22), culmMat);
+                    culmHigh.position.set(bx - sideSign * 1.9, 6.85, bz);
+                    culmHigh.rotation.z = -sideSign * 0.52;
+                    const bambooLeaves = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.78, 2.6), matElephantGrass);
+                    bambooLeaves.position.set(sideSign * 5.2, 8.25, bz);
+                    culmArchGrp.add(culmHigh, bambooLeaves);
+                    bambooFlamboyantBothSidesGroup.add(culmArchGrp);
+                    rowOverheadItems.push(culmArchGrp); rowCanopyItems.push(culmArchGrp);
+                }
+
+                // Grands Flamboyants Royaux d'Afrique (Delonix regia) aux couronnes écarlates, corail et or se rejoignant en plafond fleuri !
+                const fx = sideSign * (12.8 + (i % 2) * 1.2);
+                const fz = (sIdx === 0 ? -3.4 : 3.4);
+                const fH = 5.6 + ((i + sIdx) % 2) * 0.8;
+
+                const fSh = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 8.0), matSoftShadowBlob);
+                fSh.rotation.x = -Math.PI / 2;
+                fSh.position.set(fx + 0.6, 0.14, fz - 0.3);
+                const fTrunk = new THREE.Mesh(new THREE.BoxGeometry(0.84, fH, 0.84), matTrunk);
+                fTrunk.position.set(fx, fH * 0.5, fz);
+
+                const crownRed = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.35, 5.0), matFlamboyantRed);
+                crownRed.position.set(fx - sideSign * 0.8, fH + 0.65, fz);
+                const crownCoral = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.05, 3.8), matFlamboyantCoral);
+                crownCoral.position.set(fx - sideSign * 1.1, fH + 1.75, fz);
+                bambooFlamboyantBothSidesGroup.add(fSh, fTrunk, crownRed, crownCoral);
+
+                const flambVaultGrp = new THREE.Group();
+                const fBough = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.44, 0.48), matTrunk);
+                fBough.position.set(sideSign * 7.2, fH + 1.35, fz);
+                fBough.rotation.z = -sideSign * 0.24;
+                const overBlossom1 = new THREE.Mesh(
+                    new THREE.BoxGeometry(5.4, 1.15, 4.6),
+                    ((i + sIdx) % 2 === 0) ? matFlamboyantRed : matFlamboyantCoral
+                );
+                overBlossom1.position.set(sideSign * 3.8, fH + 2.35, fz);
+                const overBlossom2 = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.90, 3.6), matSavannaGold);
+                overBlossom2.position.set(sideSign * 1.3, fH + 3.05, fz + 0.35);
+                flambVaultGrp.add(fBough, overBlossom1, overBlossom2);
+                bambooFlamboyantBothSidesGroup.add(flambVaultGrp);
+                rowOverheadItems.push(flambVaultGrp); rowCanopyItems.push(flambVaultGrp);
+            });
+            if (i % 2 === 0) {
+                const flambCenterArch = new THREE.Group();
+                const archRed = new THREE.Mesh(new THREE.BoxGeometry(6.6, 1.08, 4.5), (i % 4 === 0) ? matFlamboyantRed : matFlamboyantCoral);
+                archRed.position.set(0, 8.95, 0);
+                const archGold = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.72, 3.1), matEmissiveYellow);
+                archGold.position.set(0, 9.68, 0.15);
+                flambCenterArch.add(archRed, archGold);
+                bambooFlamboyantBothSidesGroup.add(flambCenterArch);
+                rowOverheadItems.push(flambCenterArch); rowCanopyItems.push(flambCenterArch);
             }
 
             // 8C-ruisseau. Forêt Tropicale & Ruisseaux Ruraux où les paysans lavent des fruits et pêchent (dès la Côte d'Ivoire !)
@@ -8697,27 +9731,27 @@ function initGame() {
                 rowOverheadItems.push(bridgeTopArchGrp);
             }
 
-            // 9B. Quartier d'Affaires & Gratte-Ciels des Grandes Métropoles (Plateau Abidjan, Dakar, Accra, Douala...)
+            // 9B. Quartier d'Affaires & Gratte-Ciels Colorés aux Silhouettes Variées (Plateau Abidjan, Dakar, Accra, Douala...)
             const skyscrapersBothSidesGroup = new THREE.Group();
             skyscrapersBothSidesGroup.visible = false;
 
-            const cbdPlazaL = new THREE.Mesh(new THREE.BoxGeometry(26, 0.34, 22.4), matStoneCurb);
+            const cbdPlazaL = new THREE.Mesh(new THREE.BoxGeometry(26, 0.34, 22.4), matVoxelPlazaMosaic);
             cbdPlazaL.position.set(-22.5, 0.02, 0);
-            const cbdPlazaR = new THREE.Mesh(new THREE.BoxGeometry(26, 0.34, 22.4), matStoneCurb);
+            const cbdPlazaR = new THREE.Mesh(new THREE.BoxGeometry(26, 0.34, 22.4), matVoxelPlazaMosaic);
             cbdPlazaR.position.set(22.5, 0.02, 0);
             skyscrapersBothSidesGroup.add(cbdPlazaL, cbdPlazaR);
 
-            const skyTowerL = createModernAfricanSkyscraper(i * 2, -1, true);
-            skyTowerL.position.set(-16.2 - (i % 2) * 1.6, 0, ((i * 5) % 3 - 1) * 1.8);
-            const skyTowerR = createModernAfricanSkyscraper(i * 2 + 1, 1, true);
-            skyTowerR.position.set(16.2 + ((i + 1) % 2) * 1.6, 0, (((i * 7) % 3) - 1) * 1.8);
+            const skyTowerL = createModernAfricanSkyscraper(i * 3, -1, true);
+            skyTowerL.position.set(-16.2 - (i % 2) * 1.8, 0, ((i * 5) % 3 - 1) * 1.8);
+            const skyTowerR = createModernAfricanSkyscraper(i * 3 + 2, 1, true);
+            skyTowerR.position.set(16.2 + ((i + 1) % 2) * 1.8, 0, (((i * 7) % 3) - 1) * 1.8);
             skyscrapersBothSidesGroup.add(skyTowerL, skyTowerR);
 
             if (i % 2 === 0) {
-                const backTowerL = createModernAfricanSkyscraper(i + 2, -1, false);
-                backTowerL.position.set(-26.5, 0, 5.2);
-                const backTowerR = createModernAfricanSkyscraper(i + 4, 1, false);
-                backTowerR.position.set(26.8, 0, -5.0);
+                const backTowerL = createModernAfricanSkyscraper(i * 5 + 1, -1, false);
+                backTowerL.position.set(-27.2, 0, 5.4);
+                const backTowerR = createModernAfricanSkyscraper(i * 5 + 4, 1, false);
+                backTowerR.position.set(27.4, 0, -5.2);
                 skyscrapersBothSidesGroup.add(backTowerL, backTowerR);
             }
 
@@ -8816,7 +9850,7 @@ function initGame() {
                 cornicheGroup, urbanLeftGroup, sahelLeftGroup, vdnLeftGroup,
                 toubaBothSidesGroup, thiesRailBothSidesGroup, thiesGardensBothSidesGroup,
                 thiesBothSidesGroup, alleysBothSidesGroup, cityRightGroup, ruralBothSidesGroup,
-                widePlainsBothSidesGroup, woodedForestBothSidesGroup, forestStreamBothSidesGroup, ruralMarketBothSidesGroup, scenicLakeBothSidesGroup,
+                widePlainsBothSidesGroup, woodedForestBothSidesGroup, forestTallGrassBothSidesGroup, forestFordBothSidesGroup, bambooFlamboyantBothSidesGroup, forestStreamBothSidesGroup, ruralMarketBothSidesGroup, scenicLakeBothSidesGroup,
                 abjBridgeBothSidesGroup, skyscrapersBothSidesGroup, dakarBeachBothSidesGroup
             );
             row.userData = {
@@ -8833,6 +9867,9 @@ function initGame() {
                 ruralBothSidesGroup: ruralBothSidesGroup,
                 widePlainsBothSidesGroup: widePlainsBothSidesGroup,
                 woodedForestBothSidesGroup: woodedForestBothSidesGroup,
+                forestTallGrassBothSidesGroup: forestTallGrassBothSidesGroup,
+                forestFordBothSidesGroup: forestFordBothSidesGroup,
+                bambooFlamboyantBothSidesGroup: bambooFlamboyantBothSidesGroup,
                 forestStreamBothSidesGroup: forestStreamBothSidesGroup,
                 ruralMarketBothSidesGroup: ruralMarketBothSidesGroup,
                 scenicLakeBothSidesGroup: scenicLakeBothSidesGroup,
@@ -8842,6 +9879,7 @@ function initGame() {
                 cityLandmarksByCountry: cityLandmarksByCountry,
                 countryStreetDecorByCountry: countryStreetDecorByCountry,
                 rowOverheadItems: rowOverheadItems,
+                rowCanopyItems: rowCanopyItems,
                 rowIndex: i
             };
 
@@ -8860,6 +9898,10 @@ function initGame() {
             const isDakarBeach = (zoneId === 'DAKAR_BEACH');
             const isWidePlains = (zoneId === 'RURAL_WIDE_PLAINS');
             const isWoodedForest = (zoneId === 'RURAL_WOODED_FOREST');
+            const isForestTallGrass = (zoneId === 'RURAL_FOREST_TALL_GRASS');
+            const isForestFord = (zoneId === 'RURAL_FOREST_FORD');
+            const isBambooFlamboyant = (zoneId === 'RURAL_BAMBOO_FLAMBOYANT');
+            const isAnyCoveredForest = (isWoodedForest || isForestTallGrass || isForestFord || isBambooFlamboyant);
             const isForestStreams = (zoneId === 'RURAL_FOREST_STREAMS');
             const isRuralMarket = (zoneId === 'RURAL_LOCAL_MARKET');
             const isScenicLakes = (zoneId === 'RURAL_SCENIC_LAKES');
@@ -8872,7 +9914,7 @@ function initGame() {
             const isThies = (zoneId === 'THIES_CITY');
             const isAlleys = (zoneId === 'DAKAR_ALLEYS');
             const isStandardCity = (
-                !isWidePlains && !isWoodedForest && !isForestStreams && !isRuralMarket && !isScenicLakes && !isPlateauFalaise &&
+                !isWidePlains && !isAnyCoveredForest && !isForestStreams && !isRuralMarket && !isScenicLakes && !isPlateauFalaise &&
                 !isRuralVillage && !isTouba && !isToubaPalms && !isThiesRail &&
                 !isThiesGardens && !isThies && !isAlleys && !isAbjBridge && !isSkyscraperCBD && !isDakarBeach
             );
@@ -8898,6 +9940,9 @@ function initGame() {
             row.userData.ruralBothSidesGroup.visible = (isRuralVillage || isPlateauFalaise);
             if (row.userData.widePlainsBothSidesGroup) row.userData.widePlainsBothSidesGroup.visible = isWidePlains;
             if (row.userData.woodedForestBothSidesGroup) row.userData.woodedForestBothSidesGroup.visible = isWoodedForest;
+            if (row.userData.forestTallGrassBothSidesGroup) row.userData.forestTallGrassBothSidesGroup.visible = isForestTallGrass;
+            if (row.userData.forestFordBothSidesGroup) row.userData.forestFordBothSidesGroup.visible = isForestFord;
+            if (row.userData.bambooFlamboyantBothSidesGroup) row.userData.bambooFlamboyantBothSidesGroup.visible = isBambooFlamboyant;
             if (row.userData.forestStreamBothSidesGroup) row.userData.forestStreamBothSidesGroup.visible = isForestStreams;
             if (row.userData.ruralMarketBothSidesGroup) row.userData.ruralMarketBothSidesGroup.visible = isRuralMarket;
             if (row.userData.scenicLakeBothSidesGroup) row.userData.scenicLakeBothSidesGroup.visible = isScenicLakes;
@@ -8923,7 +9968,7 @@ function initGame() {
             }
             if (row.userData.cityLandmarksByCountry) {
                 const allowCityMonument = (
-                    !isWidePlains && !isWoodedForest && !isForestStreams && !isRuralMarket && !isScenicLakes && !isAbjBridge && !isSkyscraperCBD && !isDakarBeach &&
+                    !isWidePlains && !isAnyCoveredForest && !isForestStreams && !isRuralMarket && !isScenicLakes && !isAbjBridge && !isSkyscraperCBD && !isDakarBeach &&
                     !isCurrentStageRural(activeCountryId, currentDay) && !(activeCountryId === 'SENEGAL' && currentDay < 11)
                 );
                 for (const cid in row.userData.cityLandmarksByCountry) {
@@ -9080,7 +10125,7 @@ function initGame() {
             if (!tunnelActive) {
                 playerInsideTunnel = false;
                 if (!canSpawnSparseTunnel()) return;
-                if (inCarrefourPhase || isTurning || carrefourTimer > (CARREFOUR_PRE_CLEAR_START - 13)) return;
+                if (inCarrefourPhase || isTurning || carrefourTimer > (getEffectiveCarrefourPreClear() - 11)) return;
 
                 tunnelCooldownTimer -= delta;
                 if (tunnelCooldownTimer <= 0) {
@@ -9414,28 +10459,40 @@ function initGame() {
                 cliffCrest.position.set(1.6, cliffH - 1.0, 0);
                 grpUpMountainOut.add(cliffWall, cliffCrest);
 
-                // Côté intérieur grand ouvert : simple garde-corps bas en bois + immense vallée verdoyante en contrebas (-8.6m) !
+                // Côté intérieur grand ouvert : garde-corps bas en bois + immense vallée forestière étendue au loin (86m de large en contrebas !)
                 const mtnGuardIn = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.56, segDepth), matTrunk);
                 mtnGuardIn.position.set(0.1, 0.28, 0);
-                const valleyFloor = new THREE.Mesh(new THREE.BoxGeometry(30.0, 0.4, segDepth), matForestMeadow);
-                valleyFloor.position.set(15.5, -8.6, 0);
-                const valleyRiver = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.46, segDepth), matValleyStream);
-                valleyRiver.position.set(14.5 + Math.sin(s * 0.45) * 2.2, -8.52, 0);
-                grpUpMountainIn.add(mtnGuardIn, valleyFloor, valleyRiver);
+                const valleyFloor = new THREE.Mesh(new THREE.BoxGeometry(86.0, 0.4, segDepth), matForestMeadow);
+                valleyFloor.position.set(43.5, -8.6, 0);
+                const valleyRiver = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.48, segDepth), matOcean);
+                valleyRiver.position.set(16.5 + Math.sin(s * 0.45) * 2.6, -8.50, 0);
+                const valleyFoam = new THREE.Mesh(new THREE.PlaneGeometry(0.85, segDepth * 0.9), matSeaFoam);
+                valleyFoam.rotation.x = -Math.PI / 2;
+                valleyFoam.position.set(15.2 + Math.sin(s * 0.45) * 2.6, -8.24, 0);
+                // Crête forestière étagée tout au fond de la vallée façon Minecraft !
+                const farForestRidge = new THREE.Mesh(new THREE.BoxGeometry(16.0, 5.5 + (s % 3) * 2.2, segDepth), (s % 2 === 0) ? matForestDeep : matForestLush);
+                farForestRidge.position.set(74.0, -6.2, 0);
+                grpUpMountainIn.add(mtnGuardIn, valleyFloor, valleyRiver, valleyFoam, farForestRidge);
                 if (s % 2 === 0) {
                     const vHut = createHutMesh(s % 4 === 0);
-                    vHut.scale.set(0.76, 0.76, 0.76);
-                    vHut.position.set(8.2 + (s % 3) * 1.8, -8.4, 0);
-                    const vTreeFar = createPolishedCubicTree(3.4, 3.0, matForestDeep, matForestLush, false);
-                    vTreeFar.position.set(20.5 + (s % 3) * 2.0, -8.4, 1.2);
-                    grpUpMountainIn.add(vHut, vTreeFar);
+                    vHut.scale.set(0.78, 0.78, 0.78);
+                    vHut.position.set(8.8 + (s % 3) * 1.8, -8.4, 0);
+                    const vTreeMid = createPolishedCubicTree(3.8, 3.2, matForestDeep, matForestLush, false);
+                    vTreeMid.position.set(24.5 + (s % 3) * 2.5, -8.4, 1.2);
+                    const vTreeDeep = createPolishedCubicTree(4.6, 3.8, matForestLush, matFoliage, false);
+                    vTreeDeep.position.set(44.0 + (s % 4) * 3.5, -8.4, -0.8);
+                    grpUpMountainIn.add(vHut, vTreeMid, vTreeDeep);
                 } else {
-                    const vTreeNear = createPolishedCubicTree(3.2, 2.8, matForestLush, matFoliage, false);
+                    const vTreeNear = createPolishedCubicTree(3.4, 2.9, matForestLush, matFoliage, false);
                     vTreeNear.position.set(9.8, -8.4, -1.0);
                     const vGran = createMilletGranaryMesh();
                     vGran.scale.set(0.75, 0.75, 0.75);
-                    vGran.position.set(19.2, -8.4, 0.5);
-                    grpUpMountainIn.add(vTreeNear, vGran);
+                    vGran.position.set(22.2, -8.4, 0.5);
+                    const vTreeCanopy = createPolishedCubicTree(4.4, 3.8, matForestDeep, matForestLush, false);
+                    vTreeCanopy.position.set(36.5 + (s % 3) * 3.0, -8.4, 0.6);
+                    const vTerraceHill = new THREE.Mesh(new THREE.BoxGeometry(10.5, 3.6 + (s % 2) * 1.8, segDepth * 0.92), matMamellesHill);
+                    vTerraceHill.position.set(58.0, -6.8, 0);
+                    grpUpMountainIn.add(vTreeNear, vGran, vTreeCanopy, vTerraceHill);
                 }
 
                 // THÈME B (RURAL HAUT 2) : CRÊTE DU PLATEAU • DOUBLE PANORAMA SAVANE, BAOBABS & ZÉBUS
@@ -9567,46 +10624,136 @@ function initGame() {
                     grpDownMangroveIn.add(fisherIn, boatIn);
                 }
 
-                // THÈME D (URBAIN HAUT) : VIADUC BELVÉDÈRE À 2 VOIES • PANORAMA VILLE DES DEUX CÔTÉS
+                // THÈME D (URBAIN HAUT) : VIADUC BELVÉDÈRE À 2 VOIES • VILLE AFRICAINE ÉTENDUE À PERTE DE VUE EN CONTREBAS !
                 const grpUpCityOut = new THREE.Group();
                 const grpUpCityIn = new THREE.Group();
                 const cGuardOut = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.62, segDepth), matBridgeConcrete);
                 cGuardOut.position.set(0.11, 0.31, 0);
                 const cRailOut = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.16, segDepth), matBridgeRail);
                 cRailOut.position.set(0.11, 0.58, 0);
-                grpUpCityOut.add(cGuardOut, cRailOut);
+                // Grande esplanade urbaine étendue jusqu'à 84m sur les deux côtés en contrebas (-9.0m)
+                const citySprawlOut = new THREE.Mesh(new THREE.BoxGeometry(82.0, 0.38, segDepth), matVoxelPlazaMosaic);
+                citySprawlOut.position.set(42.0, -9.0, 0);
+                grpUpCityOut.add(cGuardOut, cRailOut, citySprawlOut);
 
                 const cGuardIn = cGuardOut.clone();
                 const cRailIn = cRailOut.clone();
-                grpUpCityIn.add(cGuardIn, cRailIn);
+                const citySprawlIn = new THREE.Mesh(new THREE.BoxGeometry(82.0, 0.38, segDepth), matVoxelPlazaMosaic);
+                citySprawlIn.position.set(42.0, -9.0, 0);
+                grpUpCityIn.add(cGuardIn, cRailIn, citySprawlIn);
 
-                const skyCols = [0xfef3c7, 0x38bdf8, 0xfb7185, 0xfde047, 0x34d399];
+                const skyCols = [0xfef08a, 0x38bdf8, 0xfb7185, 0xfdba74, 0x34d399, 0xc4b5fd];
                 if (s % 2 === 0) {
+                    // 1er plan urbain (x ~ 10m)
                     const bldgOut = (s % 4 === 0)
-                        ? createModernAfricanSkyscraper(s, -1, false)
+                        ? createModernAfricanSkyscraper(s * 2, -1, false)
                         : createPolishedCubicBuilding(
                             5.2, 6.2 + (s % 3) * 2.2, 5.2,
                             skyCols[s % skyCols.length], matOrange, 1, false
                         );
-                    bldgOut.position.set(9.8, -8.8, 0);
+                    bldgOut.position.set(10.2, -8.8, 0);
                     const palmOut = createPolishedCubicPalm(4.2);
-                    palmOut.position.set(4.5, -8.4, 1.5);
-                    grpUpCityOut.add(bldgOut, palmOut);
+                    palmOut.position.set(4.6, -8.8, 1.5);
+
+                    // 2e plan de quartiers étendus (x ~ 25m)
+                    const midBlockOut = createPolishedCubicBuilding(
+                        6.4, 7.5 + ((s + 1) % 4) * 2.4, 5.6,
+                        skyCols[(s + 3) % skyCols.length], matEmissiveBlue, 1, false
+                    );
+                    midBlockOut.position.set(25.5, -8.8, -0.8);
+
+                    // 3e plan de skyline lointaine colorée (x ~ 46m)
+                    const farTowerOut = createModernAfricanSkyscraper(s * 3 + 1, -1, false);
+                    farTowerOut.scale.set(0.92, 0.95, 0.92);
+                    farTowerOut.position.set(46.0 + (s % 3) * 4.5, -8.8, 0.8);
+                    grpUpCityOut.add(bldgOut, palmOut, midBlockOut, farTowerOut);
 
                     const bldgIn = (s % 4 === 2)
-                        ? createModernAfricanSkyscraper(s + 1, 1, false)
+                        ? createModernAfricanSkyscraper(s * 2 + 3, 1, false)
                         : createPolishedCubicBuilding(
                             4.8, 5.8 + ((s + 1) % 3) * 2.0, 5.0,
                             skyCols[(s + 2) % skyCols.length], matBrightRed, 1, false
                         );
-                    bldgIn.position.set(9.6, -8.8, -0.6);
-                    grpUpCityIn.add(bldgIn);
-                } else if (s % 3 === 0) {
-                    const vLamp = new THREE.Mesh(new THREE.BoxGeometry(0.15, 3.4, 0.15), matWhite);
-                    vLamp.position.set(0.12, 1.7, 0);
-                    const vBulb = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.18, 0.30), matEmissiveYellow);
-                    vBulb.position.set(-0.18, 3.4, 0);
-                    grpUpCityOut.add(vLamp, vBulb);
+                    bldgIn.position.set(10.0, -8.8, -0.6);
+
+                    const midBlockIn = createPolishedCubicBuilding(
+                        6.0, 8.2 + (s % 3) * 2.2, 5.4,
+                        skyCols[(s + 4) % skyCols.length], matGoldRim, 1, false
+                    );
+                    midBlockIn.position.set(26.0, -8.8, 1.0);
+
+                    const farTowerIn = createModernAfricanSkyscraper(s * 3 + 4, 1, false);
+                    farTowerIn.scale.set(0.90, 0.92, 0.90);
+                    farTowerIn.position.set(48.0 + ((s + 1) % 3) * 4.0, -8.8, -0.5);
+                    grpUpCityIn.add(bldgIn, midBlockIn, farTowerIn);
+                } else {
+                    // Avenues transversales arborées & petits toits colorés en contrebas sur les segments impairs
+                    const lowRoofOut = new THREE.Mesh(
+                        new THREE.BoxGeometry(5.6, 4.4 + (s % 3) * 1.6, 4.8),
+                        getSharedVoxelWallMat(skyCols[(s + 1) % skyCols.length])
+                    );
+                    lowRoofOut.position.set(18.5, -6.6, 0);
+                    const avePalmOut = createPolishedCubicPalm(4.0);
+                    avePalmOut.position.set(34.0, -8.8, 0);
+                    grpUpCityOut.add(lowRoofOut, avePalmOut);
+
+                    const lowRoofIn = new THREE.Mesh(
+                        new THREE.BoxGeometry(5.4, 4.8 + ((s + 2) % 3) * 1.5, 4.8),
+                        getSharedVoxelWallMat(skyCols[(s + 5) % skyCols.length])
+                    );
+                    lowRoofIn.position.set(19.0, -6.4, 0);
+                    grpUpCityIn.add(lowRoofIn);
+
+                    if (s % 3 === 0) {
+                        const vLamp = new THREE.Mesh(new THREE.BoxGeometry(0.15, 3.4, 0.15), matWhite);
+                        vLamp.position.set(0.12, 1.7, 0);
+                        const vBulb = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.18, 0.30), matEmissiveYellow);
+                        vBulb.position.set(-0.18, 3.4, 0);
+                        grpUpCityOut.add(vLamp, vBulb);
+                    }
+                }
+
+                // THÈME D-OCÉAN (CÔTIER / LAGUNE HAUT) : CORNICHE PANORAMIQUE HAUTE SUR L'OCÉAN VOXEL, PLAGES & PIROGUES !
+                const grpUpOceanOut = new THREE.Group();
+                const grpUpOceanIn = new THREE.Group();
+                const ocParapetOut = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.58, segDepth), matCornicheWall);
+                ocParapetOut.position.set(0.13, 0.29, 0);
+                const ocBeachStrip = new THREE.Mesh(new THREE.BoxGeometry(10.0, 0.45, segDepth), matHutWall);
+                ocBeachStrip.position.set(6.2, -8.75, 0);
+                const ocShallowTurq = new THREE.Mesh(new THREE.BoxGeometry(18.0, 0.36, segDepth), matFordWater);
+                ocShallowTurq.position.set(19.5, -8.85, 0);
+                const ocDeepSea = new THREE.Mesh(new THREE.BoxGeometry(72.0, 0.34, segDepth), matOcean);
+                ocDeepSea.position.set(63.0, -8.92, 0);
+                const ocSurfFoam = new THREE.Mesh(new THREE.PlaneGeometry(1.4, segDepth * 0.95), matSeaFoam);
+                ocSurfFoam.rotation.x = -Math.PI / 2;
+                ocSurfFoam.position.set(11.4 + Math.sin(s * 0.6) * 0.6, -8.52, 0);
+                grpUpOceanOut.add(ocParapetOut, ocBeachStrip, ocShallowTurq, ocDeepSea, ocSurfFoam);
+
+                // Côté intérieur : falaise côtière verdoyante & villas blanches/ocre surplombant la mer
+                const ocGuardIn = ocParapetOut.clone();
+                const ocCliffSide = new THREE.Mesh(new THREE.BoxGeometry(24.0, 0.45, segDepth), matMamellesHill);
+                ocCliffSide.position.set(13.0, -8.6, 0);
+                grpUpOceanIn.add(ocGuardIn, ocCliffSide);
+
+                if (s % 2 === 0) {
+                    const covePalm = createPolishedCubicPalm(4.4);
+                    covePalm.position.set(5.5, -8.6, 0.8);
+                    grpUpOceanOut.add(covePalm);
+                    if (s % 4 === 0) {
+                        const farIslet = new THREE.Mesh(new THREE.BoxGeometry(11.0, 3.2, segDepth * 0.85), matMamellesHill);
+                        farIslet.position.set(46.0 + (s % 3) * 6.0, -7.4, 0);
+                        const farSand = new THREE.Mesh(new THREE.BoxGeometry(13.5, 0.9, segDepth * 0.92), matHutWall);
+                        farSand.position.set(46.0 + (s % 3) * 6.0, -8.55, 0);
+                        grpUpOceanOut.add(farSand, farIslet);
+                    } else {
+                        const miniPirogue = createSenegalBeachPirogueMesh(s);
+                        miniPirogue.scale.set(0.85, 0.85, 0.85);
+                        miniPirogue.position.set(24.0 + (s % 3) * 5.0, -8.65, 0);
+                        grpUpOceanOut.add(miniPirogue);
+                    }
+                    const cliffVilla = createPolishedCubicBuilding(4.8, 5.4, 4.8, skyCols[s % skyCols.length], matEmissiveBlue, 1, false);
+                    cliffVilla.position.set(10.5, -8.5, 0);
+                    grpUpOceanIn.add(cliffVilla);
                 }
 
                 // THÈME E (URBAIN BAS) : GRAND TUNNEL SOUTERRAIN EXPRESS À 2 VOIES (VOÛTE HAUTE DÉGAGÉE)
@@ -9663,8 +10810,8 @@ function initGame() {
                 }
 
                 centerSceneMount.add(grpDownMangroveCenter, grpDownTunnelCenter, grpDownQuayCenter);
-                outerMount.add(grpUpMountainOut, grpUpSavannaOut, grpDownMangroveOut, grpUpCityOut, grpDownTunnelOut, grpDownQuayOut);
-                innerMount.add(grpUpMountainIn, grpUpSavannaIn, grpDownMangroveIn, grpUpCityIn, grpDownTunnelIn, grpDownQuayIn);
+                outerMount.add(grpUpMountainOut, grpUpSavannaOut, grpDownMangroveOut, grpUpCityOut, grpUpOceanOut, grpDownTunnelOut, grpDownQuayOut);
+                innerMount.add(grpUpMountainIn, grpUpSavannaIn, grpDownMangroveIn, grpUpCityIn, grpUpOceanIn, grpDownTunnelIn, grpDownQuayIn);
 
                 seg.userData = {
                     slotZ: 18 - s * SPLIT_SEG_LEN,
@@ -9694,6 +10841,8 @@ function initGame() {
                     grpMangroveCanopyVault: grpMangroveCanopyVault,
                     grpUpCityOut: grpUpCityOut,
                     grpUpCityIn: grpUpCityIn,
+                    grpUpOceanOut: grpUpOceanOut,
+                    grpUpOceanIn: grpUpOceanIn,
                     grpDownTunnelCenter: grpDownTunnelCenter,
                     grpDownTunnelOut: grpDownTunnelOut,
                     grpDownTunnelIn: grpDownTunnelIn,
@@ -9771,6 +10920,7 @@ function initGame() {
             const isSav = showPano && (themeId === 'UP_SAVANNA');
             const isMng = showPano && (themeId === 'DOWN_MANGROVE');
             const isCty = showPano && (themeId === 'UP_CITY');
+            const isOcn = showPano && (themeId === 'UP_OCEAN_CLIFF');
             const isTun = showPano && (themeId === 'DOWN_TUNNEL');
             const isQuy = showPano && (themeId === 'DOWN_QUAY');
 
@@ -9780,8 +10930,10 @@ function initGame() {
             u.grpDownMangroveCenter.visible = isMng;
             u.grpDownMangroveOut.visible = isMng;
             u.grpDownMangroveIn.visible = isMng;
-            if (u.grpMangroveCanopyVault) u.grpMangroveCanopyVault.visible = isMng && !hideRoofNearCam;
+            if (u.grpMangroveCanopyVault) u.grpMangroveCanopyVault.visible = isMng && !hideRoofNearCam && (Math.sin(localDist * 0.036) > 0.05);
             u.grpUpCityOut.visible = isCty;     u.grpUpCityIn.visible = isCty;
+            if (u.grpUpOceanOut) u.grpUpOceanOut.visible = isOcn;
+            if (u.grpUpOceanIn)  u.grpUpOceanIn.visible = isOcn;
             u.grpDownTunnelCenter.visible = isTun && !hideRoofNearCam;
             u.grpDownTunnelOut.visible = isTun;
             u.grpDownTunnelIn.visible = isTun;
@@ -9790,21 +10942,32 @@ function initGame() {
         }
 
         function pickScenicThemeForSplit(isRural, dirSign) {
-            if (isRural) {
-                if (dirSign > 0) {
-                    return (Math.random() < 0.60)
-                        ? { id: 'UP_MOUNTAIN', label: '⛰️ RACCOURCI MONTAGNE • PANORAMA VALLÉE & VILLAGE' }
-                        : { id: 'UP_SAVANNA', label: '🌄 RACCOURCI CRÊTE • BELVÉDÈRE SAVANE & BAOBABS' };
+            const zid = activeSceneryZone ? activeSceneryZone.id : '';
+            const hasWaterContext = Boolean(activeSceneryZone && activeSceneryZone.showOcean);
+            const isForestContext = isCoveredCanopyForestZone(zid);
+            if (dirSign > 0) {
+                if (hasWaterContext) {
+                    return { id: 'UP_OCEAN_CLIFF', label: '🌊 RACCOURCI CORNICHE HAUTE • PANORAMA OCÉAN & PIROGUES' };
                 }
-                return { id: 'DOWN_MANGROVE', label: '🌊 RACCOURCI MANGROVE • FORÊT INONDÉE & PÊCHEURS' };
-            } else {
-                if (dirSign > 0) {
-                    return { id: 'UP_CITY', label: '🌉 RACCOURCI BELVÉDÈRE • PANORAMA SUR LA VILLE' };
+                if (isForestContext) {
+                    return { id: 'UP_MOUNTAIN', label: '🌳 RACCOURCI BELVÉDÈRE • VALLÉE & FORÊT ÉTENDUE' };
                 }
-                return (Math.random() < 0.60)
-                    ? { id: 'DOWN_TUNNEL', label: '🚇 RACCOURCI SOUTERRAIN • TUNNEL EXPRESS 2 VOIES' }
-                    : { id: 'DOWN_QUAY', label: '⚓ RACCOURCI BAS-PORT • QUAI DES PÊCHEURS' };
+                if (!isRural) {
+                    return { id: 'UP_CITY', label: '🏙️ RACCOURCI VIADUC • VILLE ÉTENDUE À L’HORIZON' };
+                }
+                return (zid === 'RURAL_WIDE_PLAINS')
+                    ? { id: 'UP_SAVANNA', label: '🌄 RACCOURCI CRÊTE • BELVÉDÈRE SAVANE & BAOBABS' }
+                    : { id: 'UP_MOUNTAIN', label: '⛰️ RACCOURCI MONTAGNE • PANORAMA VALLÉE & FORÊT' };
             }
+            if (isRural) {
+                return { id: 'DOWN_MANGROVE', label: '🌊 RACCOURCI MANGROVE • FORÊT INONDÉE & PÊCHEURS' };
+            }
+            if (hasWaterContext) {
+                return { id: 'DOWN_QUAY', label: '⚓ RACCOURCI BAS-PORT • QUAI DES PÊCHEURS & LAGUNE' };
+            }
+            return (Math.random() < 0.65)
+                ? { id: 'DOWN_TUNNEL', label: '🚇 RACCOURCI SOUTERRAIN • TUNNEL EXPRESS 2 VOIES' }
+                : { id: 'DOWN_QUAY', label: '⚓ RACCOURCI BAS-PORT • QUAI DES PÊCHEURS' };
         }
 
         function resetSplitElevationState(shortInitial = false) {
@@ -9814,7 +10977,7 @@ function initGame() {
             splitTrackState.active = false;
             splitTrackState.committed = false;
             splitTrackState.leadZ = -235;
-            splitTrackState.cooldown = shortInitial ? (22 + Math.random() * 12) : (52 + Math.random() * 26);
+            splitTrackState.cooldown = shortInitial ? (20.4 + Math.random() * 11.1) : (48.1 + Math.random() * 24.1);
             playerTrackElevOffset = 0;
             playerVerticalVel = 0;
             detourCamBlend = 0;
@@ -9831,7 +10994,7 @@ function initGame() {
             if (activeCountryId === 'SENEGAL' && currentDay < 2) return false;
             if (!activeSceneryZone || activeSceneryZone.id === 'ABIDJAN_NEW_BRIDGE') return false;
             if (tunnelActive || inCarrefourPhase || isTurning || isTrafficJamActive) return false;
-            if (carrefourTimer > (CARREFOUR_PRE_CLEAR_START - 16)) return false;
+            if (carrefourTimer > (getEffectiveCarrefourPreClear() - 12)) return false;
             return true;
         }
 
@@ -9903,14 +11066,15 @@ function initGame() {
                 splitTrackState.cooldown -= delta;
                 if (splitTrackState.cooldown <= 0) {
                     spawnSparseSplitElevation();
-                    splitTrackState.cooldown = 52 + Math.random() * 26;
+                    splitTrackState.cooldown = 48.1 + Math.random() * 24.1;
                 }
                 return;
             }
 
             // Suspend l'apparition d'un carrefour en T tant que le raccourci est actif devant ou sous le joueur
-            if (carrefourTimer > CARREFOUR_PRE_CLEAR_START - 6) {
-                carrefourTimer = CARREFOUR_PRE_CLEAR_START - 6;
+            const effPreClear = getEffectiveCarrefourPreClear();
+            if (carrefourTimer > effPreClear - 6) {
+                carrefourTimer = effPreClear - 6;
             }
             if (inCarrefourPhase && !splitTrackState.committed && splitTrackState.leadZ < -90) {
                 resetSplitElevationState(false);
@@ -10036,12 +11200,21 @@ function initGame() {
                 row.visible = false;
                 return;
             }
-            // Masque systématiquement toute arche / guirlande / voûte aérienne dès qu'une rampe est active ou que le joueur est en hauteur !
+            // Masque toute arche/voûte dès qu'une rampe est active + raccourcit les voûtes d'arbres en bosquets courts alternant avec des clairières à ciel ouvert !
             if (row.userData && row.userData.rowOverheadItems) {
                 const allowOverhead = !splitTrackState.active && !splitTrackState.committed && (Math.abs(playerTrackElevOffset) < 0.15);
                 const items = row.userData.rowOverheadItems;
                 for (let oi = 0; oi < items.length; oi++) {
                     items[oi].visible = allowOverhead;
+                }
+                if (allowOverhead && row.userData.rowCanopyItems && row.userData.rowCanopyItems.length > 0) {
+                    const inShortCanopyGrove = Math.sin((roadDistance - row.position.z) * 0.025) > -0.05;
+                    if (!inShortCanopyGrove) {
+                        const cItems = row.userData.rowCanopyItems;
+                        for (let ci = 0; ci < cItems.length; ci++) {
+                            cItems[ci].visible = false;
+                        }
+                    }
                 }
             }
             if (isSideRowMaskedBySplitTrack(row)) {
@@ -10156,6 +11329,153 @@ function initGame() {
             }
         }
 
+        // =========================================================================
+        // DIORAMA D'HORIZON LOINTAIN STYLE MINECRAFT VOXEL (Z = -238m)
+        // Élimine l'horizon plat/vide partout SAUF en grande savane ouverte !
+        // 100% figé par freezeStaticSubtree = fluidité mobile préservée.
+        // =========================================================================
+        const voxelFarHorizonGroup = new THREE.Group();
+        voxelFarHorizonGroup.position.set(0, -1.8, -238);
+        scene.add(voxelFarHorizonGroup);
+        let farHorizonTargetY = -1.8;
+
+        const horizonBackdropModes = {
+            mountains: new THREE.Group(),
+            forest:    new THREE.Group(),
+            city:      new THREE.Group(),
+            ocean:     new THREE.Group()
+        };
+        voxelFarHorizonGroup.add(
+            horizonBackdropModes.mountains,
+            horizonBackdropModes.forest,
+            horizonBackdropModes.city,
+            horizonBackdropModes.ocean
+        );
+
+        try {
+            // A) Montagnes cubiques étagées façon Minecraft (strates ocre/terre cuite + sommets verts + chutes d'eau)
+            for (let m = -6; m <= 6; m++) {
+                const absM = Math.abs(m);
+                const levels = (absM === 0) ? 2 : (3 + ((absM * 3) % 4));
+                const bx = m * 25 + ((m % 2) * 5);
+                const bz = (absM === 0) ? -14 : (-absM * 3);
+                for (let lv = 0; lv < levels; lv++) {
+                    const w = Math.max(10, 29 - lv * 4.8);
+                    const h = (absM === 0 ? 3.8 : 5.4) + (lv === levels - 1 ? 2.4 : 0);
+                    const d = Math.max(8, 18 - lv * 2.4);
+                    const mt = (lv === 0) ? matSudanoAdobe : ((lv >= levels - 2) ? matMamellesHill : matMamellesOchre);
+                    const blk = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mt);
+                    blk.position.set(bx, lv * 5.0 + h * 0.5, bz);
+                    horizonBackdropModes.mountains.add(blk);
+                }
+                if (absM === 2 || absM === 5) {
+                    const wFall = new THREE.Mesh(new THREE.BoxGeometry(2.8, levels * 4.7, 1.4), matFordWater);
+                    wFall.position.set(bx, levels * 2.35, bz + 7.5);
+                    const wPool = new THREE.Mesh(new THREE.BoxGeometry(6.5, 1.0, 3.6), matSeaFoam);
+                    wPool.position.set(bx, 0.8, bz + 8.4);
+                    horizonBackdropModes.mountains.add(wFall, wPool);
+                }
+            }
+
+            // B) Crêtes forestières cubiques denses & grands arbres silhouettes au loin
+            for (let f = -6; f <= 6; f++) {
+                const fx = f * 23;
+                const absF = Math.abs(f);
+                const baseH = (absF === 0 ? 5.5 : 8.5) + ((absF * 5) % 8);
+                const hill = new THREE.Mesh(
+                    new THREE.BoxGeometry(26, baseH, 16),
+                    (f % 2 === 0) ? matForestDeep : matForestLush
+                );
+                hill.position.set(fx, baseH * 0.5, -6 - (absF % 3) * 4);
+                const tier2 = new THREE.Mesh(new THREE.BoxGeometry(17, 4.8, 12), matFoliage);
+                tier2.position.set(fx + (f % 2) * 2.5, baseH + 2.0, hill.position.z);
+                horizonBackdropModes.forest.add(hill, tier2);
+                if (absF >= 1 && absF % 2 === 1) {
+                    const giantTrunk = new THREE.Mesh(new THREE.BoxGeometry(2.2, 7.5, 2.2), matTrunk);
+                    giantTrunk.position.set(fx, baseH + 5.2, hill.position.z + 1);
+                    const giantCanopy = new THREE.Mesh(new THREE.BoxGeometry(11.5, 3.4, 9.5), matForestLush);
+                    giantCanopy.position.set(fx, baseH + 9.4, hill.position.z + 1);
+                    horizonBackdropModes.forest.add(giantTrunk, giantCanopy);
+                }
+            }
+
+            // C) Skyline métropolitaine colorée étendue au loin (tours variées, dômes dorés & silhouettes urbaines)
+            for (let c = -8; c <= 8; c++) {
+                const absC = Math.abs(c);
+                const cx = c * 17.5;
+                const cz = (absC === 0) ? -18 : (-6 - (absC % 3) * 6);
+                const pal = SKYSCRAPER_COLOR_PALETTES[(absC * 3 + (c > 0 ? 2 : 0)) % SKYSCRAPER_COLOR_PALETTES.length];
+                const th = (absC === 0 ? 10 : 14) + ((absC * 7) % 19);
+                const tw = 8.5 + (absC % 3) * 2.2;
+                const td = 8.5 + ((absC + 1) % 2) * 2.0;
+                const tower = new THREE.Mesh(new THREE.BoxGeometry(tw, th, td), getSharedVoxelWallMat(pal.wall));
+                tower.position.set(cx, th * 0.5, cz);
+                const upper = new THREE.Mesh(new THREE.BoxGeometry(tw * 0.68, 4.2, td * 0.68), getSharedVoxelWallMat(pal.sec));
+                upper.position.set(cx, th + 2.1, cz);
+                const crown = new THREE.Mesh(new THREE.BoxGeometry(tw * 0.48, 1.6, td * 0.48), pal.crown);
+                crown.position.set(cx, th + 4.9, cz);
+                horizonBackdropModes.city.add(tower, upper, crown);
+            }
+
+            // D) Horizon océanique / lagunaire voxel (récifs turquoise, archipel en terrasses & voiles blanches au loin)
+            const farTurquoiseBar = new THREE.Mesh(new THREE.BoxGeometry(340, 0.6, 28), matFordWater);
+            farTurquoiseBar.position.set(0, 0.3, 10);
+            horizonBackdropModes.ocean.add(farTurquoiseBar);
+            [-125, -72, -26, 34, 82, 130].forEach((ox, idx) => {
+                const sandIsle = new THREE.Mesh(new THREE.BoxGeometry(20 + (idx % 2) * 6, 1.5, 13), matHutWall);
+                sandIsle.position.set(ox, 0.75, -4 - (idx % 3) * 5);
+                const greenIsle = new THREE.Mesh(new THREE.BoxGeometry(13 + (idx % 2) * 4, 4.2 + (idx % 3) * 1.8, 9), matMamellesHill);
+                greenIsle.position.set(ox, 3.4, sandIsle.position.z);
+                horizonBackdropModes.ocean.add(sandIsle, greenIsle);
+                if (idx % 2 === 0) {
+                    const distantSail = new THREE.Mesh(new THREE.BoxGeometry(2.6, 4.4, 0.4), (idx === 0) ? matEmissiveYellow : matWhite);
+                    distantSail.position.set(ox + 14, 2.4, 6);
+                    horizonBackdropModes.ocean.add(distantSail);
+                }
+            });
+
+            freezeStaticSubtree(voxelFarHorizonGroup, new Set([
+                horizonBackdropModes.mountains,
+                horizonBackdropModes.forest,
+                horizonBackdropModes.city,
+                horizonBackdropModes.ocean
+            ]));
+        } catch (e) {}
+
+        function getFarHorizonKindForZone(zoneObj) {
+            if (!zoneObj) return 'mountains';
+            const zid = zoneObj.id;
+            // Seule la grande savane ouverte conserve volontairement son horizon plat infini !
+            if (zid === 'RURAL_WIDE_PLAINS') return 'savanna_flat';
+            if (zoneObj.showOcean) return 'ocean';
+            if (isCoveredCanopyForestZone(zid)) return 'forest';
+            if (zoneObj.showMamelles || zid === 'THIES_PLATEAU_FALAISE' || zid === 'CAMPAGNE_DIRT' || zid === 'DJILOR_RURAL' || zid === 'RURAL_LOCAL_MARKET' || zid === 'TOUBA_RURAL_OUTSKIRTS') {
+                return 'mountains';
+            }
+            return 'city';
+        }
+
+        function syncFarHorizonForZone(zoneObj, immediate = false) {
+            const kind = getFarHorizonKindForZone(zoneObj);
+            if (kind === 'savanna_flat') {
+                farHorizonTargetY = -36.0;
+                if (immediate) {
+                    voxelFarHorizonGroup.position.y = -36.0;
+                    voxelFarHorizonGroup.visible = false;
+                }
+                return;
+            }
+            voxelFarHorizonGroup.visible = true;
+            farHorizonTargetY = -1.8;
+            if (immediate) {
+                voxelFarHorizonGroup.position.y = -1.8;
+            }
+            horizonBackdropModes.ocean.visible = (kind === 'ocean');
+            horizonBackdropModes.forest.visible = (kind === 'forest');
+            horizonBackdropModes.city.visible = (kind === 'city');
+            horizonBackdropModes.mountains.visible = (kind === 'mountains');
+        }
+
         function switchSceneryZone(zoneObj, immediate = false, showBadge = true, customBadgeLabel = null) {
             activeSceneryZone = zoneObj;
             scenerySwitchTimer = 0;
@@ -10218,6 +11538,7 @@ function initGame() {
                 spawnRandomRenaissanceMonument(false);
             }
 
+            syncFarHorizonForZone(zoneObj, immediate);
             overheadBridges.forEach(b => updateOverheadBridgeVisibility(b));
         }
 
@@ -11198,6 +12519,19 @@ function initGame() {
         const CARREFOUR_ZONE_ENTRY_Z = -70;
         const CARREFOUR_ZONE_EXIT_Z = -8;
 
+        function getEffectiveCarrefourInterval() {
+            const baseSec = getActiveRoadProfile().carrefourSec || CARREFOUR_INTERVAL;
+            // Réduit de ~38% la longueur totale des zones avec arbres couvrants au-dessus de la route (~23s au lieu de 38s) !
+            if (activeSceneryZone && isCoveredCanopyForestZone(activeSceneryZone.id) && activeSceneryZone.id !== 'RURAL_FOREST_STREAMS') {
+                return Math.max(22, Math.round(baseSec * 0.62));
+            }
+            return baseSec;
+        }
+
+        function getEffectiveCarrefourPreClear() {
+            return getEffectiveCarrefourInterval() - 6.5;
+        }
+
         function isPlayerOnGreenTurnZone() {
             if (!inCarrefourPhase || isTurning || !carrefourObj) return false;
             const z = carrefourObj.position.z;
@@ -11206,7 +12540,7 @@ function initGame() {
         }
 
         function isCarrefourSpawnBlocked() {
-            return inCarrefourPhase || isTurning || (carrefourTimer >= CARREFOUR_PRE_CLEAR_START);
+            return inCarrefourPhase || isTurning || (carrefourTimer >= getEffectiveCarrefourPreClear());
         }
 
         function isZInsideCarrefourSafeZone(zPos) {
@@ -13423,6 +14757,78 @@ function initGame() {
             }
         }
 
+        function spawnTallGrassWheelTrail(x, y, z) {
+            for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
+                const offsetX = sideIdx === 0 ? -0.90 : 0.90;
+                const col = Math.random() > 0.42 ? 0x84cc16 : 0xfacc15;
+                emitFxParticle(
+                    x + offsetX + (Math.random() - 0.5) * 0.45,
+                    y + 0.26 + Math.random() * 0.24,
+                    z + 1.8,
+                    offsetX * 1.25 + (Math.random() - 0.5) * 1.2,
+                    1.65 + Math.random() * 1.15,
+                    2.0 + Math.random() * 1.3,
+                    col,
+                    0.48,
+                    0.85,
+                    0.22,
+                    3.8,
+                    false
+                );
+            }
+        }
+
+        function spawnPetalWheelTrail(x, y, z) {
+            for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
+                const offsetX = sideIdx === 0 ? -0.88 : 0.88;
+                const r = Math.random();
+                const col = r < 0.45 ? 0xef4444 : (r < 0.80 ? 0xf97316 : 0xfde047);
+                emitFxParticle(
+                    x + offsetX + (Math.random() - 0.5) * 0.42,
+                    y + 0.24 + Math.random() * 0.22,
+                    z + 1.9,
+                    offsetX * 1.15 + (Math.random() - 0.5) * 1.4,
+                    1.55 + Math.random() * 1.1,
+                    1.9 + Math.random() * 1.3,
+                    col,
+                    0.56,
+                    0.92,
+                    0.20,
+                    2.4,
+                    false
+                );
+            }
+        }
+
+        let lastFordSplashSfxMs = 0;
+        function sfxFordSplash() {
+            if (isAudioMuted) return;
+            const nowMs = Date.now();
+            if (nowMs - lastFordSplashSfxMs < 420) return;
+            lastFordSplashSfxMs = nowMs;
+            try {
+                ensureAudio();
+                if (noiseBuffer && audioCtx) {
+                    const t0 = audioCtx.currentTime;
+                    const src = audioCtx.createBufferSource();
+                    src.buffer = noiseBuffer;
+                    const filt = audioCtx.createBiquadFilter();
+                    filt.type = 'bandpass';
+                    filt.frequency.setValueAtTime(920, t0);
+                    filt.frequency.exponentialRampToValueAtTime(1680, t0 + 0.16);
+                    filt.Q.setValueAtTime(1.1, t0);
+                    const g = audioCtx.createGain();
+                    g.gain.setValueAtTime(0.001, t0);
+                    g.gain.linearRampToValueAtTime(0.065, t0 + 0.03);
+                    g.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.22);
+                    src.connect(filt);
+                    filt.connect(g);
+                    g.connect(ambienceBus || audioCtx.destination);
+                    src.start(t0, Math.random() * 0.5, 0.24);
+                }
+            } catch (e) {}
+        }
+
         function spawnWaterSplashTrail(x, y, z) {
             for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
                 const offsetX = sideIdx === 0 ? -0.92 : 0.92;
@@ -14209,8 +15615,10 @@ function initGame() {
                 savedCard.style.display = 'flex';
                 document.getElementById('saved-driver-name').innerText = `🧑🏾‍✈️ ${driverName}`;
                 document.getElementById('saved-driver-location').innerText = `${locCtx.flag} ${locCtx.cityName} • ${locCtx.countryName}`;
+                tickBitakolaRefill();
                 document.getElementById('saved-driver-day').innerText = `JOUR ${currentDay}`;
                 document.getElementById('saved-driver-funds').innerText = `Épargne : ${savings.toLocaleString('fr-FR')} FCFA`;
+                updateBitakolaCountdownVisuals();
 
                 startBtn.innerText = `▶️ CONTINUER (JOUR ${currentDay})`;
                 startBtn.style.background = 'linear-gradient(180deg, #facc15 0%, #eab308 100%)';
@@ -14552,7 +15960,7 @@ function initGame() {
             if (mainVehRefs.headR) mainVehRefs.headR.material = matDarkHeadlight;
             spotL.intensity = 0;
             spotR.intensity = 0;
-            windowMeshes.forEach(w => { w.material = matWindow; });
+            windowMeshes.forEach(w => { w.material = (w.userData && w.userData.dayMat) ? w.userData.dayMat : matWindow; });
             penaltyFlashEl.classList.remove('active');
 
             const timeEl = document.getElementById('time');
@@ -14968,11 +16376,20 @@ function initGame() {
                 carrefourObj.add(groundArrow);
             }
 
-            // Chaussée transversale large + terrain d'arrière-plan pour habiller tout l'horizon du carrefour
-            const crossRoadMat = isDirtZone ? matDirtRoad : (isSlabsZone ? matSlabRoad : matAsphalt);
-            const crossRoad = new THREE.Mesh(new THREE.PlaneGeometry(320, 14.5), crossRoadMat);
-            crossRoad.rotation.x = -Math.PI / 2;
-            crossRoad.position.set(0, 0.015, 0);
+            // Chaussée transversale cohérente : côté opposé garde le revêtement actuel, et la branche du virage adopte déjà le revêtement de la zone cible !
+            const fromSurfMat = (activeSceneryZone.surface === 'dirt') ? matDirtRoad : ((activeSceneryZone.surface === 'slabs') ? matSlabRoad : matAsphalt);
+            const nextSurfMat = (targetSurf === 'dirt') ? matDirtRoad : ((targetSurf === 'slabs') ? matSlabRoad : matAsphalt);
+            const crossCenter = new THREE.Mesh(new THREE.PlaneGeometry(24, 14.5), fromSurfMat);
+            crossCenter.rotation.x = -Math.PI / 2;
+            crossCenter.position.set(0, 0.016, 0);
+            const crossTurnBranch = new THREE.Mesh(new THREE.PlaneGeometry(155, 14.5), nextSurfMat);
+            crossTurnBranch.rotation.x = -Math.PI / 2;
+            crossTurnBranch.position.set(carrefourDirection * 88.5, 0.016, 0);
+            const crossOtherBranch = new THREE.Mesh(new THREE.PlaneGeometry(155, 14.5), fromSurfMat);
+            crossOtherBranch.rotation.x = -Math.PI / 2;
+            crossOtherBranch.position.set(-carrefourDirection * 88.5, 0.015, 0);
+            const crossRoad = new THREE.Group();
+            crossRoad.add(crossCenter, crossTurnBranch, crossOtherBranch);
 
             const backdropGroundMat = isDirtZone ? matSavannaGrass : matSidewalk;
             const backdropGround = new THREE.Mesh(new THREE.BoxGeometry(320, 0.34, 48), backdropGroundMat);
@@ -15185,7 +16602,7 @@ function initGame() {
             if (pendingCarrefourNextZone) {
                 const nextId = pendingCarrefourNextZone.id;
                 const dirS = carrefourDirection;
-                if (nextId === 'RURAL_WOODED_FOREST' || nextId === 'THIES_GARDENS') {
+                if (isCoveredCanopyForestZone(nextId) || nextId === 'THIES_GARDENS') {
                     for (let tx = 18; tx <= 54; tx += 12) {
                         const previewTree = createPolishedCubicTree(4.6, 3.8, matForestDeep, matForestLush, true);
                         previewTree.position.set(dirS * tx, 0.15, -13.2);
@@ -15207,12 +16624,22 @@ function initGame() {
                         previewPalm.position.set(dirS * px, 0.15, -11.0);
                         carrefourObj.add(previewPalm);
                     }
-                } else if (nextId === 'SKYSCRAPER_CBD') {
+                } else if (nextId === 'SKYSCRAPER_CBD' || nextId === 'VDN' || nextId === 'URBAN') {
                     const previewSky1 = createModernAfricanSkyscraper(1, 1, false);
                     previewSky1.position.set(dirS * 26, 0.15, -18.0);
-                    const previewSky2 = createModernAfricanSkyscraper(2, 1, false);
+                    const previewSky2 = createModernAfricanSkyscraper(3, -1, false);
                     previewSky2.position.set(dirS * 44, 0.15, -19.5);
-                    carrefourObj.add(previewSky1, previewSky2);
+                    const previewSkyIn = createModernAfricanSkyscraper(5, 1, false);
+                    previewSkyIn.position.set(dirS * 35, 0.15, 17.5);
+                    carrefourObj.add(previewSky1, previewSky2, previewSkyIn);
+                } else if (nextId === 'MAMELLES' || nextId === 'THIES_PLATEAU_FALAISE' || nextId === 'CAMPAGNE_DIRT') {
+                    for (let mx = 22; mx <= 54; mx += 16) {
+                        const rockTerrace = new THREE.Mesh(new THREE.BoxGeometry(10, 4.8 + (mx % 3) * 1.8, 7), matMamellesOchre);
+                        rockTerrace.position.set(dirS * mx, 2.4, -17.5);
+                        const greenCap = new THREE.Mesh(new THREE.BoxGeometry(7.5, 2.2, 5.5), matMamellesHill);
+                        greenCap.position.set(dirS * mx, 5.6, -17.5);
+                        carrefourObj.add(rockTerrace, greenCap);
+                    }
                 }
             }
 
@@ -16991,6 +18418,7 @@ function initGame() {
 
         function continueWithBitakola() {
             if (!isGameOver || bitakolas <= 0 || playTime <= 0) return;
+            bitakolaJustUnlockedByTimer = false;
             bitakolas = Math.max(0, bitakolas - 1);
             trackBadge('bitakolasUsed');
             if (bitakolas === 0 && !bitakolaRefillAt) bitakolaRefillAt = Date.now() + BITAKOLA_WAIT_MS;   // démarre l'attente de 30 min
@@ -17001,6 +18429,7 @@ function initGame() {
         function retryDayWithBitakola() {
             if (!isGameOver || bitakolas <= 0) return;
             ensureAudio();
+            bitakolaJustUnlockedByTimer = false;
             bitakolas = Math.max(0, bitakolas - 1);
             trackBadge('bitakolasUsed');
             if (bitakolas === 0 && !bitakolaRefillAt) bitakolaRefillAt = Date.now() + BITAKOLA_WAIT_MS;
@@ -17016,6 +18445,7 @@ function initGame() {
             document.getElementById('go-ad-msg').style.display = 'none';
             requestRewardedAd('retry_day_failed', {
                 onReward: () => {
+                    resetBitakolaWaitTimerTo30Min();
                     sfxBitakolaRevive();
                     resetLevel('retryDay');
                     showFloatingGain('📺 JOURNÉE RELANCÉE !', '#4ade80');
@@ -17448,7 +18878,7 @@ function initGame() {
                     if (trafficJamTimer <= 0 || isCarrefourSpawnBlocked()) {
                         stopTrafficJamWave();
                     }
-                } else if (!isCarrefourSpawnBlocked() && carrefourTimer < (CARREFOUR_PRE_CLEAR_START - 12)) {
+                } else if (!isCarrefourSpawnBlocked() && carrefourTimer < (getEffectiveCarrefourPreClear() - 10)) {
                     trafficJamCooldown -= delta;
                     if (trafficJamCooldown <= 0) {
                         startTrafficJamWave();
@@ -17459,12 +18889,7 @@ function initGame() {
             const targetRainMix = isRaining ? 1 : 0;
             rainMix += (targetRainMix - rainMix) * Math.min(1, delta * 2.2);
 
-            if (!inCarrefourPhase && !isTurning && !(splitTrackState.active && splitTrackState.committed)) {
-                scenerySwitchTimer += delta;
-                if (scenerySwitchTimer >= nextSceneryInterval) {
-                    switchSceneryZone(pickRandomSceneryZone(true), false, true);
-                }
-            }
+            // Les changements de zones/quartiers s'effectuent désormais de façon cohérente aux Carrefours en T !
             if (isLineSystemActive() && !inCarrefourPhase) {
                 destSwitchTimer += delta;
                 if (destSwitchTimer >= 30) trySmoothDestinationChange(false);
@@ -17477,6 +18902,10 @@ function initGame() {
             mamellesHorizonGroup.position.y += (mamellesTargetY - mamellesHorizonGroup.position.y) * Math.min(1, delta * 2.2);
             if (!activeSceneryZone.showMamelles && mamellesHorizonGroup.position.y < -41.0) {
                 mamellesHorizonGroup.visible = false;
+            }
+            voxelFarHorizonGroup.position.y += (farHorizonTargetY - voxelFarHorizonGroup.position.y) * Math.min(1, delta * 2.4);
+            if (farHorizonTargetY < -30.0 && voxelFarHorizonGroup.position.y < -32.0) {
+                voxelFarHorizonGroup.visible = false;
             }
 
             const ratio = playTime / currentDayDuration;
@@ -17544,8 +18973,14 @@ function initGame() {
             const winYellow = (playTime < 35 || playerInsideTunnel || playerInSubTunnelLane);
             if (winYellow !== lastWindowYellow) {
                 lastWindowYellow = winYellow;
-                const wMat = winYellow ? matEmissiveYellow : matWindow;
-                for (let wi = 0; wi < windowMeshes.length; wi++) windowMeshes[wi].material = wMat;
+                for (let wi = 0; wi < windowMeshes.length; wi++) {
+                    const wm = windowMeshes[wi];
+                    if (winYellow) {
+                        wm.material = (wm.userData && wm.userData.nightMat) ? wm.userData.nightMat : matWindowNightVoxel;
+                    } else {
+                        wm.material = (wm.userData && wm.userData.dayMat) ? wm.userData.dayMat : matWindow;
+                    }
+                }
             }
 
             if (fuel <= 0.2 && isAccelerating) setAccelerateActive(false);
@@ -17673,15 +19108,35 @@ function initGame() {
                 p.rotation.z = Math.sin(now * 0.0025 + p.userData.phase) * 0.07;
             }
 
-            const currentSurfaceUnderWheels = getCurrentPlayerRoadSurface();
+            const currentSliceUnderWheels = getCurrentPlayerRoadSlice();
+            const currentSurfaceUnderWheels = currentSliceUnderWheels ? currentSliceUnderWheels.userData.surfaceType : 'asphalt';
+            const currentSliceZoneId = currentSliceUnderWheels ? (currentSliceUnderWheels.userData.zoneId || '') : '';
+            const onFordStreamWater = Boolean(currentSliceUnderWheels && currentSliceUnderWheels.userData.hasActiveFordWater && !(splitTrackState.active && splitTrackState.committed));
             let surfaceVibrationY = 0;
             if (!isTurning) {
-                if (currentSurfaceUnderWheels === 'dirt') {
+                if (onFordStreamWater) {
                     dirtDustTimer += delta;
-                    const dustInterval = isAccelerating ? 0.06 : 0.13;
-                    if (dirtDustTimer >= dustInterval && !isRaining) {
+                    if (dirtDustTimer >= 0.05) {
                         dirtDustTimer = 0;
-                        spawnDirtWheelTrail(carRapide.position.x, carRapide.position.y, carRapide.position.z);
+                        spawnWaterSplashTrail(carRapide.position.x, carRapide.position.y, carRapide.position.z);
+                        sfxFordSplash();
+                    }
+                    slabBumpPhase += moveZ * 0.72;
+                    surfaceVibrationY = Math.abs(Math.sin(slabBumpPhase)) * 0.06;
+                } else if (currentSurfaceUnderWheels === 'dirt') {
+                    dirtDustTimer += delta;
+                    const isTallGrassSlice = (currentSliceZoneId === 'RURAL_FOREST_TALL_GRASS');
+                    const isPetalSlice = (currentSliceZoneId === 'RURAL_BAMBOO_FLAMBOYANT');
+                    const dustInterval = isAccelerating ? 0.055 : (isTallGrassSlice || isPetalSlice ? 0.095 : 0.13);
+                    if (dirtDustTimer >= dustInterval) {
+                        dirtDustTimer = 0;
+                        if (isTallGrassSlice) {
+                            spawnTallGrassWheelTrail(carRapide.position.x, carRapide.position.y, carRapide.position.z);
+                        } else if (isPetalSlice) {
+                            spawnPetalWheelTrail(carRapide.position.x, carRapide.position.y, carRapide.position.z);
+                        } else if (!isRaining) {
+                            spawnDirtWheelTrail(carRapide.position.x, carRapide.position.y, carRapide.position.z);
+                        }
                     }
                     slabBumpPhase += moveZ * 0.55;
                     surfaceVibrationY = Math.abs(Math.sin(slabBumpPhase)) * 0.045;
@@ -17761,12 +19216,13 @@ function initGame() {
                 );
 
                 // Pré-aligne doucement l'horizon (océan / collines) de la zone suivante pendant la rotation
-                if (t >= 0.45 && pendingCarrefourNextZone) {
+                if (t >= 0.40 && pendingCarrefourNextZone) {
                     const isNextLake = (pendingCarrefourNextZone.id === 'RURAL_SCENIC_LAKES');
                     if (pendingCarrefourNextZone.showOcean) oceanHorizonGroup.visible = true;
                     if (pendingCarrefourNextZone.showMamelles) mamellesHorizonGroup.visible = true;
                     oceanTargetY = pendingCarrefourNextZone.showOcean ? (isNextLake ? -0.72 : -2.0) : -15.0;
                     mamellesTargetY = pendingCarrefourNextZone.showMamelles ? -2.1 : -44.0;
+                    syncFarHorizonForZone(pendingCarrefourNextZone, false);
                 }
                 // Voile de fondu subtil juste à la fin de la courbe pour une reprise invisible sur le nouvel axe
                 if (t >= 0.82 && !turnFadeTriggered) {
@@ -17811,15 +19267,20 @@ function initGame() {
                 const refCenterLook = mainLookX * (1 - detourCamBlend) + detLookX * detourCamBlend;
 
                 const mainLookY = getRoadElevationY(CAM_LOOK_Z);
+                const farMainY = getRoadElevationY(-44);
                 const detLookY = mainLookY + getDetourElevationAtZ(CAM_LOOK_Z);
                 const lookAheadY = mainLookY * (1 - detourCamBlend) + detLookY * detourCamBlend;
 
+                // Compensation douce au sommet des côtes : relève légèrement la caméra quand la route redescend devant soi pour garder une lisibilité parfaite à longue distance !
+                const crestDrop = Math.max(0, baseGroundY - farMainY);
+                const crestSightLift = (!playerInSubTunnelLane && !playerInMangroveWater) ? Math.min(1.15, crestDrop * 0.24) : 0;
+
                 const targetCamFollowX = refCenter0 * (0.65 + 0.35 * detourCamBlend) + (carRapide.position.x - refCenter0) * 0.52;
                 const inMangroveUnderCanopy = Boolean(playerInMangroveWater && splitTrackState.theme === 'DOWN_MANGROVE');
-                const camHeightAdjust = playerInSubTunnelLane ? -1.85 : (inMangroveUnderCanopy ? -1.25 : (playerTrackElevOffset > 1.0 ? 0.65 : 0));
+                const camHeightAdjust = playerInSubTunnelLane ? -1.85 : (inMangroveUnderCanopy ? -1.25 : ((playerTrackElevOffset > 1.0 ? 0.65 : 0) + crestSightLift));
                 camera.position.x += (targetCamFollowX - camera.position.x) * 7.2 * delta;
                 camera.position.x += shakeX;
-                camera.position.y += ((groundY + CAM_POS_Y + camHeightAdjust) - camera.position.y) * 6.8 * delta;
+                camera.position.y += ((groundY + CAM_POS_Y + camHeightAdjust) - camera.position.y) * 8.4 * delta;
                 camera.position.y += shakeY;
                 camera.position.z = CAM_POS_Z;
                 camera.lookAt(refCenterLook * (0.62 + 0.38 * detourCamBlend) + (carRapide.position.x - refCenter0) * 0.24, lookAheadY + CAM_LOOK_Y, CAM_LOOK_Z);
@@ -17829,6 +19290,7 @@ function initGame() {
 
             oceanHorizonGroup.position.x = camera.position.x * 0.15;
             mamellesHorizonGroup.position.x = -46 + camera.position.x * 0.18;
+            voxelFarHorizonGroup.position.x = camera.position.x * 0.16;
             updateRenaissanceMonument(now, delta, moveZ, camera.position.x);
 
             updateCelestialSky(ratio, rainMix, now, delta, moveZ, camera.position.x, camera.position.y);
@@ -17836,7 +19298,7 @@ function initGame() {
 
             // Gestion du Carrefour en T strict
             carrefourTimer += delta;
-            const activeCarrefourInterval = getActiveRoadProfile().carrefourSec || CARREFOUR_INTERVAL;
+            const activeCarrefourInterval = getEffectiveCarrefourInterval();
             if (carrefourTimer > activeCarrefourInterval && !inCarrefourPhase) {
                 triggerCarrefour();
                 carrefourTimer = 0;
