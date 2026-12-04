@@ -85,6 +85,26 @@
             transition: opacity 0.18s ease-out;
         }
         #penalty-flash.active { opacity: 1; }
+        #day-outcome-flash {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 29;
+            opacity: 0;
+            transition: opacity 0.55s ease-out;
+        }
+        #day-outcome-flash.success {
+            background: radial-gradient(circle at center, rgba(74, 222, 128, 0.22) 25%, rgba(22, 163, 74, 0.46) 100%);
+            box-shadow: inset 0 0 80px rgba(74, 222, 128, 0.55);
+        }
+        #day-outcome-flash.fail {
+            background: radial-gradient(circle at center, rgba(248, 113, 113, 0.22) 25%, rgba(220, 38, 38, 0.50) 100%);
+            box-shadow: inset 0 0 80px rgba(239, 68, 68, 0.55);
+        }
+        #day-outcome-flash.visible {
+            opacity: 1;
+            transition: opacity 0.12s ease-out;
+        }
         #ui-layer {
             position: fixed;
             inset: 0;
@@ -586,7 +606,16 @@
             z-index: 75;
         }
         #africa-map-overlay {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            padding: 0 !important;
+            margin: 0;
+            background: #041527;
             z-index: 82;
+            overflow: hidden;
         }
         .onboarding-modal {
             background: linear-gradient(180deg, #1e293b 0%, #0b1120 100%);
@@ -1295,31 +1324,188 @@
         .cm-toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
 
         /* =========================================================
-           CARTE D'AFRIQUE INTERACTIVE (navigation + choix du pays)
+           CARTE D'AFRIQUE PLEIN ÉCRAN HORS CADRE + CLASSEMENTS TOP 3 / TOP 30
            ========================================================= */
-        .africa-map-box.am-viewport {
-            height: min(52vh, 410px);
-            padding: 0;
+        .africa-fullscreen-shell {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: row;
+            overflow: hidden;
+            background: radial-gradient(circle at 42% 48%, #0c4a6e 0%, #082f49 58%, #030b17 100%);
+        }
+        .africa-map-stage {
+            position: relative;
+            flex: 1 1 auto;
+            min-width: 0;
+            min-height: 0;
+            width: 100%;
+            height: 100%;
             overflow: hidden;
             touch-action: none;
         }
-        #africa-svg-map { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+        #africa-svg-map {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            cursor: grab;
+            user-select: none;
+            -webkit-user-select: none;
+        }
         #africa-svg-map:active { cursor: grabbing; }
-        .am-zoom { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; z-index: 3; }
+        .am-floating-topbar {
+            position: absolute;
+            top: max(10px, env(safe-area-inset-top));
+            left: 12px;
+            right: 12px;
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            pointer-events: none;
+            flex-wrap: wrap;
+        }
+        .am-floating-topbar > * { pointer-events: auto; }
+        .am-net-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            border: 2px solid #fff;
+            box-shadow: 0 3px 0 #000;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .am-net-pill:active { transform: translateY(2px); }
+        .am-net-pill.online { background: #16a34a; color: #ffffff; border-color: #bbf7d0; }
+        .am-net-pill.offline { background: #475569; color: #fde047; border-color: #facc15; }
+        .am-zoom {
+            position: absolute;
+            right: 12px;
+            top: 62px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            z-index: 6;
+        }
         .am-zoom button {
-            width: 36px; height: 36px; border-radius: 50%; border: 2px solid #fff; background: #0f172a; color: #fde047;
-            font-size: 1.15rem; font-weight: 800; font-family: 'Fredoka', sans-serif; line-height: 1; box-shadow: 0 3px 0 #000; cursor: pointer;
+            width: 40px; height: 40px; border-radius: 50%; border: 2px solid #fff;
+            background: rgba(15, 23, 42, 0.92); color: #fde047;
+            font-size: 1.18rem; font-weight: 800; font-family: 'Fredoka', sans-serif;
+            line-height: 1; box-shadow: 0 3px 0 #000; cursor: pointer;
         }
         .am-zoom button:active { transform: translateY(2px); box-shadow: 0 1px 0 #000; }
-        .am-legend {
-            position: absolute; left: 8px; bottom: 8px; z-index: 3; pointer-events: none;
-            background: rgba(2, 6, 23, 0.8); border: 1.5px solid #38bdf8; border-radius: 10px; padding: 4px 8px;
-            font-size: 0.64rem; line-height: 1.5; color: #e2e8f0; font-weight: 600;
+        #map-selected-detail {
+            position: absolute;
+            left: 12px;
+            bottom: max(12px, env(safe-area-inset-bottom));
+            max-width: min(430px, calc(100% - 24px));
+            z-index: 6;
+            background: rgba(15, 23, 42, 0.90);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 2px solid #38bdf8;
+            border-radius: 16px;
+            padding: 8px 12px;
+            text-align: left;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
         }
-        .am-hintbar {
-            position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 3; pointer-events: none;
-            background: rgba(2, 6, 23, 0.82); border: 1.5px solid #facc15; border-radius: 999px; padding: 3px 11px;
-            font-size: 0.66rem; font-weight: 700; color: #fde047; white-space: nowrap;
+        .am-leaderboard-aside {
+            width: 330px;
+            max-width: 38vw;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.97) 0%, rgba(6, 11, 25, 0.99) 100%);
+            border-left: 3px solid #facc15;
+            display: flex;
+            flex-direction: column;
+            z-index: 7;
+            box-shadow: -8px 0 28px rgba(0, 0, 0, 0.65);
+        }
+        .am-lb-header {
+            padding: 12px 12px 8px 12px;
+            border-bottom: 1.5px solid rgba(250, 204, 21, 0.32);
+            text-align: left;
+            flex: 0 0 auto;
+        }
+        .am-lb-filter-row {
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+            padding: 6px 10px;
+            border-bottom: 1px solid #1e293b;
+            flex: 0 0 auto;
+            scrollbar-width: none;
+        }
+        .am-lb-filter-row::-webkit-scrollbar { display: none; }
+        .am-lb-chip {
+            background: #1e293b;
+            color: #cbd5e1;
+            border: 1.5px solid #475569;
+            border-radius: 999px;
+            padding: 3px 9px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+            font-family: 'Fredoka', sans-serif;
+        }
+        .am-lb-chip.active {
+            background: #facc15;
+            color: #111827;
+            border-color: #ffffff;
+        }
+        .am-lb-list {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 8px 10px 16px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            touch-action: pan-y;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+        .am-lb-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 7px;
+            padding: 6px 9px;
+            border-radius: 11px;
+            background: rgba(30, 41, 59, 0.74);
+            border: 1.5px solid #334155;
+            font-size: 0.74rem;
+            text-align: left;
+            flex-shrink: 0;
+        }
+        .am-lb-row.top-1 { background: linear-gradient(90deg, rgba(250, 204, 21, 0.28), rgba(15, 23, 42, 0.92)); border-color: #facc15; }
+        .am-lb-row.top-2 { background: linear-gradient(90deg, rgba(226, 232, 240, 0.20), rgba(15, 23, 42, 0.92)); border-color: #cbd5e1; }
+        .am-lb-row.top-3 { background: linear-gradient(90deg, rgba(251, 146, 60, 0.22), rgba(15, 23, 42, 0.92)); border-color: #fb923c; }
+        .am-lb-row.is-me { border: 2px solid #4ade80; box-shadow: 0 0 12px rgba(74, 222, 128, 0.35); }
+        @media (max-width: 760px) {
+            .africa-fullscreen-shell { flex-direction: column; }
+            .am-leaderboard-aside {
+                width: 100%;
+                max-width: 100%;
+                height: 36dvh;
+                border-left: none;
+                border-top: 3px solid #facc15;
+            }
+            #map-selected-detail {
+                bottom: 8px;
+                left: 8px;
+                right: 58px;
+                max-width: none;
+                padding: 7px 10px;
+            }
         }
         .map-pin-node { cursor: pointer; }
         .cm-stats {
@@ -1462,6 +1648,7 @@
 <div id="speed-lines"></div>
 <div id="rain-vignette"></div>
 <div id="penalty-flash"></div>
+<div id="day-outcome-flash"></div>
 
 <!-- =========================================================
      0. SPLASHSCREEN STUDIO : WAKIBA GAMES STUDIO (v57)
@@ -1751,16 +1938,23 @@
      3C. MENU INTERACTIF CARTE D'AFRIQUE (DÉBLOQUÉ DÈS LA FIN DU JOUR 11)
      ========================================================= -->
 <div id="africa-map-overlay" class="overlay">
-    <div class="africa-modal">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px;">
-            <span style="background: #facc15; color: #111827; font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1.5px solid #fff;">🌍 CARRIÈRE AFRICAINE</span>
-            <span style="background: #0f172a; color: #38bdf8; font-size: 0.74rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1.5px solid #38bdf8;">🏦 ÉPARGNE : <strong id="map-savings-val">0</strong> F</span>
-        </div>
+    <div class="africa-fullscreen-shell">
+        <div class="africa-map-stage" id="am-viewport">
+            <div class="am-floating-topbar">
+                <button id="btn-close-africa-map" class="btn-arcade" style="padding: 6px 13px; font-size: 0.84rem; background: #0f172a; color: #fde047; border-color: #facc15;">
+                    ◀ GARAGE
+                </button>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <button id="am-net-status" type="button" class="am-net-pill online" title="Basculer l'aperçu En ligne / Hors ligne">
+                        🟢 EN LIGNE • LIVE
+                    </button>
+                    <span style="background: rgba(15, 23, 42, 0.92); color: #38bdf8; font-size: 0.74rem; font-weight: 800; padding: 5px 11px; border-radius: 999px; border: 2px solid #38bdf8; box-shadow: 0 3px 0 #000;">
+                        🏦 ÉPARGNE : <strong id="map-savings-val">0</strong> F
+                    </span>
+                </div>
+            </div>
 
-        <h2 class="arcade-title" style="font-size: 1.48rem; color: #fde047; margin: 0 0 6px 0;">CARTE D'AFRIQUE • AFFECTATIONS</h2>
-
-        <div class="africa-map-box am-viewport" id="am-viewport">
-            <svg id="africa-svg-map" viewBox="0 0 360 225" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+            <svg id="africa-svg-map" viewBox="-15 10 375 215" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
                 <defs>
                     <filter id="amGray" x="-30%" y="-30%" width="160%" height="160%"><feColorMatrix type="saturate" values="0"/></filter>
                     <linearGradient id="africaLandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1769,17 +1963,18 @@
                         <stop offset="100%" stop-color="#166534"/>
                     </linearGradient>
                 </defs>
-                <line x1="0" y1="60" x2="360" y2="60" stroke="#0284c7" stroke-width="0.7" stroke-dasharray="4 4" opacity="0.45"/>
-                <line x1="0" y1="120" x2="360" y2="120" stroke="#0284c7" stroke-width="0.7" stroke-dasharray="4 4" opacity="0.45"/>
-                <line x1="0" y1="180" x2="360" y2="180" stroke="#0284c7" stroke-width="0.7" stroke-dasharray="4 4" opacity="0.45"/>
-                <text x="14" y="196" fill="#7dd3fc" font-size="9" font-weight="700" opacity="0.75">OCÉAN ATLANTIQUE</text>
+                <rect x="-500" y="-400" width="1400" height="1200" fill="transparent"/>
+                <line x1="-400" y1="60" x2="800" y2="60" stroke="#0284c7" stroke-width="0.6" stroke-dasharray="4 4" opacity="0.4"/>
+                <line x1="-400" y1="120" x2="800" y2="120" stroke="#0284c7" stroke-width="0.6" stroke-dasharray="4 4" opacity="0.4"/>
+                <line x1="-400" y1="180" x2="800" y2="180" stroke="#0284c7" stroke-width="0.6" stroke-dasharray="4 4" opacity="0.4"/>
+                <text x="-8" y="196" fill="#7dd3fc" font-size="8.2" font-weight="700" opacity="0.72">OCÉAN ATLANTIQUE</text>
 
                 <path d="M74,22 L145,14 L212,26 L252,48 L286,92 L262,148 L235,204 L204,212 L182,165 L164,132 L138,124 L94,124 L54,114 L34,92 L38,66 L56,42 Z"
-                      fill="url(#africaLandGrad)" stroke="#fde047" stroke-width="2.5" stroke-linejoin="round"/>
+                      fill="url(#africaLandGrad)" stroke="#fde047" stroke-width="2.4" stroke-linejoin="round"/>
                 <path d="M38,66 L56,42 L135,44 L154,84 L164,124 L138,124 L94,124 L54,114 L34,92 Z"
-                      fill="rgba(250, 204, 21, 0.16)" stroke="#fef08a" stroke-width="1.2" stroke-dasharray="3 2"/>
+                      fill="rgba(250, 204, 21, 0.16)" stroke="#fef08a" stroke-width="1.15" stroke-dasharray="3 2"/>
 
-                <g stroke="#fde047" stroke-width="1.4" stroke-dasharray="4 3" opacity="0.75" fill="none">
+                <g stroke="#fde047" stroke-width="1.35" stroke-dasharray="4 3" opacity="0.78" fill="none">
                     <path d="M44,82 Q68,108 92,114"/>
                     <path d="M44,82 Q76,72 104,76"/>
                     <path d="M44,82 Q52,98 62,104"/>
@@ -1788,24 +1983,30 @@
                     <path d="M128,116 Q154,118 176,122"/>
                 </g>
 
+                <g id="africa-map-podiums"></g>
                 <g id="africa-map-pins"></g>
             </svg>
-            <div class="am-hintbar">🌍 NAVIGUE & CHOISIS TON PAYS</div>
+
             <div class="am-zoom">
-                <button id="am-zoom-in" aria-label="Zoom avant">+</button>
-                <button id="am-zoom-out" aria-label="Zoom arrière">−</button>
-                <button id="am-zoom-reset" aria-label="Recentrer">🎯</button>
+                <button id="am-zoom-in" type="button" aria-label="Zoom avant">+</button>
+                <button id="am-zoom-out" type="button" aria-label="Zoom arrière">−</button>
+                <button id="am-zoom-reset" type="button" aria-label="Recentrer">🎯</button>
             </div>
-            <div class="am-legend">🟢 en service • 🟡 débloqué<br>🔒 verrouillé (épargne)</div>
+
+            <div id="map-selected-detail"></div>
         </div>
 
-        <div id="map-selected-detail" style="background: rgba(15, 23, 42, 0.94); border: 2px solid #38bdf8; border-radius: 15px; padding: 9px 11px; margin-bottom: 9px; text-align: left;">
-        </div>
-
-
-        <button id="btn-close-africa-map" class="btn-arcade" style="width: 100%; padding: 10px; font-size: 1rem; background: #334155; color: #f8fafc; border-color: #94a3b8;">
-            ◀ RETOUR AU GARAGE
-        </button>
+        <aside class="am-leaderboard-aside">
+            <div class="am-lb-header">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                    <span class="arcade-title" id="am-lb-title" style="font-size: 1.04rem; color: #fde047;">🏆 TOP 30 AFRIQUE</span>
+                    <span id="am-lb-subtitle" style="font-size: 0.66rem; color: #86efac; font-weight: 700;">🟢 EN DIRECT</span>
+                </div>
+                <div id="am-player-global-summary" style="font-size: 0.7rem; color: #cbd5e1; margin-top: 3px;"></div>
+            </div>
+            <div class="am-lb-filter-row" id="am-lb-filters"></div>
+            <div class="am-lb-list" id="am-lb-list"></div>
+        </aside>
     </div>
 </div>
 
@@ -2401,6 +2602,19 @@ function initGame() {
         const speedLinesEl = document.getElementById('speed-lines');
         const rainVignetteEl = document.getElementById('rain-vignette');
         const penaltyFlashEl = document.getElementById('penalty-flash');
+        const dayOutcomeFlashEl = document.getElementById('day-outcome-flash');
+        let outcomeFlashTimerId = null;
+        function triggerDayOutcomeFlash(mode) {
+            if (!dayOutcomeFlashEl) return;
+            if (outcomeFlashTimerId) { clearTimeout(outcomeFlashTimerId); outcomeFlashTimerId = null; }
+            dayOutcomeFlashEl.classList.remove('success', 'fail', 'visible');
+            void dayOutcomeFlashEl.offsetWidth;
+            dayOutcomeFlashEl.classList.add(mode === 'success' ? 'success' : 'fail', 'visible');
+            outcomeFlashTimerId = setTimeout(() => {
+                dayOutcomeFlashEl.classList.remove('visible');
+                outcomeFlashTimerId = null;
+            }, 680);
+        }
         const penaltyBannerEl = document.getElementById('penalty-banner');
         const turnButtonsContainer = document.getElementById('turn-buttons-container');
         const btnTurnLeft = document.getElementById('btn-turn-left');
@@ -2558,9 +2772,29 @@ function initGame() {
         function createDefaultCountryStats() {
             const obj = {};
             AFRICAN_COUNTRIES.forEach(c => {
-                obj[c.id] = { earnings: 0, passengers: 0, daysCompleted: 0, bestRank: '-' };
+                obj[c.id] = {
+                    earnings: 0,
+                    passengers: 0,
+                    daysCompleted: 0,
+                    bestRank: '-',
+                    bestDriverPts: 0,
+                    bestRankNum: null,
+                    bestSingleDayScore: 0
+                };
             });
             return obj;
+        }
+
+        function mergeSavedCountryStats(savedMap) {
+            const base = createDefaultCountryStats();
+            if (savedMap && typeof savedMap === 'object') {
+                AFRICAN_COUNTRIES.forEach(c => {
+                    if (savedMap[c.id] && typeof savedMap[c.id] === 'object') {
+                        base[c.id] = { ...base[c.id], ...savedMap[c.id] };
+                    }
+                });
+            }
+            return base;
         }
 
         // =========================================================================
@@ -4015,8 +4249,8 @@ function initGame() {
                         cityName: 'Dakar',
                         subtitle: 'Capitale Atlantique • Quartiers & Corniche',
                         hudLabel: '🇸🇳 DAKAR',
-                        toastLabel: '🏙️ DAKAR • CAPITALE ATLANTIQUE',
-                        preferredZones: ['DAKAR_ALLEYS', 'CORNICHE', 'URBAN', 'MAMELLES', 'VDN', 'VILLAGE_SLABS', 'THIES_GARDENS']
+                        toastLabel: '🏖️ DAKAR • PLAGES, PIROGUES & GRATTE-CIELS',
+                        preferredZones: ['DAKAR_BEACH', 'SKYSCRAPER_CBD', 'CORNICHE', 'DAKAR_ALLEYS', 'MAMELLES', 'VDN', 'URBAN']
                     };
                 }
             }
@@ -4028,51 +4262,51 @@ function initGame() {
 
             // Évolution authentique Rural -> Bourgade -> Ville Régionale -> Grande Ville -> Métropole dans CHAQUE pays !
             const citySpecificZones = {
-                // CÔTE D'IVOIRE : Kong (rural) -> Man (forêt/montagnes) -> Bouaké -> Yamoussoukro -> Abidjan
-                CI_KONG:      ['RURAL_WIDE_PLAINS', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET', 'CAMPAGNE_DIRT'],
-                CI_MAN:       ['RURAL_WOODED_FOREST', 'THIES_PLATEAU_FALAISE', 'RURAL_SCENIC_LAKES', 'RURAL_LOCAL_MARKET', 'VILLAGE_SLABS'],
-                CI_BOUAKE:    ['VILLAGE_SLABS', 'DAKAR_ALLEYS', 'RURAL_LOCAL_MARKET', 'THIES_GARDENS', 'URBAN'],
-                CI_YAKRO:     ['THIES_GARDENS', 'RURAL_SCENIC_LAKES', 'VDN', 'URBAN', 'VILLAGE_SLABS'],
-                CI_ABIDJAN:   ['ABIDJAN_NEW_BRIDGE', 'ABIDJAN_LAGUNE', 'VDN', 'URBAN', 'DAKAR_ALLEYS'],
+                // CÔTE D'IVOIRE : Kong (forêts & ruisseaux ruraux) -> Man (forêt/ruisseaux/montagnes) -> Bouaké -> Yamoussoukro -> Abidjan
+                CI_KONG:      ['RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET'],
+                CI_MAN:       ['RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'THIES_PLATEAU_FALAISE', 'RURAL_LOCAL_MARKET', 'VILLAGE_SLABS'],
+                CI_BOUAKE:    ['VILLAGE_SLABS', 'RURAL_FOREST_STREAMS', 'DAKAR_ALLEYS', 'THIES_GARDENS', 'URBAN'],
+                CI_YAKRO:     ['SKYSCRAPER_CBD', 'THIES_GARDENS', 'RURAL_SCENIC_LAKES', 'VDN', 'URBAN'],
+                CI_ABIDJAN:   ['ABIDJAN_NEW_BRIDGE', 'SKYSCRAPER_CBD', 'ABIDJAN_LAGUNE', 'VDN', 'DAKAR_ALLEYS'],
 
-                // MALI : Siby (rural) -> Bandiagara (falaises/banco) -> Ségou (fleuve) -> Sikasso -> Bamako
-                ML_SIBY:      ['RURAL_WIDE_PLAINS', 'CAMPAGNE_DIRT', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET'],
-                ML_BANDIAGARA:['THIES_PLATEAU_FALAISE', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET', 'VILLAGE_SLABS'],
-                ML_SEGOU:     ['RURAL_SCENIC_LAKES', 'VILLAGE_SLABS', 'DAKAR_ALLEYS', 'CAMPAGNE_DIRT'],
-                ML_SIKASSO:   ['RURAL_WOODED_FOREST', 'THIES_GARDENS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS', 'URBAN'],
-                ML_BAMAKO:    ['ABIDJAN_NEW_BRIDGE', 'URBAN', 'DAKAR_ALLEYS', 'VDN', 'MAMELLES'],
+                // MALI : Siby (ruisseaux & vergers de mangues) -> Bandiagara -> Ségou -> Sikasso -> Bamako
+                ML_SIBY:      ['RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET'],
+                ML_BANDIAGARA:['RURAL_FOREST_STREAMS', 'THIES_PLATEAU_FALAISE', 'DJILOR_RURAL', 'VILLAGE_SLABS'],
+                ML_SEGOU:     ['RURAL_SCENIC_LAKES', 'RURAL_FOREST_STREAMS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS'],
+                ML_SIKASSO:   ['RURAL_FOREST_STREAMS', 'THIES_GARDENS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS', 'URBAN'],
+                ML_BAMAKO:    ['SKYSCRAPER_CBD', 'ABIDJAN_NEW_BRIDGE', 'URBAN', 'DAKAR_ALLEYS', 'VDN'],
 
-                // GUINÉE : Dalaba (Fouta rural) -> Nzérékoré (forêt dense) -> Kindia -> Kamsar -> Conakry
-                GN_DALABA:    ['THIES_PLATEAU_FALAISE', 'RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_SCENIC_LAKES'],
-                GN_NZEREKORE: ['RURAL_WOODED_FOREST', 'RURAL_LOCAL_MARKET', 'DJILOR_RURAL', 'VILLAGE_SLABS'],
-                GN_KINDIA:    ['THIES_GARDENS', 'CAMPAGNE_DIRT', 'VILLAGE_SLABS', 'DAKAR_ALLEYS'],
+                // GUINÉE : Dalaba (ruisseaux du Fouta & forêts) -> Nzérékoré (forêt dense & cours d'eau) -> Kindia -> Kamsar -> Conakry
+                GN_DALABA:    ['RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'THIES_PLATEAU_FALAISE', 'DJILOR_RURAL'],
+                GN_NZEREKORE: ['RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'RURAL_LOCAL_MARKET', 'VILLAGE_SLABS'],
+                GN_KINDIA:    ['RURAL_FOREST_STREAMS', 'THIES_GARDENS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS'],
                 GN_KAMSAR:    ['CORNICHE', 'RURAL_SCENIC_LAKES', 'VILLAGE_SLABS', 'URBAN'],
-                GN_CONAKRY:   ['CORNICHE', 'ABIDJAN_LAGUNE', 'URBAN', 'VDN', 'DAKAR_ALLEYS'],
+                GN_CONAKRY:   ['SKYSCRAPER_CBD', 'CORNICHE', 'ABIDJAN_LAGUNE', 'VDN', 'DAKAR_ALLEYS'],
 
-                // BURKINA FASO : Tiébélé (rural peint) -> Banfora (cascades/lacs) -> Koudougou -> Bobo -> Ouagadougou
-                BF_TIEBELE:   ['DJILOR_RURAL', 'RURAL_WIDE_PLAINS', 'RURAL_LOCAL_MARKET', 'CAMPAGNE_DIRT'],
-                BF_BANFORA:   ['RURAL_SCENIC_LAKES', 'RURAL_WOODED_FOREST', 'THIES_PLATEAU_FALAISE', 'RURAL_LOCAL_MARKET'],
-                BF_KOUDOUGOU: ['VILLAGE_SLABS', 'CAMPAGNE_DIRT', 'DAKAR_ALLEYS', 'RURAL_LOCAL_MARKET'],
+                // BURKINA FASO : Tiébélé (ruisseaux boisés & cases peintes) -> Banfora (cascades & ruisseaux) -> Koudougou -> Bobo -> Ouagadougou
+                BF_TIEBELE:   ['RURAL_FOREST_STREAMS', 'DJILOR_RURAL', 'RURAL_WOODED_FOREST', 'RURAL_LOCAL_MARKET'],
+                BF_BANFORA:   ['RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'RURAL_SCENIC_LAKES', 'RURAL_LOCAL_MARKET'],
+                BF_KOUDOUGOU: ['VILLAGE_SLABS', 'RURAL_FOREST_STREAMS', 'DAKAR_ALLEYS', 'RURAL_LOCAL_MARKET'],
                 BF_BOBO:      ['THIES_GARDENS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS', 'URBAN'],
-                BF_OUAGA:     ['VDN', 'URBAN', 'DAKAR_ALLEYS', 'THIES_GARDENS', 'VILLAGE_SLABS'],
+                BF_OUAGA:     ['SKYSCRAPER_CBD', 'VDN', 'URBAN', 'DAKAR_ALLEYS', 'THIES_GARDENS'],
 
-                // GHANA : Larabanga (savane rurale) -> Aburi (collines boisées) -> Cape Coast -> Kumasi -> Accra
-                GH_LARABANGA: ['RURAL_WIDE_PLAINS', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET', 'CAMPAGNE_DIRT'],
-                GH_ABURI:     ['RURAL_WOODED_FOREST', 'THIES_PLATEAU_FALAISE', 'RURAL_LOCAL_MARKET', 'VILLAGE_SLABS'],
+                // GHANA : Larabanga (forêt galerie & ruisseaux) -> Aburi (forêts & ruisseaux des collines) -> Cape Coast -> Kumasi -> Accra
+                GH_LARABANGA: ['RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET'],
+                GH_ABURI:     ['RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'THIES_PLATEAU_FALAISE', 'VILLAGE_SLABS'],
                 GH_CAPECOAST: ['CORNICHE', 'VILLAGE_SLABS', 'RURAL_SCENIC_LAKES', 'DAKAR_ALLEYS'],
                 GH_KUMASI:    ['DAKAR_ALLEYS', 'THIES_GARDENS', 'URBAN', 'VILLAGE_SLABS'],
-                GH_ACCRA:     ['ABIDJAN_NEW_BRIDGE', 'CORNICHE', 'VDN', 'URBAN', 'DAKAR_ALLEYS'],
+                GH_ACCRA:     ['SKYSCRAPER_CBD', 'ABIDJAN_NEW_BRIDGE', 'CORNICHE', 'VDN', 'DAKAR_ALLEYS'],
 
-                // CAMEROUN : Rhumsiki (pics volcaniques ruraux) -> Foumban -> Bafoussam -> Yaoundé -> Douala
-                CM_RHUMSIKI:  ['THIES_PLATEAU_FALAISE', 'CAMPAGNE_DIRT', 'DJILOR_RURAL', 'RURAL_WIDE_PLAINS'],
-                CM_FOUMBAN:   ['DJILOR_RURAL', 'RURAL_LOCAL_MARKET', 'RURAL_WOODED_FOREST', 'VILLAGE_SLABS'],
+                // CAMEROUN : Rhumsiki & Foumban (forêts équatoriales, ruisseaux, lavage des fruits & pêcheurs) -> Bafoussam -> Yaoundé -> Douala
+                CM_RHUMSIKI:  ['RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'THIES_PLATEAU_FALAISE', 'DJILOR_RURAL'],
+                CM_FOUMBAN:   ['RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'RURAL_LOCAL_MARKET', 'VILLAGE_SLABS'],
                 CM_BAFOUSSAM: ['MAMELLES', 'CAMPAGNE_DIRT', 'VILLAGE_SLABS', 'DAKAR_ALLEYS', 'THIES_GARDENS'],
-                CM_YAOUNDE:   ['MAMELLES', 'THIES_GARDENS', 'URBAN', 'VDN', 'DAKAR_ALLEYS'],
-                CM_DOUALA:    ['ABIDJAN_NEW_BRIDGE', 'ABIDJAN_LAGUNE', 'VDN', 'URBAN', 'DAKAR_ALLEYS']
+                CM_YAOUNDE:   ['SKYSCRAPER_CBD', 'MAMELLES', 'THIES_GARDENS', 'VDN', 'URBAN'],
+                CM_DOUALA:    ['SKYSCRAPER_CBD', 'ABIDJAN_NEW_BRIDGE', 'ABIDJAN_LAGUNE', 'VDN', 'URBAN']
             };
 
             const fallbackZoneMap = {
-                COTE_DIVOIRE: ['ABIDJAN_NEW_BRIDGE', 'ABIDJAN_LAGUNE', 'DAKAR_ALLEYS', 'THIES_GARDENS', 'URBAN'],
+                COTE_DIVOIRE: ['ABIDJAN_NEW_BRIDGE', 'SKYSCRAPER_CBD', 'ABIDJAN_LAGUNE', 'VDN', 'DAKAR_ALLEYS'],
                 MALI: ['RURAL_SCENIC_LAKES', 'VILLAGE_SLABS', 'URBAN', 'DAKAR_ALLEYS', 'CAMPAGNE_DIRT'],
                 GUINEE: ['CORNICHE', 'DAKAR_ALLEYS', 'MAMELLES', 'URBAN', 'RURAL_WOODED_FOREST'],
                 BURKINA: ['VILLAGE_SLABS', 'URBAN', 'DAKAR_ALLEYS', 'CAMPAGNE_DIRT', 'RURAL_WIDE_PLAINS'],
@@ -4318,70 +4552,84 @@ function initGame() {
         let lastMotorboyCallTimer = 7.5;
         let lastStreetChatterTimer = 4.2;
 
-        // Thèmes musicaux inspirés de chaque culture africaine (gammes, tempos & timbres doux)
+        // Identité musicale authentique et 100 % distincte pour chacun des 7 pays (timbres, gammes, percussions & tempos dédiés !)
         const COUNTRY_MUSIC_THEMES = {
             SENEGAL: {
-                // Mbalax acoustique & Kora (mode majeur lumineux, 116 BPM)
+                // SÉNÉGAL : Mbalax acoustique, Kora cristalline & Sabar/Tama (Do majeur lumineux, 116 BPM)
                 bpm: 116,
                 bassNotes: [130.81, 0, 130.81, 146.83, 164.81, 0, 196.00, 146.83, 130.81, 0, 164.81, 196.00, 220.00, 0, 196.00, 146.83],
                 leadNotes: [523.25, 659.25, 587.33, 523.25, 392.00, 523.25, 659.25, 783.99, 659.25, 587.33, 523.25, 440.00, 392.00, 440.00, 523.25, 0],
                 chordPad:  [261.63, 329.63, 392.00],
-                percPattern: [2, 0, 1, 2, 0, 1, 2, 1, 2, 0, 1, 2, 1, 2, 1, 0],
-                timbre: 'kora'
+                percPattern: [2, 0, 3, 2, 0, 1, 2, 3, 2, 0, 1, 2, 3, 2, 1, 0],
+                timbre: 'kora',
+                padTimbre: 'kora',
+                percStyle: 'sabar'
             },
             COTE_DIVOIRE: {
-                // Zouglou & Coupé-Décalé mélodique (groove dansant majeur, 122 BPM)
-                bpm: 122,
-                bassNotes: [146.83, 0, 146.83, 185.00, 220.00, 0, 185.00, 146.83, 164.81, 0, 196.00, 220.00, 196.00, 0, 164.81, 146.83],
-                leadNotes: [587.33, 0, 739.99, 659.25, 587.33, 493.88, 587.33, 0, 659.25, 739.99, 880.00, 739.99, 659.25, 587.33, 493.88, 0],
+                // CÔTE D'IVOIRE : Coupé-Décalé & Zouglou festif d'Abidjan (Ré majeur brillant, synthé staccato & cloche atalakou, 126 BPM)
+                bpm: 126,
+                bassNotes: [146.83, 146.83, 0, 185.00, 220.00, 0, 196.00, 185.00, 146.83, 0, 220.00, 196.00, 185.00, 164.81, 146.83, 220.00],
+                leadNotes: [587.33, 739.99, 880.00, 0, 739.99, 659.25, 587.33, 0, 880.00, 0, 739.99, 880.00, 987.77, 880.00, 739.99, 587.33],
                 chordPad:  [293.66, 369.99, 440.00],
-                percPattern: [2, 1, 0, 2, 1, 0, 2, 1, 2, 1, 0, 2, 1, 2, 1, 1],
-                timbre: 'marimba'
+                percPattern: [2, 3, 1, 2, 2, 3, 1, 3, 2, 3, 1, 2, 2, 3, 1, 3],
+                timbre: 'zouglou_synth',
+                padTimbre: 'warm_organ',
+                percStyle: 'coupe'
             },
             MALI: {
-                // Mandingue & Ngoni / Balafon (gamme pentatonique mandingue chaleureuse, 108 BPM)
-                bpm: 108,
-                bassNotes: [110.00, 0, 164.81, 0, 146.83, 0, 164.81, 196.00, 110.00, 0, 164.81, 0, 196.00, 164.81, 146.83, 0],
-                leadNotes: [440.00, 523.25, 587.33, 659.25, 587.33, 523.25, 440.00, 392.00, 440.00, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 440.00],
-                chordPad:  [220.00, 293.66, 329.63],
-                percPattern: [2, 0, 1, 0, 2, 1, 0, 1, 2, 0, 1, 1, 2, 0, 1, 0],
-                timbre: 'balafon'
+                // MALI : Blues Mandingue du fleuve Niger & Ngoni pincé (gamme pentatonique mineure hypnotique en La, calebasse, 100 BPM)
+                bpm: 100,
+                bassNotes: [110.00, 0, 0, 110.00, 130.81, 0, 146.83, 0, 110.00, 0, 164.81, 0, 146.83, 130.81, 110.00, 0],
+                leadNotes: [440.00, 0, 523.25, 587.33, 659.25, 587.33, 523.25, 440.00, 392.00, 440.00, 0, 659.25, 587.33, 523.25, 440.00, 392.00],
+                chordPad:  [220.00, 261.63, 329.63],
+                percPattern: [2, 0, 1, 0, 0, 3, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0],
+                timbre: 'ngoni',
+                padTimbre: 'warm_drone',
+                percStyle: 'calabash'
             },
             GUINEE: {
-                // Rythmes de Basse-Côte & Balafon guinéen (cadence fluide, 118 BPM)
-                bpm: 118,
-                bassNotes: [130.81, 164.81, 196.00, 0, 174.61, 196.00, 220.00, 0, 130.81, 164.81, 196.00, 220.00, 196.00, 164.81, 146.83, 0],
-                leadNotes: [523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 523.25, 440.00, 0],
-                chordPad:  [261.63, 349.23, 392.00],
-                percPattern: [2, 1, 1, 2, 0, 1, 2, 1, 2, 1, 1, 2, 1, 0, 2, 1],
-                timbre: 'balafon'
+                // GUINÉE : Flûte pastorale peule du Fouta-Djalon, Balafon forestier & Djembé vif (Sol mixolydien aérien, 121 BPM)
+                bpm: 121,
+                bassNotes: [98.00, 0, 146.83, 130.81, 110.00, 0, 146.83, 174.61, 98.00, 0, 146.83, 196.00, 174.61, 146.83, 130.81, 0],
+                leadNotes: [783.99, 698.46, 659.25, 587.33, 659.25, 783.99, 880.00, 0, 698.46, 659.25, 587.33, 493.88, 587.33, 659.25, 587.33, 0],
+                chordPad:  [196.00, 293.66, 349.23],
+                percPattern: [2, 1, 3, 1, 2, 0, 3, 1, 2, 1, 3, 2, 1, 3, 1, 0],
+                timbre: 'fouta_flute',
+                padTimbre: 'balafon',
+                percStyle: 'djembe'
             },
             BURKINA: {
-                // Mandingue & Warba mossi (balafon clair et entraînant, 112 BPM)
-                bpm: 112,
-                bassNotes: [146.83, 0, 220.00, 196.00, 146.83, 0, 174.61, 196.00, 146.83, 0, 220.00, 246.94, 220.00, 196.00, 174.61, 0],
-                leadNotes: [587.33, 659.25, 783.99, 659.25, 587.33, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 523.25, 0],
-                chordPad:  [293.66, 349.23, 440.00],
-                percPattern: [2, 0, 1, 2, 0, 1, 0, 1, 2, 0, 1, 2, 1, 1, 0, 1],
-                timbre: 'balafon'
+                // BURKINA FASO : Rythme Warba Mossi, tambour Bendré grave & Balafon dioula en Fa majeur pentatonique (111 BPM)
+                bpm: 111,
+                bassNotes: [87.31, 87.31, 0, 130.81, 116.54, 0, 130.81, 146.83, 87.31, 0, 174.61, 146.83, 130.81, 116.54, 87.31, 0],
+                leadNotes: [349.23, 440.00, 523.25, 587.33, 523.25, 440.00, 349.23, 0, 587.33, 698.46, 587.33, 523.25, 440.00, 523.25, 349.23, 0],
+                chordPad:  [174.61, 261.63, 349.23],
+                percPattern: [2, 0, 2, 1, 0, 2, 3, 0, 2, 0, 2, 1, 3, 2, 0, 1],
+                timbre: 'balafon',
+                padTimbre: 'warm_organ',
+                percStyle: 'bendre'
             },
             GHANA: {
-                // Highlife d'Accra (guitare palm-mute & cuivres doux en tierces majeures, 114 BPM)
+                // GHANA : Highlife doré d'Accra — guitare claire syncopée, cuivres chaleureux & cloche Gankogui (Si bémol majeur, 114 BPM)
                 bpm: 114,
-                bassNotes: [130.81, 0, 164.81, 196.00, 174.61, 0, 196.00, 146.83, 130.81, 0, 164.81, 196.00, 196.00, 174.61, 146.83, 130.81],
-                leadNotes: [659.25, 587.33, 523.25, 659.25, 698.46, 659.25, 587.33, 0, 523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 0],
-                chordPad:  [261.63, 329.63, 440.00],
-                percPattern: [2, 0, 1, 0, 2, 0, 1, 1, 2, 0, 1, 0, 2, 1, 1, 0],
-                timbre: 'highlife'
+                bassNotes: [116.54, 0, 146.83, 174.61, 155.56, 0, 174.61, 116.54, 130.81, 0, 174.61, 233.08, 174.61, 155.56, 146.83, 130.81],
+                leadNotes: [466.16, 587.33, 698.46, 0, 622.25, 587.33, 466.16, 587.33, 698.46, 783.99, 698.46, 587.33, 622.25, 587.33, 466.16, 0],
+                chordPad:  [233.08, 293.66, 349.23],
+                percPattern: [3, 0, 1, 3, 2, 0, 3, 1, 3, 0, 1, 3, 2, 3, 0, 1],
+                timbre: 'highlife_guitar',
+                padTimbre: 'horn_pad',
+                percStyle: 'gankogui'
             },
             CAMEROUN: {
-                // Makossa & Bikutsi joyeux (basse rebondissante typique de Douala & balafon, 120 BPM)
-                bpm: 120,
-                bassNotes: [130.81, 196.00, 164.81, 196.00, 174.61, 220.00, 196.00, 146.83, 130.81, 196.00, 164.81, 220.00, 196.00, 174.61, 146.83, 196.00],
-                leadNotes: [523.25, 659.25, 783.99, 659.25, 698.46, 880.00, 783.99, 587.33, 523.25, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 523.25],
-                chordPad:  [261.63, 329.63, 392.00],
-                percPattern: [2, 1, 2, 0, 2, 1, 2, 1, 2, 1, 2, 0, 2, 1, 2, 1],
-                timbre: 'makossa'
+                // CAMEROUN : Makossa groovy de Douala (basse roulante en octaves) & Sanza/Cuivres Bikutsi énergiques (Mi bémol majeur, 124 BPM)
+                bpm: 124,
+                bassNotes: [77.78, 155.56, 116.54, 155.56, 103.83, 207.65, 116.54, 174.61, 77.78, 155.56, 130.81, 196.00, 116.54, 174.61, 103.83, 155.56],
+                leadNotes: [622.25, 0, 783.99, 698.46, 622.25, 932.33, 783.99, 0, 698.46, 783.99, 932.33, 1046.50, 932.33, 783.99, 698.46, 622.25],
+                chordPad:  [311.13, 392.00, 466.16],
+                percPattern: [2, 3, 2, 1, 2, 3, 2, 3, 2, 1, 2, 3, 2, 3, 1, 3],
+                timbre: 'makossa_brass',
+                padTimbre: 'horn_pad',
+                percStyle: 'bikutsi'
             }
         };
 
@@ -4486,7 +4734,7 @@ function initGame() {
                     masterGain.connect(audioCtx.destination);
 
                     musicBus = audioCtx.createGain();
-                    musicBus.gain.value = 0.44; // Musique majoritaire mais équilibrée pour laisser vivre tous les sons
+                    musicBus.gain.value = 0.484; // Volume musical augmenté de +10 % (0.44 -> 0.484)
                     musicBus.connect(masterGain);
 
                     ambienceBus = audioCtx.createGain();
@@ -4541,29 +4789,68 @@ function initGame() {
             } catch (e) {}
         }
 
-        // Note musicale douce (kora / balafon / guitare highlife / basse makossa) avec filtre chaleureux
+        // Synthèse instrumentale propre à chaque pays (Kora, Synthé Zouglou, Ngoni malien, Flûte du Fouta, Balafon mossi, Guitare Highlife, Cuivres Makossa)
         function playCulturalNote(freq, duration, timbre, vol, startTime) {
             if (!audioCtx || !musicBus || isAudioMuted || !freq) return;
             try {
                 const osc = audioCtx.createOscillator();
                 const filt = audioCtx.createBiquadFilter();
                 const g = audioCtx.createGain();
+                let attack = 0.014;
+                let effDur = duration;
 
                 if (timbre === 'bass') {
                     osc.type = 'triangle';
                     filt.type = 'lowpass';
-                    filt.frequency.value = 340;
+                    filt.frequency.value = 360;
                 } else if (timbre === 'kora') {
                     osc.type = 'sine';
                     filt.type = 'lowpass';
-                    filt.frequency.value = 1800;
-                } else if (timbre === 'balafon' || timbre === 'marimba') {
+                    filt.frequency.value = 1950;
+                    attack = 0.006;
+                } else if (timbre === 'zouglou_synth') {
+                    osc.type = 'sawtooth';
+                    filt.type = 'lowpass';
+                    filt.frequency.setValueAtTime(2200, startTime);
+                    filt.frequency.exponentialRampToValueAtTime(680, startTime + duration * 0.75);
+                    effDur = duration * 0.72;
+                    attack = 0.008;
+                } else if (timbre === 'ngoni') {
+                    osc.type = 'sawtooth';
+                    filt.type = 'bandpass';
+                    filt.frequency.value = Math.min(2400, freq * 2.2);
+                    filt.Q.value = 2.2;
+                    effDur = duration * 0.68;
+                    attack = 0.005;
+                } else if (timbre === 'fouta_flute') {
+                    osc.type = 'triangle';
+                    filt.type = 'lowpass';
+                    filt.frequency.value = 1550;
+                    attack = 0.036; // Attaque soufflée douce de flûte pastorale
+                } else if (timbre === 'balafon') {
                     osc.type = 'sine';
                     filt.type = 'bandpass';
-                    filt.frequency.value = freq * 1.5;
-                    filt.Q.value = 1.4;
+                    filt.frequency.value = freq * 1.6;
+                    filt.Q.value = 1.6;
+                    attack = 0.005;
+                } else if (timbre === 'highlife_guitar') {
+                    osc.type = 'triangle';
+                    filt.type = 'bandpass';
+                    filt.frequency.value = Math.min(2600, freq * 2.4);
+                    filt.Q.value = 1.1;
+                    effDur = duration * 0.78;
+                    attack = 0.006;
+                } else if (timbre === 'makossa_brass' || timbre === 'horn_pad') {
+                    osc.type = 'sawtooth';
+                    filt.type = 'lowpass';
+                    filt.frequency.setValueAtTime(timbre === 'horn_pad' ? 920 : 1680, startTime);
+                    attack = 0.024;
+                } else if (timbre === 'warm_organ' || timbre === 'warm_drone') {
+                    osc.type = 'sine';
+                    filt.type = 'lowpass';
+                    filt.frequency.value = 880;
+                    attack = 0.04;
                 } else {
-                    // highlife / makossa guitare douce
                     osc.type = 'triangle';
                     filt.type = 'lowpass';
                     filt.frequency.value = 1350;
@@ -4571,57 +4858,71 @@ function initGame() {
 
                 osc.frequency.setValueAtTime(freq, startTime);
                 g.gain.setValueAtTime(0.0008, startTime);
-                g.gain.linearRampToValueAtTime(vol, startTime + 0.014);
-                g.gain.exponentialRampToValueAtTime(0.0006, startTime + duration);
+                g.gain.linearRampToValueAtTime(vol, startTime + attack);
+                g.gain.exponentialRampToValueAtTime(0.0006, startTime + effDur);
 
                 osc.connect(filt);
                 filt.connect(g);
                 g.connect(musicBus);
 
                 osc.start(startTime);
-                osc.stop(startTime + duration + 0.02);
+                osc.stop(startTime + effDur + 0.02);
 
-                // Harmonique octave douce pour le balafon/kora
-                if (timbre === 'balafon' || timbre === 'kora') {
+                // Harmonique boisée/cristalline sur Kora, Balafon et Ngoni
+                if (timbre === 'balafon' || timbre === 'kora' || timbre === 'ngoni') {
                     const harm = audioCtx.createOscillator();
                     const hg = audioCtx.createGain();
                     harm.type = 'sine';
-                    harm.frequency.setValueAtTime(freq * 2, startTime);
+                    harm.frequency.setValueAtTime(freq * (timbre === 'balafon' ? 2.98 : 2.0), startTime);
                     hg.gain.setValueAtTime(0.0005, startTime);
-                    hg.gain.linearRampToValueAtTime(vol * 0.28, startTime + 0.008);
-                    hg.gain.exponentialRampToValueAtTime(0.0004, startTime + duration * 0.55);
+                    hg.gain.linearRampToValueAtTime(vol * 0.26, startTime + 0.006);
+                    hg.gain.exponentialRampToValueAtTime(0.0004, startTime + effDur * 0.5);
                     harm.connect(hg);
                     hg.connect(musicBus);
                     harm.start(startTime);
-                    harm.stop(startTime + duration * 0.6);
+                    harm.stop(startTime + effDur * 0.55);
                 }
             } catch (e) {}
         }
 
-        // Percussion africaine feutrée (djembé / sabar / calebasse)
-        function playCulturalPerc(level, startTime) {
+        // Percussions traditionnelles propres à chaque pays (Sabar/Tama, Coupé-Décalé, Calebasse, Djembé, Bendré, Cloche Gankogui, Bois Bikutsi)
+        function playCulturalPerc(level, startTime, percStyle = 'sabar') {
             if (!audioCtx || !musicBus || isAudioMuted || !level) return;
             try {
                 const osc = audioCtx.createOscillator();
                 const g = audioCtx.createGain();
-                osc.type = 'sine';
+                osc.type = (level === 3 && (percStyle === 'gankogui' || percStyle === 'coupe' || percStyle === 'bikutsi')) ? 'triangle' : 'sine';
+
                 if (level === 2) {
-                    osc.frequency.setValueAtTime(145, startTime);
-                    osc.frequency.exponentialRampToValueAtTime(62, startTime + 0.11);
+                    // Temps fort grave (Basse Sabar, Kick Coupé, Calebasse profonde, Bendré mossi)
+                    const fStart = percStyle === 'bendre' ? 128 : (percStyle === 'coupe' ? 160 : (percStyle === 'calabash' ? 120 : 145));
+                    const fEnd = percStyle === 'bendre' ? 48 : 58;
+                    osc.frequency.setValueAtTime(fStart, startTime);
+                    osc.frequency.exponentialRampToValueAtTime(fEnd, startTime + 0.12);
                     g.gain.setValueAtTime(0.001, startTime);
-                    g.gain.linearRampToValueAtTime(0.065, startTime + 0.008);
-                    g.gain.exponentialRampToValueAtTime(0.0008, startTime + 0.13);
+                    g.gain.linearRampToValueAtTime(0.068, startTime + 0.007);
+                    g.gain.exponentialRampToValueAtTime(0.0008, startTime + 0.14);
+                } else if (level === 3) {
+                    // Accent identitaire aigu (Tama parlant sénégalais, Cloche Gankogui ghanéenne, Woodblock Bikutsi camerounais, Cloche Abidjan)
+                    const fHi = percStyle === 'gankogui' ? 880 : (percStyle === 'bikutsi' ? 690 : (percStyle === 'sabar' ? 480 : 760));
+                    const fLo = percStyle === 'sabar' ? 620 : fHi * 0.88;
+                    osc.frequency.setValueAtTime(fHi, startTime);
+                    osc.frequency.exponentialRampToValueAtTime(fLo, startTime + 0.065);
+                    g.gain.setValueAtTime(0.001, startTime);
+                    g.gain.linearRampToValueAtTime(0.036, startTime + 0.004);
+                    g.gain.exponentialRampToValueAtTime(0.0008, startTime + 0.075);
                 } else {
-                    osc.frequency.setValueAtTime(340, startTime);
-                    osc.frequency.exponentialRampToValueAtTime(160, startTime + 0.06);
+                    // Frappe légère d'accompagnement
+                    osc.frequency.setValueAtTime(330, startTime);
+                    osc.frequency.exponentialRampToValueAtTime(165, startTime + 0.055);
                     g.gain.setValueAtTime(0.001, startTime);
-                    g.gain.linearRampToValueAtTime(0.032, startTime + 0.005);
-                    g.gain.exponentialRampToValueAtTime(0.0008, startTime + 0.07);
+                    g.gain.linearRampToValueAtTime(0.030, startTime + 0.005);
+                    g.gain.exponentialRampToValueAtTime(0.0008, startTime + 0.065);
                 }
                 osc.connect(g);
                 g.connect(musicBus);
                 osc.start(startTime);
-                osc.stop(startTime + 0.15);
+                osc.stop(startTime + 0.16);
             } catch (e) {}
         }
 
@@ -4961,7 +5262,12 @@ function initGame() {
                 }
             }
 
-            // 2. Séquenceur musical culturel adapté au pays actif
+            // 2. Séquenceur musical culturel adapté au pays actif (bascule immédiate sur mesure 1 au changement de pays !)
+            if (updateSoundscape._lastCountry !== activeCountryId) {
+                updateSoundscape._lastCountry = activeCountryId;
+                musicStep = 0;
+                musicNextTime = now + 0.04;
+            }
             const theme = COUNTRY_MUSIC_THEMES[activeCountryId] || COUNTRY_MUSIC_THEMES.SENEGAL;
             const stepDur = (60 / theme.bpm) / 2;
             if (musicNextTime < now - 0.2) musicNextTime = now + 0.05;
@@ -4974,17 +5280,17 @@ function initGame() {
                 const pLvl = theme.percPattern[idx];
 
                 if (bNote > 0) {
-                    playCulturalNote(bNote, stepDur * 1.45, 'bass', 0.055 * musicVolMult, musicNextTime);
+                    playCulturalNote(bNote, stepDur * 1.45, 'bass', 0.058 * musicVolMult, musicNextTime);
                 }
                 if (lNote > 0) {
-                    playCulturalNote(lNote, stepDur * 1.25, theme.timbre, 0.036 * musicVolMult, musicNextTime);
+                    playCulturalNote(lNote, stepDur * 1.25, theme.timbre, 0.040 * musicVolMult, musicNextTime);
                 }
                 if (pLvl > 0) {
-                    playCulturalPerc(pLvl, musicNextTime);
+                    playCulturalPerc(pLvl, musicNextTime, theme.percStyle || 'sabar');
                 }
                 if (idx === 0 || idx === 8) {
                     theme.chordPad.forEach(cf => {
-                        playCulturalNote(cf, stepDur * 5.5, 'kora', 0.014 * musicVolMult, musicNextTime);
+                        playCulturalNote(cf, stepDur * 5.5, theme.padTimbre || 'kora', 0.015 * musicVolMult, musicNextTime);
                     });
                 }
 
@@ -5458,7 +5764,8 @@ function initGame() {
                     baseDirInt *= (1 - rainFactor * 0.22);
                 }
 
-                dirLight.intensity = Math.max(0.36, baseDirInt);
+                const underDenseCanopyShade = (screenMode === 'playing' && ((typeof playerInMangroveWater !== 'undefined' && playerInMangroveWater && splitTrackState.theme === 'DOWN_MANGROVE') || (typeof activeSceneryZone !== 'undefined' && activeSceneryZone && (activeSceneryZone.id === 'RURAL_WOODED_FOREST' || activeSceneryZone.id === 'RURAL_FOREST_STREAMS'))));
+                dirLight.intensity = Math.max(0.34, baseDirInt * (underDenseCanopyShade ? 0.72 : 1.0));
                 dirLight.color.copy(tempSunCoreColor).lerp(skyDiffuseLightTint, Math.max(ov, rainFactor) * 0.65);
                 dirLight.position.set(arcX * 0.65, Math.max(10, arcY * 0.62), -30);
 
@@ -5873,6 +6180,7 @@ function initGame() {
         const SCENERY_ZONES = [
             { id: 'RURAL_WIDE_PLAINS', label: '🌾 GRANDES PLAINES HERBEUSES & HORIZON', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'RURAL_WOODED_FOREST', label: '🌳 FORÊT BOISÉE & OMBRES DE SOUS-BOIS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'RURAL_FOREST_STREAMS', label: '🏞️ FORÊT & RUISSEAUX • FRUITS LAVÉS & PÊCHEURS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'RURAL_SCENIC_LAKES', label: '🏞️ LACS NATURELS, BERGES & PIROGUES', surface: 'dirt', minDay: 1, showOcean: true, showMamelles: false, showBridges: false },
             { id: 'DJILOR_RURAL', label: '🛖 VILLAGES RURAUX • CASES & GRENIERS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'RURAL_LOCAL_MARKET', label: '🧺 MARCHÉ LOCAL RURAL • LOUMA & ÉTALS', surface: 'dirt', minDay: 2, showOcean: false, showMamelles: false, showBridges: false },
@@ -5885,11 +6193,13 @@ function initGame() {
             { id: 'THIES_CITY', label: '🏛️ GARE HISTORIQUE & AVENUES PAVÉES', surface: 'slabs', minDay: 7, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'THIES_PLATEAU_FALAISE', label: '⛰️ PLATEAU ESCARPÉ & PISTE OCRE', surface: 'dirt', minDay: 7, showOcean: false, showMamelles: true, showBridges: false },
             { id: 'DAKAR_ALLEYS', label: '🏘️ RUELLES POPULAIRES • MARCHÉS & FRESQUES', surface: 'slabs', minDay: 7, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'DAKAR_BEACH', label: '🏖️ BORD DE PLAGE & PIROGUES DE PÊCHEURS', surface: 'asphalt', minDay: 11, showOcean: true, showMamelles: false, showBridges: false },
+            { id: 'SKYSCRAPER_CBD', label: '🏙️ QUARTIER D’AFFAIRES & GRATTE-CIELS', surface: 'asphalt', minDay: 11, showOcean: false, showMamelles: false, showBridges: true },
             { id: 'CORNICHE', label: '🌊 CORNICHE CÔTIÈRE & OCÉAN', surface: 'asphalt', minDay: 11, showOcean: true, showMamelles: false, showBridges: false },
             { id: 'MAMELLES', label: '⛰️ COLLINES PANORAMIQUES & PHARE', surface: 'asphalt', minDay: 11, showOcean: false, showMamelles: true, showBridges: false },
             { id: 'URBAN', label: '🏙️ CENTRE-VILLE & GRAND MARCHÉ', surface: 'asphalt', minDay: 7, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'VDN', label: '🌉 VOIE EXPRESS & AUTOPONTS', surface: 'asphalt', minDay: 11, showOcean: false, showMamelles: false, showBridges: true },
-            { id: 'ABIDJAN_NEW_BRIDGE', label: '🌉 GRAND PONT À HAUBANS SUR L’EAU', surface: 'bridge_abj', minDay: 11, showOcean: true, showMamelles: false, showBridges: false },
+            { id: 'ABIDJAN_NEW_BRIDGE', label: '🌉 GRAND NOUVEAU PONT À HAUBANS SUR LA LAGUNE', surface: 'bridge_abj', minDay: 11, showOcean: true, showMamelles: false, showBridges: false },
             { id: 'ABIDJAN_LAGUNE', label: '🌊 RIVES LAGUNAIRES & ÉCHANGEURS', surface: 'asphalt', minDay: 11, showOcean: true, showMamelles: false, showBridges: true },
             { id: 'CAMPAGNE_DIRT', label: '🌾 PISTE EN TERRE BATTUE & RELIEFS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: true, showBridges: false },
             { id: 'VILLAGE_SLABS', label: '🧱 QUARTIER PAVÉ EN DALLES', surface: 'slabs', minDay: 4, showOcean: false, showMamelles: false, showBridges: false }
@@ -5942,7 +6252,8 @@ function initGame() {
         // Graphe d'affinité géographique pour connecter deux décors cohérents de part et d'autre d'un carrefour
         const COHERENT_ZONE_LINKS = {
             RURAL_WIDE_PLAINS:     ['RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET', 'RURAL_SCENIC_LAKES', 'CAMPAGNE_DIRT'],
-            RURAL_WOODED_FOREST:   ['RURAL_SCENIC_LAKES', 'DJILOR_RURAL', 'RURAL_WIDE_PLAINS', 'TOUBA_RURAL_OUTSKIRTS', 'THIES_GARDENS'],
+            RURAL_WOODED_FOREST:   ['RURAL_FOREST_STREAMS', 'RURAL_SCENIC_LAKES', 'DJILOR_RURAL', 'RURAL_WIDE_PLAINS', 'TOUBA_RURAL_OUTSKIRTS', 'THIES_GARDENS'],
+            RURAL_FOREST_STREAMS:  ['RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET', 'RURAL_SCENIC_LAKES', 'VILLAGE_SLABS'],
             RURAL_SCENIC_LAKES:    ['RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_WIDE_PLAINS', 'ABIDJAN_LAGUNE'],
             DJILOR_RURAL:          ['RURAL_LOCAL_MARKET', 'RURAL_WOODED_FOREST', 'RURAL_WIDE_PLAINS', 'VILLAGE_SLABS'],
             RURAL_LOCAL_MARKET:    ['DJILOR_RURAL', 'RURAL_WOODED_FOREST', 'RURAL_WIDE_PLAINS', 'VILLAGE_SLABS'],
@@ -5954,13 +6265,15 @@ function initGame() {
             THIES_RAIL_CROSSING:   ['THIES_CITY', 'THIES_GARDENS', 'DAKAR_ALLEYS', 'URBAN'],
             THIES_CITY:            ['THIES_GARDENS', 'THIES_RAIL_CROSSING', 'VILLAGE_SLABS', 'DAKAR_ALLEYS'],
             THIES_PLATEAU_FALAISE: ['RURAL_WOODED_FOREST', 'MAMELLES', 'THIES_GARDENS', 'CAMPAGNE_DIRT'],
-            DAKAR_ALLEYS:          ['URBAN', 'VILLAGE_SLABS', 'THIES_GARDENS', 'CORNICHE'],
-            CORNICHE:              ['MAMELLES', 'URBAN', 'ABIDJAN_LAGUNE', 'DAKAR_ALLEYS'],
-            MAMELLES:              ['CORNICHE', 'VDN', 'THIES_GARDENS', 'URBAN'],
-            URBAN:                 ['DAKAR_ALLEYS', 'VDN', 'CORNICHE', 'THIES_GARDENS'],
-            VDN:                   ['URBAN', 'MAMELLES', 'ABIDJAN_LAGUNE', 'ABIDJAN_NEW_BRIDGE', 'THIES_GARDENS'],
-            ABIDJAN_NEW_BRIDGE:    ['ABIDJAN_LAGUNE', 'VDN', 'URBAN', 'CORNICHE'],
-            ABIDJAN_LAGUNE:        ['ABIDJAN_NEW_BRIDGE', 'CORNICHE', 'VDN', 'THIES_GARDENS'],
+            DAKAR_BEACH:           ['CORNICHE', 'SKYSCRAPER_CBD', 'MAMELLES', 'DAKAR_ALLEYS', 'URBAN'],
+            SKYSCRAPER_CBD:        ['ABIDJAN_NEW_BRIDGE', 'ABIDJAN_LAGUNE', 'VDN', 'DAKAR_BEACH', 'CORNICHE', 'URBAN'],
+            DAKAR_ALLEYS:          ['SKYSCRAPER_CBD', 'DAKAR_BEACH', 'URBAN', 'VILLAGE_SLABS', 'THIES_GARDENS', 'CORNICHE'],
+            CORNICHE:              ['DAKAR_BEACH', 'SKYSCRAPER_CBD', 'MAMELLES', 'URBAN', 'ABIDJAN_LAGUNE', 'DAKAR_ALLEYS'],
+            MAMELLES:              ['DAKAR_BEACH', 'CORNICHE', 'SKYSCRAPER_CBD', 'VDN', 'URBAN'],
+            URBAN:                 ['SKYSCRAPER_CBD', 'DAKAR_BEACH', 'DAKAR_ALLEYS', 'VDN', 'CORNICHE', 'THIES_GARDENS'],
+            VDN:                   ['SKYSCRAPER_CBD', 'ABIDJAN_NEW_BRIDGE', 'URBAN', 'MAMELLES', 'ABIDJAN_LAGUNE', 'DAKAR_BEACH'],
+            ABIDJAN_NEW_BRIDGE:    ['SKYSCRAPER_CBD', 'ABIDJAN_LAGUNE', 'VDN', 'URBAN', 'CORNICHE'],
+            ABIDJAN_LAGUNE:        ['ABIDJAN_NEW_BRIDGE', 'SKYSCRAPER_CBD', 'CORNICHE', 'VDN', 'THIES_GARDENS'],
             CAMPAGNE_DIRT:         ['VILLAGE_SLABS', 'RURAL_WOODED_FOREST', 'DAKAR_ALLEYS', 'THIES_GARDENS'],
             VILLAGE_SLABS:         ['DAKAR_ALLEYS', 'THIES_GARDENS', 'TOUBA_PAVED_PALMS', 'URBAN']
         };
@@ -6013,6 +6326,16 @@ function initGame() {
                 if (activeCountryId === 'SENEGAL' && currentDay <= 3) {
                     sceneryCycleCursor = 0;
                     return orderedPool[0];
+                }
+                // À Dakar (dès le Jour 11), démarre en priorité au bord de la plage avec les pirogues au loin ou dans le quartier des gratte-ciels !
+                if (activeCountryId === 'SENEGAL' && currentDay === 11) {
+                    sceneryCycleCursor = 0;
+                    return orderedPool[0]; // DAKAR_BEACH
+                }
+                // À Abidjan, démarre directement sur le Grand Nouveau Pont à haubans ou au cœur des Gratte-ciels du Plateau !
+                if (locCtx.cityId === 'CI_ABIDJAN') {
+                    sceneryCycleCursor = currentDay % 2;
+                    return orderedPool[sceneryCycleCursor] || orderedPool[0];
                 }
                 sceneryCycleCursor = ((Math.max(1, currentDay) - 1) + activeCityIndex) % orderedPool.length;
                 return orderedPool[sceneryCycleCursor];
@@ -6082,25 +6405,62 @@ function initGame() {
             goreeGroup.add(goreeBase, goreeCastel, goreeFort);
             oceanHorizonGroup.add(goreeGroup);
 
-            const piroguePalette = [0xfacc15, 0xef4444, 0x22c55e, 0xf97316, 0x38bdf8];
-            for (let p = 0; p < 5; p++) {
+            const piroguePalette = [0xfacc15, 0xef4444, 0x22c55e, 0xf97316, 0x38bdf8, 0xffffff];
+            const sailPalette = [0xfde047, 0xf97316, 0x22c55e, 0xef4444, 0x38bdf8, 0xfef3c7];
+            // Flottille de 12 pirogues de pêcheurs traditionnelles (au large et à l'horizon) avec voiles carrées colorées, éperons sculptés et pêcheurs à bord !
+            for (let p = 0; p < 12; p++) {
                 const pGroup = new THREE.Group();
+                const isDistant = (p >= 5);
+                const pScale = isDistant ? (1.18 + (p % 3) * 0.16) : 1.0;
                 const matHull = getSharedLambertColorMat(piroguePalette[p % piroguePalette.length]);
-                const hull = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.8, 6.6), matHull);
-                hull.position.y = 0.2;
-                const bow = new THREE.Mesh(new THREE.ConeGeometry(0.8, 2.0, 4), matWhite);
-                bow.rotation.x = -Math.PI / 2;
-                bow.position.set(0, 0.5, -3.9);
-                const stern = bow.clone();
-                stern.rotation.x = Math.PI / 2;
-                stern.position.set(0, 0.5, 3.9);
-                const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.2, 6.2), matRed);
-                stripe.position.y = 0.42;
-                pGroup.add(hull, bow, stern, stripe);
+                const hull = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.82, 7.0), matHull);
+                hull.position.y = 0.24;
 
-                pGroup.position.set(-22 - p * 11, 0.2, -10 - p * 44);
-                pGroup.rotation.y = (p % 2 === 0 ? 0.16 : -0.2);
-                pGroup.userData = { phase: p * 1.4, speedZ: 6 + (p % 3) * 2.5 };
+                const bow = new THREE.Mesh(new THREE.ConeGeometry(0.82, 2.35, 4), matWhite);
+                bow.rotation.x = -Math.PI / 2 + 0.18;
+                bow.position.set(0, 0.62, -4.25);
+                const stern = new THREE.Mesh(new THREE.ConeGeometry(0.76, 1.95, 4), matEmissiveYellow);
+                stern.rotation.x = Math.PI / 2 - 0.15;
+                stern.position.set(0, 0.56, 4.10);
+
+                const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.22, 6.6), (p % 2 === 0) ? matBrightRed : matForestLush);
+                stripe.position.y = 0.48;
+                const wakeFoam = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 8.6), matSeaFoam);
+                wakeFoam.rotation.x = -Math.PI / 2;
+                wakeFoam.position.set(0, 0.06, 0.4);
+                pGroup.add(hull, bow, stern, stripe, wakeFoam);
+
+                if (p % 3 !== 1 || isDistant) {
+                    const mast = new THREE.Mesh(new THREE.BoxGeometry(0.14, 4.8, 0.14), matTrunk);
+                    mast.position.set(0, 2.6, -0.4);
+                    const yardArm = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.12, 0.12), matTrunk);
+                    yardArm.position.set(0, 4.5, -0.4);
+                    yardArm.rotation.z = 0.10;
+                    const matSail = getSharedLambertColorMat(sailPalette[(p * 2) % sailPalette.length]);
+                    const sail = new THREE.Mesh(new THREE.BoxGeometry(2.95, 3.1, 0.10), matSail);
+                    sail.position.set(0, 2.95, -0.48);
+                    sail.rotation.y = (p % 2 === 0 ? 0.22 : -0.22);
+                    const sailStripe = new THREE.Mesh(new THREE.BoxGeometry(2.98, 0.48, 0.12), matWhite);
+                    sailStripe.position.set(0, 2.95, -0.48);
+                    sailStripe.rotation.y = sail.rotation.y;
+                    pGroup.add(mast, yardArm, sail, sailStripe);
+                }
+
+                [-1.4, 1.5].forEach((fz, fIdx) => {
+                    const fBody = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.82, 0.42), fIdx === 0 ? matOrange : matBlue);
+                    fBody.position.set(0, 0.96, fz);
+                    const fHat = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.26, 6), matSavannaGold);
+                    fHat.position.set(0, 1.52, fz);
+                    pGroup.add(fBody, fHat);
+                });
+
+                pGroup.scale.set(pScale, pScale, pScale);
+                const distX = isDistant ? (-56 - (p - 5) * 12.5) : (-25 - p * 8.2);
+                const distZ = -18 - ((p * 37) % 225);
+                pGroup.position.set(distX, 0.2, distZ);
+                pGroup.rotation.y = (p % 2 === 0 ? 0.18 : -0.22);
+                pGroup.userData = { phase: p * 1.15, speedZ: (isDistant ? 3.8 : 6.2) + (p % 3) * 1.8 };
+                freezeStaticSubtree(pGroup);
                 oceanHorizonGroup.add(pGroup);
                 pirogues.push(pGroup);
             }
@@ -6454,7 +6814,7 @@ function initGame() {
         function applySurfaceStyleToSlice(slice, surfaceType) {
             const idx = slice.userData.sliceIndex;
             slice.userData.surfaceType = surfaceType;
-            const isWoodedForest = (typeof activeSceneryZone !== 'undefined' && activeSceneryZone && activeSceneryZone.id === 'RURAL_WOODED_FOREST');
+            const isWoodedForest = (typeof activeSceneryZone !== 'undefined' && activeSceneryZone && (activeSceneryZone.id === 'RURAL_WOODED_FOREST' || activeSceneryZone.id === 'RURAL_FOREST_STREAMS'));
             if (slice.userData.forestCanopyShadow) {
                 slice.userData.forestCanopyShadow.visible = isWoodedForest;
             }
@@ -6587,7 +6947,8 @@ function initGame() {
             waterSplashTimer: 0,
             committed: false,        // true dès que le joueur s'engage sur la rampe du raccourci
             subLane: 0,              // 0 = voie gauche du raccourci, 1 = voie droite du raccourci
-            rewarded: false
+            rewarded: false,
+            lastDir: 0
         };
         let playerTrackElevOffset = 0;
         let playerVerticalVel = 0;
@@ -7420,6 +7781,81 @@ function initGame() {
             return lg;
         }
 
+        // Paysan(ne) au bord du ruisseau lavant des fruits tropicaux (mangues, papayes, oranges, bananes) dans une grande bassine/calebasse
+        function createPeasantWashingFruitsMesh(variant = 0) {
+            const pg = new THREE.Group();
+            const dressMat = (variant % 2 === 0) ? matAfricanWaxCanopy : (variant % 3 === 0 ? matOrange : matEmissiveYellow);
+            // Corps penché vers l'eau du ruisseau
+            const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.56, 0.44), dressMat);
+            skirt.position.set(0, 0.28, 0);
+            const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.54, 0.34), variant % 2 === 0 ? matBrightRed : matForestLush);
+            torso.position.set(0, 0.74, 0.14);
+            torso.rotation.x = 0.48;
+            const head = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.34), matSkin);
+            head.position.set(0, 1.08, 0.28);
+            const headWrap = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.20, 0.40), matEmissiveYellow);
+            headWrap.position.set(0, 1.24, 0.26);
+            // Deux bras plongeant vers la calebasse de lavage dans le ruisseau
+            const armL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.52, 0.14), matSkin);
+            armL.position.set(-0.22, 0.62, 0.44);
+            armL.rotation.x = -0.82;
+            const armR = armL.clone();
+            armR.position.x = 0.22;
+
+            // Grande calebasse / bassine posée à fleur d'eau remplie d'eau claire et de fruits colorés lavés
+            const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.52, 0.30, 10), matSavannaGold);
+            basin.position.set(0, 0.16, 0.78);
+            const basinWater = new THREE.Mesh(new THREE.CylinderGeometry(0.60, 0.60, 0.08, 10), matSeaFoam);
+            basinWater.position.set(0, 0.28, 0.78);
+            const fruit1 = new THREE.Mesh(new THREE.SphereGeometry(0.17, 7, 6), matOrange);
+            fruit1.position.set(-0.18, 0.35, 0.74);
+            const fruit2 = new THREE.Mesh(new THREE.SphereGeometry(0.16, 7, 6), matBrightRed);
+            fruit2.position.set(0.16, 0.35, 0.82);
+            const fruit3 = new THREE.Mesh(new THREE.SphereGeometry(0.16, 7, 6), matEmissiveYellow);
+            fruit3.position.set(0.0, 0.38, 0.64);
+
+            // Panier d'osier sur la berge déjà rempli de fruits propres (mangues, papayes & plantains)
+            const sideBasket = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.40, 0.42, 8), matThatchRoof);
+            sideBasket.position.set(-0.82, 0.24, 0.20);
+            const heap1 = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.24, 0.56), matOrange);
+            heap1.position.set(-0.82, 0.48, 0.20);
+            const heap2 = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.20, 0.38), matEmissiveGreen);
+            heap2.position.set(-0.82, 0.62, 0.20);
+
+            pg.add(skirt, torso, head, headWrap, armL, armR, basin, basinWater, fruit1, fruit2, fruit3, sideBasket, heap1, heap2);
+            return pg;
+        }
+
+        // Pêcheur rural au bord du ruisseau forestier (chapeau de paille, canne en bambou, flotteur rouge & nasse à poissons)
+        function createStreamFishermanMesh(variant = 0) {
+            const fg = new THREE.Group();
+            const legs = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.58, 0.28), matBlue);
+            legs.position.y = 0.29;
+            const torso = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.58, 0.32), variant % 2 === 0 ? matEmissiveGreen : matTeal);
+            torso.position.y = 0.86;
+            const head = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.34), matSkinDeep);
+            head.position.y = 1.32;
+            const hat = new THREE.Mesh(new THREE.ConeGeometry(0.54, 0.26, 8), matSavannaGold);
+            hat.position.y = 1.56;
+
+            // Canne à pêche en bambou tendue au-dessus du ruisseau + ligne blanche + bouchon flottant rouge/blanc
+            const rod = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 2.55), matSavannaGold);
+            rod.position.set(0.18, 1.36, 1.15);
+            rod.rotation.x = -0.34;
+            const line = new THREE.Mesh(new THREE.BoxGeometry(0.025, 1.35, 0.025), matWhite);
+            line.position.set(0.18, 1.08, 2.32);
+            const bobber = new THREE.Mesh(new THREE.SphereGeometry(0.13, 6, 6), matBrightRed);
+            bobber.position.set(0.18, 0.36, 2.32);
+
+            // Nasse conique traditionnelle en osier posée au bord de l'eau
+            const fishTrap = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.85, 7), matThatchRoof);
+            fishTrap.rotation.z = Math.PI / 2;
+            fishTrap.position.set(-0.68, 0.26, 0.55);
+
+            fg.add(legs, torso, head, hat, rod, line, bobber, fishTrap);
+            return fg;
+        }
+
         function createZebuMesh(isBrown = false) {
             const zebu = new THREE.Group();
             const bodyMat = isBrown ? matZebuBrown : matZebuWhite;
@@ -7435,6 +7871,106 @@ function initGame() {
             hornR.position.z = -0.18;
             zebu.add(body, hump, head, hornL, hornR);
             return zebu;
+        }
+
+        // Constructeur de Gratte-Ciel Moderne Africain (Plateau d'Abidjan, Dakar, Accra, Douala : 20m à 34m de haut, murs-rideaux vitrés, flèche & balise aérienne)
+        function createModernAfricanSkyscraper(styleIdx = 0, sideSign = 1, trackWin = true) {
+            const sg = new THREE.Group();
+            const mod = styleIdx % 3;
+            const totalH = 20.5 + (styleIdx % 4) * 3.8;
+            const baseW = 6.2 + (styleIdx % 2) * 0.9;
+            const baseD = 7.4 + ((styleIdx + 1) % 2) * 1.1;
+
+            const coreWallPalette = [0xe2e8f0, 0xcbd5e1, 0xfef3c7, 0xbae6fd, 0xf8fafc];
+            const frameMat = getSharedLambertColorMat(coreWallPalette[styleIdx % coreWallPalette.length]);
+            const accentMat = (styleIdx % 3 === 0) ? matOrange : ((styleIdx % 3 === 1) ? matEmissiveBlue : matGoldRim);
+
+            const podium = new THREE.Mesh(new THREE.BoxGeometry(baseW + 1.2, 2.2, baseD + 1.2), matStoneCurb);
+            podium.position.y = 1.1;
+            const lobbyCanopy = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.28, baseD * 0.62), accentMat);
+            lobbyCanopy.position.set(-sideSign * (baseW * 0.5 + 0.55), 2.35, 0);
+            sg.add(podium, lobbyCanopy);
+
+            const shaftH = totalH * 0.72;
+            const shaftCore = new THREE.Mesh(new THREE.BoxGeometry(baseW, shaftH, baseD), frameMat);
+            shaftCore.position.y = 2.2 + shaftH * 0.5;
+
+            const glassFront = new THREE.Mesh(new THREE.BoxGeometry(0.16, shaftH * 0.92, baseD * 0.84), matWindow);
+            glassFront.position.set(-sideSign * (baseW * 0.5 + 0.05), 2.2 + shaftH * 0.5, 0);
+            const glassSideF = new THREE.Mesh(new THREE.BoxGeometry(baseW * 0.82, shaftH * 0.92, 0.16), matWindow);
+            glassSideF.position.set(0, 2.2 + shaftH * 0.5, baseD * 0.5 + 0.05);
+            const glassSideB = glassSideF.clone();
+            glassSideB.position.z = -(baseD * 0.5 + 0.05);
+            if (trackWin) {
+                windowMeshes.push(glassFront, glassSideF, glassSideB);
+            }
+            sg.add(shaftCore, glassFront, glassSideF, glassSideB);
+
+            for (let by = 4.8; by < 2.0 + shaftH; by += 3.6) {
+                const band = new THREE.Mesh(new THREE.BoxGeometry(baseW + 0.36, 0.26, baseD + 0.36), matWhite);
+                band.position.y = by;
+                sg.add(band);
+            }
+            [-0.26, 0.26].forEach(fz => {
+                const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.24, shaftH * 0.94, 0.22), matWhite);
+                mullion.position.set(-sideSign * (baseW * 0.5 + 0.09), 2.2 + shaftH * 0.5, fz * baseD);
+                sg.add(mullion);
+            });
+
+            const topBaseY = 2.2 + shaftH;
+            const upperH = totalH * 0.28;
+            if (mod === 1) {
+                const upperTier = new THREE.Mesh(new THREE.BoxGeometry(baseW * 0.72, upperH * 0.7, baseD * 0.72), matWindow);
+                upperTier.position.y = topBaseY + upperH * 0.35;
+                if (trackWin) windowMeshes.push(upperTier);
+                const pyramidCrown = new THREE.Mesh(new THREE.ConeGeometry(baseW * 0.48, upperH * 0.65, 4), accentMat);
+                pyramidCrown.position.y = topBaseY + upperH * 0.98;
+                pyramidCrown.rotation.y = Math.PI / 4;
+                sg.add(upperTier, pyramidCrown);
+            } else {
+                const upperW = baseW * (mod === 0 ? 0.78 : 0.66);
+                const upperD = baseD * (mod === 0 ? 0.78 : 0.66);
+                const upperBox = new THREE.Mesh(new THREE.BoxGeometry(upperW, upperH, upperD), frameMat);
+                upperBox.position.y = topBaseY + upperH * 0.5;
+                const upperGlass = new THREE.Mesh(new THREE.BoxGeometry(0.16, upperH * 0.84, upperD * 0.80), matWindow);
+                upperGlass.position.set(-sideSign * (upperW * 0.5 + 0.05), topBaseY + upperH * 0.5, 0);
+                if (trackWin) windowMeshes.push(upperGlass);
+
+                const neonCrown = new THREE.Mesh(
+                    new THREE.BoxGeometry(upperW + 0.42, 0.44, upperD + 0.42),
+                    (styleIdx % 2 === 0) ? matEmissiveYellow : accentMat
+                );
+                neonCrown.position.y = topBaseY + upperH + 0.15;
+                sg.add(upperBox, upperGlass, neonCrown);
+            }
+
+            const spireY = topBaseY + upperH;
+            const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.16, 4.2, 6), matChrome);
+            spire.position.y = spireY + 2.1;
+            const aviationBeacon = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.38), matEmissiveRed);
+            aviationBeacon.position.y = spireY + 4.3;
+            sg.add(spire, aviationBeacon);
+
+            return sg;
+        }
+
+        // Pirogue traditionnelle sénégalaise peinte tirée sur le sable de la plage de Dakar (Soumbédioune / Yoff / Ngor)
+        function createSenegalBeachPirogueMesh(variant = 0) {
+            const pg = new THREE.Group();
+            const hullColors = [0xfacc15, 0x22c55e, 0xef4444, 0x38bdf8, 0xf97316];
+            const hMat = getSharedLambertColorMat(hullColors[variant % hullColors.length]);
+            const hull = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.72, 5.8), hMat);
+            hull.position.y = 0.36;
+            const trim = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.20, 5.5), (variant % 2 === 0) ? matBrightRed : matWhite);
+            trim.position.y = 0.58;
+            const prowF = new THREE.Mesh(new THREE.ConeGeometry(0.68, 1.85, 4), matEmissiveYellow);
+            prowF.rotation.x = -Math.PI / 2 + 0.22;
+            prowF.position.set(0, 0.64, -3.55);
+            const prowB = new THREE.Mesh(new THREE.ConeGeometry(0.62, 1.55, 4), matForestLush);
+            prowB.rotation.x = Math.PI / 2 - 0.18;
+            prowB.position.set(0, 0.58, 3.45);
+            pg.add(hull, trim, prowF, prowB);
+            return pg;
         }
 
         for (let i = 0; i < NUM_PROPS; i++) {
@@ -7857,6 +8393,73 @@ function initGame() {
                 rowOverheadItems.push(forestArchGrp);
             }
 
+            // 8C-ruisseau. Forêt Tropicale & Ruisseaux Ruraux où les paysans lavent des fruits et pêchent (dès la Côte d'Ivoire !)
+            const forestStreamBothSidesGroup = new THREE.Group();
+            forestStreamBothSidesGroup.visible = false;
+
+            const fsGroundL = new THREE.Mesh(new THREE.BoxGeometry(58, 0.38, 22.4), matForestMeadow);
+            fsGroundL.position.set(-40, -0.10, 0);
+            const fsGroundR = new THREE.Mesh(new THREE.BoxGeometry(58, 0.38, 22.4), matForestMeadow);
+            fsGroundR.position.set(40, -0.10, 0);
+            forestStreamBothSidesGroup.add(fsGroundL, fsGroundR);
+
+            // Ruisseau d'eau vive serpentant sous les arbres des deux côtés de la piste rurale !
+            [-1, 1].forEach((sideSign, sIdx) => {
+                const streamWaveX = Math.sin(i * 0.9 + sIdx * 1.8) * 1.15;
+                const streamCenterX = sideSign * (13.2 + Math.abs(streamWaveX) * 0.5);
+
+                // Lit sablonneux/galets + ruban d'eau cristalline + filets d'écume blanche
+                const streamBed = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.24, 22.6), matHutWall);
+                streamBed.position.set(streamCenterX, -0.02, 0);
+                const streamWater = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.26, 22.6), matOcean);
+                streamWater.position.set(streamCenterX, 0.05, 0);
+                streamWater.rotation.y = sideSign * (i % 2 === 0 ? 0.06 : -0.06);
+                const streamFoam = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 21.8), matSeaFoam);
+                streamFoam.rotation.x = -Math.PI / 2;
+                streamFoam.position.set(streamCenterX - sideSign * 0.6, 0.20, 0);
+                forestStreamBothSidesGroup.add(streamBed, streamWater, streamFoam);
+
+                // Rochers ronds de rivière & touffes de roseaux/fougères sur la berge
+                const rock1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.58, 0), matStoneCurb);
+                rock1.scale.set(1.2, 0.65, 1.0);
+                rock1.position.set(streamCenterX - sideSign * 1.85, 0.24, -5.2);
+                const rock2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.48, 0), matBasalt);
+                rock2.scale.set(1.1, 0.6, 1.1);
+                rock2.position.set(streamCenterX + sideSign * 1.85, 0.22, 4.6);
+                const reed = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 1.35, 6), matLakeReed);
+                reed.position.set(streamCenterX - sideSign * 2.0, 0.65, 6.2);
+                forestStreamBothSidesGroup.add(rock1, rock2, reed);
+
+                // Grands arbres forestiers encadrant le ruisseau (en arrière-plan pour laisser toute la scène de vie bien visible !)
+                const fTree1 = createPolishedCubicTree(5.4 + (i % 3) * 0.9, 4.2, matForestDeep, matForestLush, true);
+                fTree1.position.set(sideSign * (18.2 + (i % 2) * 1.5), 0, sIdx === 0 ? -4.5 : 4.5);
+                const fTree2 = createPolishedCubicPalm(4.8);
+                fTree2.position.set(sideSign * 17.0, 0, sIdx === 0 ? 5.5 : -5.5);
+                forestStreamBothSidesGroup.add(fTree1, fTree2);
+
+                // Scènes de vie paysanne au bord du ruisseau : lavage de fruits tropicaux & pêche à la ligne / nasse !
+                const bankInnerX = streamCenterX - sideSign * 2.15;
+                if ((i + sIdx) % 2 === 0) {
+                    const washer = createPeasantWashingFruitsMesh(i + sIdx);
+                    washer.position.set(bankInnerX, 0.12, sIdx === 0 ? -1.8 : 2.2);
+                    // Orienté vers le ruisseau (+X à droite, -X à gauche)
+                    washer.rotation.y = sideSign > 0 ? Math.PI / 2 : -Math.PI / 2;
+                    forestStreamBothSidesGroup.add(washer);
+                } else {
+                    const fisher = createStreamFishermanMesh(i + sIdx);
+                    fisher.position.set(bankInnerX, 0.12, sIdx === 0 ? 2.0 : -2.2);
+                    fisher.rotation.y = sideSign > 0 ? Math.PI / 2 : -Math.PI / 2;
+                    forestStreamBothSidesGroup.add(fisher);
+                }
+            });
+
+            // Petit ponton villageois en planches de bois enjambant le ruisseau tous les 3 segments
+            if (i % 3 === 0) {
+                const footBridge = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.18, 1.65), matTrunk);
+                footBridge.position.set(i % 6 === 0 ? -13.2 : 13.2, 0.34, 0);
+                forestStreamBothSidesGroup.add(footBridge);
+            }
+
             // 8C-bis. Louma • Grand Marché Local Rural sur Terre Battue (Jours 2-3 : étals en pagne Wax, hangars en bois/chaume, sacs de mil/arachide, calebasses & arbre à palabres)
             const ruralMarketBothSidesGroup = new THREE.Group();
             ruralMarketBothSidesGroup.visible = false;
@@ -7978,26 +8581,38 @@ function initGame() {
                 scenicLakeBothSidesGroup.add(canoe);
             }
 
-            // 9. Nouveau Pont d'Abidjan (Pont à haubans sur la Lagune Ébrié)
+            // 9. Grand Nouveau Pont d'Abidjan (Pont à haubans Henri Konan Bédié / Cocody sur la Lagune Ébrié + Skyline du Plateau au loin !)
             const abjBridgeBothSidesGroup = new THREE.Group();
             abjBridgeBothSidesGroup.visible = false;
 
-            const lagoonRightPlane = new THREE.Mesh(new THREE.PlaneGeometry(180, 24), matOcean);
+            const lagoonLeftPlane = new THREE.Mesh(new THREE.PlaneGeometry(180, 23.2), matOcean);
+            lagoonLeftPlane.rotation.x = -Math.PI / 2;
+            lagoonLeftPlane.position.set(-99.5, -1.95, 0);
+            const lagoonFoamL = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 23.2), matSeaFoam);
+            lagoonFoamL.rotation.x = -Math.PI / 2;
+            lagoonFoamL.position.set(-11.8, -1.86, 0);
+
+            const lagoonRightPlane = new THREE.Mesh(new THREE.PlaneGeometry(180, 23.2), matOcean);
             lagoonRightPlane.rotation.x = -Math.PI / 2;
-            lagoonRightPlane.position.set(100, -2.0, 0);
-            const lagoonFoamR = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 24), matSeaFoam);
+            lagoonRightPlane.position.set(99.5, -1.95, 0);
+            const lagoonFoamR = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 23.2), matSeaFoam);
             lagoonFoamR.rotation.x = -Math.PI / 2;
-            lagoonFoamR.position.set(12.2, -1.88, 0);
+            lagoonFoamR.position.set(11.8, -1.86, 0);
 
-            const railBeamL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 22), matBridgeConcrete);
-            railBeamL.position.set(-10.6, 0.72, 0);
-            const railTopL = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.16, 22), matBridgeRail);
-            railTopL.position.set(-10.6, 1.02, 0);
+            const deckApronL = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.85, 22.4), matBridgeConcrete);
+            deckApronL.position.set(-10.4, -0.22, 0);
+            const deckApronR = deckApronL.clone();
+            deckApronR.position.x = 10.4;
 
-            const railBeamR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 22), matBridgeConcrete);
-            railBeamR.position.set(10.6, 0.72, 0);
-            const railTopR = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.16, 22), matBridgeRail);
-            railTopR.position.set(10.6, 1.02, 0);
+            const railBeamL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.52, 22.4), matBridgeConcrete);
+            railBeamL.position.set(-10.6, 0.68, 0);
+            const railTopL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.18, 22.4), (i % 2 === 0) ? matOrange : matBridgeRail);
+            railTopL.position.set(-10.6, 1.04, 0);
+
+            const railBeamR = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.52, 22.4), matBridgeConcrete);
+            railBeamR.position.set(10.6, 0.68, 0);
+            const railTopR = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.18, 22.4), (i % 2 === 0) ? matOrange : matBridgeRail);
+            railTopR.position.set(10.6, 1.04, 0);
 
             const abjLampL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 5.8, 0.24), matWhite);
             abjLampL.position.set(-10.5, 2.9, 0);
@@ -8014,42 +8629,164 @@ function initGame() {
             abjLampBulbR.position.set(9.2, 5.65, 0);
 
             abjBridgeBothSidesGroup.add(
-                lagoonRightPlane, lagoonFoamR,
+                lagoonLeftPlane, lagoonFoamL, lagoonRightPlane, lagoonFoamR,
+                deckApronL, deckApronR,
                 railBeamL, railTopL, railBeamR, railTopR,
                 abjLampL, abjLampArmL, abjLampBulbL,
                 abjLampR, abjLampArmR, abjLampBulbR
             );
 
-            // Grands pylônes à haubans du Nouveau Pont d'Abidjan tous les 4 segments
-            if (i % 4 === 1) {
+            if (i % 2 === 0) {
+                [-11.4, 11.4].forEach(px => {
+                    const pier = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.6, 3.4), matBridgeConcrete);
+                    pier.position.set(px, -1.15, 0);
+                    const pierFoam = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 5.0), matSeaFoam);
+                    pierFoam.rotation.x = -Math.PI / 2;
+                    pierFoam.position.set(px, -1.82, 0);
+                    abjBridgeBothSidesGroup.add(pier, pierFoam);
+                });
+            }
+            if (i % 3 === 1) {
+                const bateauBus = new THREE.Group();
+                const bbHull = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.9, 8.8), matWhite);
+                bbHull.position.y = 0.35;
+                const bbCabin = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.0, 6.2), matOrange);
+                bbCabin.position.y = 1.15;
+                const bbWin = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.45, 5.6), matWindow);
+                bbWin.position.y = 1.22;
+                bateauBus.add(bbHull, bbCabin, bbWin);
+                bateauBus.position.set(i % 2 === 0 ? 28.0 : -29.0, -1.95, 0);
+                bateauBus.rotation.y = 0.12;
+                abjBridgeBothSidesGroup.add(bateauBus);
+            }
+            if (i % 2 === 1) {
+                const distSky = createModernAfricanSkyscraper(i, 1, true);
+                distSky.position.set(54.0 + (i % 3) * 6.5, -1.9, (i % 3 - 1) * 4.0);
+                abjBridgeBothSidesGroup.add(distSky);
+            }
+
+            if (i % 3 === 1) {
                 [-11.3, 11.3].forEach(px => {
-                    const pylonBase = new THREE.Mesh(new THREE.BoxGeometry(1.6, 22, 2.0), matWhite);
-                    pylonBase.position.set(px, 9.0, 0);
-                    const pylonOrangeBand = new THREE.Mesh(new THREE.BoxGeometry(1.72, 1.4, 2.12), matOrange);
-                    pylonOrangeBand.position.set(px, 16.5, 0);
-                    const pylonGreenBand = new THREE.Mesh(new THREE.BoxGeometry(1.72, 1.4, 2.12), matFoliage);
-                    pylonGreenBand.position.set(px, 18.2, 0);
-                    const beacon = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), matEmissiveRed);
-                    beacon.position.set(px, 20.3, 0);
+                    const pylonBase = new THREE.Mesh(new THREE.BoxGeometry(1.75, 24.5, 2.15), matWhite);
+                    pylonBase.position.set(px, 10.2, 0);
+                    const pylonOrangeBand = new THREE.Mesh(new THREE.BoxGeometry(1.88, 1.5, 2.28), matOrange);
+                    pylonOrangeBand.position.set(px, 17.8, 0);
+                    const pylonGreenBand = new THREE.Mesh(new THREE.BoxGeometry(1.88, 1.5, 2.28), matFoliage);
+                    pylonGreenBand.position.set(px, 19.6, 0);
+                    const beacon = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), matEmissiveRed);
+                    beacon.position.set(px, 22.7, 0);
                     abjBridgeBothSidesGroup.add(pylonBase, pylonOrangeBand, pylonGreenBand, beacon);
 
-                    // Haubans inclinés vers l'avant et l'arrière du tablier
                     [-1, 1].forEach(dirZ => {
-                        for (let cIdx = 1; cIdx <= 3; cIdx++) {
-                            const cableLen = 9.5 + cIdx * 3.8;
+                        for (let cIdx = 1; cIdx <= 4; cIdx++) {
+                            const cableLen = 9.0 + cIdx * 3.6;
                             const cable = new THREE.Mesh(new THREE.BoxGeometry(0.11, cableLen, 0.11), matWhite);
-                            cable.position.set(px * 0.96, 5.5 + cIdx * 1.4, dirZ * (cIdx * 3.1));
-                            cable.rotation.x = dirZ * (0.42 + cIdx * 0.08);
+                            cable.position.set(px * 0.96, 5.2 + cIdx * 1.45, dirZ * (cIdx * 2.75));
+                            cable.rotation.x = dirZ * (0.40 + cIdx * 0.075);
                             abjBridgeBothSidesGroup.add(cable);
                         }
                     });
                 });
-                // Portique supérieur reliant les deux pylônes au-dessus du pont
-                const topCrossBeam = new THREE.Mesh(new THREE.BoxGeometry(24.2, 1.1, 1.5), matWhite);
-                topCrossBeam.position.set(0, 17.4, 0);
-                const topCrossAccent = new THREE.Mesh(new THREE.BoxGeometry(24.3, 0.35, 1.6), matOrange);
-                topCrossAccent.position.set(0, 17.4, 0);
-                abjBridgeBothSidesGroup.add(topCrossBeam, topCrossAccent);
+                const bridgeTopArchGrp = new THREE.Group();
+                const topCrossBeam = new THREE.Mesh(new THREE.BoxGeometry(24.4, 1.15, 1.6), matWhite);
+                topCrossBeam.position.set(0, 19.0, 0);
+                const topCrossAccent = new THREE.Mesh(new THREE.BoxGeometry(24.5, 0.38, 1.7), matOrange);
+                topCrossAccent.position.set(0, 19.0, 0);
+                bridgeTopArchGrp.add(topCrossBeam, topCrossAccent);
+                abjBridgeBothSidesGroup.add(bridgeTopArchGrp);
+                rowOverheadItems.push(bridgeTopArchGrp);
+            }
+
+            // 9B. Quartier d'Affaires & Gratte-Ciels des Grandes Métropoles (Plateau Abidjan, Dakar, Accra, Douala...)
+            const skyscrapersBothSidesGroup = new THREE.Group();
+            skyscrapersBothSidesGroup.visible = false;
+
+            const cbdPlazaL = new THREE.Mesh(new THREE.BoxGeometry(26, 0.34, 22.4), matStoneCurb);
+            cbdPlazaL.position.set(-22.5, 0.02, 0);
+            const cbdPlazaR = new THREE.Mesh(new THREE.BoxGeometry(26, 0.34, 22.4), matStoneCurb);
+            cbdPlazaR.position.set(22.5, 0.02, 0);
+            skyscrapersBothSidesGroup.add(cbdPlazaL, cbdPlazaR);
+
+            const skyTowerL = createModernAfricanSkyscraper(i * 2, -1, true);
+            skyTowerL.position.set(-16.2 - (i % 2) * 1.6, 0, ((i * 5) % 3 - 1) * 1.8);
+            const skyTowerR = createModernAfricanSkyscraper(i * 2 + 1, 1, true);
+            skyTowerR.position.set(16.2 + ((i + 1) % 2) * 1.6, 0, (((i * 7) % 3) - 1) * 1.8);
+            skyscrapersBothSidesGroup.add(skyTowerL, skyTowerR);
+
+            if (i % 2 === 0) {
+                const backTowerL = createModernAfricanSkyscraper(i + 2, -1, false);
+                backTowerL.position.set(-26.5, 0, 5.2);
+                const backTowerR = createModernAfricanSkyscraper(i + 4, 1, false);
+                backTowerR.position.set(26.8, 0, -5.0);
+                skyscrapersBothSidesGroup.add(backTowerL, backTowerR);
+            }
+
+            [-9.8, 9.8].forEach((sx, sIdx) => {
+                const cbdPalm = createPolishedCubicPalm(5.0);
+                cbdPalm.position.set(sx, 0, sIdx === 0 ? 5.6 : -5.6);
+                const cbdPole = new THREE.Mesh(new THREE.BoxGeometry(0.22, 6.0, 0.22), matSilver);
+                cbdPole.position.set(sx, 3.0, sIdx === 0 ? -4.8 : 4.8);
+                const cbdLed = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.18, 0.36), matEmissiveWhite);
+                cbdLed.position.set(sx > 0 ? sx - 0.55 : sx + 0.55, 5.95, sIdx === 0 ? -4.8 : 4.8);
+                skyscrapersBothSidesGroup.add(cbdPalm, cbdPole, cbdLed);
+            });
+
+            // 9C. Dakar • Bord de Plage Sablonneuse & Pirogues de Pêcheurs (Soumbédioune / Yoff / Ngor)
+            const dakarBeachBothSidesGroup = new THREE.Group();
+            dakarBeachBothSidesGroup.visible = false;
+
+            const beachLowCurb = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.28, 22.4), matCornicheWall);
+            beachLowCurb.position.set(-10.55, 0.22, 0);
+            const sandSlope = new THREE.Mesh(new THREE.BoxGeometry(15.6, 0.42, 22.6), matHutWall);
+            sandSlope.position.set(-17.8, -0.82, 0);
+            sandSlope.rotation.z = 0.135;
+
+            const beachWaveFoam1 = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 22.6), matSeaFoam);
+            beachWaveFoam1.rotation.x = -Math.PI / 2;
+            beachWaveFoam1.position.set(-22.2 + (i % 2) * 0.45, -1.72, 0);
+            const beachWaveFoam2 = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 22.6), matSeaFoam);
+            beachWaveFoam2.rotation.x = -Math.PI / 2;
+            beachWaveFoam2.position.set(-19.8 - (i % 2) * 0.35, -1.42, 0);
+
+            const beachPalmL = createPolishedCubicPalm(4.7);
+            beachPalmL.position.set(-11.6, -0.05, -5.5);
+            beachPalmL.rotation.z = 0.12;
+            dakarBeachBothSidesGroup.add(beachLowCurb, sandSlope, beachWaveFoam1, beachWaveFoam2, beachPalmL);
+
+            if (i % 2 === 0) {
+                const sandPirogue = createSenegalBeachPirogueMesh(i);
+                sandPirogue.position.set(-16.2, -0.68, 2.2);
+                sandPirogue.rotation.y = 1.28 + (i % 3) * 0.15;
+                sandPirogue.rotation.x = 0.08;
+                const beachFisher = createStreamFishermanMesh(i);
+                beachFisher.position.set(-14.2, -0.42, -1.2);
+                beachFisher.rotation.y = -Math.PI / 2;
+                dakarBeachBothSidesGroup.add(sandPirogue, beachFisher);
+            } else {
+                const pPole = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.6, 0.14), matTrunk);
+                pPole.position.set(-14.8, 0.72, 1.5);
+                const pShade = new THREE.Mesh(new THREE.ConeGeometry(1.95, 0.72, 8), (i % 4 === 1) ? matAfricanWaxCanopy : matThatchRoof);
+                pShade.position.set(-14.8, 2.08, 1.5);
+                const fishCrate1 = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.38, 0.65), matBlue);
+                fishCrate1.position.set(-13.6, -0.22, 2.2);
+                dakarBeachBothSidesGroup.add(pPole, pShade, fishCrate1);
+            }
+
+            const villaH = 4.6 + (i % 3) * 1.4;
+            const coastalVilla = createPolishedCubicBuilding(
+                5.0, villaH, 9.2,
+                buildingPalette[(i * 2) % buildingPalette.length],
+                (i % 2 === 0 ? matEmissiveBlue : matOrange),
+                1, true
+            );
+            coastalVilla.position.set(14.8, 0, (i % 2 === 0 ? 1.2 : -1.2));
+            const beachPalmR = createPolishedCubicPalm(4.5);
+            beachPalmR.position.set(9.6, 0, 5.2);
+            dakarBeachBothSidesGroup.add(coastalVilla, beachPalmR);
+            if (i % 3 === 0) {
+                const grillStall = createAfricanWaxMarketStall(i);
+                grillStall.position.set(10.0, 0, -4.6);
+                dakarBeachBothSidesGroup.add(grillStall);
             }
 
             // 10. Monuments & Décor Identitaire National sur CHAQUE segment par Pays (pré-assemblés & figés = 0 coût CPU/GPU en course !)
@@ -8079,8 +8816,8 @@ function initGame() {
                 cornicheGroup, urbanLeftGroup, sahelLeftGroup, vdnLeftGroup,
                 toubaBothSidesGroup, thiesRailBothSidesGroup, thiesGardensBothSidesGroup,
                 thiesBothSidesGroup, alleysBothSidesGroup, cityRightGroup, ruralBothSidesGroup,
-                widePlainsBothSidesGroup, woodedForestBothSidesGroup, ruralMarketBothSidesGroup, scenicLakeBothSidesGroup,
-                abjBridgeBothSidesGroup
+                widePlainsBothSidesGroup, woodedForestBothSidesGroup, forestStreamBothSidesGroup, ruralMarketBothSidesGroup, scenicLakeBothSidesGroup,
+                abjBridgeBothSidesGroup, skyscrapersBothSidesGroup, dakarBeachBothSidesGroup
             );
             row.userData = {
                 cornicheGroup: cornicheGroup,
@@ -8096,9 +8833,12 @@ function initGame() {
                 ruralBothSidesGroup: ruralBothSidesGroup,
                 widePlainsBothSidesGroup: widePlainsBothSidesGroup,
                 woodedForestBothSidesGroup: woodedForestBothSidesGroup,
+                forestStreamBothSidesGroup: forestStreamBothSidesGroup,
                 ruralMarketBothSidesGroup: ruralMarketBothSidesGroup,
                 scenicLakeBothSidesGroup: scenicLakeBothSidesGroup,
                 abjBridgeBothSidesGroup: abjBridgeBothSidesGroup,
+                skyscrapersBothSidesGroup: skyscrapersBothSidesGroup,
+                dakarBeachBothSidesGroup: dakarBeachBothSidesGroup,
                 cityLandmarksByCountry: cityLandmarksByCountry,
                 countryStreetDecorByCountry: countryStreetDecorByCountry,
                 rowOverheadItems: rowOverheadItems,
@@ -8116,8 +8856,11 @@ function initGame() {
         function applyZoneStyleToRow(row, zoneId) {
             if (!row || !row.userData) return;
             const isAbjBridge = (zoneId === 'ABIDJAN_NEW_BRIDGE');
+            const isSkyscraperCBD = (zoneId === 'SKYSCRAPER_CBD');
+            const isDakarBeach = (zoneId === 'DAKAR_BEACH');
             const isWidePlains = (zoneId === 'RURAL_WIDE_PLAINS');
             const isWoodedForest = (zoneId === 'RURAL_WOODED_FOREST');
+            const isForestStreams = (zoneId === 'RURAL_FOREST_STREAMS');
             const isRuralMarket = (zoneId === 'RURAL_LOCAL_MARKET');
             const isScenicLakes = (zoneId === 'RURAL_SCENIC_LAKES');
             const isPlateauFalaise = (zoneId === 'THIES_PLATEAU_FALAISE');
@@ -8129,9 +8872,9 @@ function initGame() {
             const isThies = (zoneId === 'THIES_CITY');
             const isAlleys = (zoneId === 'DAKAR_ALLEYS');
             const isStandardCity = (
-                !isWidePlains && !isWoodedForest && !isRuralMarket && !isScenicLakes && !isPlateauFalaise &&
+                !isWidePlains && !isWoodedForest && !isForestStreams && !isRuralMarket && !isScenicLakes && !isPlateauFalaise &&
                 !isRuralVillage && !isTouba && !isToubaPalms && !isThiesRail &&
-                !isThiesGardens && !isThies && !isAlleys && !isAbjBridge
+                !isThiesGardens && !isThies && !isAlleys && !isAbjBridge && !isSkyscraperCBD && !isDakarBeach
             );
 
             const rIdx = row.userData.rowIndex || 0;
@@ -8155,9 +8898,22 @@ function initGame() {
             row.userData.ruralBothSidesGroup.visible = (isRuralVillage || isPlateauFalaise);
             if (row.userData.widePlainsBothSidesGroup) row.userData.widePlainsBothSidesGroup.visible = isWidePlains;
             if (row.userData.woodedForestBothSidesGroup) row.userData.woodedForestBothSidesGroup.visible = isWoodedForest;
+            if (row.userData.forestStreamBothSidesGroup) row.userData.forestStreamBothSidesGroup.visible = isForestStreams;
             if (row.userData.ruralMarketBothSidesGroup) row.userData.ruralMarketBothSidesGroup.visible = isRuralMarket;
             if (row.userData.scenicLakeBothSidesGroup) row.userData.scenicLakeBothSidesGroup.visible = isScenicLakes;
             if (row.userData.abjBridgeBothSidesGroup) row.userData.abjBridgeBothSidesGroup.visible = isAbjBridge;
+            const isBigMetropolis = !isCurrentStageRural(activeCountryId, currentDay) && ((activeCountryId === 'SENEGAL' && currentDay >= 11) || (activeCountryId !== 'SENEGAL' && activeCityIndex >= 3));
+            const showMetroTowersMix = isBigMetropolis && ((zoneId === 'VDN' && rIdx % 2 === 1) || (zoneId === 'ABIDJAN_LAGUNE' && rIdx % 3 === 0));
+            if (row.userData.skyscrapersBothSidesGroup) {
+                row.userData.skyscrapersBothSidesGroup.visible = (isSkyscraperCBD || showMetroTowersMix);
+            }
+            if (showMetroTowersMix) {
+                row.userData.cityRightGroup.visible = false;
+                if (zoneId === 'VDN') row.userData.vdnLeftGroup.visible = false;
+            }
+            if (row.userData.dakarBeachBothSidesGroup) {
+                row.userData.dakarBeachBothSidesGroup.visible = isDakarBeach;
+            }
 
             if (row.userData.countryStreetDecorByCountry) {
                 const allowStreetIdentity = (!isAbjBridge && activeCountryId !== 'SENEGAL');
@@ -8167,7 +8923,7 @@ function initGame() {
             }
             if (row.userData.cityLandmarksByCountry) {
                 const allowCityMonument = (
-                    !isWidePlains && !isWoodedForest && !isRuralMarket && !isScenicLakes && !isAbjBridge &&
+                    !isWidePlains && !isWoodedForest && !isForestStreams && !isRuralMarket && !isScenicLakes && !isAbjBridge && !isSkyscraperCBD && !isDakarBeach &&
                     !isCurrentStageRural(activeCountryId, currentDay) && !(activeCountryId === 'SENEGAL' && currentDay < 11)
                 );
                 for (const cid in row.userData.cityLandmarksByCountry) {
@@ -8452,14 +9208,15 @@ function initGame() {
             return getDetourElevationAtZ(zPos);
         }
 
-        function isLaneOccupiedBySplitTrackAtZ(laneX, zPos, margin = 9.0) {
+        function isLaneOccupiedBySplitTrackAtZ(laneX, zPos, margin = 18.0) {
             if (!splitTrackState.active) return false;
             const localDist = splitTrackState.leadZ - zPos;
             if (localDist < -margin || localDist > SPLIT_TOTAL_SPAN + margin) return false;
-            // La voie extérieure de la route principale n'est occupée que sur le début/fin des rampes (là où les chaussées se touchent)
-            if (localDist < 96.0 || localDist > SPLIT_TOTAL_SPAN - 96.0) {
+            // Couvre l'intégralité de la zone d'intersection, du rideau d'arbres et du mur de rampe à l'entrée comme à la sortie !
+            const rampFootprint = DETOUR_RAMP_LEN * 0.80;
+            if (localDist < rampFootprint || localDist > (SPLIT_TOTAL_SPAN - rampFootprint)) {
                 const entryLaneX = lanes[splitTrackState.entryLaneIdx];
-                return Math.abs(laneX - entryLaneX) < 0.95;
+                return Math.abs(laneX - entryLaneX) < 1.25;
             }
             return false;
         }
@@ -8709,24 +9466,92 @@ function initGame() {
                     grpUpSavannaIn.add(savZebu);
                 }
 
-                // THÈME C (RURAL BAS) : MANGROVE & FORÊT INONDÉE À 2 VOIES AVEC PÊCHEURS
+                // THÈME C (RURAL BAS) : MANGROVE & FORÊT INONDÉE À 2 VOIES • VOÛTE D'ARBRES COUVRANTE & OMBRES PROJETÉES
                 const grpDownMangroveCenter = new THREE.Group();
                 const grpDownMangroveOut = new THREE.Group();
                 const grpDownMangroveIn = new THREE.Group();
-                const mangWater = new THREE.Mesh(new THREE.BoxGeometry(fullDeckW + 20.0, 0.22, segDepth), matMangroveWater);
+                const grpMangroveCanopyVault = new THREE.Group();
+
+                const mangWater = new THREE.Mesh(new THREE.BoxGeometry(fullDeckW + 22.0, 0.22, segDepth), matMangroveWater);
                 mangWater.position.set(0, 0.11, 0);
-                grpDownMangroveCenter.add(mangWater);
+                // Grandes ombres pommelées projetées par la canopée de mangrove directement sur la piste inondée et l'eau !
+                const mangCanopyShadow = new THREE.Mesh(
+                    new THREE.PlaneGeometry(fullDeckW + 9.6, segDepth + 0.24),
+                    matCanopyDappleShadow
+                );
+                mangCanopyShadow.rotation.x = -Math.PI / 2;
+                mangCanopyShadow.position.set((s % 2 === 0 ? -0.55 : 0.55), 0.238, 0);
 
-                const mangTreeOut = createPolishedCubicTree(4.2, 3.8, matForestDeep, matForestLush, false);
-                mangTreeOut.position.set(2.8, -0.1, 0);
-                const mangRootOut = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.24, 0.24), matTrunk);
-                mangRootOut.position.set(1.3, 0.65, 1.2);
-                mangRootOut.rotation.z = -0.42;
-                grpDownMangroveOut.add(mangTreeOut, mangRootOut);
+                const mangSideShadowL = new THREE.Mesh(new THREE.PlaneGeometry(6.4, segDepth * 0.95), matSoftShadowBlob);
+                mangSideShadowL.rotation.x = -Math.PI / 2;
+                mangSideShadowL.position.set(-3.2, 0.234, (s % 2 === 0 ? 0.6 : -0.6));
+                const mangSideShadowR = new THREE.Mesh(new THREE.PlaneGeometry(6.4, segDepth * 0.95), matSoftShadowBlob);
+                mangSideShadowR.rotation.x = -Math.PI / 2;
+                mangSideShadowR.position.set(3.2, 0.234, (s % 2 === 0 ? -0.6 : 0.6));
+                grpDownMangroveCenter.add(mangWater, mangCanopyShadow, mangSideShadowL, mangSideShadowR);
 
-                const mangTreeIn = createPolishedCubicTree(3.9, 3.5, matForestLush, matFoliage, false);
-                mangTreeIn.position.set(3.2, -0.1, -1.1);
-                grpDownMangroveIn.add(mangTreeIn);
+                // Grands palétuviers latéraux + racines-échasses arquées plongeant dans l'eau
+                const mangTreeOut = createPolishedCubicTree(6.2, 4.4, matForestDeep, matForestLush, false);
+                mangTreeOut.position.set(2.35, -0.1, 0.2);
+                const mangRootOut1 = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.26, 0.26), matTrunk);
+                mangRootOut1.position.set(1.25, 0.72, 1.15);
+                mangRootOut1.rotation.z = -0.46;
+                const mangRootOut2 = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.24, 0.24), matTrunk);
+                mangRootOut2.position.set(1.35, 0.68, -1.25);
+                mangRootOut2.rotation.z = -0.42;
+                grpDownMangroveOut.add(mangTreeOut, mangRootOut1, mangRootOut2);
+
+                const mangTreeIn = createPolishedCubicTree(6.0, 4.2, matForestLush, matForestDeep, false);
+                mangTreeIn.position.set(2.45, -0.1, -0.4);
+                const mangRootIn1 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.25, 0.25), matTrunk);
+                mangRootIn1.position.set(1.28, 0.70, 0.95);
+                mangRootIn1.rotation.z = -0.44;
+                grpDownMangroveIn.add(mangTreeIn, mangRootIn1);
+
+                // Voûte dense de branches et de feuillage couvrant complètement le haut de la voiture (Y = 7.25m..8.9m = 0 gêne caméra !)
+                const archBranchL = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.46, 0.52), matTrunk);
+                archBranchL.position.set(-2.9, 6.85, (s % 2 === 0 ? -0.8 : 0.8));
+                archBranchL.rotation.z = -0.22;
+                const archBranchR = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.46, 0.52), matTrunk);
+                archBranchR.position.set(2.9, 6.85, (s % 2 === 0 ? 0.8 : -0.8));
+                archBranchR.rotation.z = 0.22;
+
+                const canopyVaultMain = new THREE.Mesh(
+                    new THREE.BoxGeometry(fullDeckW + 5.2, 1.15, segDepth + 0.35),
+                    (s % 2 === 0) ? matForestDeep : matForestLush
+                );
+                canopyVaultMain.position.set(0, 7.85, 0);
+
+                const canopyVaultUnderL = new THREE.Mesh(
+                    new THREE.BoxGeometry(4.8, 0.85, segDepth * 0.92),
+                    matForestLush
+                );
+                canopyVaultUnderL.position.set(-2.35, 7.25 + (s % 2) * 0.18, 0);
+
+                const canopyVaultUnderR = new THREE.Mesh(
+                    new THREE.BoxGeometry(4.8, 0.85, segDepth * 0.92),
+                    matForestDeep
+                );
+                canopyVaultUnderR.position.set(2.35, 7.32 - (s % 2) * 0.16, 0);
+
+                const canopyCrownTop = new THREE.Mesh(
+                    new THREE.BoxGeometry(fullDeckW + 2.4, 0.95, segDepth * 0.88),
+                    matFoliage
+                );
+                canopyCrownTop.position.set((s % 2 === 0 ? 0.35 : -0.35), 8.75, 0);
+
+                // Lianes tropicales pendantes sur les bords extérieurs de la voûte
+                const lianaL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.85, 0.14), matLakeReed);
+                lianaL.position.set(-3.85, 6.35, -1.2);
+                const lianaR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.75, 0.14), matLakeReed);
+                lianaR.position.set(3.85, 6.40, 1.2);
+
+                grpMangroveCanopyVault.add(
+                    archBranchL, archBranchR,
+                    canopyVaultMain, canopyVaultUnderL, canopyVaultUnderR, canopyCrownTop,
+                    lianaL, lianaR
+                );
+                centerSceneMount.add(grpMangroveCanopyVault);
 
                 if (s % 3 === 1) {
                     const fisherOut = createMiniFishermanMesh(1);
@@ -8757,20 +9582,24 @@ function initGame() {
 
                 const skyCols = [0xfef3c7, 0x38bdf8, 0xfb7185, 0xfde047, 0x34d399];
                 if (s % 2 === 0) {
-                    const bldgOut = createPolishedCubicBuilding(
-                        5.2, 4.6 + (s % 3) * 1.5, 5.0,
-                        skyCols[s % skyCols.length], matOrange, 1, false
-                    );
-                    bldgOut.position.set(8.5, -8.8, 0);
+                    const bldgOut = (s % 4 === 0)
+                        ? createModernAfricanSkyscraper(s, -1, false)
+                        : createPolishedCubicBuilding(
+                            5.2, 6.2 + (s % 3) * 2.2, 5.2,
+                            skyCols[s % skyCols.length], matOrange, 1, false
+                        );
+                    bldgOut.position.set(9.8, -8.8, 0);
                     const palmOut = createPolishedCubicPalm(4.2);
                     palmOut.position.set(4.5, -8.4, 1.5);
                     grpUpCityOut.add(bldgOut, palmOut);
 
-                    const bldgIn = createPolishedCubicBuilding(
-                        4.8, 4.2 + ((s + 1) % 3) * 1.4, 4.8,
-                        skyCols[(s + 2) % skyCols.length], matBrightRed, 1, false
-                    );
-                    bldgIn.position.set(8.2, -8.8, -0.6);
+                    const bldgIn = (s % 4 === 2)
+                        ? createModernAfricanSkyscraper(s + 1, 1, false)
+                        : createPolishedCubicBuilding(
+                            4.8, 5.8 + ((s + 1) % 3) * 2.0, 5.0,
+                            skyCols[(s + 2) % skyCols.length], matBrightRed, 1, false
+                        );
+                    bldgIn.position.set(9.6, -8.8, -0.6);
                     grpUpCityIn.add(bldgIn);
                 } else if (s % 3 === 0) {
                     const vLamp = new THREE.Mesh(new THREE.BoxGeometry(0.15, 3.4, 0.15), matWhite);
@@ -8862,6 +9691,7 @@ function initGame() {
                     grpDownMangroveCenter: grpDownMangroveCenter,
                     grpDownMangroveOut: grpDownMangroveOut,
                     grpDownMangroveIn: grpDownMangroveIn,
+                    grpMangroveCanopyVault: grpMangroveCanopyVault,
                     grpUpCityOut: grpUpCityOut,
                     grpUpCityIn: grpUpCityIn,
                     grpDownTunnelCenter: grpDownTunnelCenter,
@@ -8946,9 +9776,12 @@ function initGame() {
 
             u.grpUpMountainOut.visible = isMtn; u.grpUpMountainIn.visible = isMtn;
             u.grpUpSavannaOut.visible = isSav;  u.grpUpSavannaIn.visible = isSav;
-            u.grpDownMangroveCenter.visible = isMng; u.grpDownMangroveOut.visible = isMng; u.grpDownMangroveIn.visible = isMng;
-            u.grpUpCityOut.visible = isCty;     u.grpUpCityIn.visible = isCty;
             const hideRoofNearCam = (sz > -2.5 && localDist < DETOUR_RAMP_LEN + 28.0);
+            u.grpDownMangroveCenter.visible = isMng;
+            u.grpDownMangroveOut.visible = isMng;
+            u.grpDownMangroveIn.visible = isMng;
+            if (u.grpMangroveCanopyVault) u.grpMangroveCanopyVault.visible = isMng && !hideRoofNearCam;
+            u.grpUpCityOut.visible = isCty;     u.grpUpCityIn.visible = isCty;
             u.grpDownTunnelCenter.visible = isTun && !hideRoofNearCam;
             u.grpDownTunnelOut.visible = isTun;
             u.grpDownTunnelIn.visible = isTun;
@@ -9007,7 +9840,14 @@ function initGame() {
             const isRural = (activeSceneryZone.surface === 'dirt');
             const sideSign = Math.random() < 0.5 ? -1 : 1;
             const entryLaneIdx = sideSign < 0 ? 0 : 2;
-            const dirSign = Math.random() < 0.56 ? 1 : -1;
+            // Alternance garantie entre rampes montantes (+1) et rampes descendantes (-1) pour profiter autant des belvédères que des descentes (mangrove, quai, souterrain) !
+            let dirSign;
+            if (splitTrackState.lastDir === 0) {
+                dirSign = Math.random() < 0.5 ? 1 : -1;
+            } else {
+                dirSign = (Math.random() < 0.82) ? -splitTrackState.lastDir : splitTrackState.lastDir;
+            }
+            splitTrackState.lastDir = dirSign;
             const th = pickScenicThemeForSplit(isRural, dirSign);
 
             splitTrackState.active = true;
@@ -9374,7 +10214,7 @@ function initGame() {
                 });
             }
 
-            if ((zoneObj.id === 'MAMELLES' || zoneObj.id === 'CORNICHE') && canShowDakarMonument() && !renaissanceActive && Math.random() < 0.72) {
+            if ((zoneObj.id === 'MAMELLES' || zoneObj.id === 'CORNICHE' || zoneObj.id === 'DAKAR_BEACH') && canShowDakarMonument() && !renaissanceActive && Math.random() < 0.72) {
                 spawnRandomRenaissanceMonument(false);
             }
 
@@ -10310,7 +11150,7 @@ function initGame() {
         let trafficJamLastOpenLane = 1;
 
         function canTriggerTrafficJam() {
-            if (screenMode !== 'playing' || inCarrefourPhase || isTurning) return false;
+            if (screenMode !== 'playing' || inCarrefourPhase || isTurning || splitTrackState.active) return false;
             // Les embouteillages n'apparaissent que dans les grandes villes et capitales (Dakar J11+ au Sénégal, ou étapes urbaines 4-5 dans les autres pays) !
             if (activeCountryId === 'SENEGAL') {
                 return currentDay >= 11;
@@ -12011,6 +12851,7 @@ function initGame() {
             for (let laneIdx = 0; laneIdx < 3; laneIdx++) {
                 if (laneIdx === openLaneIdx) continue;
                 const laneX = lanes[laneIdx];
+                if (isLaneOccupiedBySplitTrackAtZ(laneX, spawnZ, 24.0)) continue;
                 const jitterZ = spawnZ - Math.random() * 4.5;
                 const veh = createRandomRoadVehicle(laneX, true);
                 veh.position.set(getRoadCurveX(jitterZ) + laneX, getRoadElevationY(jitterZ), jitterZ);
@@ -13032,6 +13873,7 @@ function initGame() {
 
         function hideAllModals() {
             clearPendingEndModalTimer();
+            if (dayOutcomeFlashEl) dayOutcomeFlashEl.classList.remove('visible', 'success', 'fail');
             titleScreenOverlay.style.display = 'none';
             onboardingOverlay.style.display = 'none';
             howToPlayOverlay.style.display = 'none';
@@ -13355,7 +14197,7 @@ function initGame() {
                 unlockedCountries = Array.isArray(saved.unlockedCountries) ? saved.unlockedCountries : ['SENEGAL'];
                 activeCountryId = saved.activeCountryId || 'SENEGAL';
                 applyMapProgressFromSave(saved);
-                if (saved.countryStats) countryStats = { ...createDefaultCountryStats(), ...saved.countryStats };
+                if (saved.countryStats) countryStats = mergeSavedCountryStats(saved.countryStats);
                 motorboyPaid = !!saved.motorboyPaid;
                 if (saved.upgrades) { ['wheels', 'brakes', 'boost', 'comfort'].forEach(uk => { upgrades[uk] = Math.max(0, Math.min(MAX_UPGRADE_LEVEL, Number(saved.upgrades[uk]) || 0)); }); }
                 if (Array.isArray(saved.ownedPaints)) ownedPaints = saved.ownedPaints;
@@ -13564,7 +14406,7 @@ function initGame() {
                     unlockedCountries = Array.isArray(saved.unlockedCountries) ? saved.unlockedCountries : ['SENEGAL'];
                     activeCountryId = saved.activeCountryId || 'SENEGAL';
                 applyMapProgressFromSave(saved);
-                    if (saved.countryStats) countryStats = { ...createDefaultCountryStats(), ...saved.countryStats };
+                    if (saved.countryStats) countryStats = mergeSavedCountryStats(saved.countryStats);
                     motorboyPaid = !!saved.motorboyPaid;
                     if (saved.upgrades) { ['wheels', 'brakes', 'boost', 'comfort'].forEach(uk => { upgrades[uk] = Math.max(0, Math.min(MAX_UPGRADE_LEVEL, Number(saved.upgrades[uk]) || 0)); }); }
                     if (Array.isArray(saved.ownedPaints)) ownedPaints = saved.ownedPaints;
@@ -13987,13 +14829,15 @@ function initGame() {
             if (!spawnOnDetour && currentDay >= 4 && diffTier >= 2 && obs.userData.type !== 'police' && obs.userData.type !== 'station') {
                 const pairChance = diffTier === 3 ? 0.38 : 0.20;
                 if (Math.random() < pairChance) {
-                    const otherLanes = lanes.filter(l => l !== lane);
-                    const secondLane = otherLanes[Math.floor(Math.random() * otherLanes.length)];
+                    const otherLanes = lanes.filter(l => l !== lane && !isLaneOccupiedBySplitTrackAtZ(l, spawnZ - 16, 24.0));
+                    if (otherLanes.length > 0) {
+                        const secondLane = otherLanes[Math.floor(Math.random() * otherLanes.length)];
                     const secondZ = spawnZ - (12 + Math.random() * 8);
                     const secondObs = createRandomRoadVehicle(secondLane, false);
                     secondObs.position.set(getRoadCurveX(secondZ) + secondLane, getRoadElevationY(secondZ), secondZ);
-                    scene.add(secondObs);
-                    obstacles.push(secondObs);
+                        scene.add(secondObs);
+                        obstacles.push(secondObs);
+                    }
                 }
             }
         }
@@ -14357,12 +15201,18 @@ function initGame() {
                     const previewMosque = createToubaMosqueLandmark(false);
                     previewMosque.position.set(dirS * 34, 0.15, -18.5);
                     carrefourObj.add(previewMosque);
-                } else if (nextId === 'CORNICHE' || nextId === 'ABIDJAN_LAGUNE') {
+                } else if (nextId === 'CORNICHE' || nextId === 'ABIDJAN_LAGUNE' || nextId === 'DAKAR_BEACH') {
                     for (let px = 18; px <= 50; px += 16) {
                         const previewPalm = createPolishedCubicPalm(4.8);
                         previewPalm.position.set(dirS * px, 0.15, -11.0);
                         carrefourObj.add(previewPalm);
                     }
+                } else if (nextId === 'SKYSCRAPER_CBD') {
+                    const previewSky1 = createModernAfricanSkyscraper(1, 1, false);
+                    previewSky1.position.set(dirS * 26, 0.15, -18.0);
+                    const previewSky2 = createModernAfricanSkyscraper(2, 1, false);
+                    previewSky2.position.set(dirS * 44, 0.15, -19.5);
+                    carrefourObj.add(previewSky1, previewSky2);
                 }
             }
 
@@ -14571,107 +15421,448 @@ function initGame() {
         document.getElementById('btn-pause-restart-all').addEventListener('click', () => resetLevel('fullReset'));
 
         // =========================================================================
-        // LOGIQUE CARTE D'AFRIQUE INTERACTIVE (DÉBLOQUÉE APRÈS LE JOUR 11)
+        // LOGIQUE CARTE D'AFRIQUE PLEIN ÉCRAN HORS CADRE + CLASSEMENTS (ONLINE TOP 3 / TOP 30 & OFFLINE RECORDS)
         // =========================================================================
+        const LEADERBOARD_API_URL = ''; // Endpoint REST/Firebase optionnel ({ players: [{name, countryId, pts}] })
+        const HALL_OF_FAME_KEY = 'car_rapide_3d_african_hall_of_fame_v1';
+        let remoteLeaderboardCache = null;
+        let lbCountryFilter = 'ALL';
+        let amForceOfflinePreview = false;
+
+        // Positions dédiées sur le SVG pour les cartouches Top 3 par pays (vérifiées sans chevauchement)
+        const COUNTRY_PODIUM_CALLOUTS = {
+            SENEGAL:      { x: 14,  y: 48 },
+            MALI:         { x: 98,  y: 40 },
+            BURKINA:      { x: 162, y: 64 },
+            GUINEE:       { x: 16,  y: 114 },
+            COTE_DIVOIRE: { x: 68,  y: 150 },
+            GHANA:        { x: 126, y: 150 },
+            CAMEROUN:     { x: 214, y: 146 }
+        };
+
+        // Élite des chauffeurs africains par pays (base compétitive Online & repères de rang à battre)
+        const AFRICAN_RIVAL_ROSTER = {
+            SENEGAL:      [['Modou Ndiaye', 28400], ['Cheikh Fall', 24100], ['Awa Diop', 19800], ['Pape Seck', 15200], ['Ousmane Ba', 11400], ['Fatou Sarr', 7600]],
+            COTE_DIVOIRE: [['Kouadio Konan', 29600], ['Didier Yao', 25300], ['Aïcha Bamba', 20900], ['Serge Koffi', 16100], ['Franck Zadi', 11800], ['Mariam Coulibaly', 8200]],
+            MALI:         [['Amadou Traoré', 26800], ['Salif Keïta', 22400], ['Oumou Diarra', 18500], ['Boubacar Cissé', 14300], ['Seydou Maïga', 10200], ['Kadiatou Sangaré', 6900]],
+            GUINEE:       [['Mamadou Diallo', 25900], ['Ibrahima Bah', 21700], ['Fanta Camara', 17900], ['Alpha Condé K.', 13800], ['Sékou Sylla', 9800], ['Mariama Barry', 6400]],
+            BURKINA:      [['Issa Ouédraogo', 27100], ['Moussa Sawadogo', 22900], ['Rasmata Kaboré', 18700], ['Abdoulaye Zongo', 14600], ['Souleymane C.', 10500], ['Bintou Traoré', 7100]],
+            GHANA:        [['Kwame Mensah', 28900], ['Kofi Boateng', 24600], ['Ama Asante', 20400], ['Yaw Owusu', 15900], ['Kojo Appiah', 11200], ['Akosua Osei', 7500]],
+            CAMEROUN:     [['Samuel Mbarga', 30200], ['Roger Biya N.', 26100], ['Chantal Ngo', 21800], ['Fabrice Kamga', 17200], ['Benoît Assou', 12600], ['Carine Ewane', 8400]]
+        };
+
+        function isLeaderboardOnline() {
+            const realOnline = (typeof navigator !== 'undefined') ? Boolean(navigator.onLine) : true;
+            return realOnline && !amForceOfflinePreview;
+        }
+
+        function getPlayerCountryPts(cid) {
+            const st = countryStats[cid] || {};
+            const livePts = (st.earnings || 0) + (st.passengers || 0) * 80 + (st.daysCompleted || 0) * 600;
+            return Math.max(livePts, st.bestDriverPts || 0);
+        }
+
+        function loadLocalHallOfFame() {
+            try {
+                const raw = localStorage.getItem(HALL_OF_FAME_KEY);
+                const arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function savePlayerToHallOfFame() {
+            try {
+                const safeName = ((driverName || 'Chauffeur').trim() || 'Chauffeur');
+                if (!hasCompletedOnboarding) return;
+                const list = loadLocalHallOfFame();
+                AFRICAN_COUNTRIES.forEach(c => {
+                    const pts = getPlayerCountryPts(c.id);
+                    if (pts <= 0) return;
+                    const idx = list.findIndex(x => x && x.name === safeName && x.countryId === c.id);
+                    if (idx >= 0) {
+                        if (pts > (list[idx].pts || 0)) list[idx].pts = pts;
+                    } else {
+                        list.push({ name: safeName, countryId: c.id, pts: pts });
+                    }
+                });
+                localStorage.setItem(HALL_OF_FAME_KEY, JSON.stringify(list.slice(-80)));
+            } catch (e) {}
+        }
+
+        function getCountryLeaderboard(cid) {
+            const cObj = AFRICAN_COUNTRIES.find(c => c.id === cid) || AFRICAN_COUNTRIES[0];
+            const entries = [];
+            const myName = ((driverName || 'Vous').trim() || 'Vous');
+            const myPts = getPlayerCountryPts(cid);
+
+            const sourceRivals = (remoteLeaderboardCache && remoteLeaderboardCache.length)
+                ? remoteLeaderboardCache.filter(p => p.countryId === cid).map(p => [p.name, p.pts])
+                : (AFRICAN_RIVAL_ROSTER[cid] || []);
+
+            const hourSeed = Math.floor(Date.now() / 3600000);
+            sourceRivals.forEach(([rName, basePts], idx) => {
+                const cleanName = String(rName).trim();
+                if (cleanName.toLowerCase() === myName.toLowerCase()) return;
+                const liveJitter = isLeaderboardOnline() ? ((hourSeed + idx * 17 + cid.length * 13) % 9) * 50 : 0;
+                entries.push({
+                    name: cleanName,
+                    countryId: cid,
+                    flag: cObj.flag,
+                    countryName: cObj.name,
+                    pts: basePts + liveJitter,
+                    isMe: false
+                });
+            });
+
+            // Inclut aussi les anciens chauffeurs enregistrés sur l'appareil (Hall of Fame multi-joueurs local)
+            const hof = loadLocalHallOfFame();
+            hof.forEach(h => {
+                if (!h || h.countryId !== cid || !h.name) return;
+                if (h.name.trim().toLowerCase() === myName.toLowerCase()) return;
+                if (!entries.some(e => e.name.toLowerCase() === h.name.trim().toLowerCase())) {
+                    entries.push({
+                        name: h.name.trim(),
+                        countryId: cid,
+                        flag: cObj.flag,
+                        countryName: cObj.name,
+                        pts: h.pts || 0,
+                        isMe: false
+                    });
+                }
+            });
+
+            entries.push({
+                name: myName,
+                countryId: cid,
+                flag: cObj.flag,
+                countryName: cObj.name,
+                pts: myPts,
+                isMe: true
+            });
+
+            entries.sort((a, b) => b.pts - a.pts || (a.isMe ? -1 : 1));
+            entries.forEach((item, idx) => { item.rank = idx + 1; });
+            return entries;
+        }
+
+        function refreshPlayerBestCountryRecords() {
+            AFRICAN_COUNTRIES.forEach(c => {
+                if (!countryStats[c.id]) countryStats[c.id] = createDefaultCountryStats()[c.id];
+                const st = countryStats[c.id];
+                const pts = getPlayerCountryPts(c.id);
+                if (pts > (st.bestDriverPts || 0)) st.bestDriverPts = pts;
+
+                const board = getCountryLeaderboard(c.id);
+                const myEntry = board.find(row => row.isMe);
+                if (myEntry && pts > 0) {
+                    if (!st.bestRankNum || myEntry.rank < st.bestRankNum) {
+                        st.bestRankNum = myEntry.rank;
+                    }
+                }
+            });
+            savePlayerToHallOfFame();
+        }
+
+        async function syncOnlineLeaderboard() {
+            if (!isLeaderboardOnline() || !LEADERBOARD_API_URL) return;
+            try {
+                const res = await fetch(LEADERBOARD_API_URL, { cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && Array.isArray(data.players)) {
+                        remoteLeaderboardCache = data.players;
+                        if (africaMapOverlay.style.display === 'flex') renderAfricaMapUI();
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function getPanAfricanAllRanked() {
+            const all = [];
+            AFRICAN_COUNTRIES.forEach(c => {
+                const cBoard = getCountryLeaderboard(c.id);
+                cBoard.forEach(entry => {
+                    if (!entry.isMe || entry.pts > 0 || c.id === activeCountryId) {
+                        all.push({ ...entry });
+                    }
+                });
+            });
+            all.sort((a, b) => b.pts - a.pts || (a.isMe ? -1 : 1));
+            all.forEach((item, idx) => { item.africaRank = idx + 1; });
+            return all;
+        }
+
+        function renderAfricaLeaderboardSidebar() {
+            const netPill = document.getElementById('am-net-status');
+            const titleEl = document.getElementById('am-lb-title');
+            const subEl = document.getElementById('am-lb-subtitle');
+            const summaryEl = document.getElementById('am-player-global-summary');
+            const filtersEl = document.getElementById('am-lb-filters');
+            const listEl = document.getElementById('am-lb-list');
+            if (!listEl || !titleEl || !subEl || !summaryEl || !filtersEl) return;
+
+            const online = isLeaderboardOnline();
+            if (netPill) {
+                netPill.className = 'am-net-pill ' + (online ? 'online' : 'offline');
+                netPill.innerText = online ? '🟢 EN LIGNE • TOP LIVE' : '📴 HORS LIGNE • MES RECORDS';
+            }
+
+            if (!online) {
+                titleEl.innerText = '📴 MES RECORDS PAR PAYS';
+                subEl.innerText = 'À BATTRE HORS LIGNE';
+                subEl.style.color = '#fde047';
+                filtersEl.style.display = 'none';
+                summaryEl.innerHTML = 'Vois ton meilleur classement par pays et bats tes propres records !';
+
+                listEl.innerHTML = AFRICAN_COUNTRIES.map(c => {
+                    const st = countryStats[c.id] || {};
+                    const myPts = getPlayerCountryPts(c.id);
+                    const board = getCountryLeaderboard(c.id);
+                    const myRow = board.find(r => r.isMe);
+                    const bestRank = st.bestRankNum || (myPts > 0 && myRow ? myRow.rank : null);
+                    const targetAbove = (myRow && myRow.rank > 1) ? board[myRow.rank - 2] : null;
+                    const diffPts = targetAbove ? Math.max(50, targetAbove.pts - myPts + 50) : 0;
+
+                    return `
+                        <div class="am-lb-row ${c.id === activeCountryId ? 'is-me' : ''}" style="flex-direction:column; align-items:stretch; gap:4px; cursor:pointer;" data-offline-cid="${c.id}">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <strong style="color:#fde047;">${c.flag} ${c.name}</strong>
+                                <span style="font-weight:800; color:${bestRank === 1 ? '#fde047' : '#4ade80'};">
+                                    ${bestRank ? `🏅 Meilleur rang : #${bestRank}` : 'Non classé'}
+                                </span>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; font-size:0.68rem; color:#cbd5e1;">
+                                <span>Record : <strong style="color:#fff;">${myPts.toLocaleString('fr-FR')} pts</strong></span>
+                                <span>💰 ${(st.earnings || 0).toLocaleString('fr-FR')} F • 👥 ${st.passengers || 0}</span>
+                            </div>
+                            <div style="font-size:0.66rem; color:#38bdf8; font-weight:700;">
+                                ${targetAbove
+                                    ? `🎯 À battre pour #${myRow.rank - 1} (${targetAbove.name}) : +${diffPts.toLocaleString('fr-FR')} pts`
+                                    : '👑 1er du pays ! Améliore encore ton record national !'}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                listEl.querySelectorAll('[data-offline-cid]').forEach(card => {
+                    card.addEventListener('click', () => {
+                        amTapCountry(card.getAttribute('data-offline-cid'));
+                    });
+                });
+                return;
+            }
+
+            // MODE EN LIGNE : TOP 30 DE TOUTE L'AFRIQUE + FILTRES PAR PAYS
+            subEl.style.color = '#86efac';
+            filtersEl.style.display = 'flex';
+            filtersEl.innerHTML = [
+                `<button type="button" class="am-lb-chip ${lbCountryFilter === 'ALL' ? 'active' : ''}" data-cid="ALL">🌍 TOP 30 AFRIQUE</button>`,
+                ...AFRICAN_COUNTRIES.map(c =>
+                    `<button type="button" class="am-lb-chip ${lbCountryFilter === c.id ? 'active' : ''}" data-cid="${c.id}">${c.flag} ${c.name}</button>`
+                )
+            ].join('');
+
+            filtersEl.querySelectorAll('.am-lb-chip').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    sfxLaneChange();
+                    lbCountryFilter = btn.getAttribute('data-cid') || 'ALL';
+                    renderAfricaLeaderboardSidebar();
+                });
+            });
+
+            const allAfrican = getPanAfricanAllRanked();
+            const rows = (lbCountryFilter === 'ALL')
+                ? allAfrican.slice(0, 30)
+                : getCountryLeaderboard(lbCountryFilter);
+            const chosenCountry = AFRICAN_COUNTRIES.find(c => c.id === lbCountryFilter);
+            titleEl.innerText = lbCountryFilter === 'ALL' ? '🏆 TOP 30 AFRIQUE' : `${chosenCountry.flag} TOP ${chosenCountry.name.toUpperCase()}`;
+            subEl.innerText = '🟢 EN DIRECT';
+
+            const bestMeAfrica = allAfrican.find(r => r.isMe);
+            const myAfricaRankTxt = bestMeAfrica ? `#${bestMeAfrica.africaRank}` : '-';
+            const totalMyPts = AFRICAN_COUNTRIES.reduce((acc, c) => acc + getPlayerCountryPts(c.id), 0);
+            summaryEl.innerHTML = `🧑🏾‍✈️ <strong>${(driverName || 'Vous')}</strong> • Rang Afrique : <strong style="color:#fde047;">${myAfricaRankTxt}</strong> • Cumul : <strong style="color:#4ade80;">${totalMyPts.toLocaleString('fr-FR')} pts</strong>`;
+
+            listEl.innerHTML = rows.map((r, i) => {
+                const rk = (lbCountryFilter === 'ALL') ? (r.africaRank || (i + 1)) : (r.rank || (i + 1));
+                const medal = rk === 1 ? '🥇' : (rk === 2 ? '🥈' : (rk === 3 ? '🥉' : `#${rk}`));
+                const topCls = rk <= 3 ? `top-${rk}` : '';
+                return `
+                    <div class="am-lb-row ${topCls} ${r.isMe ? 'is-me' : ''}">
+                        <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                            <span style="font-weight:900; min-width:26px; color:#fde047;">${medal}</span>
+                            <span>${r.flag}</span>
+                            <span style="font-weight:700; color:${r.isMe ? '#4ade80' : '#f8fafc'}; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                                ${r.name}${r.isMe ? ' (Toi)' : ''}
+                            </span>
+                        </div>
+                        <strong style="color:#fde047; white-space:nowrap;">${r.pts.toLocaleString('fr-FR')} pts</strong>
+                    </div>
+                `;
+            }).join('');
+        }
+
         function renderAfricaMapUI() {
-            document.getElementById('map-savings-val').innerText = savings.toLocaleString('fr-FR');
+            refreshPlayerBestCountryRecords();
+            const savEl = document.getElementById('map-savings-val');
+            if (savEl) savEl.innerText = savings.toLocaleString('fr-FR');
             const pinsLayer = document.getElementById('africa-map-pins');
+            const podiumsLayer = document.getElementById('africa-map-podiums');
             const detailEl = document.getElementById('map-selected-detail');
             if (!pinsLayer || !detailEl) return;
             pinsLayer.innerHTML = '';
+            if (podiumsLayer) podiumsLayer.innerHTML = '';
 
+            const online = isLeaderboardOnline();
             const ns = 'http://www.w3.org/2000/svg';
             const mk = (tag, attrs) => {
                 const e = document.createElementNS(ns, tag);
                 Object.keys(attrs || {}).forEach(k => e.setAttribute(k, attrs[k]));
                 return e;
             };
-            const labelAbove = ['MALI', 'SENEGAL'];
-            const labelRight = ['BURKINA'];
-            const labelLeft = ['GUINEE'];
 
             AFRICAN_COUNTRIES.forEach(c => {
                 const unlocked = unlockedCountries.includes(c.id);
                 const isCurrent = (activeCountryId === c.id);
                 const isSel = (amSelectedId === c.id);
+
+                // 1) CARTOUCHE DIRECTEMENT SUR LA CARTE : TOP 3 PAR PAYS (EN LIGNE) OU RECORD PERSONNEL (HORS LIGNE)
+                const podPos = COUNTRY_PODIUM_CALLOUTS[c.id];
+                if (podiumsLayer && podPos) {
+                    podiumsLayer.appendChild(mk('line', {
+                        x1: c.mapX, y1: c.mapY, x2: podPos.x, y2: podPos.y,
+                        stroke: isCurrent ? '#4ade80' : (unlocked ? '#fde047' : '#64748b'),
+                        'stroke-width': 0.9, 'stroke-dasharray': '2.2 1.6', opacity: 0.85
+                    }));
+
+                    const cardG = mk('g', {
+                        'class': 'map-pin-node',
+                        'data-country': c.id,
+                        transform: `translate(${podPos.x}, ${podPos.y})`
+                    });
+                    const boxW = 48, boxH = online ? 24.0 : 18.0;
+                    cardG.appendChild(mk('rect', {
+                        x: -boxW / 2, y: -boxH / 2, width: boxW, height: boxH, rx: 3.2,
+                        fill: 'rgba(9, 14, 26, 0.90)',
+                        stroke: isCurrent ? '#4ade80' : (unlocked ? '#facc15' : '#64748b'),
+                        'stroke-width': isCurrent ? 1.3 : 0.95,
+                        'pointer-events': 'all'
+                    }));
+
+                    const titleSuffix = unlocked ? '' : ' 🔒';
+                    const headerTxt = mk('text', {
+                        x: 0, y: -boxH / 2 + 4.7, 'text-anchor': 'middle',
+                        fill: unlocked ? '#fde047' : '#cbd5e1', 'font-size': 3.65, 'font-weight': 800,
+                        'pointer-events': 'none'
+                    });
+                    headerTxt.textContent = `${c.flag} ${c.name.toUpperCase()}${titleSuffix}`;
+                    cardG.appendChild(headerTxt);
+
+                    if (online) {
+                        const top3 = getCountryLeaderboard(c.id).slice(0, 3);
+                        const medals = ['🥇', '🥈', '🥉'];
+                        top3.forEach((p, idx) => {
+                            const rowTxt = mk('text', {
+                                x: -boxW / 2 + 2.2,
+                                y: -boxH / 2 + 9.9 + idx * 5.1,
+                                fill: p.isMe ? '#4ade80' : '#f8fafc',
+                                'font-size': 3.3,
+                                'font-weight': p.isMe ? 800 : 600,
+                                'pointer-events': 'none'
+                            });
+                            const shortName = p.name.length > 10 ? p.name.slice(0, 9) + '…' : p.name;
+                            rowTxt.textContent = `${medals[idx]} ${shortName} • ${(p.pts / 1000).toFixed(1)}k`;
+                            cardG.appendChild(rowTxt);
+                        });
+                    } else {
+                        const st = countryStats[c.id] || {};
+                        const pts = getPlayerCountryPts(c.id);
+                        const rkLabel = st.bestRankNum ? `Record #${st.bestRankNum}` : 'À conquérir';
+                        const offTxt1 = mk('text', {
+                            x: 0, y: 1.3, 'text-anchor': 'middle',
+                            fill: '#4ade80', 'font-size': 3.55, 'font-weight': 800,
+                            'pointer-events': 'none'
+                        });
+                        offTxt1.textContent = `🏅 ${rkLabel}`;
+                        const offTxt2 = mk('text', {
+                            x: 0, y: 6.3, 'text-anchor': 'middle',
+                            fill: '#cbd5e1', 'font-size': 3.2, 'font-weight': 700,
+                            'pointer-events': 'none'
+                        });
+                        offTxt2.textContent = `${pts.toLocaleString('fr-FR')} pts`;
+                        cardG.appendChild(offTxt1);
+                        cardG.appendChild(offTxt2);
+                    }
+                    podiumsLayer.appendChild(cardG);
+                }
+
+                // 2) ÉPINGLE DU PAYS SUR LE CONTINENT
                 const g = mk('g', { 'class': 'map-pin-node', 'data-country': c.id, transform: `translate(${c.mapX}, ${c.mapY})`, 'pointer-events': 'none' });
                 if (!unlocked) { g.setAttribute('filter', 'url(#amGray)'); g.setAttribute('opacity', '0.92'); }
 
-                // Territoire du pays (zone lumineuse)
-                g.appendChild(mk('circle', { r: 18, fill: unlocked ? (isCurrent ? 'rgba(74,222,128,0.30)' : 'rgba(250,204,21,0.26)') : 'rgba(71,85,105,0.62)', stroke: unlocked ? 'rgba(253,224,71,0.6)' : 'rgba(148,163,184,0.6)', 'stroke-width': 1, 'stroke-dasharray': '3 2' }));
+                g.appendChild(mk('circle', { r: 14.5, fill: unlocked ? (isCurrent ? 'rgba(74,222,128,0.30)' : 'rgba(250,204,21,0.24)') : 'rgba(71,85,105,0.55)', stroke: unlocked ? 'rgba(253,224,71,0.6)' : 'rgba(148,163,184,0.55)', 'stroke-width': 0.9, 'stroke-dasharray': '3 2' }));
 
                 if (isCurrent) {
-                    const pulse = mk('circle', { r: 13, fill: 'rgba(74,222,128,0.35)', stroke: '#4ade80', 'stroke-width': 2 });
-                    const anim = mk('animate', { attributeName: 'r', values: '12;17;12', dur: '1.6s', repeatCount: 'indefinite' });
+                    const pulse = mk('circle', { r: 11.5, fill: 'rgba(74,222,128,0.35)', stroke: '#4ade80', 'stroke-width': 1.8 });
+                    const anim = mk('animate', { attributeName: 'r', values: '10.5;15.5;10.5', dur: '1.6s', repeatCount: 'indefinite' });
                     pulse.appendChild(anim);
                     g.appendChild(pulse);
                 }
-                if (isSel) g.appendChild(mk('circle', { r: 14, fill: 'rgba(250,204,21,0.25)', stroke: '#facc15', 'stroke-width': 2.2 }));
+                if (isSel) g.appendChild(mk('circle', { r: 13, fill: 'rgba(250,204,21,0.25)', stroke: '#facc15', 'stroke-width': 2.2 }));
 
-                g.appendChild(mk('circle', { r: 9.5, fill: isCurrent ? '#16a34a' : (unlocked ? '#facc15' : '#475569'), stroke: '#090d16', 'stroke-width': 2 }));
-                const flag = mk('text', { x: 0, y: 4, 'text-anchor': 'middle', 'font-size': 11 });
+                g.appendChild(mk('circle', { r: 8.5, fill: isCurrent ? '#16a34a' : (unlocked ? '#facc15' : '#475569'), stroke: '#090d16', 'stroke-width': 1.8 }));
+                const flag = mk('text', { x: 0, y: 3.6, 'text-anchor': 'middle', 'font-size': 10 });
                 flag.textContent = c.flag;
                 g.appendChild(flag);
 
                 if (!unlocked) {
-                    g.appendChild(mk('circle', { cx: 8, cy: -8, r: 5, fill: '#0f172a', stroke: '#94a3b8', 'stroke-width': 1 }));
-                    const lock = mk('text', { x: 8, y: -5.6, 'text-anchor': 'middle', 'font-size': 6.5 });
+                    g.appendChild(mk('circle', { cx: 7, cy: -7, r: 4.5, fill: '#0f172a', stroke: '#94a3b8', 'stroke-width': 1 }));
+                    const lock = mk('text', { x: 7, y: -4.8, 'text-anchor': 'middle', 'font-size': 6 });
                     lock.textContent = '🔒';
                     g.appendChild(lock);
                 }
                 const pr = cityProgress[c.id];
                 if (unlocked && pr && pr.fresh >= 0) {
-                    g.appendChild(mk('circle', { cx: 8, cy: -8, r: 5, fill: '#ef4444', stroke: '#fff', 'stroke-width': 1 }));
-                    const nw = mk('text', { x: 8, y: -5.7, 'text-anchor': 'middle', 'font-size': 6, fill: '#fff', 'font-weight': 800 });
+                    g.appendChild(mk('circle', { cx: 7, cy: -7, r: 4.5, fill: '#ef4444', stroke: '#fff', 'stroke-width': 1 }));
+                    const nw = mk('text', { x: 7, y: -4.9, 'text-anchor': 'middle', 'font-size': 5.8, fill: '#fff', 'font-weight': 800 });
                     nw.textContent = '!';
                     g.appendChild(nw);
                 }
 
-                const above = labelAbove.includes(c.id);
-                const right = labelRight.includes(c.id);
-                const left = labelLeft.includes(c.id);
-                const side = right || left;
-                const lx = right ? 15 : (left ? -15 : 0);
-                const anchor = right ? 'start' : (left ? 'end' : 'middle');
-                const nameY = side ? 1 : (above ? -19 : 20);
-                const subY = side ? 8.6 : (above ? -26.5 : 27.5);
-                const lbl = mk('text', { x: lx, y: nameY, 'text-anchor': anchor, fill: unlocked ? '#ffffff' : '#cbd5e1', 'font-size': 7.6, 'font-weight': 700, stroke: '#082f49', 'stroke-width': 2.2, 'paint-order': 'stroke' });
-                lbl.textContent = c.name;
-                g.appendChild(lbl);
-                const sub = mk('text', { x: lx, y: subY, 'text-anchor': anchor, fill: unlocked ? '#86efac' : '#fde047', 'font-size': 6.2, 'font-weight': 800, stroke: '#082f49', 'stroke-width': 1.8, 'paint-order': 'stroke' });
-                sub.textContent = unlocked ? '▶ ENTRER' : `🔒 ${c.unlockCost.toLocaleString('fr-FR')} F`;
-                g.appendChild(sub);
-
-                // Zone de toucher confortable
                 g.appendChild(mk('circle', { r: 13, fill: 'transparent', 'pointer-events': 'all' }));
                 pinsLayer.appendChild(g);
             });
 
-            // Fiche d'un pays verrouillé (déblocage par l'épargne)
+            renderAfricaLeaderboardSidebar();
+
+            // Fiche flottante en bas à gauche (info rapide ou déblocage d'un pays verrouillé)
             const sel = AFRICAN_COUNTRIES.find(c => c.id === amSelectedId);
             if (!sel || unlockedCountries.includes(sel.id)) {
+                const curSt = countryStats[activeCountryId] || {};
+                const curCountry = getActiveCountry();
                 detailEl.innerHTML = `
-                    <div style="font-size: 0.78rem; color: #cbd5e1; line-height: 1.45;">
-                        👆 <strong style="color:#fde047;">Touche un pays</strong> pour y entrer et choisir ta ville.<br>
-                        ✋ Glisse pour naviguer • 🤏 pince ou ➕➖ pour zoomer • 🔒 = à débloquer avec ton épargne.
+                    <div style="font-size: 0.73rem; color: #e2e8f0; line-height: 1.4;">
+                        👆 <strong style="color:#fde047;">Touche un pays ou son podium</strong> pour entrer dans ses villes.<br>
+                        🏅 Ton score <strong>${curCountry.flag} ${curCountry.name}</strong> : <strong style="color:#4ade80;">${getPlayerCountryPts(activeCountryId).toLocaleString('fr-FR')} pts</strong> ${curSt.bestRankNum ? `(Record #${curSt.bestRankNum})` : ''}
                     </div>`;
                 return;
             }
             const pct = Math.min(100, Math.round(savings / sel.unlockCost * 100));
             const canBuy = savings >= sel.unlockCost;
             detailEl.innerHTML = `
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px;">
-                    <div style="font-size: 0.96rem; font-weight: 700; color: #fde047;">${sel.flag} ${sel.name.toUpperCase()} <span style="color:#38bdf8; font-size:0.78rem;">(${sel.capital})</span></div>
-                    <span style="font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(239,68,68,0.22); color: #fca5a5; border: 1px solid #ef4444;">🔒 VERROUILLÉ</span>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px;">
+                    <div style="font-size: 0.92rem; font-weight: 700; color: #fde047;">${sel.flag} ${sel.name.toUpperCase()} <span style="color:#38bdf8; font-size:0.74rem;">(${sel.capital})</span></div>
+                    <span style="font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(239,68,68,0.22); color: #fca5a5; border: 1px solid #ef4444;">🔒 ${sel.unlockCost.toLocaleString('fr-FR')} F</span>
                 </div>
-                <div style="font-size: 0.72rem; color: #cbd5e1; margin-bottom: 4px;">${sel.desc}</div>
-                <div style="font-size: 0.72rem; color: #a7f3d0; font-weight: 700;">🗺️ ${getCountryCities(sel.id).length} villes à découvrir • 🏦 Épargne ${savings.toLocaleString('fr-FR')} / ${sel.unlockCost.toLocaleString('fr-FR')} F</div>
+                <div style="font-size: 0.7rem; color: #cbd5e1; margin-bottom: 4px;">${sel.desc}</div>
                 <div class="cm-progress"><div style="width:${pct}%"></div></div>
             `;
             const buy = document.createElement('button');
             buy.className = 'btn-arcade';
-            buy.style.cssText = 'width: 100%; margin-top: 6px; padding: 9px; font-size: 0.98rem; background: #facc15; color: #422006;';
-            buy.innerText = canBuy ? `🔓 DÉBLOQUER • ${sel.unlockCost.toLocaleString('fr-FR')} F` : `🔒 IL TE MANQUE ${(sel.unlockCost - savings).toLocaleString('fr-FR')} F D'ÉPARGNE`;
+            buy.style.cssText = 'width: 100%; margin-top: 6px; padding: 8px; font-size: 0.92rem; background: #facc15; color: #422006;';
+            buy.innerText = canBuy ? `🔓 DÉBLOQUER • ${sel.unlockCost.toLocaleString('fr-FR')} F` : `🔒 MANQUE ${(sel.unlockCost - savings).toLocaleString('fr-FR')} F D'ÉPARGNE`;
             buy.disabled = !canBuy;
             buy.addEventListener('click', () => {
                 if (savings < sel.unlockCost) return;
@@ -14689,9 +15880,9 @@ function initGame() {
             detailEl.appendChild(buy);
         }
 
-        // ---- Navigation de la carte (glisser, pincer, molette, boutons) ----
+        // ---- Navigation plein écran hors cadre de la carte (glisser, pincer, molette, boutons) ----
         const AM_BASE_W = 360, AM_BASE_H = 225;
-        let amView = { cx: 108, cy: 98, zoom: 1.7 };
+        let amView = { cx: 114, cy: 100, zoom: 1.32 };
         let amSelectedId = null;
         let amDragMoved = false;
         const amPointers = new Map();
@@ -14704,19 +15895,21 @@ function initGame() {
             const svg = document.getElementById('africa-svg-map');
             const box = document.getElementById('am-viewport');
             if (!svg || !box) return;
-            const cw = box.clientWidth || 340, ch = box.clientHeight || 360;
-            amView.zoom = amClamp(amView.zoom, 1, 6);
+            const cw = box.clientWidth || 360, ch = box.clientHeight || 420;
+            amView.zoom = amClamp(amView.zoom, 0.85, 6);
             const w = AM_BASE_W / amView.zoom;
             const h = w * ch / cw;
-            amView.cx = amClamp(amView.cx, w / 2 - 30, AM_BASE_W - w / 2 + 30);
-            amView.cy = amClamp(amView.cy, h / 2 - 30, AM_BASE_H - h / 2 + 30);
+            amView.cx = amClamp(amView.cx, -45 + w / 2, AM_BASE_W + 65 - w / 2);
+            amView.cy = amClamp(amView.cy, -30 + h / 2, AM_BASE_H + 55 - h / 2);
             svg.setAttribute('viewBox', `${amView.cx - w / 2} ${amView.cy - h / 2} ${w} ${h}`);
         }
 
         function amZoomBy(f) { amView.zoom *= f; amApplyView(); }
 
         function amResetView() {
-            amView = { cx: 108, cy: 98, zoom: 1.7 };
+            const box = document.getElementById('am-viewport');
+            const isPortraitNarrow = box && (box.clientWidth < box.clientHeight);
+            amView = isPortraitNarrow ? { cx: 112, cy: 102, zoom: 1.24 } : { cx: 114, cy: 98, zoom: 1.36 };
             amApplyView();
         }
 
@@ -14727,7 +15920,7 @@ function initGame() {
             if (unlockedCountries.includes(c.id)) {
                 amSelectedId = null;
                 selectedMapCountryId = c.id;
-                openCountryMap(c.id);       // direct vers la carte des villes (Candy Crush)
+                openCountryMap(c.id);
             } else {
                 amSelectedId = c.id;
                 renderAfricaMapUI();
@@ -14752,7 +15945,7 @@ function initGame() {
                 const cur = { x: e.clientX, y: e.clientY };
                 amPointers.set(e.pointerId, cur);
                 const box = document.getElementById('am-viewport');
-                const cw = box.clientWidth || 340;
+                const cw = box.clientWidth || 360;
                 if (amPointers.size === 1) {
                     if (!amDragMoved && Math.hypot(cur.x - amDownPos.x, cur.y - amDownPos.y) > 7) amDragMoved = true;
                     if (amDragMoved) {
@@ -14788,9 +15981,30 @@ function initGame() {
                 e.preventDefault();
                 amZoomBy(e.deltaY < 0 ? 1.18 : 1 / 1.18);
             }, { passive: false });
-            document.getElementById('am-zoom-in').addEventListener('click', () => { sfxLaneChange(); amZoomBy(1.4); });
-            document.getElementById('am-zoom-out').addEventListener('click', () => { sfxLaneChange(); amZoomBy(1 / 1.4); });
+            document.getElementById('am-zoom-in').addEventListener('click', () => { sfxLaneChange(); amZoomBy(1.35); });
+            document.getElementById('am-zoom-out').addEventListener('click', () => { sfxLaneChange(); amZoomBy(1 / 1.35); });
             document.getElementById('am-zoom-reset').addEventListener('click', () => { sfxLaneChange(); amResetView(); });
+            const netBtn = document.getElementById('am-net-status');
+            if (netBtn) {
+                netBtn.addEventListener('click', () => {
+                    sfxLaneChange();
+                    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+                        amForceOfflinePreview = false;
+                    } else {
+                        amForceOfflinePreview = !amForceOfflinePreview;
+                    }
+                    syncOnlineLeaderboard();
+                    renderAfricaMapUI();
+                });
+            }
+            window.addEventListener('online', () => {
+                amForceOfflinePreview = false;
+                syncOnlineLeaderboard();
+                if (africaMapOverlay.style.display === 'flex') renderAfricaMapUI();
+            });
+            window.addEventListener('offline', () => {
+                if (africaMapOverlay.style.display === 'flex') renderAfricaMapUI();
+            });
             window.addEventListener('resize', () => { if (africaMapOverlay.style.display === 'flex') amApplyView(); });
         })();
 
@@ -14798,10 +16012,11 @@ function initGame() {
             if (!africaMapUnlocked) return;
             selectedMapCountryId = activeCountryId;
             amSelectedId = null;
+            syncOnlineLeaderboard();
             renderAfricaMapUI();
             sfxSlidePopup('open');
             africaMapOverlay.style.display = 'flex';
-            amResetView();
+            requestAnimationFrame(() => amResetView());
         }
 
 
@@ -14925,9 +16140,13 @@ function initGame() {
             document.getElementById('cm-title').innerText = `${country.flag} ${country.name.toUpperCase()}`;
             document.getElementById('cm-sub').innerText = `🗺️ ${getUnlockedCityCount(cmCountryId)}/${n} villes`;
             document.getElementById('cm-savings').innerText = savings.toLocaleString('fr-FR');
+            refreshPlayerBestCountryRecords();
             const cmSt = countryStats[cmCountryId] || { earnings: 0, passengers: 0, daysCompleted: 0 };
             const cmRk = computeCountryDriverRank(cmSt);
-            document.getElementById('cm-stats').innerHTML = `<span style="color:${cmRk.color}">🏅 ${cmRk.title}</span><span>👥 ${cmSt.passengers} passagers</span><span>💰 ${cmSt.earnings.toLocaleString('fr-FR')} F</span>`;
+            const cmBoard = getCountryLeaderboard(cmCountryId);
+            const cmMe = cmBoard.find(r => r.isMe);
+            const cmRankBadge = (cmMe && getPlayerCountryPts(cmCountryId) > 0) ? ` (#${cmMe.rank})` : (cmSt.bestRankNum ? ` (Record #${cmSt.bestRankNum})` : '');
+            document.getElementById('cm-stats').innerHTML = `<span style="color:${cmRk.color}">🏅 ${cmRk.title}${cmRankBadge}</span><span>⭐ ${getPlayerCountryPts(cmCountryId).toLocaleString('fr-FR')} pts</span><span>💰 ${cmSt.earnings.toLocaleString('fr-FR')} F</span>`;
 
             const scrollEl = document.getElementById('cm-scroll');
             const board = document.getElementById('cm-board');
@@ -15630,7 +16849,8 @@ function initGame() {
                 isPaused = true;
                 pauseReason = 'dayVictoryPending';
 
-                // 1) Joue d'abord la fanfare positive de réussite + étincelles de victoire autour du Car Rapide !
+                // 1) Joue d'abord la fanfare positive de réussite + léger flash vert + étincelles de victoire !
+                triggerDayOutcomeFlash('success');
                 sfxDaySuccessFanfare();
                 if (typeof spawnCelebrationSparks === 'function' && carRapide) {
                     spawnCelebrationSparks(carRapide.position.x, carRapide.position.y + 1.2, carRapide.position.z, 0xfde047);
@@ -15639,11 +16859,13 @@ function initGame() {
                 showFloatingGain('🎉 JOURNÉE VALIDÉE !', '#4ade80');
 
                 if (!countryStats[activeCountryId]) {
-                    countryStats[activeCountryId] = { earnings: 0, passengers: 0, daysCompleted: 0, bestRank: '-' };
+                    countryStats[activeCountryId] = createDefaultCountryStats()[activeCountryId];
                 }
                 countryStats[activeCountryId].earnings += score;
                 countryStats[activeCountryId].passengers += clientsCarriedCount;
                 countryStats[activeCountryId].daysCompleted += 1;
+                countryStats[activeCountryId].bestSingleDayScore = Math.max(countryStats[activeCountryId].bestSingleDayScore || 0, score);
+                refreshPlayerBestCountryRecords();
                 if (activeCountryId !== 'SENEGAL') registerForeignCityClear();
                 onDayValidatedBadges();
 
@@ -15700,7 +16922,8 @@ function initGame() {
         function gameOver(reason) {
             clearPendingEndModalTimer();
             const isObjectiveFail = String(reason || '').indexOf('OBJECTIF') !== -1;
-            // 1) Joue d'abord le son déceptif d'échec (avec impact uniquement s'il s'agit d'une collision) !
+            // 1) Joue d'abord le son déceptif d'échec accompagné d'un léger flash rouge !
+            triggerDayOutcomeFlash('fail');
             sfxDayFailDeceptive(!isObjectiveFail);
 
             trackBadge('gameOvers');
@@ -15839,7 +17062,7 @@ function initGame() {
         function onGestureStart(clientX, clientY, target, touchId = null) {
             ensureAudio();
             if (screenMode !== 'playing' || isGameOver || isPaused) return;
-            if (target && (target.closest('button') || target.closest('input') || target.closest('.card-modal') || target.closest('.garage-modal') || target.closest('.summary-modal') || target.closest('.onboarding-modal') || target.closest('.africa-modal'))) return;
+            if (target && (target.closest('button') || target.closest('input') || target.closest('.card-modal') || target.closest('.garage-modal') || target.closest('.summary-modal') || target.closest('.onboarding-modal') || target.closest('.africa-modal') || target.closest('.africa-fullscreen-shell'))) return;
 
             gestureActive = true;
             activeTouchId = touchId;
@@ -15906,7 +17129,7 @@ function initGame() {
         }
 
         window.addEventListener('touchstart', (e) => {
-            if (e.target.closest('button') || e.target.closest('input') || e.target.closest('.card-modal') || e.target.closest('.garage-modal') || e.target.closest('.summary-modal') || e.target.closest('.onboarding-modal') || e.target.closest('.africa-modal')) return;
+            if (e.target.closest('button') || e.target.closest('input') || e.target.closest('.card-modal') || e.target.closest('.garage-modal') || e.target.closest('.summary-modal') || e.target.closest('.onboarding-modal') || e.target.closest('.africa-modal') || e.target.closest('.africa-fullscreen-shell') || target.closest('.africa-fullscreen-shell')) return;
             if (screenMode === 'playing' && !isGameOver && !isPaused) e.preventDefault();
             if (e.changedTouches.length > 0 && !gestureActive) {
                 const t = e.changedTouches[0];
@@ -15945,7 +17168,7 @@ function initGame() {
 
         window.addEventListener('mousedown', (e) => {
             if (e.button !== 0) return;
-            if (e.target.closest('button') || e.target.closest('input') || e.target.closest('.card-modal') || e.target.closest('.garage-modal') || e.target.closest('.summary-modal') || e.target.closest('.onboarding-modal') || e.target.closest('.africa-modal')) return;
+            if (e.target.closest('button') || e.target.closest('input') || e.target.closest('.card-modal') || e.target.closest('.garage-modal') || e.target.closest('.summary-modal') || e.target.closest('.onboarding-modal') || e.target.closest('.africa-modal') || e.target.closest('.africa-fullscreen-shell') || target.closest('.africa-fullscreen-shell')) return;
             onGestureStart(e.clientX, e.clientY, e.target, null);
         });
         window.addEventListener('mousemove', (e) => {
@@ -16592,7 +17815,8 @@ function initGame() {
                 const lookAheadY = mainLookY * (1 - detourCamBlend) + detLookY * detourCamBlend;
 
                 const targetCamFollowX = refCenter0 * (0.65 + 0.35 * detourCamBlend) + (carRapide.position.x - refCenter0) * 0.52;
-                const camHeightAdjust = playerInSubTunnelLane ? -1.85 : (playerTrackElevOffset > 1.0 ? 0.65 : 0);
+                const inMangroveUnderCanopy = Boolean(playerInMangroveWater && splitTrackState.theme === 'DOWN_MANGROVE');
+                const camHeightAdjust = playerInSubTunnelLane ? -1.85 : (inMangroveUnderCanopy ? -1.25 : (playerTrackElevOffset > 1.0 ? 0.65 : 0));
                 camera.position.x += (targetCamFollowX - camera.position.x) * 7.2 * delta;
                 camera.position.x += shakeX;
                 camera.position.y += ((groundY + CAM_POS_Y + camHeightAdjust) - camera.position.y) * 6.8 * delta;
@@ -16721,6 +17945,54 @@ function initGame() {
                     obs.userData.floatPhase += delta * 4.2;
                     obs.userData.canister.rotation.y += delta * 2.4;
                     obs.userData.canister.position.y = 1.3 + Math.sin(obs.userData.floatPhase) * 0.2;
+                }
+
+                // Protection dynamique anti-traversée des intersections de rampes :
+                // 1) Sur le raccourci : aucun véhicule ne déborde sur la rampe d'entrée ou de reconnexion
+                if (obs.userData.onDetour) {
+                    if (!splitTrackState.active) {
+                        scene.remove(obs);
+                        disposeObject3D(obs);
+                        obstacles.splice(i, 1);
+                        continue;
+                    }
+                    const detLoc = splitTrackState.leadZ - obs.position.z;
+                    if (detLoc < DETOUR_RAMP_LEN * 0.85 || detLoc > SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN * 0.85) {
+                        scene.remove(obs);
+                        disposeObject3D(obs);
+                        obstacles.splice(i, 1);
+                        continue;
+                    }
+                } else if (splitTrackState.active) {
+                    // 2) Sur la route principale : dévie en douceur les véhicules roulants hors de la jonction de rampe, et supprime piétons/obstacles statiques qui couperaient la rampe !
+                    const oType = obs.userData.type;
+                    if (oType === 'pedestrian') {
+                        const locP = splitTrackState.leadZ - obs.position.z;
+                        if (locP > -22.0 && locP < SPLIT_TOTAL_SPAN + 22.0 &&
+                            (locP < DETOUR_RAMP_LEN * 0.82 || locP > SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN * 0.82)) {
+                            scene.remove(obs);
+                            disposeObject3D(obs);
+                            obstacles.splice(i, 1);
+                            continue;
+                        }
+                    } else if (isLaneOccupiedBySplitTrackAtZ(obs.userData.lane || 0, obs.position.z, 22.0)) {
+                        if (obs.userData.speed && obs.userData.speed !== 0 && oType !== 'police') {
+                            // Le véhicule se rabat naturellement vers la voie centrale libre avant la bifurcation/reconnexion !
+                            obs.userData.targetSafeLane = 0;
+                        } else {
+                            scene.remove(obs);
+                            disposeObject3D(obs);
+                            obstacles.splice(i, 1);
+                            continue;
+                        }
+                    }
+                }
+                if (typeof obs.userData.targetSafeLane === 'number') {
+                    obs.userData.lane += (obs.userData.targetSafeLane - obs.userData.lane) * Math.min(1, delta * 6.5);
+                    if (Math.abs(obs.userData.targetSafeLane - obs.userData.lane) < 0.03) {
+                        obs.userData.lane = obs.userData.targetSafeLane;
+                        delete obs.userData.targetSafeLane;
+                    }
                 }
 
                 if (obs.userData.onDetour && splitTrackState.active) {
