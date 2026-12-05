@@ -15502,22 +15502,23 @@ function initGame() {
 
         function getRivalAggressionProfile() {
             const effDay = (activeCountryId === 'SENEGAL') ? currentDay : Math.max(currentDay, 11 + activeCityIndex * 2);
-            const aggr = Math.max(0.12, Math.min(1.0, (effDay - 1) / 11)); // 0.12 au J1 -> 1.0 dès J12+
+            // Agressivité initiale douce et progressive (0.04 au début -> monte graduellement avec les jours)
+            const aggr = Math.max(0.04, Math.min(0.85, (effDay - 2) / 14));
             const tierLvl = effDay <= 3 ? 1 : (effDay <= 6 ? 2 : (effDay <= 10 ? 3 : 4));
             return {
                 level: tierLvl,
                 aggr: aggr,
-                // Vitesse de croisière évolutive : plus vive avec les jours !
-                cruiseSpeed: 0.50 + aggr * 0.24,
-                // Vitesse de sprint quand il chasse un client ou remonte derrière le joueur pour le pousser !
-                surgeSpeed: 0.84 + aggr * 0.34,
-                // Réactivité latérale pour couper la route aux clients ou tasser le joueur côte à côte
-                steerRate: 3.4 + aggr * 4.8,
-                // Portée de détection des clients sur le trottoir
-                clientSeekRange: 48 + aggr * 55,
-                // Cooldown d'apparition de plus en plus court avec les jours
-                nextCooldownMin: Math.max(6.5, 18.0 - aggr * 10.5),
-                nextCooldownSpan: Math.max(4.0, 10.0 - aggr * 5.0)
+                // Allure calme/modérée de base pour rouler sur une voie voisine et chasser les clients
+                cruiseSpeed: 0.44 + aggr * 0.16,
+                // Vitesse de riposte quand le joueur le rattrape ou le dépasse
+                surgeSpeed: 0.72 + aggr * 0.24,
+                // Réactivité latérale équilibrée (douce au départ, plus nerveuse si provoqué / jours avancés)
+                steerRate: 2.3 + aggr * 3.4,
+                // Large portée de détection des clients sur les bas-côtés
+                clientSeekRange: 72 + aggr * 45,
+                // Apparition espacée pour éviter la pression permanente
+                nextCooldownMin: Math.max(11.0, 24.0 - aggr * 10.0),
+                nextCooldownSpan: Math.max(6.0, 12.0 - aggr * 4.5)
             };
         }
 
@@ -18047,18 +18048,25 @@ function initGame() {
                 obs = createMototaxiObstacleMesh(lane);
             }
 
-            // Si c'est un Car Rapide Rival (dès J2 hors détour), une fois sur trois il déboule PLEIN GAZ DE DERRIÈRE LE JOUEUR (z = +16.5m) pour le pousser ou le tasser !
+            // Le Rival arrive en priorité devant ou sur une voie adjacente pour chercher des clients (arrivée arrière rare et seulement après J4)
             let spawnZ = -215 - Math.random() * 20;
-            if (!spawnOnDetour && obs.userData && obs.userData.type === 'rival_car' && currentDay >= 2 && Math.random() < (0.32 + obs.userData.aggr * 0.22)) {
-                const playerLaneX = lanes[currentLane] || 0;
-                obs.userData.lane = playerLaneX;
-                obs.userData.targetRivalLane = playerLaneX;
-                obs.userData.spawnedBehind = true;
-                obs.userData.overtaken = true;
-                obs.userData.speed = getRivalAggressionProfile().surgeSpeed + 0.16;
-                spawnZ = 16.5;
-                sfxCarRapideHorn();
-                showFloatingGain(`⚠️ RIVAL NIV.${obs.userData.rivalLevel} DANS TON RÉTRO !`, '#fb923c');
+            if (!spawnOnDetour && obs.userData && obs.userData.type === 'rival_car') {
+                const adjLanes = lanes.filter((_, idx) => Math.abs(idx - currentLane) === 1);
+                const adjacentLaneX = adjLanes.length ? adjLanes[Math.floor(Math.random() * adjLanes.length)] : lanes[1];
+                obs.userData.lane = adjacentLaneX;
+                obs.userData.targetRivalLane = adjacentLaneX;
+                obs.userData.engagedByPlayer = false;
+                obs.userData.ramCooldown = 0;
+
+                if (currentDay >= 4 && Math.random() < (0.10 + obs.userData.aggr * 0.14)) {
+                    obs.userData.spawnedBehind = true;
+                    obs.userData.overtaken = true;
+                    obs.userData.engagedByPlayer = true;
+                    obs.userData.speed = getRivalAggressionProfile().surgeSpeed + 0.06;
+                    spawnZ = 17.5;
+                    sfxCarRapideHorn();
+                    showFloatingGain(`⚠️ RIVAL NIV.${obs.userData.rivalLevel} SUR LA VOIE VOISINE !`, '#fb923c');
+                }
             }
             obs.userData.onDetour = spawnOnDetour;
             obs.userData.detourSubIdx = detourSubIdx;
@@ -21556,79 +21564,108 @@ function initGame() {
                 }
 
                 // =====================================================================
-                // IA AGGRESSIVE & ÉVOLUTIVE DU CAR RAPIDE CONCURRENT (`rival_car`)
+                // IA RIVAL : CHASSE D'ABORD LES CLIENTS SUR UNE VOIE ADJACENTE,
+                // PUIS CHERCHE À COGNER SI LE JOUEUR LE RATTRAPE OU LE DÉPASSE !
                 // =====================================================================
                 if (obs.userData.type === 'rival_car' && !obs.userData.leaving && !obs.userData.onDetour && !inCarrefourPhase && !isTurning) {
-                    const rAggr = obs.userData.aggr || 0.25;
+                    const rAggr = obs.userData.aggr || 0.10;
                     if (obs.userData.rearBumpCooldown > 0) obs.userData.rearBumpCooldown = Math.max(0, obs.userData.rearBumpCooldown - delta);
                     if (obs.userData.sideSwipeTimer > 0) obs.userData.sideSwipeTimer = Math.max(0, obs.userData.sideSwipeTimer - delta);
+                    if ((obs.userData.ramCooldown || 0) > 0) obs.userData.ramCooldown = Math.max(0, obs.userData.ramCooldown - delta);
 
-                    // Clignotement nerveux des feux arrière et appels de phares
+                    // Clignotement des feux arrière quand le joueur l'a rattrapé ou dépassé
                     if (obs.userData.tailL && obs.userData.tailR) {
-                        const rBlink = Math.sin(now * 0.024 + obs.userData.blinkPhase) > 0;
+                        const rBlink = obs.userData.engagedByPlayer && (Math.sin(now * 0.022 + obs.userData.blinkPhase) > 0);
                         obs.userData.tailL.material = rBlink ? matEmissiveYellow : matEmissiveRed;
                         obs.userData.tailR.material = rBlink ? matEmissiveRed : matEmissiveYellow;
                     }
 
-                    // 1) CHASSE ACTIVE AUX CLIENTS : repère le client `pickup` le plus proche devant lui et plonge vers le trottoir pour le happer au contact !
+                    // Détecte si le joueur a rattrapé le rival (proche à moins de 14m) ou l'a dépassé (rival passé derrière le joueur)
+                    const relZToPlayer = obs.position.z - carRapide.position.z; // >0 = rival derrière joueur (dépassé), <0 = rival devant
+                    const absZPlayer = Math.abs(relZToPlayer);
+                    const playerCaughtOrPassed = (!obs.userData.hasPassedPlayer && relZToPlayer > 2.2) || (obs.userData.hasPassedPlayer && absZPlayer < 13.5);
+                    if (playerCaughtOrPassed && !obs.userData.engagedByPlayer) {
+                        obs.userData.engagedByPlayer = true;
+                        obs.userData.ramCooldown = 0.35;
+                        if (obs.position.z > -115 && obs.position.z < 18) {
+                            sfxCarRapideHorn();
+                            showFloatingGain('💢 LE RIVAL VISE TON PAR-CHOCS !', '#fb923c');
+                        }
+                    }
+
+                    // 1) RECHERCHE PRIORITAIRE DES CLIENTS SUR LE TROTTOIR
                     let huntedClient = null;
-                    let bestClientDist = obs.userData.clientSeekRange || 65;
+                    let bestClientDist = obs.userData.clientSeekRange || 85;
                     for (let ci = 0; ci < clients.length; ci++) {
                         const cl = clients[ci];
                         if (!cl || cl.userData.type !== 'pickup' || cl.userData.missed || cl.userData.onDetour) continue;
-                        // Le client doit être devant le rival (z plus négatif) ou juste à sa hauteur
                         const dZToClient = obs.position.z - cl.position.z;
-                        if (dZToClient >= -2.2 && dZToClient < bestClientDist) {
+                        if (dZToClient >= -2.5 && dZToClient < bestClientDist) {
                             bestClientDist = dZToClient;
                             huntedClient = cl;
                         }
                     }
 
-                    const relZToPlayer = obs.position.z - carRapide.position.z; // >0 = rival derrière le joueur, <0 = rival devant, ~0 = côte à côte
-                    const relXToPlayer = carRapide.position.x - obs.position.x;
-                    const absZPlayer = Math.abs(relZToPlayer);
-                    const absXPlayer = Math.abs(relXToPlayer);
-
-                    let desiredRivalLaneX = obs.userData.targetRivalLane;
-                    let desiredRivalSpeed = obs.userData.baseRivalSpeed || 0.54;
-
-                    if (huntedClient && obs.position.z < 2.0) {
-                        // Plonge franchement vers le bord du trottoir où attend le client pour entrer physiquement en contact avec lui !
-                        const curbTargetX = (huntedClient.userData.side < 0 ? -1 : 1) * (laneWidth + 1.15);
-                        desiredRivalLaneX = curbTargetX;
-                        desiredRivalSpeed = (obs.userData.baseRivalSpeed || 0.54) * (1.12 + rAggr * 0.22);
-                    } else if (relZToPlayer > 2.4 && relZToPlayer < 19.5 && !(splitTrackState.active && splitTrackState.committed)) {
-                        // 2) RIVAL DERRIÈRE LE JOUEUR : s'aligne dans le pare-chocs arrière du joueur et accélère fort pour venir le pousser vers l'avant !
-                        desiredRivalLaneX = lanes[currentLane] || 0;
-                        const playerBaseRef = (currentSpeed / Math.max(0.1, GLOBAL_SPEED_BOOST));
-                        desiredRivalSpeed = Math.max(playerBaseRef + 0.22 + rAggr * 0.24, 0.92 + rAggr * 0.26);
-                    } else if (absZPlayer < 3.4 && absXPlayer > 1.3 && absXPlayer < (laneWidth + 1.45) && rivalSidePushLockTimer <= 0 && !(splitTrackState.active && splitTrackState.committed)) {
-                        // 3) CÔTE À CÔTE : donne un coup de volant agressif vers la voie du joueur pour le tasser sur une autre voie !
-                        desiredRivalLaneX = lanes[currentLane] || 0;
-                        desiredRivalSpeed = (currentSpeed / Math.max(0.1, GLOBAL_SPEED_BOOST)) * (0.98 + rAggr * 0.06);
-                    } else {
-                        // Sinon se recale proprement sur la voie routière la plus proche (évite de rester sur le trottoir après avoir pris un client)
-                        let nearestLane = lanes[1];
-                        let bestLD = Infinity;
-                        for (let li = 0; li < lanes.length; li++) {
-                            if (splitTrackState.active && isLaneOccupiedBySplitTrackAtZ(lanes[li], obs.position.z, 20.0)) continue;
-                            const ld = Math.abs((obs.userData.lane || 0) - lanes[li]);
-                            if (ld < bestLD) { bestLD = ld; nearestLane = lanes[li]; }
+                    // Voie adjacente au joueur pour rouler à côté sans le percuter au démarrage
+                    const playerLaneX = lanes[currentLane] || 0;
+                    const adjCandidates = lanes.filter((_, idx) => Math.abs(idx - currentLane) === 1);
+                    let sideBySideLaneX = playerLaneX;
+                    let bestAdjDist = Infinity;
+                    for (let ai = 0; ai < adjCandidates.length; ai++) {
+                        const alx = adjCandidates[ai];
+                        const distAlx = Math.abs((obs.userData.lane || 0) - alx);
+                        if (distAlx < bestAdjDist) {
+                            bestAdjDist = distAlx;
+                            sideBySideLaneX = alx;
                         }
-                        desiredRivalLaneX = nearestLane;
                     }
 
-                    // Applique le déplacement latéral et l'inclinaison agressive de carrosserie du rival
+                    let desiredRivalLaneX = sideBySideLaneX;
+                    let desiredRivalSpeed = obs.userData.baseRivalSpeed || 0.46;
+
+                    if (obs.userData.engagedByPlayer && !(splitTrackState.active && splitTrackState.committed)) {
+                        // PHASE 2 (APRÈS RATTRAPAGE OU DÉPASSEMENT) : le rival cherche à cogner / rabattre vers la voie du joueur !
+                        const playerBaseRef = (currentSpeed / Math.max(0.1, GLOBAL_SPEED_BOOST));
+                        if (relZToPlayer > 1.0 && relZToPlayer < 22.0) {
+                            // Le joueur l'a dépassé : le rival remonte pour le cogner par l'arrière / le côté
+                            desiredRivalLaneX = playerLaneX;
+                            desiredRivalSpeed = Math.max(playerBaseRef + 0.16 + rAggr * 0.18, 0.78 + rAggr * 0.22);
+                        } else if (absZPlayer < 5.5) {
+                            // Le joueur est à sa hauteur ou le rattrape : il donne un coup de volant pour le cogner
+                            desiredRivalLaneX = playerLaneX;
+                            desiredRivalSpeed = playerBaseRef * (0.97 + rAggr * 0.08);
+                        } else if (huntedClient && obs.position.z < -8.0 && relZToPlayer < -14.0) {
+                            // S'il est encore loin devant et qu'un client est proche, il peut tenter de le prendre au passage
+                            desiredRivalLaneX = (huntedClient.userData.side < 0 ? -1 : 1) * (laneWidth + 1.15);
+                            desiredRivalSpeed = (obs.userData.baseRivalSpeed || 0.46) * (1.05 + rAggr * 0.15);
+                        } else {
+                            desiredRivalLaneX = sideBySideLaneX;
+                            desiredRivalSpeed = Math.max(0.42, playerBaseRef * 0.88);
+                        }
+                    } else {
+                        // PHASE 1 (ARRIVÉE & CHASSE AUX CLIENTS) : reste sur une voie à côté du joueur et vise principalement les clients
+                        if (huntedClient && obs.position.z < 2.0) {
+                            const curbTargetX = (huntedClient.userData.side < 0 ? -1 : 1) * (laneWidth + 1.15);
+                            desiredRivalLaneX = curbTargetX;
+                            desiredRivalSpeed = (obs.userData.baseRivalSpeed || 0.46) * (1.04 + rAggr * 0.14);
+                        } else {
+                            // Roule sur la voie adjacente au joueur en attendant / cherchant des clients
+                            desiredRivalLaneX = sideBySideLaneX;
+                            desiredRivalSpeed = obs.userData.baseRivalSpeed || 0.46;
+                        }
+                    }
+
+                    // Applique le déplacement latéral et l'inclinaison de carrosserie du rival
                     const prevRivalLane = obs.userData.lane || 0;
-                    const steerStep = (obs.userData.steerRate || 4.8) * delta;
+                    const steerStep = ((obs.userData.engagedByPlayer ? (obs.userData.steerRate || 3.8) : 2.4)) * delta;
                     obs.userData.lane += (desiredRivalLaneX - prevRivalLane) * Math.min(1, steerStep);
-                    obs.userData.speed += (desiredRivalSpeed - obs.userData.speed) * Math.min(1, delta * 5.0);
+                    obs.userData.speed += (desiredRivalSpeed - obs.userData.speed) * Math.min(1, delta * 4.2);
                     obs.position.x = getRoadCurveX(obs.position.z) + obs.userData.lane;
                     const rivalLatVel = delta > 0 ? (obs.userData.lane - prevRivalLane) / delta : 0;
-                    obs.rotation.y = -rivalLatVel * 0.045;
-                    obs.rotation.z = -rivalLatVel * 0.022;
+                    obs.rotation.y = -rivalLatVel * 0.04;
+                    obs.rotation.z = -rivalLatVel * 0.02;
 
-                    // CONTACT PHYSIQUE RIVAL <-> CLIENT : dès que le car concurrent touche le client, le client disparaît !
+                    // CONTACT PHYSIQUE RIVAL <-> CLIENT : embarque le client sur son passage
                     for (let ci = clients.length - 1; ci >= 0; ci--) {
                         const cl = clients[ci];
                         if (!cl || cl.userData.type !== 'pickup' || cl.userData.missed || cl.userData.onDetour) continue;
@@ -21643,18 +21680,20 @@ function initGame() {
                                 sfxTrafficHorn();
                                 showFloatingGain('😤 LE RIVAL A EMBARQUÉ LE CLIENT !', '#fb923c');
                             }
-                            // Après avoir pris le client, le rival repart sur une voie libre
-                            obs.userData.targetRivalLane = cl.userData.side < 0 ? lanes[0] : lanes[2];
+                            // Après avoir pris un client, repart sur une voie adjacente au joueur
+                            const nextAdj = lanes.filter((_, idx) => Math.abs(idx - currentLane) === 1);
+                            obs.userData.targetRivalLane = nextAdj.length ? nextAdj[Math.floor(Math.random() * nextAdj.length)] : lanes[1];
                             break;
                         }
                     }
 
-                    // Suivi dépassement pour récompense de duel : si le rival était passé devant puis qu'on le redouble (ou qu'il était devant dès le départ)
+                    // Suivi dépassement : dès que le joueur dépasse le rival (rival passe derrière le joueur), le rival entre en mode cognage et le dépassement est validé
                     if (obs.position.z < carRapide.position.z - 4.0) {
                         obs.userData.hasPassedPlayer = true;
                         obs.userData.overtaken = false;
-                    } else if (!obs.userData.overtaken && obs.position.z > carRapide.position.z + 3.6) {
+                    } else if (!obs.userData.overtaken && obs.position.z > carRapide.position.z + 3.2) {
                         obs.userData.overtaken = true;
+                        obs.userData.engagedByPlayer = true;
                         const rivalBonus = 75 + (obs.userData.rivalLevel - 1) * 25;
                         score += rivalBonus;
                         updateScoreHUD();
