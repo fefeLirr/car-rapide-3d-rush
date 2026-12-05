@@ -6718,22 +6718,43 @@ function initGame() {
             }
         });
 
-        // 9) Eau vive & Océan pixelisé translucide façon Minecraft Water (reflets de surface + transparence révélant les fonds marins !)
-        const texVoxelWater = createVoxelBlockTexture(16, 16, 6, 6, false, (ctx, w, h) => {
+        // 9) Eau vive & Océan pixelisé translucide avec reflets célestes/solaires animés & caustiques (100 % mobile-friendly)
+        const texVoxelWater = createVoxelBlockTexture(32, 32, 5, 5, false, (ctx, w, h) => {
             for (let y = 0; y < h; y++) {
                 for (let x = 0; x < w; x++) {
                     const r = vHash(x, y, 131);
-                    const rippleA = ((x + y * 2) % 8 === 0);
-                    const rippleB = ((x * 2 - y + 16) % 9 === 0 && r > 0.35);
-                    if (rippleA) {
-                        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
-                    } else if (rippleB) {
-                        ctx.fillStyle = 'rgba(224, 242, 254, 0.86)';
+                    const waveCrest = ((x + y * 2) % 8 === 0) || ((x + y * 2 + 1) % 16 === 0 && r > 0.42);
+                    const skyGlint = (((x * 3 - y + 32) % 11 === 0) && r > 0.30);
+                    const deepCell = ((x % 4 === 0 && y % 4 === 0) && r < 0.45);
+                    if (waveCrest) {
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+                    } else if (skyGlint) {
+                        ctx.fillStyle = 'rgba(224, 242, 254, 0.88)';
+                    } else if (deepCell) {
+                        ctx.fillStyle = 'rgba(186, 230, 253, 0.66)';
                     } else {
-                        const v = r < 0.25 ? 208 : (r < 0.72 ? 232 : 246);
-                        ctx.fillStyle = `rgba(${v},${v},${v},0.78)`;
+                        const v = r < 0.24 ? 204 : (r < 0.72 ? 228 : 245);
+                        ctx.fillStyle = `rgba(${v},${v},${v},0.74)`;
                     }
                     ctx.fillRect(x, y, 1, 1);
+                }
+            }
+        });
+
+        const texVoxelWaterReflection = createVoxelBlockTexture(32, 32, 4, 4, false, (ctx, w, h) => {
+            ctx.clearRect(0, 0, w, h);
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const r = vHash(x, y, 197);
+                    const glintBand = ((x * 2 + y * 3) % 13 === 0 && r > 0.25);
+                    const spark = ((x + y * 5) % 17 === 0 && r > 0.55);
+                    if (spark) {
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+                        ctx.fillRect(x, y, 1, 1);
+                    } else if (glintBand) {
+                        ctx.fillStyle = 'rgba(224, 242, 254, 0.34)';
+                        ctx.fillRect(x, y, 1, 1);
+                    }
                 }
             }
         });
@@ -7072,7 +7093,7 @@ function initGame() {
         }
 
         // Matériaux des décors (Océan, Mamelles, Monument de la Renaissance Africaine, Ponts VDN, Djilor, Touba, Thiès & Abidjan)
-        const matOcean = new THREE.MeshLambertMaterial({ color: 0x0ea5e9, map: texVoxelWater, transparent: true, opacity: 0.74, depthWrite: false });
+        const matOcean = new THREE.MeshPhongMaterial({ color: 0x0ea5e9, map: texVoxelWater, specular: 0xe0f2fe, shininess: 92, transparent: true, opacity: 0.73, depthWrite: false });
         const matSeaFoam = new THREE.MeshLambertMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.88 });
         const matBasalt = new THREE.MeshLambertMaterial({ color: 0x292524 });
         const matCornicheWall = new THREE.MeshLambertMaterial({ color: 0xfef3c7, map: texVoxelWallStucco });
@@ -7481,7 +7502,12 @@ function initGame() {
             const shallowLagoon = new THREE.Mesh(new THREE.PlaneGeometry(26, 465), matTurquoiseLagoonShelf);
             shallowLagoon.rotation.x = -Math.PI / 2;
             shallowLagoon.position.set(-24.5, 0.04, -145);
-            oceanHorizonGroup.add(deepSeabedPlane, shallowSeabedShelf, oceanPlane, shallowLagoon);
+            const matWaterSkyReflect = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, map: texVoxelWaterReflection, transparent: true, opacity: 0.55, depthWrite: false });
+            matWaterSkyReflect.__protectedShared = true;
+            const oceanReflectLayer = new THREE.Mesh(new THREE.PlaneGeometry(240, 470), matWaterSkyReflect);
+            oceanReflectLayer.rotation.x = -Math.PI / 2;
+            oceanReflectLayer.position.set(-128, 0.025, -145);
+            oceanHorizonGroup.add(deepSeabedPlane, shallowSeabedShelf, oceanPlane, oceanReflectLayer, shallowLagoon);
 
             seaFoamStrip = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 460), matSeaFoam);
             seaFoamStrip.rotation.x = -Math.PI / 2;
@@ -8008,7 +8034,7 @@ function initGame() {
         const matFlamboyantCoral = new THREE.MeshLambertMaterial({ color: 0xf97316, map: texVoxelFoliage });
         const matElephantGrass = new THREE.MeshLambertMaterial({ color: 0x84cc16, map: texVoxelFoliage });
         const matElephantPlume = new THREE.MeshLambertMaterial({ color: 0xfde68a });
-        const matFordWater = new THREE.MeshLambertMaterial({ color: 0x0ea5e9, map: texVoxelWater, transparent: true, opacity: 0.86 });
+        const matFordWater = new THREE.MeshPhongMaterial({ color: 0x0ea5e9, map: texVoxelWater, specular: 0xffffff, shininess: 96, transparent: true, opacity: 0.80, depthWrite: false });
 
         // =====================================================================
         // HERBES 3D CROISÉES EN X & RELIEFS CUBIQUES MINECRAFT (v28 - MOBILE)
@@ -8227,19 +8253,17 @@ function initGame() {
                 const patchCenterZ = (((rowIdx * 11 + sIdx * 9) % 15) - 7.5);
                 const patchRadius = isTallBiome ? 7.2 : 3.9;
 
-                // Semis dense d'herbes debout en croix (courtes en général, longues dans la poche !)
-                const grassCount = ecoBatteryMode ? 22 : 34;
+                // Touffes d'herbes épurées façon Subway Surfers (bord de piste net, quelques brins ponctuels sur les paliers)
+                const grassCount = ecoBatteryMode ? 5 : 8;
                 for (let g = 0; g < grassCount; g++) {
                     const r1 = vHash(g + rowIdx * 17, sIdx * 13 + 3, 307);
                     const r2 = vHash(g * 5 + 7, rowIdx * 3 + sIdx * 23, 353);
-                    const absX = 10.6 + r1 * 43.0; // De 10.6m au bord de piste jusqu'à 53.6m sur les collines !
+                    const absX = 13.8 + r1 * 38.0; // Éloigné du bord de route pour garder une silhouette ultra-lisible !
                     const gx = sideSign * absX;
-                    const gz = (r2 - 0.5) * 20.8;
+                    const gz = (r2 - 0.5) * 19.0;
 
-                    // Évite de planter au milieu d'un ruisseau proche si clearInnerWidth > 16
-                    if (mode === 'stream_forest' && absX > 10.9 && absX < 16.0) continue;
+                    if (mode === 'stream_forest' && absX < 17.5) continue;
 
-                    // Calcul exact de l'altitude du bloc cubique sous ce brin d'herbe
                     let gy = 0.04;
                     if (absX >= s3Start) {
                         gy = hStep3 - 0.18;
@@ -8253,12 +8277,10 @@ function initGame() {
                     }
 
                     const dPatch = Math.hypot(gx - patchCenterX, gz - patchCenterZ);
-                    const isLong = (dPatch < patchRadius) && (absX >= 11.4);
+                    const isLong = (dPatch < patchRadius * 0.65) && (absX >= 15.5);
 
-                    const wBlade = isLong ? (0.95 + r1 * 0.32) : (0.68 + r1 * 0.24);
-                    const hBlade = isLong
-                        ? (1.22 + ((g + rowIdx) % 3) * 0.24)   // Longues par endroits (1.22m .. 1.70m)
-                        : (0.36 + ((g + sIdx) % 3) * 0.09);    // Courtes généralement (0.36m .. 0.54m)
+                    const wBlade = isLong ? 0.78 : 0.56;
+                    const hBlade = isLong ? 0.85 : 0.34;
                     const colIdx = (isForest || isTallBiome)
                         ? (g % 3)
                         : ((g % 5 === 4) ? 3 : (g % 3));
@@ -8289,11 +8311,10 @@ function initGame() {
             slice.userData.zoneId = curZoneId;
             const isWoodedForest = isCoveredCanopyForestZone(curZoneId);
             if (slice.userData.forestCanopyShadow) {
-                const inGroveBout = Math.sin((roadDistance - slice.position.z) * 0.025) > -0.05;
-                slice.userData.forestCanopyShadow.visible = (isWoodedForest && inGroveBout);
+                slice.userData.forestCanopyShadow.visible = false;
             }
             if (slice.userData.tallGrassRoadGroup) {
-                slice.userData.tallGrassRoadGroup.visible = (curZoneId === 'RURAL_FOREST_TALL_GRASS');
+                slice.userData.tallGrassRoadGroup.visible = false;
             }
             const showFord = (curZoneId === 'RURAL_FOREST_FORD' && slice.userData.isFordSlice);
             if (slice.userData.streamFordRoadGroup) {
@@ -8301,7 +8322,7 @@ function initGame() {
             }
             slice.userData.hasActiveFordWater = Boolean(showFord && slice.userData.isFordCoreWater);
             if (slice.userData.petalCarpetGroup) {
-                slice.userData.petalCarpetGroup.visible = (curZoneId === 'RURAL_BAMBOO_FLAMBOYANT');
+                slice.userData.petalCarpetGroup.visible = false;
             }
 
             if (surfaceType === 'dirt') {
@@ -9968,14 +9989,14 @@ function initGame() {
                 // 2. TAPIS D'HERBES 3D MINECRAFT AU LOIN (courtes en majorité + poches d'herbes longues près de l'eau et des bosquets !)
                 const tallPatchX = hasStream ? (riverCenter - sideSign * 3.6) : (sideSign * (47.5 + (rowIdx % 3) * 5.0));
                 const tallPatchZ = (((rowIdx * 5 + sIdx * 9) % 14) - 7.0);
-                const farGrassCount = ecoBatteryMode ? 18 : 30;
+                const farGrassCount = ecoBatteryMode ? 3 : 6;
 
                 for (let g = 0; g < farGrassCount; g++) {
                     const r1 = vHash(g * 7 + rowIdx, sIdx * 19 + 5, 509);
                     const r2 = vHash(rowIdx * 11 + g, sIdx * 29 + 9, 571);
-                    const absX = 36.0 + r1 * 48.0; // Couvre de 36m à 84m sur les gradins lointains !
+                    const absX = 38.0 + r1 * 44.0;
                     const gx = sideSign * absX;
-                    const gz = (r2 - 0.5) * 20.8;
+                    const gz = (r2 - 0.5) * 19.5;
 
                     let gBaseY = 0.05;
                     if (absX >= 66.0) {
@@ -9987,37 +10008,27 @@ function initGame() {
                         }
                     }
 
-                    const isLong = Math.hypot(gx - tallPatchX, gz - tallPatchZ) < 5.5;
-                    const gw = isLong ? (1.25 + r1 * 0.40) : (0.85 + r1 * 0.30);
-                    const gh = isLong ? (1.45 + (g % 3) * 0.28) : (0.46 + (g % 3) * 0.12);
-                    const cIdx = ((g + rowIdx) % 4 === 3) ? 3 : ((g + sIdx) % 3);
-                    farGrassPlacements.push([gx, gBaseY, gz, gw, gh, r2 * Math.PI, cIdx]);
+                    farGrassPlacements.push([gx, gBaseY, gz, 0.78, 0.44, r2 * Math.PI, (g + sIdx) % 3]);
                 }
 
-                // 3. BOSQUETS D'ARBRES AU LOIN POSÉS SUR LES PALIERS MINECRAFT
-                const treeNear = createMinecraftDistantSavannaTree(rowIdx + sIdx);
-                treeNear.position.set(sideSign * (24.0 + (rowIdx % 3) * 2.0), 0.35, (sIdx === 0 ? -5.8 : 5.6));
-                const treeMidA = createMinecraftDistantSavannaTree(rowIdx * 2 + sIdx + 1);
-                treeMidA.position.set(sideSign * (45.5 + ((rowIdx + sIdx) % 3) * 3.2), tier1H - 0.15, (sIdx === 0 ? 4.6 : -4.6));
-                const treeFar = createMinecraftDistantSavannaTree(rowIdx * 3 + sIdx + 2);
-                treeFar.scale.set(1.24, 1.24, 1.24);
-                treeFar.position.set(sideSign * (71.5 + (rowIdx % 3) * 4.5), tier1H + tier2H + 0.80, (sIdx === 0 ? -3.8 : 4.0));
-                root.add(treeNear, treeMidA, treeFar);
-
+                // 3. ARBRES D'HORIZON ESPACÉS (1 arbre net par plan pour garder l'horizon aéré façon Subway Surfers)
                 if ((rowIdx + sIdx) % 2 === 0) {
-                    const lushTree = createPolishedCubicTree(4.6, 4.0, matForestDeep, matForestLush, false);
-                    lushTree.position.set(sideSign * (57.5 + (rowIdx % 2) * 3.2), tier1H - 0.12, (sIdx === 0 ? 3.5 : -3.5));
-                    root.add(lushTree);
+                    const treeMidA = createMinecraftDistantSavannaTree(rowIdx * 2 + sIdx + 1);
+                    treeMidA.position.set(sideSign * (44.0 + ((rowIdx + sIdx) % 3) * 3.5), tier1H - 0.15, (sIdx === 0 ? 4.2 : -4.2));
+                    root.add(treeMidA);
+                } else {
+                    const treeFar = createMinecraftDistantSavannaTree(rowIdx * 3 + sIdx + 2);
+                    treeFar.scale.set(1.22, 1.22, 1.22);
+                    treeFar.position.set(sideSign * (70.0 + (rowIdx % 3) * 4.5), tier1H + tier2H + 0.80, (sIdx === 0 ? -3.5 : 3.5));
+                    root.add(treeFar);
                 }
 
-                // 4. MAISONS RURALES & CONCESSIONS SUR LES COTEAUX
-                if ((rowIdx + sIdx) % 3 !== 2) {
-                    const houseX = sideSign * (48.0 + ((rowIdx * 2 + sIdx) % 3) * 3.4);
+                // 4. CONCESSION VILLAGEOISE ISOLÉE SUR LE COTEAU (1 segment sur 3 pour un décor bien découpé)
+                if ((rowIdx + sIdx) % 3 === 1) {
+                    const houseX = sideSign * (49.0 + ((rowIdx * 2 + sIdx) % 3) * 3.4);
                     const rHouse1 = createMinecraftRuralHouse(rowIdx + sIdx, sideSign);
-                    rHouse1.position.set(houseX, tier1H - 0.12, -4.0);
-                    const rHouse2 = createMinecraftRuralHouse(rowIdx * 2 + sIdx + 1, sideSign);
-                    rHouse2.position.set(houseX + sideSign * 6.5, tier1H - 0.12, 3.8);
-                    root.add(rHouse1, rHouse2);
+                    rHouse1.position.set(houseX, tier1H - 0.12, 0);
+                    root.add(rHouse1);
                 }
 
                 // 5. CHUTE D'EAU TRÈS RARE & UNIQUEMENT À PARTIR DE LA CÔTE D'IVOIRE
@@ -10068,42 +10079,31 @@ function initGame() {
                 upperTerrace.position.set(sideSign * 95.0, upperTerraceH * 0.5 - 0.1, 0);
                 root.add(urbanGround, upperTerrace);
 
-                // 2. Maisons & arbres de quartier (X = 24m..44m)
+                // 2. Maisons & arbres de quartier espacés façon Subway Surfers (X = 26m..44m)
                 const h1 = createMinecraftDistantHouse(rowIdx * 2 + sIdx, sideSign);
-                h1.position.set(sideSign * (24.4 + (rowIdx % 2) * 2.0), 0, -5.4);
-                const h2 = createMinecraftDistantHouse(rowIdx * 3 + sIdx + 2, sideSign);
-                h2.position.set(sideSign * (33.2 + ((rowIdx + 1) % 2) * 2.2), 0, 5.2);
-                const h3 = createMinecraftDistantHouse(rowIdx * 5 + sIdx + 3, sideSign);
-                h3.position.set(sideSign * (43.5 + (rowIdx % 2) * 2.4), 0, (sIdx === 0 ? -1.8 : 1.8));
-
-                const yardTree1 = createPolishedCubicTree(3.8, 3.4, matForestLush, matFoliage, false);
-                yardTree1.position.set(sideSign * 28.6, 0, 1.4);
-                const yardTree2 = createPolishedCubicTree(4.2, 3.6, matForestDeep, matForestLush, false);
-                yardTree2.position.set(sideSign * 38.8, 0, -4.6);
-                root.add(h1, h2, h3, yardTree1, yardTree2);
-
-                // Petites herbes debout Minecraft dans les cours et sur le coteau résidentiel (plus de gros cube plat !)
-                for (let ug = 0; ug < 8; ug++) {
-                    const ur1 = vHash(ug + rowIdx * 9, sIdx * 5 + 1, 613);
-                    const ur2 = vHash(ug * 7 + 2, rowIdx + sIdx * 11, 647);
-                    const onHill = (ug >= 4);
-                    const ux = sideSign * (onHill ? (55.0 + ur1 * 22.0) : (27.0 + ur1 * 21.0));
-                    const uz = (ur2 - 0.5) * 18.0;
-                    const uy = onHill ? (upperTerraceH - 0.1) : 0.04;
-                    const isTall = (ug === 3);
-                    urbanYardGrass.push([ux, uy, uz, isTall ? 0.88 : 0.65, isTall ? 1.15 : 0.40, ur2 * Math.PI, ug % 3]);
+                h1.position.set(sideSign * (26.5 + (rowIdx % 2) * 2.2), 0, -4.5);
+                root.add(h1);
+                if ((rowIdx + sIdx) % 2 === 0) {
+                    const h2 = createMinecraftDistantHouse(rowIdx * 3 + sIdx + 2, sideSign);
+                    h2.position.set(sideSign * (39.5 + ((rowIdx + 1) % 2) * 2.2), 0, 4.8);
+                    root.add(h2);
+                } else {
+                    const yardTree1 = createPolishedCubicTree(4.0, 3.6, matForestLush, matFoliage, false);
+                    yardTree1.position.set(sideSign * 34.5, 0, 3.6);
+                    root.add(yardTree1);
                 }
 
-                // 3. Coteau résidentiel supérieur (X = 56m..78m)
-                const hillHouseA = createMinecraftDistantHouse(rowIdx + sIdx * 5 + 1, sideSign);
-                hillHouseA.scale.set(1.15, 1.18, 1.15);
-                hillHouseA.position.set(sideSign * 57.5, upperTerraceH - 0.08, 4.6);
-                const hillHouseB = createMinecraftDistantHouse(rowIdx * 4 + sIdx + 4, sideSign);
-                hillHouseB.scale.set(1.12, 1.14, 1.12);
-                hillHouseB.position.set(sideSign * 67.5, upperTerraceH - 0.08, -4.2);
-                const hillTree = createMinecraftDistantSavannaTree(rowIdx + sIdx + 1);
-                hillTree.position.set(sideSign * 62.0, upperTerraceH - 0.08, 0.2);
-                root.add(hillHouseA, hillHouseB, hillTree);
+                // 3. Coteau résidentiel supérieur aéré (1 bâtiment ou arbre par segment)
+                if ((rowIdx + sIdx) % 2 === 0) {
+                    const hillHouseA = createMinecraftDistantHouse(rowIdx + sIdx * 5 + 1, sideSign);
+                    hillHouseA.scale.set(1.15, 1.18, 1.15);
+                    hillHouseA.position.set(sideSign * 58.5, upperTerraceH - 0.08, 2.5);
+                    root.add(hillHouseA);
+                } else {
+                    const hillTree = createMinecraftDistantSavannaTree(rowIdx + sIdx + 1);
+                    hillTree.position.set(sideSign * 61.0, upperTerraceH - 0.08, -1.5);
+                    root.add(hillTree);
+                }
 
                 if ((rowIdx + sIdx) % 6 === 0) {
                     const wtGroup = new THREE.Group();
@@ -10160,12 +10160,14 @@ function initGame() {
                 -1, true
             );
             bL.position.set(xSetbackL, 0, zJitterL);
-            const waxStallL = createAfricanWaxMarketStall(i);
-            waxStallL.position.set(-9.9, 0, 5.5);
-            urbanLeftGroup.add(bL, waxStallL);
-            if (i % 2 === 1) {
+            urbanLeftGroup.add(bL);
+            if (i % 2 === 0) {
+                const waxStallL = createAfricanWaxMarketStall(i);
+                waxStallL.position.set(-10.2, 0, 6.2);
+                urbanLeftGroup.add(waxStallL);
+            } else {
                 const kioskL = createAfricanStreetKiosk(i);
-                kioskL.position.set(-10.3, 0, -5.2);
+                kioskL.position.set(-10.4, 0, -6.0);
                 kioskL.rotation.y = Math.PI / 2;
                 urbanLeftGroup.add(kioskL);
             }
@@ -10309,13 +10311,14 @@ function initGame() {
                 );
                 house.position.set(ax, 0, 0);
 
-                // Étals en pagne Wax coloré + kiosques de rue africains
-                const waxStall = createAfricanWaxMarketStall(i + sIdx);
-                waxStall.position.set(ax > 0 ? 9.6 : -9.6, 0, sIdx === 0 ? 4.4 : -4.4);
-                alleysBothSidesGroup.add(house, waxStall);
+                alleysBothSidesGroup.add(house);
                 if ((i + sIdx) % 2 === 0) {
+                    const waxStall = createAfricanWaxMarketStall(i + sIdx);
+                    waxStall.position.set(ax > 0 ? 10.0 : -10.0, 0, sIdx === 0 ? 5.8 : -5.8);
+                    alleysBothSidesGroup.add(waxStall);
+                } else {
                     const kiosk = createAfricanStreetKiosk(i + sIdx);
-                    kiosk.position.set(ax > 0 ? 10.1 : -10.1, 0, sIdx === 0 ? -4.8 : 4.8);
+                    kiosk.position.set(ax > 0 ? 10.2 : -10.2, 0, sIdx === 0 ? -5.8 : 5.8);
                     kiosk.rotation.y = ax > 0 ? -Math.PI / 2 : Math.PI / 2;
                     alleysBothSidesGroup.add(kiosk);
                 }
@@ -10856,80 +10859,57 @@ function initGame() {
             woodedForestBothSidesGroup.add(createMinecraftSteppedTerrainAndGrass(i, 'forest', 19.8));
 
             [-1, 1].forEach((sideSign, sIdx) => {
-                // Premier rideau d'arbres près de la piste avec grandes ombres portées au sol
-                const tx1 = sideSign * (11.2 + ((i + sIdx) % 2) * 1.4);
-                const tz1 = (sIdx === 0 ? -4.8 : 4.4);
-                const treeH1 = 5.4 + ((i + sIdx) % 3) * 1.1;
+                // Arbres bien dessinés et espacés en bord de piste (style Subway Surfers : ciel dégagé, silhouettes nettes)
+                const tx1 = sideSign * (12.2 + ((i + sIdx) % 2) * 1.8);
+                const tz1 = (sIdx === 0 ? -4.5 : 4.5);
+                const treeH1 = 5.2 + ((i + sIdx) % 3) * 0.9;
 
-                const sh1 = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 7.6), matSoftShadowBlob);
+                const sh1 = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 6.8), matSoftShadowBlob);
                 sh1.rotation.x = -Math.PI / 2;
-                sh1.position.set(tx1 + 0.75, 0.14, tz1 - 0.35);
+                sh1.position.set(tx1 + 0.65, 0.14, tz1 - 0.3);
 
                 const tr1 = new THREE.Mesh(new THREE.BoxGeometry(0.76, treeH1, 0.76), matTrunk);
                 tr1.position.set(tx1, treeH1 * 0.5, tz1);
 
                 const crownMat1 = ((i + sIdx) % 2 === 0) ? matForestDeep : matForestLush;
-                const cr1Base = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.55, 4.4), crownMat1);
+                const cr1Base = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.5, 4.2), crownMat1);
                 cr1Base.position.set(tx1, treeH1 + 0.45, tz1);
-                const cr1Mid = new THREE.Mesh(new THREE.BoxGeometry(3.3, 1.35, 3.3), matForestLush);
-                cr1Mid.position.set(tx1 - sideSign * 0.25, treeH1 + 1.75, tz1 + 0.15);
-                const cr1Top = new THREE.Mesh(new THREE.BoxGeometry(2.05, 1.0, 2.05), matFoliage);
-                cr1Top.position.set(tx1 - sideSign * 0.35, treeH1 + 2.80, tz1 + 0.2);
+                const cr1Mid = new THREE.Mesh(new THREE.BoxGeometry(3.0, 1.25, 3.0), matForestLush);
+                cr1Mid.position.set(tx1, treeH1 + 1.65, tz1);
+                const cr1Top = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.95, 1.85), matFoliage);
+                cr1Top.position.set(tx1, treeH1 + 2.65, tz1);
 
-                // Second rideau forestier cubique étagé en profondeur pour un vrai sous-bois dense
-                const tx2 = sideSign * (16.4 + (i % 3) * 1.8);
-                const tz2 = (sIdx === 0 ? 4.8 : -5.0);
-                const sh2 = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 6.8), matSoftShadowBlob);
-                sh2.rotation.x = -Math.PI / 2;
-                sh2.position.set(tx2 + 0.65, 0.14, tz2 - 0.3);
+                woodedForestBothSidesGroup.add(sh1, tr1, cr1Base, cr1Mid, cr1Top);
 
-                const tr2 = new THREE.Mesh(new THREE.BoxGeometry(0.68, 4.8, 0.68), matTrunk);
-                tr2.position.set(tx2, 2.4, tz2);
-                const cr2A = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.6, 3.8), (sIdx === 0 ? matForestLush : matForestDeep));
-                cr2A.position.set(tx2, 5.0, tz2);
-                const cr2B = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.35, 2.5), matFoliage);
-                cr2B.position.set(tx2, 6.3, tz2);
+                // Voûte de feuillage espacée (1 segment sur 3) : arche aérienne légère sans alourdir la vue
+                if (i % 3 === 0) {
+                    const boughLen = 6.6 + (sIdx % 2) * 0.9;
+                    const bough = new THREE.Mesh(new THREE.BoxGeometry(boughLen, 0.44, 0.48), matTrunk);
+                    bough.position.set(sideSign * 7.4, treeH1 + 1.35, tz1);
+                    bough.rotation.z = -sideSign * 0.24;
 
-                woodedForestBothSidesGroup.add(sh1, tr1, cr1Base, cr1Mid, cr1Top, sh2, tr2, cr2A, cr2B);
+                    const overLeaf1 = new THREE.Mesh(
+                        new THREE.BoxGeometry(4.8, 1.18, 4.2),
+                        (sIdx === 0) ? matForestLush : matForestDeep
+                    );
+                    overLeaf1.position.set(sideSign * 4.5, treeH1 + 2.25, tz1);
 
-                // Grandes branches charpentières inclinées s'étendant AU-DESSUS de la route pour former une vraie voûte forestière cohérente avec les ombres au sol !
-                const boughLen = 6.8 + ((i + sIdx) % 2) * 1.1;
-                const bough = new THREE.Mesh(new THREE.BoxGeometry(boughLen, 0.48, 0.52), matTrunk);
-                bough.position.set(sideSign * 7.4, treeH1 + 1.35, tz1);
-                bough.rotation.z = -sideSign * 0.24;
+                    const overLeaf2 = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.95, 3.4), matFoliage);
+                    overLeaf2.position.set(sideSign * 1.85, treeH1 + 2.90, tz1 + 0.3);
 
-                // Touffes de feuillage suspendues en voûte au-dessus de la chaussée (hauteur ~7.6m - 9.4m = dégagement total pour le car + vue immersive en haut d'écran)
-                const overLeaf1 = new THREE.Mesh(
-                    new THREE.BoxGeometry(5.2, 1.30, 4.6),
-                    ((i + sIdx) % 2 === 0) ? matForestLush : matForestDeep
-                );
-                overLeaf1.position.set(sideSign * 4.6, treeH1 + 2.25, tz1);
-
-                const overLeaf2 = new THREE.Mesh(
-                    new THREE.BoxGeometry(4.2, 1.05, 3.8),
-                    matFoliage
-                );
-                overLeaf2.position.set(sideSign * 1.85, treeH1 + 2.95, tz1 + 0.35);
-
-                const forestOverSideGrp = new THREE.Group();
-                forestOverSideGrp.add(bough, overLeaf1, overLeaf2);
-                woodedForestBothSidesGroup.add(forestOverSideGrp);
-                rowOverheadItems.push(forestOverSideGrp); rowCanopyItems.push(forestOverSideGrp);
+                    const forestOverSideGrp = new THREE.Group();
+                    forestOverSideGrp.add(bough, overLeaf1, overLeaf2);
+                    woodedForestBothSidesGroup.add(forestOverSideGrp);
+                    rowOverheadItems.push(forestOverSideGrp); rowCanopyItems.push(forestOverSideGrp);
+                }
             });
 
-            // Arche centrale de canopée reliant les deux rives au-dessus de la piste un segment sur deux
-            if (i % 2 === 0) {
+            if (i % 3 === 0) {
                 const forestArchGrp = new THREE.Group();
-                const bridgeCanopy = new THREE.Mesh(
-                    new THREE.BoxGeometry(6.4, 1.15, 4.4),
-                    (i % 4 === 0) ? matForestDeep : matForestLush
-                );
-                bridgeCanopy.position.set(0, 8.85 + (i % 3) * 0.35, 0);
-                const bridgeHighlight = new THREE.Mesh(
-                    new THREE.BoxGeometry(4.2, 0.85, 3.2),
-                    matFoliage
-                );
-                bridgeHighlight.position.set(0, 9.65 + (i % 3) * 0.35, 0.2);
+                const bridgeCanopy = new THREE.Mesh(new THREE.BoxGeometry(6.0, 1.05, 4.0), matForestLush);
+                bridgeCanopy.position.set(0, 8.95, 0);
+                const bridgeHighlight = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.78, 2.8), matFoliage);
+                bridgeHighlight.position.set(0, 9.70, 0.15);
                 forestArchGrp.add(bridgeCanopy, bridgeHighlight);
                 woodedForestBothSidesGroup.add(forestArchGrp);
                 rowOverheadItems.push(forestArchGrp); rowCanopyItems.push(forestArchGrp);
@@ -10943,53 +10923,48 @@ function initGame() {
 
             const ftgEdgeTufts = [];
             [-1, 1].forEach((sideSign, sIdx) => {
-                // Bordure d'herbes debout croisées façon Minecraft : alternance naturelle de touffes courtes (0.45m) et de poches hautes (1.35m-1.75m)
-                for (let gz = -9.2; gz <= 9.2; gz += 2.3) {
-                    const slotIdx = Math.round((gz + 9.2) / 2.3);
-                    const isTallCluster = ((slotIdx + i + sIdx * 2) % 3 === 0);
-                    const gx = sideSign * (9.3 + ((slotIdx + sIdx) % 2) * 1.15);
-                    const gw = isTallCluster ? 1.08 : 0.68;
-                    const gh = isTallCluster ? (1.32 + (slotIdx % 3) * 0.20) : (0.42 + (slotIdx % 2) * 0.10);
-                    const gc = ((slotIdx + i) % 4 === 3) ? 3 : ((slotIdx + sIdx) % 3);
-                    ftgEdgeTufts.push([gx, 0.16, gz, gw, gh, (slotIdx * 0.9 + i * 0.4), gc]);
-                }
+                // Quelques touffes d'herbes bien espacées en bordure (sans mur végétal touffu)
+                [-6.0, 5.5].forEach((gz, slotIdx) => {
+                    const gx = sideSign * (10.2 + ((slotIdx + sIdx) % 2) * 1.1);
+                    ftgEdgeTufts.push([gx, 0.16, gz, 0.78, 0.62, (slotIdx * 0.9 + i * 0.4), (slotIdx + sIdx) % 3]);
+                });
 
-                // Grands arbres parasols & fromagers à contreforts étendant leurs branches au-dessus des hautes herbes et de la route !
-                const tx = sideSign * (11.6 + ((i + sIdx) % 2) * 1.3);
+                const tx = sideSign * (12.4 + ((i + sIdx) % 2) * 1.6);
                 const tz = (sIdx === 0 ? -4.2 : 4.2);
-                const tH = 5.6 + ((i + sIdx) % 3) * 0.95;
+                const tH = 5.4 + ((i + sIdx) % 3) * 0.85;
 
-                const sh = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 8.2), matSoftShadowBlob);
+                const sh = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 7.2), matSoftShadowBlob);
                 sh.rotation.x = -Math.PI / 2;
                 sh.position.set(tx + 0.6, 0.14, tz - 0.3);
 
                 const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.92, tH, 0.92), matTrunk);
                 trunk.position.set(tx, tH * 0.5, tz);
-                const canopyFlat1 = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.25, 5.2), matForestLush);
-                canopyFlat1.position.set(tx - sideSign * 0.8, tH + 0.55, tz);
-                const canopyFlat2 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.0, 4.0), matSavannaGrass);
-                canopyFlat2.position.set(tx - sideSign * 1.1, tH + 1.55, tz);
+                const canopyFlat1 = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.2, 4.8), matForestLush);
+                canopyFlat1.position.set(tx, tH + 0.55, tz);
+                const canopyFlat2 = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.95, 3.6), matSavannaGrass);
+                canopyFlat2.position.set(tx, tH + 1.50, tz);
                 forestTallGrassBothSidesGroup.add(sh, trunk, canopyFlat1, canopyFlat2);
 
-                // Voûte aérienne couvrante au-dessus de la piste herbeuse
-                const overGrp = new THREE.Group();
-                const limb = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.46, 0.50), matTrunk);
-                limb.position.set(sideSign * 7.2, tH + 1.25, tz);
-                limb.rotation.z = -sideSign * 0.22;
-                const vaultLeafA = new THREE.Mesh(new THREE.BoxGeometry(5.8, 1.18, 4.8), (i % 2 === 0) ? matForestLush : matForestDeep);
-                vaultLeafA.position.set(sideSign * 4.2, tH + 2.15, tz);
-                const vaultLeafB = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.95, 4.0), matElephantGrass);
-                vaultLeafB.position.set(sideSign * 1.5, tH + 2.85, tz + 0.3);
-                overGrp.add(limb, vaultLeafA, vaultLeafB);
-                forestTallGrassBothSidesGroup.add(overGrp);
-                rowOverheadItems.push(overGrp); rowCanopyItems.push(overGrp);
+                if (i % 3 === 1) {
+                    const overGrp = new THREE.Group();
+                    const limb = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.44, 0.48), matTrunk);
+                    limb.position.set(sideSign * 7.2, tH + 1.25, tz);
+                    limb.rotation.z = -sideSign * 0.22;
+                    const vaultLeafA = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.10, 4.4), (sIdx === 0) ? matForestLush : matForestDeep);
+                    vaultLeafA.position.set(sideSign * 4.2, tH + 2.15, tz);
+                    const vaultLeafB = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.88, 3.6), matSavannaGrass);
+                    vaultLeafB.position.set(sideSign * 1.5, tH + 2.80, tz + 0.25);
+                    overGrp.add(limb, vaultLeafA, vaultLeafB);
+                    forestTallGrassBothSidesGroup.add(overGrp);
+                    rowOverheadItems.push(overGrp); rowCanopyItems.push(overGrp);
+                }
             });
             const ftgEdgeInst = buildInstancedCrossGrassMesh(ftgEdgeTufts);
             if (ftgEdgeInst) forestTallGrassBothSidesGroup.add(ftgEdgeInst);
-            if (i % 2 === 1) {
+            if (i % 3 === 1) {
                 const tgArch = new THREE.Group();
-                const crownBridge = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.10, 4.6), matForestLush);
-                crownBridge.position.set(0, 8.75, 0);
+                const crownBridge = new THREE.Mesh(new THREE.BoxGeometry(6.2, 1.02, 4.2), matForestLush);
+                crownBridge.position.set(0, 8.85, 0);
                 tgArch.add(crownBridge);
                 forestTallGrassBothSidesGroup.add(tgArch);
                 rowOverheadItems.push(tgArch); rowCanopyItems.push(tgArch);
@@ -11042,27 +11017,30 @@ function initGame() {
                 raphia.position.set(sideSign * 15.2, 0, -tz * 0.75);
                 forestFordBothSidesGroup.add(sh, tr, crA, crB, raphia);
 
-                // Voûte humide épaisse à lianes pendantes couvrant le haut du véhicule
-                const fordOverGrp = new THREE.Group();
-                const bough = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.50, 0.54), matTrunk);
-                bough.position.set(sideSign * 7.1, tH + 1.3, tz);
-                bough.rotation.z = -sideSign * 0.25;
-                const leaf1 = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.35, 5.0), matForestDeep);
-                leaf1.position.set(sideSign * 4.3, tH + 2.25, tz);
-                const leaf2 = new THREE.Mesh(new THREE.BoxGeometry(4.5, 1.10, 4.2), matForestLush);
-                leaf2.position.set(sideSign * 1.6, tH + 2.95, tz * 0.5);
-                const vine = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.95, 0.14), matLakeReed);
-                vine.position.set(sideSign * 4.8, tH + 0.95, tz + 0.8);
-                fordOverGrp.add(bough, leaf1, leaf2, vine);
-                forestFordBothSidesGroup.add(fordOverGrp);
-                rowOverheadItems.push(fordOverGrp); rowCanopyItems.push(fordOverGrp);
+                if (i % 3 === 2) {
+                    const fordOverGrp = new THREE.Group();
+                    const bough = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.46, 0.50), matTrunk);
+                    bough.position.set(sideSign * 7.1, tH + 1.3, tz);
+                    bough.rotation.z = -sideSign * 0.25;
+                    const leaf1 = new THREE.Mesh(new THREE.BoxGeometry(5.0, 1.22, 4.4), matForestDeep);
+                    leaf1.position.set(sideSign * 4.3, tH + 2.25, tz);
+                    const leaf2 = new THREE.Mesh(new THREE.BoxGeometry(4.0, 1.00, 3.6), matForestLush);
+                    leaf2.position.set(sideSign * 1.6, tH + 2.90, tz * 0.5);
+                    const vine = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.75, 0.14), matLakeReed);
+                    vine.position.set(sideSign * 4.8, tH + 1.05, tz + 0.8);
+                    fordOverGrp.add(bough, leaf1, leaf2, vine);
+                    forestFordBothSidesGroup.add(fordOverGrp);
+                    rowOverheadItems.push(fordOverGrp); rowCanopyItems.push(fordOverGrp);
+                }
             });
-            const fordCenterVault = new THREE.Group();
-            const fordVaultMesh = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.20, 5.2), (i % 2 === 0) ? matForestDeep : matForestLush);
-            fordVaultMesh.position.set(0, 8.65 + (i % 2) * 0.3, 0);
-            fordCenterVault.add(fordVaultMesh);
-            forestFordBothSidesGroup.add(fordCenterVault);
-            rowOverheadItems.push(fordCenterVault); rowCanopyItems.push(fordCenterVault);
+            if (i % 3 === 2) {
+                const fordCenterVault = new THREE.Group();
+                const fordVaultMesh = new THREE.Mesh(new THREE.BoxGeometry(6.2, 1.10, 4.6), matForestLush);
+                fordVaultMesh.position.set(0, 8.80, 0);
+                fordCenterVault.add(fordVaultMesh);
+                forestFordBothSidesGroup.add(fordCenterVault);
+                rowOverheadItems.push(fordCenterVault); rowCanopyItems.push(fordCenterVault);
+            }
 
             // 8C-var3. VARIÉTÉ FORÊT COUVRANTE 3 : CATHÉDRALE DE BAMBOUS GÉANTS & FLAMBOYANTS ROUGES-OR EN FLEURS
             const bambooFlamboyantBothSidesGroup = new THREE.Group();
@@ -11071,65 +11049,65 @@ function initGame() {
             bambooFlamboyantBothSidesGroup.add(createMinecraftSteppedTerrainAndGrass(i, 'forest', 15.8));
 
             [-1, 1].forEach((sideSign, sIdx) => {
-                // Bosquets de bambous géants élancés (tiges vertes et dorées inclinées en voûte au-dessus de la piste)
-                for (let bIdx = 0; bIdx < 3; bIdx++) {
-                    const bz = -6.5 + bIdx * 6.5;
-                    const bx = sideSign * (10.2 + (bIdx % 2) * 0.9);
-                    const culmMat = ((i + bIdx + sIdx) % 2 === 0) ? matBambooCulm : matBambooGold;
-                    const culmLow = new THREE.Mesh(new THREE.BoxGeometry(0.26, 5.2, 0.26), culmMat);
-                    culmLow.position.set(bx, 2.55, bz);
-                    culmLow.rotation.z = -sideSign * 0.10;
-                    bambooFlamboyantBothSidesGroup.add(culmLow);
+                // Touffe de bambous élégante en bordure + Flamboyant fleuri rouge/corail bien détaché
+                const bz = sIdx === 0 ? 5.2 : -5.2;
+                const bx = sideSign * 10.6;
+                const culmMat = ((i + sIdx) % 2 === 0) ? matBambooCulm : matBambooGold;
+                const culmLow = new THREE.Mesh(new THREE.BoxGeometry(0.28, 5.6, 0.28), culmMat);
+                culmLow.position.set(bx, 2.8, bz);
+                const bambooLeaves = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.85, 2.2), matElephantGrass);
+                bambooLeaves.position.set(bx, 5.8, bz);
+                bambooFlamboyantBothSidesGroup.add(culmLow, bambooLeaves);
 
-                    const culmArchGrp = new THREE.Group();
-                    const culmHigh = new THREE.Mesh(new THREE.BoxGeometry(0.22, 5.0, 0.22), culmMat);
-                    culmHigh.position.set(bx - sideSign * 1.9, 6.85, bz);
-                    culmHigh.rotation.z = -sideSign * 0.52;
-                    const bambooLeaves = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.78, 2.6), matElephantGrass);
-                    bambooLeaves.position.set(sideSign * 5.2, 8.25, bz);
-                    culmArchGrp.add(culmHigh, bambooLeaves);
-                    bambooFlamboyantBothSidesGroup.add(culmArchGrp);
-                    rowOverheadItems.push(culmArchGrp); rowCanopyItems.push(culmArchGrp);
-                }
+                const fx = sideSign * (13.4 + (i % 2) * 1.4);
+                const fz = (sIdx === 0 ? -3.6 : 3.6);
+                const fH = 5.4 + ((i + sIdx) % 2) * 0.75;
 
-                // Grands Flamboyants Royaux d'Afrique (Delonix regia) aux couronnes écarlates, corail et or se rejoignant en plafond fleuri !
-                const fx = sideSign * (12.8 + (i % 2) * 1.2);
-                const fz = (sIdx === 0 ? -3.4 : 3.4);
-                const fH = 5.6 + ((i + sIdx) % 2) * 0.8;
-
-                const fSh = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 8.0), matSoftShadowBlob);
+                const fSh = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 7.2), matSoftShadowBlob);
                 fSh.rotation.x = -Math.PI / 2;
                 fSh.position.set(fx + 0.6, 0.14, fz - 0.3);
                 const fTrunk = new THREE.Mesh(new THREE.BoxGeometry(0.84, fH, 0.84), matTrunk);
                 fTrunk.position.set(fx, fH * 0.5, fz);
 
-                const crownRed = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.35, 5.0), matFlamboyantRed);
-                crownRed.position.set(fx - sideSign * 0.8, fH + 0.65, fz);
-                const crownCoral = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.05, 3.8), matFlamboyantCoral);
-                crownCoral.position.set(fx - sideSign * 1.1, fH + 1.75, fz);
+                const crownRed = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.3, 4.6), matFlamboyantRed);
+                crownRed.position.set(fx, fH + 0.65, fz);
+                const crownCoral = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.0, 3.4), matFlamboyantCoral);
+                crownCoral.position.set(fx, fH + 1.70, fz);
                 bambooFlamboyantBothSidesGroup.add(fSh, fTrunk, crownRed, crownCoral);
 
-                const flambVaultGrp = new THREE.Group();
-                const fBough = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.44, 0.48), matTrunk);
-                fBough.position.set(sideSign * 7.2, fH + 1.35, fz);
-                fBough.rotation.z = -sideSign * 0.24;
-                const overBlossom1 = new THREE.Mesh(
-                    new THREE.BoxGeometry(5.4, 1.15, 4.6),
-                    ((i + sIdx) % 2 === 0) ? matFlamboyantRed : matFlamboyantCoral
-                );
-                overBlossom1.position.set(sideSign * 3.8, fH + 2.35, fz);
-                const overBlossom2 = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.90, 3.6), matSavannaGold);
-                overBlossom2.position.set(sideSign * 1.3, fH + 3.05, fz + 0.35);
-                flambVaultGrp.add(fBough, overBlossom1, overBlossom2);
-                bambooFlamboyantBothSidesGroup.add(flambVaultGrp);
-                rowOverheadItems.push(flambVaultGrp); rowCanopyItems.push(flambVaultGrp);
+                if (i % 3 === 0) {
+                    const culmArchGrp = new THREE.Group();
+                    const culmHigh = new THREE.Mesh(new THREE.BoxGeometry(0.22, 4.8, 0.22), culmMat);
+                    culmHigh.position.set(bx - sideSign * 1.9, 6.85, bz);
+                    culmHigh.rotation.z = -sideSign * 0.52;
+                    const bambooLeaves = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.72, 2.4), matElephantGrass);
+                    bambooLeaves.position.set(sideSign * 5.2, 8.25, bz);
+                    culmArchGrp.add(culmHigh, bambooLeaves);
+                    bambooFlamboyantBothSidesGroup.add(culmArchGrp);
+                    rowOverheadItems.push(culmArchGrp); rowCanopyItems.push(culmArchGrp);
+
+                    const flambVaultGrp = new THREE.Group();
+                    const fBough = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.42, 0.46), matTrunk);
+                    fBough.position.set(sideSign * 7.2, fH + 1.35, fz);
+                    fBough.rotation.z = -sideSign * 0.24;
+                    const overBlossom1 = new THREE.Mesh(
+                        new THREE.BoxGeometry(4.8, 1.05, 4.2),
+                        (sIdx === 0) ? matFlamboyantRed : matFlamboyantCoral
+                    );
+                    overBlossom1.position.set(sideSign * 3.8, fH + 2.35, fz);
+                    const overBlossom2 = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.85, 3.2), matSavannaGold);
+                    overBlossom2.position.set(sideSign * 1.3, fH + 3.00, fz + 0.3);
+                    flambVaultGrp.add(fBough, overBlossom1, overBlossom2);
+                    bambooFlamboyantBothSidesGroup.add(flambVaultGrp);
+                    rowOverheadItems.push(flambVaultGrp); rowCanopyItems.push(flambVaultGrp);
+                }
             });
-            if (i % 2 === 0) {
+            if (i % 3 === 0) {
                 const flambCenterArch = new THREE.Group();
-                const archRed = new THREE.Mesh(new THREE.BoxGeometry(6.6, 1.08, 4.5), (i % 4 === 0) ? matFlamboyantRed : matFlamboyantCoral);
-                archRed.position.set(0, 8.95, 0);
-                const archGold = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.72, 3.1), matEmissiveYellow);
-                archGold.position.set(0, 9.68, 0.15);
+                const archRed = new THREE.Mesh(new THREE.BoxGeometry(6.0, 1.00, 4.2), matFlamboyantRed);
+                archRed.position.set(0, 9.00, 0);
+                const archGold = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.68, 2.8), matEmissiveYellow);
+                archGold.position.set(0, 9.70, 0.15);
                 flambCenterArch.add(archRed, archGold);
                 bambooFlamboyantBothSidesGroup.add(flambCenterArch);
                 rowOverheadItems.push(flambCenterArch); rowCanopyItems.push(flambCenterArch);
@@ -11550,12 +11528,10 @@ function initGame() {
             skyTowerR.position.set(16.2 + ((i + 1) % 2) * 1.8, 0, (((i * 7) % 3) - 1) * 1.8);
             skyscrapersBothSidesGroup.add(skyTowerL, skyTowerR);
 
-            if (i % 2 === 0) {
+            if (i % 3 === 0) {
                 const backTowerL = createModernAfricanSkyscraper(i * 5 + 1, -1, false);
-                backTowerL.position.set(-27.2, 0, 5.4);
-                const backTowerR = createModernAfricanSkyscraper(i * 5 + 4, 1, false);
-                backTowerR.position.set(27.4, 0, -5.2);
-                skyscrapersBothSidesGroup.add(backTowerL, backTowerR);
+                backTowerL.position.set(-28.5, 0, 5.4);
+                skyscrapersBothSidesGroup.add(backTowerL);
             }
 
             [-9.8, 9.8].forEach((sx, sIdx) => {
@@ -12383,8 +12359,8 @@ function initGame() {
 
             const matRampArrow = new THREE.MeshBasicMaterial({ color: 0xfde047 });
             const matRampDownCyan = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-            const matMangroveWater = new THREE.MeshLambertMaterial({ color: 0x0d9488, transparent: true, opacity: 0.78 });
-            const matLagoonWater = new THREE.MeshLambertMaterial({ color: 0x0284c7, transparent: true, opacity: 0.80 });
+            const matMangroveWater = new THREE.MeshPhongMaterial({ color: 0x0d9488, map: texVoxelWater, specular: 0xa7f3d0, shininess: 84, transparent: true, opacity: 0.75, depthWrite: false });
+            const matLagoonWater = new THREE.MeshPhongMaterial({ color: 0x0284c7, map: texVoxelWater, specular: 0xe0f2fe, shininess: 92, transparent: true, opacity: 0.76, depthWrite: false });
             const matSubWall = new THREE.MeshLambertMaterial({ color: 0x1e293b });
             const matSubNeon = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
             const matCliffRock = new THREE.MeshLambertMaterial({ color: 0x9a3412 });
@@ -13363,8 +13339,8 @@ function initGame() {
                     items[oi].visible = allowOverhead;
                 }
                 if (allowOverhead && row.userData.rowCanopyItems && row.userData.rowCanopyItems.length > 0) {
-                    const inShortCanopyGrove = Math.sin((roadDistance - row.position.z) * 0.025) > -0.05;
-                    if (!inShortCanopyGrove) {
+                    const inSpacedCanopyCycle = Math.sin((roadDistance - row.position.z) * 0.014) > -0.35;
+                    if (!inSpacedCanopyCycle) {
                         const cItems = row.userData.rowCanopyItems;
                         for (let ci = 0; ci < cItems.length; ci++) {
                             cItems[ci].visible = false;
@@ -17178,24 +17154,28 @@ function initGame() {
             } catch (e) {}
         }
 
-        function spawnWaterSplashTrail(x, y, z) {
+        function spawnWaterSplashTrail(x, y, z, intensity = 1.0) {
+            const countPerSide = ecoBatteryMode ? 1 : (intensity > 1.1 ? 2 : 1);
             for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
-                const offsetX = sideIdx === 0 ? -0.92 : 0.92;
-                const col = Math.random() > 0.4 ? 0xe0f2fe : 0x38bdf8;
-                emitFxParticle(
-                    x + offsetX + (Math.random() - 0.5) * 0.28,
-                    y + 0.22 + Math.random() * 0.16,
-                    z + 1.6,
-                    offsetX * 1.85 + (Math.random() - 0.5) * 0.9,
-                    2.15 + Math.random() * 1.45,
-                    1.8 + Math.random() * 1.2,
-                    col,
-                    0.42,
-                    0.72,
-                    0.18,
-                    6.8,
-                    false
-                );
+                const offsetX = sideIdx === 0 ? -0.95 : 0.95;
+                for (let k = 0; k < countPerSide; k++) {
+                    const col = (k === 0 && Math.random() > 0.35) ? 0xffffff : (Math.random() > 0.4 ? 0xe0f2fe : 0x38bdf8);
+                    // Gerbes d'eau latérales lourdes & sillage d'écume traînant derrière les roues (viscosité)
+                    emitFxParticle(
+                        x + offsetX + (Math.random() - 0.5) * 0.32,
+                        y + 0.18 + Math.random() * 0.14,
+                        z + 1.45 + k * 0.55,
+                        offsetX * (2.05 + k * 0.45) + (Math.random() - 0.5) * 0.85,
+                        (2.35 - k * 0.65) + Math.random() * 1.35,
+                        2.2 + Math.random() * 1.4,
+                        col,
+                        0.46 + k * 0.10,
+                        0.76,
+                        0.24,
+                        7.6,
+                        false
+                    );
+                }
             }
         }
 
@@ -21556,7 +21536,15 @@ function initGame() {
                     row.position.x = getRoadCurveX(row.position.z);
                     row.position.y = getRoadElevationY(row.position.z);
                 });
-                if (seaFoamStrip) seaFoamStrip.position.x = -13.8 + Math.sin(now * 0.0025) * 0.55;
+                // Animation fluide des ondes et reflets de l'eau (0 draw call supplémentaire, ultra-léger sur mobile)
+            texVoxelWater.offset.x = (now * 0.00018) % 1;
+            texVoxelWater.offset.y = (now * 0.00032) % 1;
+            texVoxelWaterReflection.offset.x = (-now * 0.00024 + camera.position.x * 0.004) % 1;
+            texVoxelWaterReflection.offset.y = (now * 0.00046) % 1;
+            if (typeof matOcean !== 'undefined' && matOcean.specular) {
+                matOcean.specular.copy(_skyColH).lerp(matWhite.color, 0.45);
+            }
+            if (seaFoamStrip) seaFoamStrip.position.x = -13.8 + Math.sin(now * 0.0025) * 0.55;
                 pirogues.forEach(p => {
                     p.position.z += demoSpeed * 0.5 + p.userData.speedZ * delta;
                     if (p.position.z > 22) p.position.z = -215 - Math.random() * 30;
@@ -22002,17 +21990,25 @@ function initGame() {
             const currentSurfaceUnderWheels = currentSliceUnderWheels ? currentSliceUnderWheels.userData.surfaceType : 'asphalt';
             const currentSliceZoneId = currentSliceUnderWheels ? (currentSliceUnderWheels.userData.zoneId || '') : '';
             const onFordStreamWater = Boolean(currentSliceUnderWheels && currentSliceUnderWheels.userData.hasActiveFordWater && !(splitTrackState.active && splitTrackState.committed));
+            const wadingInWater = (onFordStreamWater || playerInMangroveWater);
             let surfaceVibrationY = 0;
             if (!isTurning) {
-                if (onFordStreamWater) {
-                    dirtDustTimer += delta;
-                    if (dirtDustTimer >= 0.05) {
-                        dirtDustTimer = 0;
-                        spawnWaterSplashTrail(carRapide.position.x, carRapide.position.y, carRapide.position.z);
-                        sfxFordSplash();
+                if (wadingInWater) {
+                    // Viscosité hydrodynamique : résistance fluide qui freine légèrement le véhicule et enfonce les roues avec un tangage amorti !
+                    const viscosityResistance = isAccelerating ? 0.90 : 0.78;
+                    if (onFordStreamWater) {
+                        carRapide.position.z += moveZ * (1.0 - viscosityResistance) * 0.16;
                     }
-                    slabBumpPhase += moveZ * 0.72;
-                    surfaceVibrationY = Math.abs(Math.sin(slabBumpPhase)) * 0.06;
+                    dirtDustTimer += delta;
+                    const splashRate = isAccelerating ? 0.036 : 0.052;
+                    if (dirtDustTimer >= splashRate) {
+                        dirtDustTimer = 0;
+                        spawnWaterSplashTrail(carRapide.position.x, carRapide.position.y, carRapide.position.z, isAccelerating ? 1.35 : 1.0);
+                        if (onFordStreamWater) sfxFordSplash();
+                    }
+                    // Oscillation lourde et visqueuse des suspensions dans l'eau (enfoncement de -0.07m + houle lente)
+                    slabBumpPhase += moveZ * 0.34;
+                    surfaceVibrationY = -0.075 + Math.sin(slabBumpPhase) * 0.042;
                 } else if (currentSurfaceUnderWheels === 'dirt') {
                     dirtDustTimer += delta;
                     const isTallGrassSlice = (currentSliceZoneId === 'RURAL_FOREST_TALL_GRASS');
