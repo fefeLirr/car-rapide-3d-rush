@@ -5419,6 +5419,18 @@ function initGame() {
             }
         };
 
+        // Musique spéciale de Duel Rival : rythme haletant Sabar/Tama, basse pulsée en Ré mineur & cuivres tendus (134 BPM)
+        const RIVAL_DUEL_THEME = {
+            bpm: 134,
+            bassNotes: [73.42, 146.83, 73.42, 146.83, 87.31, 174.61, 98.00, 110.00, 73.42, 146.83, 73.42, 130.81, 116.54, 110.00, 87.31, 110.00],
+            leadNotes: [587.33, 0, 698.46, 659.25, 587.33, 523.25, 587.33, 0, 880.00, 783.99, 698.46, 659.25, 587.33, 698.46, 880.00, 0],
+            chordPad:  [146.83, 220.00, 293.66],
+            percPattern: [2, 3, 1, 3, 2, 3, 2, 3, 2, 3, 1, 3, 2, 1, 3, 3],
+            timbre: 'makossa_brass',
+            padTimbre: 'warm_drone',
+            percStyle: 'sabar'
+        };
+
         function createPinkNoiseBuffer(ctx) {
             const bufferSize = ctx.sampleRate * 2;
             const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
@@ -6048,13 +6060,15 @@ function initGame() {
                 }
             }
 
-            // 2. Séquenceur musical culturel adapté au pays actif (bascule immédiate sur mesure 1 au changement de pays !)
-            if (updateSoundscape._lastCountry !== activeCountryId) {
-                updateSoundscape._lastCountry = activeCountryId;
+            // 2. Séquenceur musical culturel adapté au pays actif ou au Duel Rival en cours !
+            const rivalDuelOn = Boolean(isPlayingActive && typeof isGameOver !== 'undefined' && !isGameOver && typeof hasActiveRivalOnRoad === 'function' && hasActiveRivalOnRoad());
+            const musicStateKey = rivalDuelOn ? 'RIVAL_DUEL' : activeCountryId;
+            if (updateSoundscape._lastCountry !== musicStateKey) {
+                updateSoundscape._lastCountry = musicStateKey;
                 musicStep = 0;
                 musicNextTime = now + 0.04;
             }
-            const theme = COUNTRY_MUSIC_THEMES[activeCountryId] || COUNTRY_MUSIC_THEMES.SENEGAL;
+            const theme = rivalDuelOn ? RIVAL_DUEL_THEME : (COUNTRY_MUSIC_THEMES[activeCountryId] || COUNTRY_MUSIC_THEMES.SENEGAL);
             const feverTempoMult = (isPlayingActive && feverActiveTime > 0) ? 1.16 : 1.0;
             const stepDur = (60 / (theme.bpm * feverTempoMult)) / 2;
             if (musicNextTime < now - 0.2) musicNextTime = now + 0.05;
@@ -7196,7 +7210,48 @@ function initGame() {
         const matThatchRoof = new THREE.MeshLambertMaterial({ color: 0x92400e, map: texVoxelThatch });
         const matZebuWhite = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
         const matZebuBrown = new THREE.MeshLambertMaterial({ color: 0x7c2d12 });
-        const matBridgeConcrete = new THREE.MeshLambertMaterial({ color: 0xfef3c7, map: texVoxelSlabs });
+        const texVoxelWoodPlanks = createVoxelBlockTexture(32, 32, 3, 2, true, (ctx, w, h) => {
+            // 4 planches transversales par tuile avec veinures du bois, joints sombres et clous forgés
+            const plankTones = [
+                [146, 92, 46],
+                [132, 81, 39],
+                [154, 98, 50],
+                [124, 75, 35]
+            ];
+            for (let y = 0; y < h; y++) {
+                const plankIdx = Math.floor(y / 8);
+                const localY = y % 8;
+                const base = plankTones[plankIdx % plankTones.length];
+                for (let x = 0; x < w; x++) {
+                    if (localY === 0) {
+                        // Interstice sombre entre deux madriers de bois
+                        ctx.fillStyle = 'rgb(58, 32, 14)';
+                    } else if (localY === 1) {
+                        // Chanfrein légèrement éclairci sur le bord de la planche
+                        ctx.fillStyle = `rgb(${Math.min(255, base[0] + 14)}, ${Math.min(255, base[1] + 10)}, ${Math.min(255, base[2] + 6)})`;
+                    } else {
+                        // Veinure longitudinale naturelle du bois (fibres ondulées)
+                        const wave = Math.sin((x * 0.38) + plankIdx * 2.1 + (localY * 0.55)) * 9;
+                        const grain = (vHash(x, y, 149) - 0.5) * 16 + wave;
+                        const r = Math.max(45, Math.min(220, Math.round(base[0] + grain)));
+                        const g = Math.max(25, Math.min(180, Math.round(base[1] + grain * 0.78)));
+                        const b = Math.max(12, Math.min(120, Math.round(base[2] + grain * 0.55)));
+                        ctx.fillStyle = `rgb(${r},${g},${b})`;
+                    }
+                    ctx.fillRect(x, y, 1, 1);
+                }
+                // Petits clous / chevilles en fer sombre aux extrémités des planches
+                if (localY === 4) {
+                    ctx.fillStyle = 'rgb(44, 26, 14)';
+                    ctx.fillRect(3, y, 1, 1);
+                    ctx.fillRect(28, y, 1, 1);
+                }
+            }
+        });
+        const matWoodDeckLight = new THREE.MeshLambertMaterial({ color: 0xd99b52, map: texVoxelWoodPlanks });
+        const matWoodDeckDark = new THREE.MeshLambertMaterial({ color: 0xb87b3b, map: texVoxelWoodPlanks });
+        const matWoodHandrail = new THREE.MeshLambertMaterial({ color: 0xa16227, map: texVoxelBark });
+        const matBridgeConcrete = new THREE.MeshLambertMaterial({ color: 0xd6cfc2, map: texVoxelSlabs });
         const matBridgeRail = new THREE.MeshLambertMaterial({ color: 0x0284c7 });
         const matBridgeSteel = new THREE.MeshLambertMaterial({ color: 0xef4444 });
         const matLightBeam = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.28, side: THREE.DoubleSide });
@@ -8447,12 +8502,12 @@ function initGame() {
                 if (slice.userData.railCrossingGroup) slice.userData.railCrossingGroup.visible = false;
 
             } else if (surfaceType === 'bridge_wood') {
-                // Tablier en planches de bois massif traversant l'étendue d'eau : madriers alternés + joints transversaux en bois sombre + chasse-roues latéraux
-                slice.userData.roadMesh.material = (idx % 2 === 0) ? matThiesCream : matBridgeConcrete;
+                // Tablier en planches de bois massif naturel traversant l'étendue d'eau : madriers veinés + joints sombres + chasse-roues latéraux en bois brut
+                slice.userData.roadMesh.material = (idx % 2 === 0) ? matWoodDeckLight : matWoodDeckDark;
                 slice.userData.curbL.material = matTrunk;
                 slice.userData.curbR.material = matTrunk;
-                slice.userData.sideL.material = matThatchRoof;
-                slice.userData.sideR.material = matThatchRoof;
+                slice.userData.sideL.material = matWoodHandrail;
+                slice.userData.sideR.material = matWoodHandrail;
                 slice.userData.dashes.visible = false;
                 slice.userData.slabJoints.visible = true;
                 slice.userData.dirtDetails.visible = false;
@@ -11429,12 +11484,12 @@ function initGame() {
             const woodBeamR = woodBeamL.clone();
             woodBeamR.position.x = 10.35;
 
-            const woodTopRailL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 22.4), matThiesCream);
+            const woodTopRailL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 22.4), matWoodHandrail);
             woodTopRailL.position.set(-10.55, 1.18, 0);
             const woodMidRailL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 22.4), matThatchRoof);
             woodMidRailL.position.set(-10.55, 0.68, 0);
 
-            const woodTopRailR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 22.4), matThiesCream);
+            const woodTopRailR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 22.4), matWoodHandrail);
             woodTopRailR.position.set(10.55, 1.18, 0);
             const woodMidRailR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 22.4), matThatchRoof);
             woodMidRailR.position.set(10.55, 0.68, 0);
@@ -11450,7 +11505,7 @@ function initGame() {
                 [-10.55, 10.55].forEach(rx => {
                     const railPost = new THREE.Mesh(new THREE.BoxGeometry(0.34, 1.38, 0.34), matTrunk);
                     railPost.position.set(rx, 0.62, pz);
-                    const capPost = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.42), matThiesCream);
+                    const capPost = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.42), matWoodHandrail);
                     capPost.position.set(rx, 1.36, pz);
                     woodenWaterBridgeGroup.add(railPost, capPost);
                 });
@@ -16077,6 +16132,9 @@ function initGame() {
                 inJam: inJam,
                 tailL: tailL,
                 tailR: tailR,
+                rivalLifetime: 20.0,
+                comebackActive: false,
+                comebackHornCooldown: 0,
                 blinkPhase: Math.random() * Math.PI * 2
             };
             return group;
@@ -16503,7 +16561,8 @@ function initGame() {
 
         function hasActiveRivalOnRoad() {
             for (let i = 0; i < obstacles.length; i++) {
-                if (obstacles[i].userData && obstacles[i].userData.type === 'rival_car') return true;
+                const ud = obstacles[i] && obstacles[i].userData;
+                if (ud && ud.type === 'rival_car' && !ud.departing && !ud.leaving) return true;
             }
             return false;
         }
@@ -19167,7 +19226,7 @@ function initGame() {
 
             // Chaussée transversale cohérente : inclut les tabliers de pont bois/haubans, dalles pavées, terre ou bitume !
             const resolveSurfMat = (s) => {
-                if (s === 'bridge_wood') return matTrunk;
+                if (s === 'bridge_wood') return matWoodDeckLight;
                 if (s === 'dirt') return matDirtRoad;
                 if (s === 'slabs') return matSlabRoad;
                 return matAsphalt;
@@ -22592,21 +22651,28 @@ function initGame() {
                     }
                 }
 
-                // Le Car Rival apparu derrière le joueur peut évoluer jusqu'à z = +24m sans disparaître prématurément
-                const despawnZLimit = (obs.userData.type === 'rival_car') ? 25.5 : 20;
-                if (obs.position.z > despawnZLimit) {
-                    scene.remove(obs);
-                    disposeObject3D(obs);
-                    obstacles.splice(i, 1);
-                    continue;
+                // Tant que son timing de présence (`rivalLifetime > 0`) n'est pas écoulé, le Rival ne disparaît jamais même si on le devance !
+                const isPersistentRival = Boolean(obs.userData.type === 'rival_car' && !obs.userData.departing && !obs.userData.leaving && (obs.userData.rivalLifetime === undefined || obs.userData.rivalLifetime > 0));
+                if (!isPersistentRival) {
+                    const despawnZLimit = (obs.userData.type === 'rival_car') ? 26.0 : 20;
+                    if (obs.position.z > despawnZLimit) {
+                        scene.remove(obs);
+                        disposeObject3D(obs);
+                        obstacles.splice(i, 1);
+                        continue;
+                    }
                 }
 
-                // Départ autonome du Rival après sa durée de présence (~15-20s) : il vient puis repart seul
-                if (obs.userData.type === 'rival_car' && !obs.userData.leaving && !obs.userData.onDetour) {
-                    obs.userData.rivalLifetime = (obs.userData.rivalLifetime !== undefined ? obs.userData.rivalLifetime : 17.0) - delta;
+                // Gestion du timing de présence du Rival (~20s) et de son retour dynamique lorsqu'il est distancé
+                if (obs.userData.type === 'rival_car' && !obs.userData.leaving) {
+                    obs.userData.rivalLifetime = (obs.userData.rivalLifetime !== undefined ? obs.userData.rivalLifetime : 20.0) - delta;
+                    if ((obs.userData.comebackHornCooldown || 0) > 0) {
+                        obs.userData.comebackHornCooldown = Math.max(0, obs.userData.comebackHornCooldown - delta);
+                    }
                     if (obs.userData.rivalLifetime <= 0 && !obs.userData.departing) {
                         obs.userData.departing = true;
                         obs.userData.engagedByPlayer = false;
+                        obs.userData.comebackActive = false;
                         obs.userData.departSideSign = (obs.userData.lane || 0) < 0 ? -1 : 1;
                     }
                     if (obs.userData.departing) {
@@ -22616,11 +22682,28 @@ function initGame() {
                         obs.position.x = getRoadCurveX(obs.position.z) + obs.userData.lane;
                         obs.rotation.y = -dSign * 0.14;
                         obs.rotation.z = 0;
-                        if (Math.abs(obs.userData.lane) > laneWidth * 2 + 8.5 || obs.position.z < -235) {
+                        if (Math.abs(obs.userData.lane) > laneWidth * 2 + 8.5 || obs.position.z > 28 || obs.position.z < -235) {
                             scene.remove(obs);
                             disposeObject3D(obs);
                             obstacles.splice(i, 1);
                             continue;
+                        }
+                    } else {
+                        // Plafonne l'éloignement arrière du Rival à +21.5m derrière le joueur pour qu'il puisse toujours revenir à l'attaque !
+                        const maxBehindZ = carRapide.position.z + 21.5;
+                        if (obs.position.z > maxBehindZ) {
+                            obs.position.z = maxBehindZ;
+                        }
+                        if ((obs.position.z - carRapide.position.z) > 13.5 && !obs.userData.comebackActive) {
+                            obs.userData.comebackActive = true;
+                            obs.userData.engagedByPlayer = true;
+                            if ((obs.userData.comebackHornCooldown || 0) <= 0) {
+                                obs.userData.comebackHornCooldown = 5.5;
+                                sfxCarRapideHorn();
+                                showFloatingGain('🔥 LE RIVAL REVIENT À LA CHARGE !', '#fb923c');
+                            }
+                        } else if ((obs.position.z - carRapide.position.z) < 2.0 && obs.userData.comebackActive) {
+                            obs.userData.comebackActive = false;
                         }
                     }
                 }
@@ -22685,25 +22768,31 @@ function initGame() {
                     let desiredRivalLaneX = sideBySideLaneX;
                     let desiredRivalSpeed = obs.userData.baseRivalSpeed || 0.46;
 
-                    if (obs.userData.engagedByPlayer && !(splitTrackState.active && splitTrackState.committed)) {
-                        // PHASE 2 (RIPOSTE MODÉRÉE) : le rival tente occasionnellement une légère poussée par-derrière ou un tassement doux, sans acharnement
+                    if (obs.userData.engagedByPlayer || obs.userData.comebackActive) {
+                        // PHASE 2 (RIPOSTE & RETOUR EN COURSE) : si le joueur le devance, le rival accélère sur une voie voisine pour revenir au duel !
                         const playerBaseRef = (currentSpeed / Math.max(0.1, GLOBAL_SPEED_BOOST));
-                        const wantBump = ((obs.userData.rearBumpCount || 0) < 2) && (Math.sin(now * 0.0018 + obs.userData.blinkPhase) > 0.20);
-                        if (relZToPlayer > 1.2 && relZToPlayer < 13.5 && wantBump) {
-                            desiredRivalLaneX = playerLaneX;
-                            desiredRivalSpeed = Math.max(playerBaseRef + 0.04 + rAggr * 0.06, 0.56 + rAggr * 0.09);
-                        } else if (relZToPlayer >= 13.5) {
+                        const canInterfere = !(splitTrackState.active && splitTrackState.committed);
+                        const wantBump = canInterfere && ((obs.userData.rearBumpCount || 0) < 2) && (Math.sin(now * 0.0018 + obs.userData.blinkPhase) > 0.20);
+                        if (obs.userData.comebackActive || relZToPlayer >= 12.0) {
+                            // Remontée franche sur voie adjacente pour revenir au niveau / devant le joueur
                             desiredRivalLaneX = sideBySideLaneX;
-                            desiredRivalSpeed = Math.min(0.60, playerBaseRef * 0.68 + 0.12);
+                            desiredRivalSpeed = Math.max(playerBaseRef + 0.13 + rAggr * 0.07, 0.64 + rAggr * 0.10);
+                        } else if (relZToPlayer > 1.2 && relZToPlayer < 12.0 && wantBump) {
+                            desiredRivalLaneX = playerLaneX;
+                            desiredRivalSpeed = Math.max(playerBaseRef + 0.05 + rAggr * 0.06, 0.58 + rAggr * 0.09);
                         } else if (absZPlayer < 4.5 && wantBump) {
                             desiredRivalLaneX = sideBySideLaneX;
-                            desiredRivalSpeed = playerBaseRef * (0.94 + rAggr * 0.05);
+                            desiredRivalSpeed = playerBaseRef * (0.96 + rAggr * 0.05);
+                        } else if (relZToPlayer < -52.0) {
+                            // S'il a pris trop d'avance devant le joueur, il lève légèrement le pied pour rester dans le duel
+                            desiredRivalLaneX = sideBySideLaneX;
+                            desiredRivalSpeed = Math.max(0.32, playerBaseRef * 0.72);
                         } else if (huntedClient && obs.position.z < -8.0 && relZToPlayer < -14.0) {
                             desiredRivalLaneX = (huntedClient.userData.side < 0 ? -1 : 1) * (laneWidth + 1.15);
                             desiredRivalSpeed = (obs.userData.baseRivalSpeed || 0.46) * (1.02 + rAggr * 0.10);
                         } else {
                             desiredRivalLaneX = sideBySideLaneX;
-                            desiredRivalSpeed = Math.max(0.42, playerBaseRef * 0.86);
+                            desiredRivalSpeed = Math.max(0.46, playerBaseRef * 0.94);
                         }
                     } else {
                         // PHASE 1 (ARRIVÉE & CHASSE AUX CLIENTS) : reste sur une voie à côté du joueur et vise principalement les clients
