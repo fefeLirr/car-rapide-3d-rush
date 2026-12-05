@@ -1578,12 +1578,11 @@
             display: none;
             align-items: center;
             justify-content: center;
-            gap: 4px;
-            padding: 2px 8px;
-            border-radius: 999px;
-            background: rgba(15, 23, 42, 0.84);
-            border: 2px solid #f59e0b;
-            box-shadow: 1.5px 1.5px 0 #000;
+            gap: 3px;
+            padding: 0 2px;
+            background: transparent;
+            border: none;
+            box-shadow: none;
             pointer-events: none;
         }
         #fever-hud.fever-pickup-show {
@@ -1592,16 +1591,17 @@
         }
         @keyframes feverCounterFlash {
             0%   { opacity: 0; transform: scale(0.6) translateY(4px); }
-            22%  { opacity: 1; transform: scale(1.24) translateY(-2px); }
-            45%  { opacity: 1; transform: scale(1.0) translateY(0); }
-            78%  { opacity: 1; transform: scale(1.0) translateY(0); }
+            22%  { opacity: 1; transform: scale(1.28) translateY(-2px); }
+            45%  { opacity: 1; transform: scale(1.04) translateY(0); }
+            78%  { opacity: 1; transform: scale(1.04) translateY(0); }
             100% { opacity: 0; transform: scale(0.85) translateY(-6px); }
         }
         #fever-hud.fever-active {
             display: inline-flex;
             padding: 2px 6px;
+            border-radius: 999px;
             background: linear-gradient(135deg, #ea580c, #f97316, #facc15);
-            border-color: #ffffff;
+            border: 2px solid #ffffff;
             box-shadow: 0 0 14px rgba(249, 115, 22, 0.95), 1.5px 1.5px 0 #000;
             animation: feverActivePulse 0.42s ease-in-out infinite alternate;
         }
@@ -1611,10 +1611,10 @@
         }
         #combo-pill {
             font-family: 'Luckiest Guy', cursive;
-            font-size: 0.80rem;
-            color: #fde047;
-            text-shadow: 1.5px 1.5px 0 #000;
-            letter-spacing: 0.5px;
+            font-size: 0.90rem;
+            color: #38bdf8;
+            text-shadow: 1.5px 1.5px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 2px 6px rgba(0, 0, 0, 0.75);
+            letter-spacing: 0.6px;
             white-space: nowrap;
         }
         #fever-hud.fever-active #combo-pill {
@@ -3554,12 +3554,31 @@ function initGame() {
 
         let feverPickupPopTimer = null;
 
+        function getFeverChargeColor(pct) {
+            // Dégradé continu du bleu ciel (0% : rgb(56, 189, 248)) vers l'orange vif (100% : rgb(249, 115, 22))
+            const t = Math.max(0, Math.min(1, pct / 100));
+            let r, g, b;
+            if (t < 0.5) {
+                const k = t * 2; // Bleu (#38bdf8) -> Jaune or (#facc15)
+                r = Math.round(56 + (250 - 56) * k);
+                g = Math.round(189 + (204 - 189) * k);
+                b = Math.round(248 + (21 - 248) * k);
+            } else {
+                const k = (t - 0.5) * 2; // Jaune or (#facc15) -> Orange vif (#f97316)
+                r = Math.round(250 + (249 - 250) * k);
+                g = Math.round(204 + (115 - 204) * k);
+                b = Math.round(21 + (22 - 21) * k);
+            }
+            return `rgb(${r}, ${g}, ${b})`;
+        }
+
         function flashFeverPickupCounter() {
             const hud = document.getElementById('fever-hud');
             const pill = document.getElementById('combo-pill');
             if (!hud || !pill || feverActiveTime > 0) return;
             const chargePct = Math.round(Math.max(0, Math.min(100, feverCharge)));
             pill.innerText = pickupComboCount > 1 ? `×${pickupComboCount} • ${chargePct}%` : `${chargePct}%`;
+            pill.style.color = getFeverChargeColor(chargePct);
             hud.classList.remove('fever-active', 'fever-pickup-show');
             void hud.offsetWidth;
             hud.classList.add('fever-pickup-show');
