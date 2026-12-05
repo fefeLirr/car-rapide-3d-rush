@@ -14999,7 +14999,10 @@ function initGame() {
                 inJam: inJam,
                 tailL: tailL,
                 tailR: tailR,
-                blinkPhase: Math.random() * Math.PI * 2
+                blinkPhase: Math.random() * Math.PI * 2,
+                rivalLifetime: 15.0 + Math.random() * 5.0,
+                departing: false,
+                departSideSign: Math.random() < 0.5 ? -1 : 1
             };
             return group;
         }
@@ -21563,11 +21566,35 @@ function initGame() {
                     continue;
                 }
 
+                // Départ autonome du Rival après sa durée de présence (~15-20s) : il vient puis repart seul
+                if (obs.userData.type === 'rival_car' && !obs.userData.leaving && !obs.userData.onDetour) {
+                    obs.userData.rivalLifetime = (obs.userData.rivalLifetime !== undefined ? obs.userData.rivalLifetime : 17.0) - delta;
+                    if (obs.userData.rivalLifetime <= 0 && !obs.userData.departing) {
+                        obs.userData.departing = true;
+                        obs.userData.engagedByPlayer = false;
+                        obs.userData.departSideSign = (obs.userData.lane || 0) < 0 ? -1 : 1;
+                    }
+                    if (obs.userData.departing) {
+                        const dSign = obs.userData.departSideSign || 1;
+                        obs.userData.lane += dSign * 6.5 * delta;
+                        obs.userData.speed = Math.max(0.28, (obs.userData.baseRivalSpeed || 0.45) * 0.78);
+                        obs.position.x = getRoadCurveX(obs.position.z) + obs.userData.lane;
+                        obs.rotation.y = -dSign * 0.14;
+                        obs.rotation.z = 0;
+                        if (Math.abs(obs.userData.lane) > laneWidth * 2 + 8.5 || obs.position.z < -235) {
+                            scene.remove(obs);
+                            disposeObject3D(obs);
+                            obstacles.splice(i, 1);
+                            continue;
+                        }
+                    }
+                }
+
                 // =====================================================================
                 // IA RIVAL : CHASSE D'ABORD LES CLIENTS SUR UNE VOIE ADJACENTE,
                 // PUIS CHERCHE À COGNER SI LE JOUEUR LE RATTRAPE OU LE DÉPASSE !
                 // =====================================================================
-                if (obs.userData.type === 'rival_car' && !obs.userData.leaving && !obs.userData.onDetour && !inCarrefourPhase && !isTurning) {
+                if (obs.userData.type === 'rival_car' && !obs.userData.departing && !obs.userData.leaving && !obs.userData.onDetour && !inCarrefourPhase && !isTurning) {
                     const rAggr = obs.userData.aggr || 0.10;
                     if (obs.userData.rearBumpCooldown > 0) obs.userData.rearBumpCooldown = Math.max(0, obs.userData.rearBumpCooldown - delta);
                     if (obs.userData.sideSwipeTimer > 0) obs.userData.sideSwipeTimer = Math.max(0, obs.userData.sideSwipeTimer - delta);
@@ -21580,10 +21607,10 @@ function initGame() {
                         obs.userData.tailR.material = rBlink ? matEmissiveRed : matEmissiveYellow;
                     }
 
-                    // Détecte si le joueur a rattrapé le rival (proche à moins de 14m) ou l'a dépassé (rival passé derrière le joueur)
+                    // Détecte si le joueur a rattrapé le rival (proche à moins de 12m) ou l'a dépassé (rival passé derrière le joueur)
                     const relZToPlayer = obs.position.z - carRapide.position.z; // >0 = rival derrière joueur (dépassé), <0 = rival devant
                     const absZPlayer = Math.abs(relZToPlayer);
-                    const playerCaughtOrPassed = (!obs.userData.hasPassedPlayer && relZToPlayer > 2.2) || (obs.userData.hasPassedPlayer && absZPlayer < 13.5);
+                    const playerCaughtOrPassed = (!obs.userData.hasPassedPlayer && relZToPlayer > 2.2) || (obs.userData.hasPassedPlayer && absZPlayer < 12.0);
                     if (playerCaughtOrPassed && !obs.userData.engagedByPlayer) {
                         obs.userData.engagedByPlayer = true;
                         obs.userData.ramCooldown = 0.35;
@@ -21625,17 +21652,19 @@ function initGame() {
 
                     if (obs.userData.engagedByPlayer && !(splitTrackState.active && splitTrackState.committed)) {
                         // PHASE 2 (APRÈS RATTRAPAGE OU DÉPASSEMENT) : le rival cherche à cogner / rabattre vers la voie du joueur !
+                        // Si le joueur accélère et prend une large avance (relZToPlayer > 28m), le rival met du temps à le rattraper
                         const playerBaseRef = (currentSpeed / Math.max(0.1, GLOBAL_SPEED_BOOST));
-                        if (relZToPlayer > 1.0 && relZToPlayer < 22.0) {
-                            // Le joueur l'a dépassé : le rival remonte pour le cogner par l'arrière / le côté
+                        if (relZToPlayer > 1.0 && relZToPlayer < 26.0) {
                             desiredRivalLaneX = playerLaneX;
-                            desiredRivalSpeed = Math.max(playerBaseRef + 0.16 + rAggr * 0.18, 0.78 + rAggr * 0.22);
+                            desiredRivalSpeed = Math.max(playerBaseRef + 0.08 + rAggr * 0.10, 0.62 + rAggr * 0.14);
+                        } else if (relZToPlayer >= 26.0) {
+                            // Le joueur l'a nettement distancé : le rival ne rattrape que lentement
+                            desiredRivalLaneX = sideBySideLaneX;
+                            desiredRivalSpeed = Math.min(0.68, playerBaseRef * 0.72 + 0.14);
                         } else if (absZPlayer < 5.5) {
-                            // Le joueur est à sa hauteur ou le rattrape : il donne un coup de volant pour le cogner
                             desiredRivalLaneX = playerLaneX;
                             desiredRivalSpeed = playerBaseRef * (0.97 + rAggr * 0.08);
                         } else if (huntedClient && obs.position.z < -8.0 && relZToPlayer < -14.0) {
-                            // S'il est encore loin devant et qu'un client est proche, il peut tenter de le prendre au passage
                             desiredRivalLaneX = (huntedClient.userData.side < 0 ? -1 : 1) * (laneWidth + 1.15);
                             desiredRivalSpeed = (obs.userData.baseRivalSpeed || 0.46) * (1.05 + rAggr * 0.15);
                         } else {
@@ -21726,14 +21755,14 @@ function initGame() {
                             const signedZ = obs.position.z - carRapide.position.z; // >0 : rival derrière nous ; <0 : rival devant nous
 
                             if (signedZ > 1.35) {
-                                // CAS 1 : LE RIVAL EST DERRIÈRE LE JOUEUR -> IL NOUS POUSSE DE L'AVANT (PAS D'ACCIDENT !)
+                                // CAS 1 : LE RIVAL COGNE DE DERRIÈRE -> POUSSE LE JOUEUR DEVANT ET NE CAUSE JAMAIS DE GAME OVER
                                 if ((obs.userData.rearBumpCooldown || 0) <= 0) {
-                                    obs.userData.rearBumpCooldown = 0.85;
-                                    rivalRearShoveBoost = Math.min(1.25, 0.72 + (obs.userData.aggr || 0.3) * 0.45);
+                                    obs.userData.rearBumpCooldown = 1.15;
+                                    rivalRearShoveBoost = Math.min(1.45, 0.88 + (obs.userData.aggr || 0.2) * 0.45);
                                     cameraShakeTime = 0.24;
-                                    // Recule légèrement le rival à l'impact et réduit brièvement son allure pour un rebond physique réaliste
-                                    obs.position.z = carRapide.position.z + hitHalfZ + 0.45;
-                                    obs.userData.speed = Math.max(0.32, (currentSpeed / Math.max(0.1, GLOBAL_SPEED_BOOST)) * 0.76);
+                                    // Recule le rival derrière le joueur pour qu'il mette du temps à rattraper si le joueur accélère
+                                    obs.position.z = carRapide.position.z + hitHalfZ + 2.8;
+                                    obs.userData.speed = Math.max(0.26, (currentSpeed / Math.max(0.1, GLOBAL_SPEED_BOOST)) * 0.62);
                                     // Change parfois de voie après le tamponnement pour tenter de déborder sur le côté !
                                     if (Math.random() < 0.65) {
                                         const altLanes = lanes.filter((_, idx) => idx !== currentLane);
