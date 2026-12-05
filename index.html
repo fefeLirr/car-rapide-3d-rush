@@ -599,6 +599,7 @@
         #howtoplay-overlay,
         #accel-brake-tuto-overlay,
         #mbaye-day1-overlay,
+        #mbaye-day4-rival-overlay,
         #mbaye-day11-overlay,
         #africa-map-overlay {
             display: none;
@@ -2060,6 +2061,50 @@
 </div>
 
 <!-- =========================================================
+     3A. INTERVENTION SPÉCIALE DE MBAYE FALL AU DÉBUT DU JOUR 4 (CHAUFFEURS JALOUX / RIVAL)
+     ========================================================= -->
+<div id="mbaye-day4-rival-overlay" class="overlay">
+    <div class="onboarding-modal" style="border-color: #fb923c;">
+        <div class="mbaye-portrait-box">
+            <svg class="mbaye-avatar-svg speaking" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="70" cy="70" r="65" fill="#0284c7" stroke="#fb923c" stroke-width="5"/>
+                <circle cx="70" cy="70" r="58" fill="#0369a1" opacity="0.45"/>
+                <path d="M22 132 C26 102, 114 102, 118 132 Z" fill="#f97316" stroke="#090d16" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M44 106 L70 130 L96 106 Z" fill="#facc15" stroke="#090d16" stroke-width="3.5" stroke-linejoin="round"/>
+                <path d="M54 108 L70 123 L86 108" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>
+                <rect x="58" y="84" width="24" height="22" rx="9" fill="#6b3e26" stroke="#090d16" stroke-width="3.5"/>
+                <circle cx="38" cy="66" r="8" fill="#6b3e26" stroke="#090d16" stroke-width="3.5"/>
+                <circle cx="102" cy="66" r="8" fill="#6b3e26" stroke="#090d16" stroke-width="3.5"/>
+                <ellipse cx="70" cy="64" rx="31" ry="34" fill="#8d5524" stroke="#090d16" stroke-width="4"/>
+                <ellipse cx="52" cy="72" rx="6" ry="3.5" fill="#a16634" opacity="0.7"/>
+                <ellipse cx="88" cy="72" rx="6" ry="3.5" fill="#a16634" opacity="0.7"/>
+                <path d="M35 46 C36 18, 104 16, 110 44 C92 37, 48 37, 35 46 Z" fill="#1e293b" stroke="#090d16" stroke-width="4" stroke-linejoin="round"/>
+                <rect x="37" y="42" width="66" height="8" rx="4" fill="#facc15" stroke="#090d16" stroke-width="3"/>
+                <circle cx="70" cy="28" r="6" fill="#facc15" stroke="#090d16" stroke-width="2.5"/>
+                <path d="M46 49 Q54 44 62 49" fill="none" stroke="#090d16" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M78 49 Q86 44 94 49" fill="none" stroke="#090d16" stroke-width="3.5" stroke-linecap="round"/>
+                <rect x="44" y="53" width="22" height="14" rx="5" fill="#090d16" stroke="#facc15" stroke-width="3"/>
+                <rect x="74" y="53" width="22" height="14" rx="5" fill="#090d16" stroke="#facc15" stroke-width="3"/>
+                <line x1="66" y1="58" x2="74" y2="58" stroke="#facc15" stroke-width="3.5"/>
+                <line x1="48" y1="56" x2="55" y2="63" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+                <line x1="78" y1="56" x2="85" y2="63" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+                <path d="M52 76 Q70 69 88 76" fill="none" stroke="#111827" stroke-width="5" stroke-linecap="round"/>
+                <path d="M54 81 Q70 95 86 81 Z" fill="#ffffff" stroke="#090d16" stroke-width="2.8" stroke-linejoin="round"/>
+            </svg>
+            <div class="mbaye-nameplate">MBAYE FALL • ALERTE CONCURRENCE</div>
+        </div>
+
+        <h3 class="arcade-title" style="font-size: 1.38rem; color: #fb923c; margin: 4px 0 8px 0;">ATTENTION AUX CHAUFFEURS JALOUX !</h3>
+
+        <div id="mbaye-day4-rival-speech" class="speech-card" style="border-color: #fb923c;"></div>
+
+        <button id="btn-mbaye-day4-rival-ok" class="btn-arcade" style="width: 100%; padding: 13px 12px; font-size: 1.08rem; background: #4ade80; color: #052e16;">
+            J'AI COMPRIS, EN ROUTE ! ▶
+        </button>
+    </div>
+</div>
+
+<!-- =========================================================
      3B. INTERVENTION SPÉCIALE DE MBAYE FALL À LA FIN DU JOUR 11 (CARTE D'AFRIQUE)
      ========================================================= -->
 <div id="mbaye-day11-overlay" class="overlay">
@@ -2782,6 +2827,8 @@ function initGame() {
         const howToPlayOverlay = document.getElementById('howtoplay-overlay');
         const accelBrakeTutoOverlay = document.getElementById('accel-brake-tuto-overlay');
         const mbayeDay1Overlay = document.getElementById('mbaye-day1-overlay');
+        const mbayeDay4RivalOverlay = document.getElementById('mbaye-day4-rival-overlay');
+        let seenRivalTuto = false;
         const mbayeDay11Overlay = document.getElementById('mbaye-day11-overlay');
         const africaMapOverlay = document.getElementById('africa-map-overlay');
         const speedLinesEl = document.getElementById('speed-lines');
@@ -3333,6 +3380,7 @@ function initGame() {
         // 3 Micro-Contrats Quotidiens renouvelés à chaque journée (activés dès le Jour 3 !)
         const DAILY_CONTRACTS_START_DAY = 3;
         let seenContractsTuto = false;
+                seenRivalTuto = false;
         let dailyContracts = [];
         let dailyContractsAllDone = false;
         let lastContractsHudSig = '';
@@ -4909,6 +4957,7 @@ function initGame() {
                 seenLinesTuto: seenLinesTuto,
                 seenChronoTuto: seenChronoTuto,
                 seenContractsTuto: seenContractsTuto,
+                seenRivalTuto: seenRivalTuto,
                 seenRainTuto: seenRainTuto,
                 seenRuralTuto: seenRuralTuto,
                 seenJamTuto: seenJamTuto
@@ -15623,9 +15672,10 @@ function initGame() {
         }
 
         function createRandomRoadVehicle(lane, inJam = false) {
+            const effRivalDay = (activeCountryId === 'SENEGAL') ? currentDay : Math.max(currentDay, 11);
             const rProf = getRivalAggressionProfile();
             const spawnProb = 0.34 + rProf.aggr * 0.28;
-            if (!inJam && rivalSpawnCooldown <= 0 && !hasActiveRivalOnRoad() && Math.random() < spawnProb) {
+            if (effRivalDay >= 4 && !inJam && rivalSpawnCooldown <= 0 && !hasActiveRivalOnRoad() && Math.random() < spawnProb) {
                 rivalSpawnCooldown = rProf.nextCooldownMin + Math.random() * rProf.nextCooldownSpan;
                 return createRivalCarRapideMesh(lane, false);
             }
@@ -16835,6 +16885,7 @@ function initGame() {
             howToPlayOverlay.style.display = 'none';
             accelBrakeTutoOverlay.style.display = 'none';
             mbayeDay1Overlay.style.display = 'none';
+            if (mbayeDay4RivalOverlay) mbayeDay4RivalOverlay.style.display = 'none';
             mbayeDay11Overlay.style.display = 'none';
             africaMapOverlay.style.display = 'none';
             const cmOv = document.getElementById('country-map-overlay');
@@ -17407,6 +17458,7 @@ function initGame() {
                     seenLinesTuto = !!saved.seenLinesTuto;
                     seenChronoTuto = (saved.seenChronoTuto !== undefined) ? !!saved.seenChronoTuto : !!saved.seenLinesTuto;
                     seenContractsTuto = !!saved.seenContractsTuto;
+                    seenRivalTuto = !!saved.seenRivalTuto;
                     seenRainTuto = !!saved.seenRainTuto;
                     seenRuralTuto = !!saved.seenRuralTuto;
                     seenJamTuto = !!saved.seenJamTuto;
@@ -17597,15 +17649,21 @@ function initGame() {
                 }
                 saveCareerToStorage();
                 if (day3Cards.length > 0) openTutorialCards(day3Cards);
-            } else if (currentDay === 4 && !seenLinesTuto) {
-                seenLinesTuto = true;
-                saveCareerToStorage();
-                openTutorialCards([{
-                    badge: 'NOUVEAU • JOUR 4 (LIGNES)',
-                    icon: '🚐🎨',
-                    title: 'LIGNES COULEURS !',
-                    text: 'À partir du Jour 4, regardez la pastille de LIGNE et ne ramassez que les clients ayant la MÊME pastille colorée sous leurs pieds (-5s de détour sinon) ! Dans chaque nouveau pays, ce système s’active dès le niveau 3.'
-                }]);
+            } else if (currentDay === 4 && (!seenRivalTuto || !seenLinesTuto)) {
+                if (!seenRivalTuto) {
+                    seenRivalTuto = true;
+                    saveCareerToStorage();
+                    openMbayeDay4RivalModal();
+                } else if (!seenLinesTuto) {
+                    seenLinesTuto = true;
+                    saveCareerToStorage();
+                    openTutorialCards([{
+                        badge: 'NOUVEAU • JOUR 4 (LIGNES)',
+                        icon: '🚐🎨',
+                        title: 'LIGNES COULEURS !',
+                        text: 'À partir du Jour 4, regardez la pastille de LIGNE et ne ramassez que les clients ayant la MÊME pastille colorée sous leurs pieds (-5s de détour sinon) ! Dans chaque nouveau pays, ce système s’active dès le niveau 3.'
+                    }]);
+                }
             } else if (currentDay === 5 && !seenRainTuto) {
                 seenRainTuto = true;
                 saveCareerToStorage();
@@ -20176,6 +20234,41 @@ function initGame() {
             mbayeDay1Overlay.style.display = 'none';
             pauseReason = 'daySummary';
             openDaySummaryModal();
+        });
+
+        function openMbayeDay4RivalModal() {
+            const safeDriver = (driverName || 'Moussa').trim() || 'Moussa';
+            isPaused = true;
+            pauseReason = 'tutorial';
+            document.getElementById('mbaye-day4-rival-speech').innerHTML = `
+                <p style="font-size: 0.96rem; line-height: 1.48; color: #f1f5f9; margin: 0 0 10px 0;">
+                    « Fais bien attention <strong style="color: #fde047;">${safeDriver}</strong> ! Ton succès sur la ligne commence à attirer la jalousie : il y a désormais des <strong style="color: #fb923c;">chauffeurs jaloux</strong> sur la route qui sont <strong style="color: #fde047;">prêts à tout pour tout rafler seuls en route</strong> ! »
+                </p>
+                <div style="background: rgba(251, 146, 60, 0.16); border: 2px solid #fb923c; border-radius: 12px; padding: 9px 11px; font-size: 0.88rem; color: #fef08a; line-height: 1.45;">
+                    🚐💨 <strong>Surveille leurs Cars Rapides rouges :</strong> ils foncent embarquer les clients avant toi et tentent de te cogner si tu les dépasses ou les rattrapes !
+                </div>
+            `;
+            sfxSlidePopup('open');
+            mbayeDay4RivalOverlay.style.display = 'flex';
+        }
+
+        document.getElementById('btn-mbaye-day4-rival-ok').addEventListener('click', () => {
+            sfxPickup();
+            mbayeDay4RivalOverlay.style.display = 'none';
+            if (currentDay === 4 && !seenLinesTuto) {
+                seenLinesTuto = true;
+                saveCareerToStorage();
+                openTutorialCards([{
+                    badge: 'NOUVEAU • JOUR 4 (LIGNES)',
+                    icon: '🚐🎨',
+                    title: 'LIGNES COULEURS !',
+                    text: 'À partir du Jour 4, regardez la pastille de LIGNE et ne ramassez que les clients ayant la MÊME pastille colorée sous leurs pieds (-5s de détour sinon) ! Dans chaque nouveau pays, ce système s’active dès le niveau 3.'
+                }]);
+            } else {
+                isPaused = false;
+                pauseReason = null;
+                lastFrameTime = performance.now();
+            }
         });
 
         function openMbayeDay11Modal() {
