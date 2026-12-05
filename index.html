@@ -5055,12 +5055,12 @@ function initGame() {
 
             // Évolution authentique Rural -> Bourgade -> Ville Régionale -> Grande Ville -> Métropole dans CHAQUE pays !
             const citySpecificZones = {
-                // CÔTE D'IVOIRE : Kong (forêts & ruisseaux ruraux) -> Man (forêt/ruisseaux/montagnes) -> Bouaké -> Yamoussoukro -> Abidjan
-                CI_KONG:      ['RURAL_FOREST_TALL_GRASS', 'RURAL_FOREST_FORD', 'RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'DJILOR_RURAL'],
-                CI_MAN:       ['RURAL_BAMBOO_FLAMBOYANT', 'WOODEN_WATER_BRIDGE', 'RURAL_WOODED_FOREST', 'RURAL_FOREST_STREAMS', 'THIES_PLATEAU_FALAISE'],
-                CI_BOUAKE:    ['VILLAGE_SLABS', 'RURAL_FOREST_STREAMS', 'DAKAR_ALLEYS', 'THIES_GARDENS', 'URBAN'],
-                CI_YAKRO:     ['SKYSCRAPER_CBD', 'THIES_GARDENS', 'RURAL_SCENIC_LAKES', 'VDN', 'URBAN'],
-                CI_ABIDJAN:   ['ABIDJAN_NEW_BRIDGE', 'SKYSCRAPER_CBD', 'ABIDJAN_LAGUNE', 'VDN', 'DAKAR_ALLEYS'],
+                // CÔTE D'IVOIRE : 5 compositions 100 % exclusives (architecture soudanaise de Kong, vallée des 18 Montagnes de Man, arcades de Bouaké, avenues monumentales de Yamoussoukro, pont HKB & lagune d'Abidjan)
+                CI_KONG:      ['CI_KONG_SUDANO', 'RURAL_FOREST_FORD', 'RURAL_BAMBOO_FLAMBOYANT', 'CI_KONG_SUDANO'],
+                CI_MAN:       ['CI_MAN_MOUNTAIN_VALLEY', 'RURAL_FOREST_STREAMS', 'CI_MAN_MOUNTAIN_VALLEY', 'RURAL_BAMBOO_FLAMBOYANT'],
+                CI_BOUAKE:    ['CI_BOUAKE_MARKET_ARCADES', 'CI_KONG_SUDANO', 'CI_BOUAKE_MARKET_ARCADES', 'SKYSCRAPER_CBD'],
+                CI_YAKRO:     ['CI_YAKRO_BASILICA_BOULEVARD', 'SKYSCRAPER_CBD', 'CI_YAKRO_BASILICA_BOULEVARD', 'CI_BOUAKE_MARKET_ARCADES'],
+                CI_ABIDJAN:   ['ABIDJAN_NEW_BRIDGE', 'CI_ABIDJAN_MAQUIS_CORNICHE', 'SKYSCRAPER_CBD', 'ABIDJAN_LAGUNE'],
 
                 // MALI : Siby (ruisseaux & vergers de mangues) -> Bandiagara -> Ségou -> Sikasso -> Bamako
                 ML_SIBY:      ['RURAL_FOREST_TALL_GRASS', 'RURAL_FOREST_FORD', 'RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET'],
@@ -5099,7 +5099,7 @@ function initGame() {
             };
 
             const fallbackZoneMap = {
-                COTE_DIVOIRE: ['ABIDJAN_NEW_BRIDGE', 'SKYSCRAPER_CBD', 'ABIDJAN_LAGUNE', 'VDN', 'DAKAR_ALLEYS'],
+                COTE_DIVOIRE: ['ABIDJAN_NEW_BRIDGE', 'CI_ABIDJAN_MAQUIS_CORNICHE', 'SKYSCRAPER_CBD', 'CI_YAKRO_BASILICA_BOULEVARD', 'CI_BOUAKE_MARKET_ARCADES'],
                 MALI: ['RURAL_SCENIC_LAKES', 'VILLAGE_SLABS', 'URBAN', 'DAKAR_ALLEYS', 'CAMPAGNE_DIRT'],
                 GUINEE: ['CORNICHE', 'DAKAR_ALLEYS', 'MAMELLES', 'URBAN', 'RURAL_WOODED_FOREST'],
                 BURKINA: ['VILLAGE_SLABS', 'URBAN', 'DAKAR_ALLEYS', 'CAMPAGNE_DIRT', 'RURAL_WIDE_PLAINS'],
@@ -7555,6 +7555,11 @@ function initGame() {
             { id: 'VDN', label: '🌉 VOIE EXPRESS & AUTOPONTS', surface: 'asphalt', minDay: 11, showOcean: false, showMamelles: false, showBridges: true },
             { id: 'ABIDJAN_NEW_BRIDGE', label: '🌉 GRAND NOUVEAU PONT À HAUBANS SUR LA LAGUNE', surface: 'bridge_abj', minDay: 11, showOcean: true, showMamelles: false, showBridges: false },
             { id: 'ABIDJAN_LAGUNE', label: '🌊 RIVES LAGUNAIRES & ÉCHANGEURS', surface: 'asphalt', minDay: 11, showOcean: true, showMamelles: false, showBridges: true },
+            { id: 'CI_KONG_SUDANO', label: '🕌 KONG • MOSQUÉES EN BANCO, TORONS & LATÉRITE ROUGE', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'CI_MAN_MOUNTAIN_VALLEY', label: '⛰️ MAN • VALLÉE DES 18 MONTAGNES, CASCADES & CACAO', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'CI_BOUAKE_MARKET_ARCADES', label: '🛍️ BOUAKÉ • GALERIES À ARCADES, MAQUIS & COTON', surface: 'slabs', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'CI_YAKRO_BASILICA_BOULEVARD', label: '🏛️ YAMOUSSOUKRO • AVENUE ROYALE, CAÏMANS & BASILIQUE', surface: 'asphalt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'CI_ABIDJAN_MAQUIS_CORNICHE', label: '🌴 ABIDJAN • MAQUIS DE TREICHVILLE, COCOTIERS & LAGUNE', surface: 'asphalt', minDay: 1, showOcean: true, showMamelles: false, showBridges: false },
             { id: 'CAMPAGNE_DIRT', label: '🌾 PISTE EN TERRE BATTUE & RELIEFS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: true, showBridges: false },
             { id: 'VILLAGE_SLABS', label: '🧱 QUARTIER PAVÉ EN DALLES', surface: 'slabs', minDay: 4, showOcean: false, showMamelles: false, showBridges: false }
         ];
@@ -7633,10 +7638,15 @@ function initGame() {
             MAMELLES:              ['CORNICHE', 'DAKAR_BEACH', 'SKYSCRAPER_CBD', 'VDN', 'URBAN'],
             URBAN:                 ['SKYSCRAPER_CBD', 'DAKAR_ALLEYS', 'VDN', 'CORNICHE', 'DAKAR_BEACH', 'THIES_GARDENS'],
             VDN:                   ['SKYSCRAPER_CBD', 'ABIDJAN_NEW_BRIDGE', 'URBAN', 'ABIDJAN_LAGUNE', 'MAMELLES', 'DAKAR_BEACH'],
-            ABIDJAN_NEW_BRIDGE:    ['ABIDJAN_LAGUNE', 'SKYSCRAPER_CBD', 'VDN', 'CORNICHE', 'URBAN'],
-            ABIDJAN_LAGUNE:        ['ABIDJAN_NEW_BRIDGE', 'CORNICHE', 'SKYSCRAPER_CBD', 'VDN', 'THIES_GARDENS'],
-            CAMPAGNE_DIRT:         ['VILLAGE_SLABS', 'RURAL_WOODED_FOREST', 'THIES_PLATEAU_FALAISE', 'THIES_GARDENS'],
-            VILLAGE_SLABS:         ['DAKAR_ALLEYS', 'THIES_GARDENS', 'TOUBA_PAVED_PALMS', 'URBAN']
+            ABIDJAN_NEW_BRIDGE:          ['CI_ABIDJAN_MAQUIS_CORNICHE', 'ABIDJAN_LAGUNE', 'SKYSCRAPER_CBD'],
+            ABIDJAN_LAGUNE:              ['ABIDJAN_NEW_BRIDGE', 'CI_ABIDJAN_MAQUIS_CORNICHE', 'SKYSCRAPER_CBD'],
+            CI_KONG_SUDANO:              ['RURAL_FOREST_FORD', 'RURAL_BAMBOO_FLAMBOYANT', 'CI_MAN_MOUNTAIN_VALLEY'],
+            CI_MAN_MOUNTAIN_VALLEY:      ['RURAL_FOREST_STREAMS', 'RURAL_BAMBOO_FLAMBOYANT', 'CI_KONG_SUDANO'],
+            CI_BOUAKE_MARKET_ARCADES:    ['CI_KONG_SUDANO', 'SKYSCRAPER_CBD', 'CI_YAKRO_BASILICA_BOULEVARD'],
+            CI_YAKRO_BASILICA_BOULEVARD: ['SKYSCRAPER_CBD', 'CI_BOUAKE_MARKET_ARCADES', 'CI_ABIDJAN_MAQUIS_CORNICHE'],
+            CI_ABIDJAN_MAQUIS_CORNICHE:  ['ABIDJAN_NEW_BRIDGE', 'SKYSCRAPER_CBD', 'ABIDJAN_LAGUNE'],
+            CAMPAGNE_DIRT:               ['VILLAGE_SLABS', 'RURAL_WOODED_FOREST', 'THIES_PLATEAU_FALAISE', 'THIES_GARDENS'],
+            VILLAGE_SLABS:               ['DAKAR_ALLEYS', 'THIES_GARDENS', 'TOUBA_PAVED_PALMS', 'URBAN']
         };
 
         function getCanonicalSurfaceFamily(surf) {
@@ -7731,7 +7741,7 @@ function initGame() {
                     sceneryCycleCursor = 0;
                     return orderedPool[0]; // DAKAR_BEACH
                 }
-                // À Abidjan, démarre directement sur le Grand Nouveau Pont à haubans ou au cœur des Gratte-ciels du Plateau !
+                // À Abidjan, démarre directement sur le Grand Nouveau Pont à haubans ou sur la Corniche lagunaire des Maquis !
                 if (locCtx.cityId === 'CI_ABIDJAN') {
                     sceneryCycleCursor = currentDay % 2;
                     return orderedPool[sceneryCycleCursor] || orderedPool[0];
@@ -8629,10 +8639,15 @@ function initGame() {
             }
 
             if (surfaceType === 'dirt') {
-                slice.userData.roadMesh.material = matDirtRoad;
-                slice.userData.curbL.material = matDirtRut;
-                slice.userData.curbR.material = matDirtRut;
-                const vergeBlockMats = isWoodedForest ? matsMcBlockForest : matsMcBlockMeadow;
+                const isRedLateriteCountry = (activeCountryId === 'COTE_DIVOIRE' || activeCountryId === 'GUINEE');
+                const isOchreSahelCountry = (activeCountryId === 'MALI' || activeCountryId === 'BURKINA');
+                const isDarkVolcanicCountry = (activeCountryId === 'CAMEROUN' || activeCountryId === 'GHANA');
+                slice.userData.roadMesh.material = isRedLateriteCountry
+                    ? matLateriteRed
+                    : (isOchreSahelCountry ? matSudanoAdobe : (isDarkVolcanicCountry ? matDirtRut : matDirtRoad));
+                slice.userData.curbL.material = isRedLateriteCountry ? matSudanoDarkClay : matDirtRut;
+                slice.userData.curbR.material = isRedLateriteCountry ? matSudanoDarkClay : matDirtRut;
+                const vergeBlockMats = (isWoodedForest || isRedLateriteCountry || isDarkVolcanicCountry) ? matsMcBlockForest : matsMcBlockMeadow;
                 slice.userData.sideL.material = vergeBlockMats;
                 slice.userData.sideR.material = vergeBlockMats;
                 slice.userData.dashes.visible = false;
@@ -11946,6 +11961,258 @@ function initGame() {
                 }
             });
 
+            // =================================================================
+            // 11. COMPOSITIONS EXCLUSIVES CÔTE D'IVOIRE (DÉPAYSEMENT TOTAL VS SÉNÉGAL)
+            // =================================================================
+
+            // 11A. KONG (CI_KONG_SUDANO) : Architecture soudanaise de Kong en banco ocre-rouge à contreforts pyramidaux & bois torons, greniers sur pilotis & karités
+            const ciKongSudanoGroup = new THREE.Group();
+            ciKongSudanoGroup.visible = false;
+            [-1, 1].forEach((sideSign, sIdx) => {
+                // Talus de terre rouge latérite + herbe verte tropicale
+                const latBank = new THREE.Mesh(new THREE.BoxGeometry(26, 0.42, 22.8), matLateriteRed);
+                latBank.position.set(sideSign * 22.0, 0.14, 0);
+                ciKongSudanoGroup.add(latBank);
+
+                const bx = sideSign * (13.6 + (i % 2) * 1.4);
+                const bz = sIdx === 0 ? -2.2 : 2.4;
+                // Édifice soudanais en banco ocre à contreforts verticaux & bois saillants (torons)
+                const kongComp = new THREE.Group();
+                const kBase = new THREE.Mesh(new THREE.BoxGeometry(5.2, 3.6, 6.4), matSudanoAdobe);
+                kBase.position.y = 1.8;
+                const kUpper = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.2, 4.8), matLateriteRed);
+                kUpper.position.y = 4.5;
+                const kPyramid = new THREE.Mesh(new THREE.ConeGeometry(2.3, 2.8, 4), matSudanoAdobe);
+                kPyramid.position.y = 6.9;
+                kPyramid.rotation.y = Math.PI / 4;
+                const kOstrichEgg = new THREE.Mesh(new THREE.SphereGeometry(0.32, 6, 6), matWhite);
+                kOstrichEgg.position.y = 8.45;
+                kongComp.add(kBase, kUpper, kPyramid, kOstrichEgg);
+
+                // Contreforts pyramidaux & rondins de bois torons dépassant des murs
+                [-2.2, 0, 2.2].forEach((cz) => {
+                    const buttress = new THREE.Mesh(new THREE.BoxGeometry(0.65, 3.9, 0.65), matSudanoDarkClay);
+                    buttress.position.set(-sideSign * 2.65, 1.95, cz);
+                    const toron = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.14, 0.14), matTrunk);
+                    toron.position.set(-sideSign * 2.75, 2.8, cz);
+                    kongComp.add(buttress, toron);
+                });
+                kongComp.position.set(bx, 0.25, bz);
+                ciKongSudanoGroup.add(kongComp);
+
+                // Grenier rectangulaire en pisé sur pilotis + grand karité
+                const stiltGranary = new THREE.Group();
+                [[-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]].forEach(([px, pz]) => {
+                    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.1, 0.24), matTrunk);
+                    leg.position.set(px, 0.55, pz);
+                    stiltGranary.add(leg);
+                });
+                const gBox = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.8, 2.3), matHutWall);
+                gBox.position.y = 1.95;
+                const gRoof = new THREE.Mesh(new THREE.ConeGeometry(1.9, 1.3, 4), matThatchRoof);
+                gRoof.position.y = 3.45;
+                gRoof.rotation.y = Math.PI / 4;
+                stiltGranary.add(gBox, gRoof);
+                stiltGranary.position.set(sideSign * 11.4, 0.25, -bz * 2.2);
+                ciKongSudanoGroup.add(stiltGranary);
+
+                const kariteTree = createPolishedCubicTree(3.8, 3.6, matForestDeep, matForestLush, true);
+                kariteTree.position.set(sideSign * 17.5, 0.25, -bz * 2.6);
+                ciKongSudanoGroup.add(kariteTree);
+            });
+
+            // 11B. MAN (CI_MAN_MOUNTAIN_VALLEY) : Gorge des 18 Montagnes (hautes parois rocheuses sombres & verdoyantes des 2 côtés, cascades, cacaoyers & bananiers)
+            const ciManValleyGroup = new THREE.Group();
+            ciManValleyGroup.visible = false;
+            [-1, 1].forEach((sideSign, sIdx) => {
+                // Parois montagneuses escarpées encadrant la vallée des 18 Montagnes
+                const cliffBaseH = 8.5 + ((i + sIdx) % 3) * 2.8;
+                const cliffLower = new THREE.Mesh(new THREE.BoxGeometry(16, cliffBaseH, 22.8), (i + sIdx) % 2 === 0 ? matBasalt : matMamellesOchre);
+                cliffLower.position.set(sideSign * 21.5, cliffBaseH * 0.5, 0);
+                const cliffGreenCap = new THREE.Mesh(new THREE.BoxGeometry(16.6, 1.4, 22.9), matsMcBlockForest);
+                cliffGreenCap.position.set(sideSign * 21.3, cliffBaseH + 0.6, 0);
+
+                const peakH = 7.5 + ((i * 2 + sIdx) % 4) * 2.5;
+                const cliffUpper = new THREE.Mesh(new THREE.BoxGeometry(12, peakH, 16.5), matForestDeep);
+                cliffUpper.position.set(sideSign * 24.5, cliffBaseH + peakH * 0.5 + 0.8, (sIdx === 0 ? -2.5 : 2.5));
+                const peakCrown = new THREE.Mesh(new THREE.BoxGeometry(8.5, 3.5, 11.5), matForestLush);
+                peakCrown.position.set(sideSign * 25.5, cliffBaseH + peakH + 2.2, cliffUpper.position.z);
+                ciManValleyGroup.add(cliffLower, cliffGreenCap, cliffUpper, peakCrown);
+
+                // Cascade cristalline dévalant la paroi montagneuse tous les 2 segments
+                if ((i + sIdx) % 2 === 0) {
+                    const manFall = new THREE.Mesh(new THREE.BoxGeometry(1.6, cliffBaseH + 1.2, 2.4), matFordWater);
+                    manFall.position.set(sideSign * 13.4, (cliffBaseH + 1.2) * 0.5, 0);
+                    const manPool = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.45, 5.2), matSeaFoam);
+                    manPool.position.set(sideSign * 12.6, 0.22, 0);
+                    ciManValleyGroup.add(manFall, manPool);
+                }
+
+                // Plantation de cacaoyers (cabosses orange vif) & bananiers géants au pied des montagnes
+                const cacao = createPolishedCubicTree(2.8, 2.6, matForestLush, matFoliage, false);
+                cacao.position.set(sideSign * 10.6, 0, -5.2);
+                const pod1 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.55, 0.42), matOrange);
+                pod1.position.set(sideSign * 10.2, 2.2, -4.8);
+                const pod2 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.55, 0.42), matEmissiveYellow);
+                pod2.position.set(sideSign * 10.9, 2.5, -5.6);
+
+                const bananaStem = new THREE.Mesh(new THREE.BoxGeometry(0.36, 3.4, 0.36), matForestMeadow);
+                bananaStem.position.set(sideSign * 10.4, 1.7, 5.2);
+                const bananaLeafL = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.18, 0.9), matEmissiveGreen);
+                bananaLeafL.position.set(sideSign * 9.5, 3.3, 5.2);
+                bananaLeafL.rotation.z = sideSign * 0.28;
+                const bananaLeafR = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.18, 0.9), matForestLush);
+                bananaLeafR.position.set(sideSign * 11.3, 3.4, 5.2);
+                bananaLeafR.rotation.z = -sideSign * 0.28;
+                ciManValleyGroup.add(cacao, pod1, pod2, bananaStem, bananaLeafL, bananaLeafR);
+            });
+
+            // 11C. BOUAKÉ (CI_BOUAKE_MARKET_ARCADES) : Galeries commerçantes à arcades blanches/ocre, maquis ivoiriens (auvents orange/verts) & sacs de coton/anacarde
+            const ciBouakeArcadesGroup = new THREE.Group();
+            ciBouakeArcadesGroup.visible = false;
+            [-1, 1].forEach((sideSign, sIdx) => {
+                const bx = sideSign * 13.8;
+                // Bâtiment commercial à galerie couverte (colonnade d'arcades devant la façade)
+                const bldgH = 6.2 + ((i + sIdx) % 3) * 1.8;
+                const shopBody = createPolishedCubicBuilding(
+                    4.6, bldgH, 16.5,
+                    (i + sIdx) % 2 === 0 ? matThiesCream : matHutWall,
+                    (i % 2 === 0 ? matOrange : matForestLush),
+                    sideSign, false
+                );
+                shopBody.position.set(bx, 0, 0);
+                ciBouakeArcadesGroup.add(shopBody);
+
+                // Galerie à arcades devant la boutique
+                const galleryRoof = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.32, 16.6), matOrange);
+                galleryRoof.position.set(sideSign * 10.6, 3.45, 0);
+                ciBouakeArcadesGroup.add(galleryRoof);
+                [-6.5, -2.2, 2.2, 6.5].forEach((pz) => {
+                    const col = new THREE.Mesh(new THREE.BoxGeometry(0.42, 3.4, 0.42), matWhite);
+                    col.position.set(sideSign * 9.5, 1.7, pz);
+                    ciBouakeArcadesGroup.add(col);
+                });
+
+                // Piles de sacs blancs de coton & noix de cajou devant le grand marché de Bouaké
+                if ((i + sIdx) % 2 === 0) {
+                    const sack1 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.85, 1.8), matWhite);
+                    sack1.position.set(sideSign * 10.5, 0.42, -4.2);
+                    const sack2 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.72, 1.4), matSavannaGold);
+                    sack2.position.set(sideSign * 10.5, 1.18, -4.2);
+                    ciBouakeArcadesGroup.add(sack1, sack2);
+                } else {
+                    const mangoShade = createPolishedCubicTree(3.6, 3.4, matForestDeep, matForestLush, false);
+                    mangoShade.position.set(sideSign * 10.8, 0, 8.6);
+                    ciBouakeArcadesGroup.add(mangoShade);
+                }
+            });
+
+            // 11D. YAMOUSSOUKRO (CI_YAKRO_BASILICA_BOULEVARD) : Avenue triomphale très large, doubles rangées de palmiers royaux, bassins aux caïmans sacrés & Basilique au dôme doré
+            const ciYakroBoulevardGroup = new THREE.Group();
+            ciYakroBoulevardGroup.visible = false;
+            [-1, 1].forEach((sideSign, sIdx) => {
+                // Double rangée symétrique de palmiers royaux élancés
+                [-6.5, 6.5].forEach((pz) => {
+                    const rPalm = createPolishedCubicPalm(6.4);
+                    rPalm.position.set(sideSign * 9.6, 0, pz);
+                    ciYakroBoulevardGroup.add(rPalm);
+                });
+
+                // Bassin d'eau turquoise bordé de marbre blanc (lac aux caïmans sacrés de Yamoussoukro)
+                const basinRim = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.48, 18.5), matMonumentMarble);
+                basinRim.position.set(sideSign * 15.6, 0.24, 0);
+                const basinWater = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 17.2), matFordWater);
+                basinWater.rotation.x = -Math.PI / 2;
+                basinWater.position.set(sideSign * 15.6, 0.49, 0);
+                basinWater.receiveShadow = true;
+                ciYakroBoulevardGroup.add(basinRim, basinWater);
+
+                // Caïman sacré sculpté en relief sur la berge en marbre
+                if ((i + sIdx) % 2 === 0) {
+                    const caimanBody = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.32, 2.4), matForestDeep);
+                    caimanBody.position.set(sideSign * 11.9, 0.58, 1.5);
+                    const caimanHead = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.26, 0.85), matForestLush);
+                    caimanHead.position.set(sideSign * 11.9, 0.56, 3.0);
+                    ciYakroBoulevardGroup.add(caimanBody, caimanHead);
+                }
+
+                // Monument inspiré de la Basilique Notre-Dame de la Paix (colonnade blanche + tambour + coupole dorée)
+                if (i % 3 === 1 && sIdx === 1) {
+                    const basilica = new THREE.Group();
+                    const bPlaza = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.8, 0.8, 16), matMonumentMarble);
+                    bPlaza.position.y = 0.4;
+                    const bDrum = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.6, 5.4, 16), matMonumentMarble);
+                    bDrum.position.y = 3.5;
+                    const bDome = new THREE.Mesh(new THREE.SphereGeometry(5.1, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), matMosqueGold);
+                    bDome.position.y = 6.1;
+                    const bLantern = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.05, 2.4, 10), matMonumentMarble);
+                    bLantern.position.y = 11.8;
+                    const bCross = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.8, 0.28), matEmissiveYellow);
+                    bCross.position.y = 13.8;
+                    basilica.add(bPlaza, bDrum, bDome, bLantern, bCross);
+                    for (let c = 0; c < 8; c++) {
+                        const ang = (c / 8) * Math.PI * 2;
+                        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 5.2, 8), matMonumentMarble);
+                        col.position.set(Math.cos(ang) * 6.8, 3.2, Math.sin(ang) * 6.8);
+                        basilica.add(col);
+                    }
+                    basilica.position.set(27.5, 0, 0);
+                    ciYakroBoulevardGroup.add(basilica);
+                }
+            });
+
+            // 11E. ABIDJAN MAQUIS & CORNICHE LAGUNAIRE (CI_ABIDJAN_MAQUIS_CORNICHE) :
+            // Gauche : promenade lagunaire avec garde-corps orange-blanc-vert, cocotiers penchés & bateaux-bus SOTRA sur la lagune Ébrié
+            // Droite : quartier festif des maquis d'Abidjan (paillotes modernes, enseignes lumineuses, terrasses) + tours vitrées du Plateau
+            const ciAbidjanMaquisGroup = new THREE.Group();
+            ciAbidjanMaquisGroup.visible = false;
+            // Côté gauche : Promenade de la Lagune Ébrié
+            const lagPromenade = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.55, 22.8), matBridgeConcrete);
+            lagPromenade.position.set(-10.2, 0.27, 0);
+            const lagRailPost = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.15, 22.4), i % 3 === 0 ? matOrange : (i % 3 === 1 ? matWhite : matForestLush));
+            lagRailPost.position.set(-11.3, 0.85, 0);
+            const coconutPalmL = createPolishedCubicPalm(5.6);
+            coconutPalmL.position.set(-9.6, 0.5, -3.5);
+            coconutPalmL.rotation.z = 0.16;
+            ciAbidjanMaquisGroup.add(lagPromenade, lagRailPost, coconutPalmL);
+
+            if (i % 2 === 0) {
+                const sotraBoat = new THREE.Group();
+                const sbHull = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.95, 9.2), matWhite);
+                sbHull.position.y = 0.35;
+                const sbStripe = new THREE.Mesh(new THREE.BoxGeometry(2.68, 0.35, 9.25), matOrange);
+                sbStripe.position.y = 0.55;
+                const sbCabin = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.05, 6.4), matForestLush);
+                sbCabin.position.y = 1.25;
+                sotraBoat.add(sbHull, sbStripe, sbCabin);
+                sotraBoat.position.set(-22.0, -1.85, 2.0);
+                ciAbidjanMaquisGroup.add(sotraBoat);
+            }
+
+            // Côté droit : Maquis ivoiriens animés + immeubles modernes à brise-soleil orange
+            const maquisPavilion = new THREE.Group();
+            const mqFloor = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.35, 8.6), matBridgeConcrete);
+            mqFloor.position.y = 0.17;
+            const mqWall = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.9, 7.6), matWhite);
+            mqWall.position.y = 1.65;
+            const mqAwning = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.22, 8.2), i % 2 === 0 ? matOrange : matForestLush);
+            mqAwning.position.set(-2.9, 2.75, 0);
+            mqAwning.rotation.z = 0.22;
+            const mqNeon = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.75, 4.4), matEmissiveYellow);
+            mqNeon.position.set(-2.45, 3.35, 0);
+            maquisPavilion.add(mqFloor, mqWall, mqAwning, mqNeon);
+            maquisPavilion.position.set(12.2, 0, -4.5);
+            ciAbidjanMaquisGroup.add(maquisPavilion);
+
+            const abjTowerR = createPolishedCubicBuilding(
+                5.4, 11.5 + (i % 4) * 2.6, 9.4,
+                i % 2 === 0 ? matBridgeConcrete : matWhite,
+                matOrange,
+                1, true
+            );
+            abjTowerR.position.set(15.4, 0, 5.2);
+            ciAbidjanMaquisGroup.add(abjTowerR);
+
             // Nouveaux décors latéraux profonds style Minecraft (zéro vide sur les côtés au loin !)
             const ruralFarFlanksGroup = buildMinecraftRuralFarFlanks(i);
             const urbanFarFlanksBothGroup = buildMinecraftUrbanFarFlanks(i, false);
@@ -11958,6 +12225,7 @@ function initGame() {
                 woodenWaterBridgeGroup, djilorBougainvilleaGroup, djilorJettyGroup, djilorHighStreetGroup, djilorAerodromeGroup,
                 widePlainsBothSidesGroup, woodedForestBothSidesGroup, forestTallGrassBothSidesGroup, forestFordBothSidesGroup, bambooFlamboyantBothSidesGroup, forestStreamBothSidesGroup, ruralMarketBothSidesGroup, scenicLakeBothSidesGroup,
                 abjBridgeBothSidesGroup, skyscrapersBothSidesGroup, dakarBeachBothSidesGroup,
+                ciKongSudanoGroup, ciManValleyGroup, ciBouakeArcadesGroup, ciYakroBoulevardGroup, ciAbidjanMaquisGroup,
                 ruralFarFlanksGroup, urbanFarFlanksBothGroup, urbanFarFlanksRightOnlyGroup
             );
             row.userData = {
@@ -11991,6 +12259,11 @@ function initGame() {
                 abjBridgeBothSidesGroup: abjBridgeBothSidesGroup,
                 skyscrapersBothSidesGroup: skyscrapersBothSidesGroup,
                 dakarBeachBothSidesGroup: dakarBeachBothSidesGroup,
+                ciKongSudanoGroup: ciKongSudanoGroup,
+                ciManValleyGroup: ciManValleyGroup,
+                ciBouakeArcadesGroup: ciBouakeArcadesGroup,
+                ciYakroBoulevardGroup: ciYakroBoulevardGroup,
+                ciAbidjanMaquisGroup: ciAbidjanMaquisGroup,
                 cityLandmarksByCountry: cityLandmarksByCountry,
                 countryStreetDecorByCountry: countryStreetDecorByCountry,
                 rowOverheadItems: rowOverheadItems,
@@ -12010,6 +12283,12 @@ function initGame() {
         function applyZoneStyleToRow(row, zoneId) {
             if (!row || !row.userData) return;
             const isAbjBridge = (zoneId === 'ABIDJAN_NEW_BRIDGE');
+            const isCiKong = (zoneId === 'CI_KONG_SUDANO');
+            const isCiMan = (zoneId === 'CI_MAN_MOUNTAIN_VALLEY');
+            const isCiBouake = (zoneId === 'CI_BOUAKE_MARKET_ARCADES');
+            const isCiYakro = (zoneId === 'CI_YAKRO_BASILICA_BOULEVARD');
+            const isCiAbjMaquis = (zoneId === 'CI_ABIDJAN_MAQUIS_CORNICHE');
+            const isAnyCiExclusive = (isCiKong || isCiMan || isCiBouake || isCiYakro || isCiAbjMaquis);
             const isWoodenWaterBridge = (zoneId === 'WOODEN_WATER_BRIDGE');
             const isSkyscraperCBD = (zoneId === 'SKYSCRAPER_CBD');
             const isDakarBeach = (zoneId === 'DAKAR_BEACH');
@@ -12036,7 +12315,7 @@ function initGame() {
             const isThies = (zoneId === 'THIES_CITY');
             const isAlleys = (zoneId === 'DAKAR_ALLEYS');
             const isStandardCity = (
-                !isWoodenWaterBridge && !isAnyDjilorCustom && !isWidePlains && !isAnyCoveredForest && !isForestStreams && !isRuralMarket && !isScenicLakes && !isPlateauFalaise &&
+                !isWoodenWaterBridge && !isAnyDjilorCustom && !isAnyCiExclusive && !isWidePlains && !isAnyCoveredForest && !isForestStreams && !isRuralMarket && !isScenicLakes && !isPlateauFalaise &&
                 !isRuralVillage && !isTouba && !isToubaPalms && !isThiesRail &&
                 !isThiesGardens && !isThies && !isAlleys && !isAbjBridge && !isSkyscraperCBD && !isDakarBeach
             );
@@ -12086,15 +12365,21 @@ function initGame() {
             if (row.userData.dakarBeachBothSidesGroup) {
                 row.userData.dakarBeachBothSidesGroup.visible = isDakarBeach;
             }
+            if (row.userData.ciKongSudanoGroup) row.userData.ciKongSudanoGroup.visible = isCiKong;
+            if (row.userData.ciManValleyGroup) row.userData.ciManValleyGroup.visible = isCiMan;
+            if (row.userData.ciBouakeArcadesGroup) row.userData.ciBouakeArcadesGroup.visible = isCiBouake;
+            if (row.userData.ciYakroBoulevardGroup) row.userData.ciYakroBoulevardGroup.visible = isCiYakro;
+            if (row.userData.ciAbidjanMaquisGroup) row.userData.ciAbidjanMaquisGroup.visible = isCiAbjMaquis;
 
             // Activation cohérente des arrière-plans latéraux Minecraft au loin :
             // - Zones rurales (plaines, forêts, villages, marchés ruraux, falaises, ruisseaux) -> savanes étagées, rivières, hautes herbes & chutes d'eau !
             // - Zones côtières à mer à gauche (Corniche, Plage Dakar, Lagune Abidjan) -> quartiers urbains étagés uniquement à droite (préserve l'océan à gauche !)
             // - Pont lagunaire (eau des 2 côtés) ou Lac rural -> masqué pour laisser briller l'eau
             // - Toutes les autres zones urbaines (Centre-ville, Ruelles, Gratte-ciels, VDN, Touba, Thiès, Dalles) -> quartiers résidentiels étagés des deux côtés !
-            const isLeftSeaZone = (zoneId === 'CORNICHE' || zoneId === 'ABIDJAN_LAGUNE' || isDakarBeach);
+            const isLeftSeaZone = (zoneId === 'CORNICHE' || zoneId === 'ABIDJAN_LAGUNE' || isDakarBeach || isCiAbjMaquis);
             const isRuralFlankZone = (
                 isDjilorBougainvillea || isDjilorHighStreet || isDjilorAerodrome ||
+                isCiKong || isCiMan ||
                 isWidePlains || isAnyCoveredForest || isForestStreams || isRuralMarket ||
                 isRuralVillage || isPlateauFalaise || zoneId === 'MAMELLES'
             );
