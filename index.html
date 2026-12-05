@@ -3309,11 +3309,14 @@ function initGame() {
         let pickupComboResetTimer = 0;  // fenêtre de maintien de la gamme musicale
         let lastFeverHudSig = '';
 
-        // Aspiration (Drafting) & Duel Rival IA
+        // Aspiration (Drafting) & Duel Rival IA Agressif Évolutif (v26)
         let draftAccumTime = 0;
         let draftBoostTime = 0;
         let draftTargetCooldown = 0;
-        let rivalSpawnCooldown = 14;
+        let rivalSpawnCooldown = 9;
+        let rivalRearShoveBoost = 0;     // Poussée vers l'avant quand le rival nous tamponne par-derrière
+        let rivalLateralBumpVel = 0;     // Secousse latérale lors d'un coup de volant côte à côte
+        let rivalSidePushLockTimer = 0;  // Cooldown anti-spam entre deux coups d'épaule latéraux
 
         // Passagers spéciaux rares à bord (VIP Pressé, Mama Bagages, Griot Musicien)
         let vipRushActive = false;
@@ -3324,7 +3327,9 @@ function initGame() {
         let dynamicRollExtra = 0;
         let dynamicLuggageSwayPhase = 0;
 
-        // 3 Micro-Contrats Quotidiens renouvelés à chaque journée
+        // 3 Micro-Contrats Quotidiens renouvelés à chaque journée (activés dès le Jour 3 !)
+        const DAILY_CONTRACTS_START_DAY = 3;
+        let seenContractsTuto = false;
         let dailyContracts = [];
         let dailyContractsAllDone = false;
         let lastContractsHudSig = '';
@@ -3340,7 +3345,14 @@ function initGame() {
         ];
 
         function initDailyContractsForDay(dayNum) {
-            const tierIdx = dayNum <= 3 ? 0 : (dayNum <= 8 ? 1 : 2);
+            if ((dayNum || 1) < DAILY_CONTRACTS_START_DAY) {
+                dailyContracts = [];
+                dailyContractsAllDone = false;
+                lastContractsHudSig = '';
+                renderContractsHUD(true);
+                return;
+            }
+            const tierIdx = dayNum <= 4 ? 0 : (dayNum <= 8 ? 1 : 2);
             const pool = CONTRACT_TEMPLATES.filter(t => !t.minDay || dayNum >= t.minDay);
             // Mélange déterministe + variété aléatoire sans doublon
             const shuffled = pool.slice().sort(() => Math.random() - 0.5);
@@ -3501,7 +3513,10 @@ function initGame() {
             draftAccumTime = 0;
             draftBoostTime = 0;
             draftTargetCooldown = 0;
-            rivalSpawnCooldown = 11 + Math.random() * 7;
+            rivalSpawnCooldown = Math.max(5.5, 13 - Math.min(8, (dayNum || 1) * 0.65)) + Math.random() * 5;
+            rivalRearShoveBoost = 0;
+            rivalLateralBumpVel = 0;
+            rivalSidePushLockTimer = 0;
             vipRushActive = false;
             vipRushTimer = 0;
             mamaAboardCount = 0;
@@ -4890,6 +4905,7 @@ function initGame() {
                 seenPoliceTuto: seenPoliceTuto,
                 seenLinesTuto: seenLinesTuto,
                 seenChronoTuto: seenChronoTuto,
+                seenContractsTuto: seenContractsTuto,
                 seenRainTuto: seenRainTuto,
                 seenRuralTuto: seenRuralTuto,
                 seenJamTuto: seenJamTuto
@@ -6555,7 +6571,7 @@ function initGame() {
         const matDarkRed = new THREE.MeshLambertMaterial({ color: 0x7f1d1d });
         const matWindow = new THREE.MeshLambertMaterial({ color: 0xffffff, map: texVoxelWindowDay });
         const matFoliage = new THREE.MeshLambertMaterial({ color: 0x16a34a, map: texVoxelFoliage });
-        const matSavannaGrass = new THREE.MeshLambertMaterial({ color: 0x65a30d, map: texVoxelGrass });
+        const matSavannaGrass = new THREE.MeshLambertMaterial({ color: 0x5c8d34, map: texVoxelGrass });
         const matTrunk = new THREE.MeshLambertMaterial({ color: 0x78350f, map: texVoxelBark });
         const matDarkHeadlight = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
         const matEmissiveWhite = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0xffffff });
@@ -6791,7 +6807,7 @@ function initGame() {
         const matMonumentMarble = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
         const matMonumentStairShadow = new THREE.MeshLambertMaterial({ color: 0xcbd5e1 });
         const matSahelGround = new THREE.MeshLambertMaterial({ color: 0xd97706, map: texVoxelDirt });
-        const matSavannaGold = new THREE.MeshLambertMaterial({ color: 0xeab308, map: texVoxelGrass });
+        const matSavannaGold = new THREE.MeshLambertMaterial({ color: 0xa49643, map: texVoxelGrass });
         const matHutWall = new THREE.MeshLambertMaterial({ color: 0xfde68a, map: texVoxelWallStucco });
         const matThatchRoof = new THREE.MeshLambertMaterial({ color: 0x92400e, map: texVoxelThatch });
         const matZebuWhite = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
@@ -7699,6 +7715,268 @@ function initGame() {
         const matElephantPlume = new THREE.MeshLambertMaterial({ color: 0xfde68a });
         const matFordWater = new THREE.MeshLambertMaterial({ color: 0x0ea5e9, map: texVoxelWater, transparent: true, opacity: 0.86 });
 
+        // =====================================================================
+        // HERBES 3D CROISÉES EN X & RELIEFS CUBIQUES MINECRAFT (v28 - MOBILE)
+        // - Fini l'herbe plate : brins dressés en croix à 45° (alphaTest 0.5 = 0 tri GPU)
+        // - Majorité d'herbes courtes (0.36m-0.58m) + poches localisées d'herbes longues (1.25m-1.85m)
+        // - Vrais reliefs en blocs étagés "Grass Block" Minecraft (tranche terre + frange herbe)
+        // - Palette naturelle douce (sauge, prairie, olive, paille douce) pour 100% de lisibilité !
+        // =====================================================================
+        const sharedCrossGrassGeo = (() => {
+            const g1 = new THREE.PlaneGeometry(1, 1);
+            g1.translate(0, 0.5, 0);
+            g1.rotateY(Math.PI / 4);
+
+            const g2 = new THREE.PlaneGeometry(1, 1);
+            g2.translate(0, 0.5, 0);
+            g2.rotateY(-Math.PI / 4);
+
+            const merged = new THREE.BufferGeometry();
+            const p1 = g1.attributes.position.array, p2 = g2.attributes.position.array;
+            const u1 = g1.attributes.uv.array,       u2 = g2.attributes.uv.array;
+            const idx1 = g1.index.array,             idx2 = g2.index.array;
+
+            const pos = new Float32Array(p1.length + p2.length);
+            pos.set(p1, 0);
+            pos.set(p2, p1.length);
+
+            // Normales orientées vers le ciel (+Y) comme dans Minecraft : éclairage doux sans face sombre à contre-jour
+            const norm = new Float32Array(pos.length);
+            for (let k = 0; k < norm.length; k += 3) {
+                norm[k] = 0; norm[k + 1] = 1; norm[k + 2] = 0;
+            }
+
+            const uv = new Float32Array(u1.length + u2.length);
+            uv.set(u1, 0);
+            uv.set(u2, u1.length);
+
+            const indices = new Uint16Array(idx1.length + idx2.length);
+            indices.set(idx1, 0);
+            const vOff = p1.length / 3;
+            for (let k = 0; k < idx2.length; k++) {
+                indices[idx1.length + k] = idx2[k] + vOff;
+            }
+
+            merged.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            merged.setAttribute('normal', new THREE.BufferAttribute(norm, 3));
+            merged.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+            merged.setIndex(new THREE.BufferAttribute(indices, 1));
+            merged.computeBoundingSphere();
+            merged.__cachedShared = true;
+            return merged;
+        })();
+
+        const texMinecraftGrassBlades = (() => {
+            const c = document.createElement('canvas');
+            c.width = 16;
+            c.height = 16;
+            const ctx = c.getContext('2d');
+            ctx.clearRect(0, 0, 16, 16);
+            // Brins pixel-art ciselés façon Short/Tall Grass de Minecraft (base ancrée plus dense, pointes effilées)
+            const blades = [
+                [1, 9, 198],  [2, 13, 228], [3, 7, 186],
+                [5, 15, 244], [6, 11, 212], [8, 16, 252],
+                [9, 12, 224], [11, 15, 246],[12, 10, 206],
+                [14, 13, 234],[15, 8, 192]
+            ];
+            for (let b = 0; b < blades.length; b++) {
+                const bx = blades[b][0], bh = blades[b][1], sh = blades[b][2];
+                for (let py = 16 - bh; py < 16; py++) {
+                    const v = (py <= 16 - bh + 1) ? Math.min(255, sh + 12) : (py >= 14 ? sh - 26 : sh);
+                    ctx.fillStyle = `rgb(${v},${v},${v})`;
+                    const lean = (py === 16 - bh && (b % 2 === 0)) ? (bx < 15 ? 1 : -1) : 0;
+                    ctx.fillRect(bx + lean, py, 1, 1);
+                }
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.magFilter = THREE.NearestFilter;
+            tex.minFilter = THREE.NearestFilter;
+            tex.generateMipmaps = false;
+            tex.needsUpdate = true;
+            tex.__protectedShared = true;
+            return tex;
+        })();
+
+        const matMinecraftCrossGrass = new THREE.MeshLambertMaterial({
+            color: 0xffffff,
+            map: texMinecraftGrassBlades,
+            alphaTest: 0.5,
+            side: THREE.DoubleSide
+        });
+        matMinecraftCrossGrass.__protectedShared = true;
+
+        // Tranche authentique "Grass Block" Minecraft : frange d'herbe pixelisée en haut + terre brune en dessous !
+        const matMinecraftGrassBlockSide = (() => {
+            const tex = createVoxelBlockTexture(16, 16, 6, 1, false, (ctx) => {
+                for (let y = 0; y < 16; y++) {
+                    for (let x = 0; x < 16; x++) {
+                        const r = vHash(x, y, 149);
+                        const fringe = (x % 4 === 0 ? 5 : (x % 2 === 0 ? 4 : 3));
+                        if (y < fringe) {
+                            ctx.fillStyle = r < 0.30 ? '#4a7729' : (r < 0.76 ? '#5b8c33' : '#6b9d3d');
+                        } else {
+                            ctx.fillStyle = r < 0.28 ? '#684222' : (r < 0.76 ? '#7b4f2a' : '#8b5a32');
+                        }
+                        ctx.fillRect(x, y, 1, 1);
+                    }
+                }
+            });
+            const m = new THREE.MeshLambertMaterial({ map: tex });
+            m.__protectedShared = true;
+            return m;
+        })();
+
+        const matGrassTopLushMuted = new THREE.MeshLambertMaterial({ color: 0x568830, map: texVoxelGrass });
+        matGrassTopLushMuted.__protectedShared = true;
+        const matGrassTopMeadowMuted = new THREE.MeshLambertMaterial({ color: 0x679438, map: texVoxelGrass });
+        matGrassTopMeadowMuted.__protectedShared = true;
+        const matGrassTopSavannaMuted = new THREE.MeshLambertMaterial({ color: 0x8e9442, map: texVoxelGrass });
+        matGrassTopSavannaMuted.__protectedShared = true;
+
+        const matsMcBlockForest = [
+            matMinecraftGrassBlockSide, matMinecraftGrassBlockSide,
+            matGrassTopLushMuted, matTrunk,
+            matMinecraftGrassBlockSide, matMinecraftGrassBlockSide
+        ];
+        const matsMcBlockMeadow = [
+            matMinecraftGrassBlockSide, matMinecraftGrassBlockSide,
+            matGrassTopMeadowMuted, matTrunk,
+            matMinecraftGrassBlockSide, matMinecraftGrassBlockSide
+        ];
+        const matsMcBlockSavanna = [
+            matMinecraftGrassBlockSide, matMinecraftGrassBlockSide,
+            matGrassTopSavannaMuted, matTrunk,
+            matMinecraftGrassBlockSide, matMinecraftGrassBlockSide
+        ];
+
+        // Palette douce et lisible pour les brins d'herbe 3D (aucune saturation agressive)
+        const _mcGrassDummy = new THREE.Object3D();
+        const MC_GRASS_BLADE_COLORS = [
+            new THREE.Color(0x568930), // Vert herbe Minecraft doux
+            new THREE.Color(0x487628), // Vert mousse / sous-bois calme
+            new THREE.Color(0x6d983a), // Vert tendre prairie
+            new THREE.Color(0x9d9444)  // Savane dorée mate & douce
+        ];
+
+        function buildInstancedCrossGrassMesh(placements) {
+            if (!placements || placements.length === 0) return null;
+            const inst = new THREE.InstancedMesh(sharedCrossGrassGeo, matMinecraftCrossGrass, placements.length);
+            inst.frustumCulled = true;
+            for (let idx = 0; idx < placements.length; idx++) {
+                const p = placements[idx]; // [x, y, z, width, height, rotY, colorIdx]
+                _mcGrassDummy.position.set(p[0], p[1] - 0.03, p[2]);
+                _mcGrassDummy.rotation.set(0, p[5], 0);
+                _mcGrassDummy.scale.set(p[3], p[4], p[3]);
+                _mcGrassDummy.updateMatrix();
+                inst.setMatrixAt(idx, _mcGrassDummy.matrix);
+                inst.setColorAt(idx, MC_GRASS_BLADE_COLORS[p[6] % MC_GRASS_BLADE_COLORS.length]);
+            }
+            inst.instanceMatrix.needsUpdate = true;
+            if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+            return inst;
+        }
+
+        // Construit un terrain étagé en vrais blocs cubiques Minecraft + tapis d'herbes 3D (courtes partout, longues par endroits)
+        // `clearInnerWidth` laisse l'espace proche (maisons villageoises, étals ou ruisseau) libre tout en garnissant d'herbes courtes !
+        function createMinecraftSteppedTerrainAndGrass(rowIdx, mode = 'savanna', clearInnerWidth = 14.5) {
+            const grp = new THREE.Group();
+            const isForest = (mode === 'forest');
+            const isTallBiome = (mode === 'tall_forest');
+            const blockMatsA = isForest || isTallBiome ? matsMcBlockForest : ((rowIdx % 2 === 0) ? matsMcBlockMeadow : matsMcBlockSavanna);
+            const blockMatsB = isForest ? matsMcBlockMeadow : matsMcBlockSavanna;
+
+            // Hauteurs en paliers cubiques francs façon blocs d'1m Minecraft (varient selon rowIdx = vraies collines & vallons voxel !)
+            const waveA = ((rowIdx * 5) % 3);        // 0, 1, 2
+            const waveB = (((rowIdx * 3) + 1) % 3);  // 0, 1, 2
+            const hStep1 = 0.90 + waveA * 0.45;              // ~0.90m .. 1.80m
+            const hStep2 = hStep1 + 0.95 + waveB * 0.45;     // ~1.85m .. 3.20m
+            const hStep3 = hStep2 + 1.10 + ((rowIdx % 2) * 0.65); // ~2.95m .. 4.95m
+
+            const startStep1 = Math.max(12.8, clearInnerWidth);
+            const placements = [];
+
+            [-1, 1].forEach((sideSign, sIdx) => {
+                // Socle herbeux de base (X = 10.4m .. 58.0m)
+                const baseSlab = new THREE.Mesh(new THREE.BoxGeometry(48.0, 0.44, 22.4), blockMatsA);
+                baseSlab.position.set(sideSign * 34.2, -0.18, 0);
+                grp.add(baseSlab);
+
+                // Marche cubique 1 (démarre dès X = startStep1 jusqu'à 56m)
+                const w1 = 56.0 - startStep1;
+                const step1 = new THREE.Mesh(new THREE.BoxGeometry(w1, hStep1, 22.3), blockMatsA);
+                step1.position.set(sideSign * (startStep1 + w1 * 0.5), hStep1 * 0.5 - 0.14, 0);
+
+                // Butte cubique Minecraft locale ("knoll" d'1 bloc posé sur le palier 1, décalée en Z pour casser toute monotonie !)
+                const knollW = 5.6, knollD = 9.4, knollH = 0.92;
+                const knollX = sideSign * (startStep1 + 3.6 + ((rowIdx + sIdx) % 2) * 2.4);
+                const knollZ = (((rowIdx * 7 + sIdx * 5) % 3) - 1) * 5.2;
+                const knoll = new THREE.Mesh(new THREE.BoxGeometry(knollW, knollH, knollD), blockMatsB);
+                knoll.position.set(knollX, hStep1 - 0.14 + knollH * 0.5, knollZ);
+
+                // Marche cubique 2 (X = 25.5m .. 57m)
+                const s2Start = Math.max(startStep1 + 7.2, 24.5);
+                const w2 = 57.0 - s2Start;
+                const step2 = new THREE.Mesh(new THREE.BoxGeometry(w2, hStep2, 22.35), blockMatsB);
+                step2.position.set(sideSign * (s2Start + w2 * 0.5), hStep2 * 0.5 - 0.16, 0);
+
+                // Marche cubique 3 (X = 37.5m .. 58m)
+                const s3Start = s2Start + 11.5;
+                const w3 = 58.5 - s3Start;
+                const step3 = new THREE.Mesh(new THREE.BoxGeometry(w3, hStep3, 22.4), blockMatsA);
+                step3.position.set(sideSign * (s3Start + w3 * 0.5), hStep3 * 0.5 - 0.18, 0);
+
+                grp.add(step1, knoll, step2, step3);
+
+                // Emplacement d'une poche localisée d'herbes hautes ("Double Tallgrass" Minecraft) sur ce côté
+                const patchCenterX = sideSign * (startStep1 + 1.8 + ((rowIdx * 5 + sIdx * 7) % 3) * 7.5);
+                const patchCenterZ = (((rowIdx * 11 + sIdx * 9) % 15) - 7.5);
+                const patchRadius = isTallBiome ? 7.2 : 3.9;
+
+                // Semis dense d'herbes debout en croix (courtes en général, longues dans la poche !)
+                const grassCount = ecoBatteryMode ? 22 : 34;
+                for (let g = 0; g < grassCount; g++) {
+                    const r1 = vHash(g + rowIdx * 17, sIdx * 13 + 3, 307);
+                    const r2 = vHash(g * 5 + 7, rowIdx * 3 + sIdx * 23, 353);
+                    const absX = 10.6 + r1 * 43.0; // De 10.6m au bord de piste jusqu'à 53.6m sur les collines !
+                    const gx = sideSign * absX;
+                    const gz = (r2 - 0.5) * 20.8;
+
+                    // Évite de planter au milieu d'un ruisseau proche si clearInnerWidth > 16
+                    if (mode === 'stream_forest' && absX > 10.9 && absX < 16.0) continue;
+
+                    // Calcul exact de l'altitude du bloc cubique sous ce brin d'herbe
+                    let gy = 0.04;
+                    if (absX >= s3Start) {
+                        gy = hStep3 - 0.18;
+                    } else if (absX >= s2Start) {
+                        gy = hStep2 - 0.16;
+                    } else if (absX >= startStep1) {
+                        gy = hStep1 - 0.14;
+                        if (Math.abs(gx - knollX) < knollW * 0.46 && Math.abs(gz - knollZ) < knollD * 0.46) {
+                            gy += knollH;
+                        }
+                    }
+
+                    const dPatch = Math.hypot(gx - patchCenterX, gz - patchCenterZ);
+                    const isLong = (dPatch < patchRadius) && (absX >= 11.4);
+
+                    const wBlade = isLong ? (0.95 + r1 * 0.32) : (0.68 + r1 * 0.24);
+                    const hBlade = isLong
+                        ? (1.22 + ((g + rowIdx) % 3) * 0.24)   // Longues par endroits (1.22m .. 1.70m)
+                        : (0.36 + ((g + sIdx) % 3) * 0.09);    // Courtes généralement (0.36m .. 0.54m)
+                    const colIdx = (isForest || isTallBiome)
+                        ? (g % 3)
+                        : ((g % 5 === 4) ? 3 : (g % 3));
+
+                    placements.push([gx, gy, gz, wBlade, hBlade, r2 * Math.PI, colIdx]);
+                }
+            });
+
+            const grassInst = buildInstancedCrossGrassMesh(placements);
+            if (grassInst) grp.add(grassInst);
+            return grp;
+        }
+
         function isCoveredCanopyForestZone(zoneId) {
             return (
                 zoneId === 'RURAL_WOODED_FOREST' ||
@@ -7735,11 +8013,13 @@ function initGame() {
                 slice.userData.roadMesh.material = matDirtRoad;
                 slice.userData.curbL.material = matDirtRut;
                 slice.userData.curbR.material = matDirtRut;
-                slice.userData.sideL.material = isWoodedForest ? matForestMeadow : matSavannaGrass;
-                slice.userData.sideR.material = isWoodedForest ? matForestMeadow : matSavannaGrass;
+                const vergeBlockMats = isWoodedForest ? matsMcBlockForest : matsMcBlockMeadow;
+                slice.userData.sideL.material = vergeBlockMats;
+                slice.userData.sideR.material = vergeBlockMats;
                 slice.userData.dashes.visible = false;
                 slice.userData.slabJoints.visible = false;
                 slice.userData.dirtDetails.visible = true;
+                if (slice.userData.vergeGrassInst) slice.userData.vergeGrassInst.visible = true;
                 if (slice.userData.railCrossingGroup) slice.userData.railCrossingGroup.visible = false;
             } else if (surfaceType === 'slabs') {
                 slice.userData.roadMesh.material = (idx % 2 === 0) ? matSlabRoad : matSlabAlt;
@@ -7896,6 +8176,9 @@ function initGame() {
                     slice.userData.curbR.visible = !hideSide;
                     slice.userData.sideL.visible = !hideSide;
                     slice.userData.sideR.visible = !hideSide;
+                    if (slice.userData.vergeGrassInst) {
+                        slice.userData.vergeGrassInst.visible = !hideSide && (slice.userData.surfaceType === 'dirt');
+                    }
                 }
             } else {
                 slice.visible = true;
@@ -7903,6 +8186,9 @@ function initGame() {
                 slice.userData.curbR.visible = true;
                 slice.userData.sideL.visible = true;
                 slice.userData.sideR.visible = true;
+                if (slice.userData.vergeGrassInst) {
+                    slice.userData.vergeGrassInst.visible = (slice.userData.surfaceType === 'dirt');
+                }
             }
         }
 
@@ -7957,6 +8243,27 @@ function initGame() {
             const pebble2 = new THREE.Mesh(sharedDirtPebbleGeo, matDirtRut);
             pebble2.position.set(((i * 5) % 8) - 3.5, 0.03, -((i * 2) % 3) + 0.8);
             dirtDetails.add(pebble1, pebble2);
+
+            // Brins d'herbe 3D croisés style Minecraft sur les banquettes latérales de la piste (|X| = 7.1m..10.5m, derrière les clients !)
+            // Généralement courts (0.34m-0.50m) avec une petite touffe plus haute par endroits tous les 5 segments !
+            const vergePlacements = [];
+            const hasVergeTallSpot = (i % 5 === 2);
+            const tallSide = (i % 2 === 0) ? -1 : 1;
+            [-1, 1].forEach((sSign, sIdx) => {
+                for (let vg = 0; vg < 4; vg++) {
+                    const vr1 = vHash(i * 11 + vg, sIdx * 7 + 2, 401);
+                    const vr2 = vHash(vg * 13 + 3, i * 5 + sIdx, 439);
+                    const vx = sSign * (7.15 + vr1 * 3.35);
+                    const vz = (vr2 - 0.5) * (SLICE_LEN - 0.3);
+                    const isTallHere = hasVergeTallSpot && (sSign === tallSide) && (vg >= 2) && (Math.abs(vx) > 8.7);
+                    const vw = isTallHere ? 0.82 : (0.58 + vr1 * 0.18);
+                    const vh = isTallHere ? (1.02 + (vg % 2) * 0.22) : (0.34 + (vg % 3) * 0.07);
+                    const vCol = ((i + vg) % 4 === 3) ? 3 : ((i + vg + sIdx) % 3);
+                    vergePlacements.push([vx, 0.34, vz, vw, vh, vr2 * Math.PI, vCol]);
+                }
+            });
+            const vergeGrassInst = buildInstancedCrossGrassMesh(vergePlacements);
+            if (vergeGrassInst) dirtDetails.add(vergeGrassInst);
             slice.add(dirtDetails);
 
             // Ombres portées de canopée projetées sur la piste en terre lors de la traversée des forêts boisées
@@ -7966,33 +8273,18 @@ function initGame() {
             forestCanopyShadow.visible = false;
             slice.add(forestCanopyShadow);
 
-            // Variété 1 sur la route : Piste sauvage envahie par les HAUTES HERBES (bordures denses + touffes souples entre les voies/ornières !)
+            // Variété 1 sur la route : Piste sauvage à brins d'herbe Minecraft croisés en X (courts sur les ornières, plus longs sur la bordure extérieure !)
             const tallGrassRoadGroup = new THREE.Group();
             tallGrassRoadGroup.visible = false;
-            const grassSpots = [
-                [-5.55, -1.1, 1.08], [5.55, 1.0, 1.05],
-                [-4.85, 0.9, 0.90],  [4.85, -0.9, 0.92],
-                [-1.72, (i % 2 === 0 ? -0.8 : 0.8), 0.78],
-                [1.72,  (i % 2 === 0 ? 0.85 : -0.85), 0.76],
-                [(i % 3 - 1) * 3.35, (i % 2 === 0 ? 0.2 : -0.3), 0.68]
-            ];
-            grassSpots.forEach(([gx, gz, gh], gIdx) => {
-                const bladeMat = ((i + gIdx) % 3 === 0) ? matSavannaGold : (((i + gIdx) % 2 === 0) ? matElephantGrass : matSavannaGrass);
-                const bladeL = new THREE.Mesh(new THREE.BoxGeometry(0.14, gh, 0.22), bladeMat);
-                bladeL.position.set(gx - 0.12, gh * 0.48, gz);
-                bladeL.rotation.z = 0.18;
-                const bladeC = new THREE.Mesh(new THREE.BoxGeometry(0.15, gh * 1.12, 0.20), bladeMat);
-                bladeC.position.set(gx, gh * 0.54, gz + 0.06);
-                const bladeR = new THREE.Mesh(new THREE.BoxGeometry(0.14, gh * 0.95, 0.22), matSavannaGold);
-                bladeR.position.set(gx + 0.13, gh * 0.46, gz - 0.05);
-                bladeR.rotation.z = -0.20;
-                tallGrassRoadGroup.add(bladeL, bladeC, bladeR);
-                if ((i + gIdx) % 2 === 0) {
-                    const plume = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.26, 0.10), matElephantPlume);
-                    plume.position.set(gx, gh * 1.12 + 0.10, gz + 0.06);
-                    tallGrassRoadGroup.add(plume);
-                }
-            });
+            const roadGrassTufts = [
+                [-5.65, -1.1, 0.72, 0.78, 0], [5.65, 1.0, 0.72, 0.76, 2],
+                [-5.15, 0.9, 0.64, 0.58, 1],  [5.15, -0.9, 0.64, 0.60, 0],
+                [-1.72, (i % 2 === 0 ? -0.8 : 0.8), 0.52, 0.36, 2],
+                [1.72,  (i % 2 === 0 ? 0.85 : -0.85), 0.52, 0.35, 0],
+                [(i % 3 - 1) * 3.35, (i % 2 === 0 ? 0.2 : -0.3), 0.48, 0.32, 3]
+            ].map(([gx, gz, gw, gh, gc], idxG) => [gx, 0.03, gz, gw, gh, (i * 0.7 + idxG), gc]);
+            const roadGrassInst = buildInstancedCrossGrassMesh(roadGrassTufts);
+            if (roadGrassInst) tallGrassRoadGroup.add(roadGrassInst);
             slice.add(tallGrassRoadGroup);
 
             // Variété 2 sur la route : RUISSEAU / GUÉ D'EAU VIVE TRAVERSANT LA PISTE (toutes les 10 tranches, sur 3 tranches = ~12m de large !)
@@ -8061,6 +8353,7 @@ function initGame() {
                 dashes: dashes,
                 slabJoints: slabJoints,
                 dirtDetails: dirtDetails,
+                vergeGrassInst: vergeGrassInst,
                 railCrossingGroup: railCrossingGroup,
                 forestCanopyShadow: forestCanopyShadow,
                 tallGrassRoadGroup: tallGrassRoadGroup,
@@ -9292,106 +9585,129 @@ function initGame() {
             const root = new THREE.Group();
             root.visible = false;
             const rareWaterfallNodes = [];
+            const farGrassPlacements = [];
 
-            // 1. Sol étendu jusqu'à ±155m + collines cubiques douces façon Minecraft couvertes d'arbres, hautes herbes & maisons rurales !
+            // 1. Relief étagé en vrais blocs "Grass Block" Minecraft de X = ±34m jusqu'à ±155m !
             [-1, 1].forEach((sideSign, sIdx) => {
-                const isGold = ((rowIdx + sIdx) % 2 === 0);
+                const isDry = ((rowIdx + sIdx) % 2 === 0);
+                const terraceMat1 = isDry ? matsMcBlockSavanna : matsMcBlockMeadow;
+                const terraceMat2 = ((rowIdx + sIdx) % 3 === 0) ? matsMcBlockForest : matsMcBlockMeadow;
+
                 const farBase = new THREE.Mesh(
-                    new THREE.BoxGeometry(140, 0.6, 22.8),
-                    isGold ? matSavannaGold : matSavannaGrass
+                    new THREE.BoxGeometry(118, 0.65, 22.8),
+                    terraceMat1
                 );
-                farBase.position.set(sideSign * 88.0, -0.28, 0);
+                farBase.position.set(sideSign * 98.0, -0.28, 0);
 
-                // Coteau niveau 1 (X = 34m..148m)
-                const tier1H = 1.6 + ((rowIdx + sIdx * 2) % 3) * 0.85;
+                // Coteau Minecraft niveau 1 (X = 42m..150m) en blocs herbe+terre
+                const tier1H = 2.0 + ((rowIdx + sIdx * 2) % 3) * 0.95;
                 const tier1 = new THREE.Mesh(
-                    new THREE.BoxGeometry(98, tier1H, 22.6),
-                    ((rowIdx + sIdx) % 3 === 0) ? matForestMeadow : (isGold ? matSavannaGrass : matSavannaGold)
+                    new THREE.BoxGeometry(108, tier1H, 22.6),
+                    terraceMat2
                 );
-                tier1.position.set(sideSign * (84.0 + (rowIdx % 2) * 3.0), tier1H * 0.5 - 0.15, 0);
+                tier1.position.set(sideSign * (96.0 + (rowIdx % 2) * 2.5), tier1H * 0.5 - 0.15, 0);
 
-                // Coteau boisé niveau 2 au loin (X = 60m..146m)
-                const tier2H = 3.0 + ((rowIdx * 3 + sIdx) % 4) * 1.25;
+                // Butte cubique intermédiaire posée sur le coteau 1 (relief Minecraft authentique)
+                const midMesaH = 1.65 + (rowIdx % 2) * 0.85;
+                const midMesa = new THREE.Mesh(
+                    new THREE.BoxGeometry(18.0, midMesaH, 13.5),
+                    terraceMat1
+                );
+                midMesa.position.set(sideSign * (53.0 + (sIdx * 3)), tier1H - 0.15 + midMesaH * 0.5, (sIdx === 0 ? -4.2 : 4.2));
+
+                // Coteau Minecraft niveau 2 au loin (X = 66m..152m)
+                const tier2H = 3.4 + ((rowIdx * 3 + sIdx) % 4) * 1.30;
                 const hillSlope = new THREE.Mesh(
-                    new THREE.BoxGeometry(70, tier2H, 22.5),
+                    new THREE.BoxGeometry(84, tier2H, 22.5),
                     ((rowIdx + sIdx) % 2 === 0) ? matMamellesOchre : matSudanoAdobe
                 );
-                hillSlope.position.set(sideSign * (96.0 + ((rowIdx * 2) % 3) * 2.5), tier1H + tier2H * 0.5 - 0.2, 0);
+                hillSlope.position.set(sideSign * (108.0 + ((rowIdx * 2) % 3) * 2.0), tier1H + tier2H * 0.5 - 0.2, 0);
 
                 const hillGrassCap = new THREE.Mesh(
-                    new THREE.BoxGeometry(70.4, 0.95, 22.6),
-                    matMamellesHill
+                    new THREE.BoxGeometry(84.6, 1.05, 22.6),
+                    matsMcBlockForest
                 );
-                hillGrassCap.position.set(hillSlope.position.x, tier1H + tier2H + 0.25, 0);
+                hillGrassCap.position.set(hillSlope.position.x, tier1H + tier2H + 0.30, 0);
 
-                root.add(farBase, tier1, hillSlope, hillGrassCap);
+                root.add(farBase, tier1, midMesa, hillSlope, hillGrassCap);
 
-                // Petit cours d'eau discret en prairie seulement sur la moitié des segments pour laisser la part belle aux herbes & bosquets !
-                if ((rowIdx + sIdx) % 2 === 0) {
-                    const riverCenter = sideSign * (27.5 + Math.sin((rowIdx + sIdx * 3) * 0.85) * 3.0);
-                    const sandBank = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.20, 22.8), matHutWall);
+                // Petit cours d'eau discret en prairie seulement 1 segment sur 3
+                const hasStream = ((rowIdx + sIdx) % 3 === 0);
+                const riverCenter = sideSign * (29.5 + Math.sin((rowIdx + sIdx * 3) * 0.85) * 2.2);
+                if (hasStream) {
+                    const sandBank = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.22, 22.8), matHutWall);
                     sandBank.position.set(riverCenter, 0.04, 0);
-                    const riverWater = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.24, 22.9), matFordWater);
-                    riverWater.position.set(riverCenter, 0.09, 0);
+                    const riverWater = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.26, 22.9), matFordWater);
+                    riverWater.position.set(riverCenter, 0.10, 0);
                     root.add(sandBank, riverWater);
                 }
 
-                // 2. ABONDANCE DE HAUTES HERBES MINECRAFT (7 grands massifs étagés par côté entre X = 19m et X = 64m !)
-                for (let g = 0; g < 7; g++) {
-                    const gx = sideSign * (19.5 + g * 6.4 + ((rowIdx + g * 2) % 3) * 1.3);
-                    const gz = ((g * 5 + rowIdx * 3 + sIdx * 7) % 18) - 9.0;
-                    const gBaseY = (Math.abs(gx) > 61.0) ? (tier1H + tier2H + 0.2) : ((Math.abs(gx) > 35.5) ? (tier1H - 0.1) : 0.0);
-                    const gh = 1.65 + ((rowIdx + g) % 3) * 0.52;
-                    const grassMat = ((rowIdx + g + sIdx) % 3 === 0)
-                        ? matSavannaGold
-                        : (((rowIdx + g) % 2 === 0) ? matElephantGrass : matSavannaGrass);
+                // 2. TAPIS D'HERBES 3D MINECRAFT AU LOIN (courtes en majorité + poches d'herbes longues près de l'eau et des bosquets !)
+                const tallPatchX = hasStream ? (riverCenter - sideSign * 3.6) : (sideSign * (47.5 + (rowIdx % 3) * 5.0));
+                const tallPatchZ = (((rowIdx * 5 + sIdx * 9) % 14) - 7.0);
+                const farGrassCount = ecoBatteryMode ? 18 : 30;
 
-                    const tuftA = new THREE.Mesh(new THREE.BoxGeometry(2.05, gh, 1.55), grassMat);
-                    tuftA.position.set(gx, gBaseY + gh * 0.5, gz);
-                    const tuftB = new THREE.Mesh(new THREE.BoxGeometry(1.45, gh * 0.86, 2.05), (g % 2 === 0) ? matSavannaGrass : matForestMeadow);
-                    tuftB.position.set(gx + sideSign * 0.65, gBaseY + gh * 0.43, gz + 0.42);
-                    const plume = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.40, 0.88), matElephantPlume);
-                    plume.position.set(gx, gBaseY + gh + 0.18, gz);
-                    root.add(tuftA, tuftB, plume);
+                for (let g = 0; g < farGrassCount; g++) {
+                    const r1 = vHash(g * 7 + rowIdx, sIdx * 19 + 5, 509);
+                    const r2 = vHash(rowIdx * 11 + g, sIdx * 29 + 9, 571);
+                    const absX = 36.0 + r1 * 48.0; // Couvre de 36m à 84m sur les gradins lointains !
+                    const gx = sideSign * absX;
+                    const gz = (r2 - 0.5) * 20.8;
+
+                    let gBaseY = 0.05;
+                    if (absX >= 66.0) {
+                        gBaseY = tier1H + tier2H + 0.82;
+                    } else if (absX >= 42.0) {
+                        gBaseY = tier1H - 0.15;
+                        if (Math.abs(gx - midMesa.position.x) < 8.5 && Math.abs(gz - midMesa.position.z) < 6.2) {
+                            gBaseY += midMesaH;
+                        }
+                    }
+
+                    const isLong = Math.hypot(gx - tallPatchX, gz - tallPatchZ) < 5.5;
+                    const gw = isLong ? (1.25 + r1 * 0.40) : (0.85 + r1 * 0.30);
+                    const gh = isLong ? (1.45 + (g % 3) * 0.28) : (0.46 + (g % 3) * 0.12);
+                    const cIdx = ((g + rowIdx) % 4 === 3) ? 3 : ((g + sIdx) % 3);
+                    farGrassPlacements.push([gx, gBaseY, gz, gw, gh, r2 * Math.PI, cIdx]);
                 }
 
-                // 3. BOSQUETS D'ARBRES AU LOIN (3 à 4 acacias, baobabs et grands arbres feuillus cubiques par côté sur chaque segment !)
+                // 3. BOSQUETS D'ARBRES AU LOIN POSÉS SUR LES PALIERS MINECRAFT
                 const treeNear = createMinecraftDistantSavannaTree(rowIdx + sIdx);
-                treeNear.position.set(sideSign * (23.2 + (rowIdx % 3) * 2.2), 0, (sIdx === 0 ? -5.8 : 5.6));
+                treeNear.position.set(sideSign * (24.0 + (rowIdx % 3) * 2.0), 0.35, (sIdx === 0 ? -5.8 : 5.6));
                 const treeMidA = createMinecraftDistantSavannaTree(rowIdx * 2 + sIdx + 1);
-                treeMidA.position.set(sideSign * (39.0 + ((rowIdx + sIdx) % 4) * 3.4), tier1H - 0.15, (sIdx === 0 ? 4.4 : -4.6));
+                treeMidA.position.set(sideSign * (45.5 + ((rowIdx + sIdx) % 3) * 3.2), tier1H - 0.15, (sIdx === 0 ? 4.6 : -4.6));
                 const treeFar = createMinecraftDistantSavannaTree(rowIdx * 3 + sIdx + 2);
                 treeFar.scale.set(1.24, 1.24, 1.24);
-                treeFar.position.set(sideSign * (66.5 + (rowIdx % 3) * 5.0), tier1H + tier2H + 0.38, (sIdx === 0 ? -3.8 : 4.0));
+                treeFar.position.set(sideSign * (71.5 + (rowIdx % 3) * 4.5), tier1H + tier2H + 0.80, (sIdx === 0 ? -3.8 : 4.0));
                 root.add(treeNear, treeMidA, treeFar);
 
                 if ((rowIdx + sIdx) % 2 === 0) {
                     const lushTree = createPolishedCubicTree(4.6, 4.0, matForestDeep, matForestLush, false);
-                    lushTree.position.set(sideSign * (51.5 + (rowIdx % 2) * 3.5), tier1H - 0.12, (sIdx === 0 ? -2.0 : 2.5));
+                    lushTree.position.set(sideSign * (57.5 + (rowIdx % 2) * 3.2), tier1H - 0.12, (sIdx === 0 ? 3.5 : -3.5));
                     root.add(lushTree);
                 }
 
-                // 4. MAISONS RURALES & CONCESSIONS AU LOIN (fréquentes : sur 2 segments sur 3, nichées entre les arbres et les herbes !)
+                // 4. MAISONS RURALES & CONCESSIONS SUR LES COTEAUX
                 if ((rowIdx + sIdx) % 3 !== 2) {
-                    const houseX = sideSign * (44.0 + ((rowIdx * 2 + sIdx) % 3) * 3.6);
+                    const houseX = sideSign * (48.0 + ((rowIdx * 2 + sIdx) % 3) * 3.4);
                     const rHouse1 = createMinecraftRuralHouse(rowIdx + sIdx, sideSign);
-                    rHouse1.position.set(houseX, tier1H - 0.1, -3.8);
+                    rHouse1.position.set(houseX, tier1H - 0.12, -4.0);
                     const rHouse2 = createMinecraftRuralHouse(rowIdx * 2 + sIdx + 1, sideSign);
-                    rHouse2.position.set(houseX + sideSign * 6.2, tier1H - 0.1, 3.6);
+                    rHouse2.position.set(houseX + sideSign * 6.5, tier1H - 0.12, 3.8);
                     root.add(rHouse1, rHouse2);
                 }
 
-                // 5. CHUTE D'EAU TRÈS RARE & UNIQUEMENT À PARTIR DE LA CÔTE D'IVOIRE (1 seul segment sur les 12 ET 1 seul côté !)
+                // 5. CHUTE D'EAU TRÈS RARE & UNIQUEMENT À PARTIR DE LA CÔTE D'IVOIRE
                 if (rowIdx === 7 && sIdx === 0) {
                     const rareFallGrp = new THREE.Group();
                     rareFallGrp.visible = false;
-                    const mesaX = sideSign * 72.0;
-                    const mesaBaseY = tier1H + tier2H;
+                    const mesaX = sideSign * 76.0;
+                    const mesaBaseY = tier1H + tier2H + 0.6;
                     const mesaH = 15.5;
 
                     const highCliff = new THREE.Mesh(new THREE.BoxGeometry(17.0, mesaH, 13.5), matBasalt);
                     highCliff.position.set(mesaX, mesaBaseY + mesaH * 0.5, 0);
-                    const highCliffTop = new THREE.Mesh(new THREE.BoxGeometry(17.8, 1.8, 14.2), matForestDeep);
+                    const highCliffTop = new THREE.Mesh(new THREE.BoxGeometry(17.8, 1.8, 14.2), matsMcBlockForest);
                     highCliffTop.position.set(mesaX, mesaBaseY + mesaH + 0.8, 0);
 
                     const fallFaceX = mesaX - sideSign * 8.6;
@@ -9406,6 +9722,9 @@ function initGame() {
                 }
             });
 
+            const farGrassInst = buildInstancedCrossGrassMesh(farGrassPlacements);
+            if (farGrassInst) root.add(farGrassInst);
+
             root.userData.rareWaterfallNodes = rareWaterfallNodes;
             return root;
         }
@@ -9413,21 +9732,20 @@ function initGame() {
         function buildMinecraftUrbanFarFlanks(rowIdx, sideOnlyRight = false) {
             const root = new THREE.Group();
             root.visible = false;
+            const urbanYardGrass = [];
 
             const sides = sideOnlyRight ? [1] : [-1, 1];
             sides.forEach((sideSign, sIdx) => {
-                // 1. Dalle urbaine + bande de verdure & coteau résidentiel étagé jusqu'à 145m
+                // 1. Dalle urbaine + coteau résidentiel en blocs Grass Block Minecraft jusqu'à 145m
                 const urbanGround = new THREE.Mesh(new THREE.BoxGeometry(126, 0.5, 22.8), matSlabRoad);
                 urbanGround.position.set(sideSign * 81.0, -0.22, 0);
 
                 const upperTerraceH = 2.6 + ((rowIdx + sIdx) % 3) * 1.3;
-                const upperTerrace = new THREE.Mesh(new THREE.BoxGeometry(84, upperTerraceH, 22.6), matCornicheWall);
+                const upperTerrace = new THREE.Mesh(new THREE.BoxGeometry(84, upperTerraceH, 22.6), matsMcBlockMeadow);
                 upperTerrace.position.set(sideSign * 95.0, upperTerraceH * 0.5 - 0.1, 0);
-                const greenParkStrip = new THREE.Mesh(new THREE.BoxGeometry(84.4, 0.38, 22.6), matForestMeadow);
-                greenParkStrip.position.set(sideSign * 95.0, upperTerraceH + 0.14, 0);
-                root.add(urbanGround, upperTerrace, greenParkStrip);
+                root.add(urbanGround, upperTerrace);
 
-                // 2. DENSITÉ ACCRUE DE MAISONS & ARBRES URBAINS (3 maisons au 2e rideau X = 24m..44m + 2 arbres de cour & jardinets d'herbes !)
+                // 2. Maisons & arbres de quartier (X = 24m..44m)
                 const h1 = createMinecraftDistantHouse(rowIdx * 2 + sIdx, sideSign);
                 h1.position.set(sideSign * (24.4 + (rowIdx % 2) * 2.0), 0, -5.4);
                 const h2 = createMinecraftDistantHouse(rowIdx * 3 + sIdx + 2, sideSign);
@@ -9439,25 +9757,32 @@ function initGame() {
                 yardTree1.position.set(sideSign * 28.6, 0, 1.4);
                 const yardTree2 = createPolishedCubicTree(4.2, 3.6, matForestDeep, matForestLush, false);
                 yardTree2.position.set(sideSign * 38.8, 0, -4.6);
+                root.add(h1, h2, h3, yardTree1, yardTree2);
 
-                // Touffes d'herbes de jardin / friches vertes urbaines style Minecraft entre les îlots
-                const urbGrass = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.15, 2.2), matElephantGrass);
-                urbGrass.position.set(sideSign * 49.2, 0.55, (sIdx === 0 ? 5.5 : -5.5));
-                root.add(h1, h2, h3, yardTree1, yardTree2, urbGrass);
+                // Petites herbes debout Minecraft dans les cours et sur le coteau résidentiel (plus de gros cube plat !)
+                for (let ug = 0; ug < 8; ug++) {
+                    const ur1 = vHash(ug + rowIdx * 9, sIdx * 5 + 1, 613);
+                    const ur2 = vHash(ug * 7 + 2, rowIdx + sIdx * 11, 647);
+                    const onHill = (ug >= 4);
+                    const ux = sideSign * (onHill ? (55.0 + ur1 * 22.0) : (27.0 + ur1 * 21.0));
+                    const uz = (ur2 - 0.5) * 18.0;
+                    const uy = onHill ? (upperTerraceH - 0.1) : 0.04;
+                    const isTall = (ug === 3);
+                    urbanYardGrass.push([ux, uy, uz, isTall ? 0.88 : 0.65, isTall ? 1.15 : 0.40, ur2 * Math.PI, ug % 3]);
+                }
 
-                // 3. Coteau résidentiel supérieur (X = 56m..78m) : maisons étagées + arbres sur la colline !
+                // 3. Coteau résidentiel supérieur (X = 56m..78m)
                 const hillHouseA = createMinecraftDistantHouse(rowIdx + sIdx * 5 + 1, sideSign);
                 hillHouseA.scale.set(1.15, 1.18, 1.15);
-                hillHouseA.position.set(sideSign * 57.5, upperTerraceH + 0.15, 4.6);
+                hillHouseA.position.set(sideSign * 57.5, upperTerraceH - 0.08, 4.6);
                 const hillHouseB = createMinecraftDistantHouse(rowIdx * 4 + sIdx + 4, sideSign);
                 hillHouseB.scale.set(1.12, 1.14, 1.12);
-                hillHouseB.position.set(sideSign * 67.5, upperTerraceH + 0.15, -4.2);
+                hillHouseB.position.set(sideSign * 67.5, upperTerraceH - 0.08, -4.2);
                 const hillTree = createMinecraftDistantSavannaTree(rowIdx + sIdx + 1);
-                hillTree.position.set(sideSign * 62.0, upperTerraceH + 0.15, 0.2);
+                hillTree.position.set(sideSign * 62.0, upperTerraceH - 0.08, 0.2);
                 root.add(hillHouseA, hillHouseB, hillTree);
 
                 if ((rowIdx + sIdx) % 6 === 0) {
-                    // Rare château d'eau de quartier au loin
                     const wtGroup = new THREE.Group();
                     const wtStem = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.8, 13.0, 8), matWhite);
                     wtStem.position.y = 6.5;
@@ -9466,14 +9791,17 @@ function initGame() {
                     const wtStripe = new THREE.Mesh(new THREE.CylinderGeometry(4.08, 4.08, 1.0, 10), (rowIdx % 2 === 0) ? matBridgeRail : matOrange);
                     wtStripe.position.y = 14.6;
                     wtGroup.add(wtStem, wtTank, wtStripe);
-                    wtGroup.position.set(sideSign * 77.5, upperTerraceH + 0.15, 0);
+                    wtGroup.position.set(sideSign * 77.5, upperTerraceH - 0.08, 0);
                     root.add(wtGroup);
                 } else {
                     const hillPalm = createPolishedCubicPalm(5.4);
-                    hillPalm.position.set(sideSign * 75.5, upperTerraceH + 0.15, (sIdx === 0 ? -3.5 : 3.5));
+                    hillPalm.position.set(sideSign * 75.5, upperTerraceH - 0.08, (sIdx === 0 ? -3.5 : 3.5));
                     root.add(hillPalm);
                 }
             });
+
+            const urbGrassInst = buildInstancedCrossGrassMesh(urbanYardGrass);
+            if (urbGrassInst) root.add(urbGrassInst);
 
             return root;
         }
@@ -9521,14 +9849,13 @@ function initGame() {
 
             // 3. Sahel / Mamelles / Collines Ocres (baobabs sculptés, rochers de latérite & herbes dorées)
             const sahelLeftGroup = new THREE.Group();
-            const sahelGroundL = new THREE.Mesh(new THREE.BoxGeometry(45, 0.4, 22), matSahelGround);
-            sahelGroundL.position.set(-33, -0.1, 0);
+            const sahelStepped = createMinecraftSteppedTerrainAndGrass(i, 'savanna', 15.2);
             const baobabTreeL = createPolishedCubicTree(3.4, 3.8, matForestDeep, matFoliage, true);
             baobabTreeL.position.set(-11.6, 0, -3);
             const latRock = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.25, 1.9), matLateriteRed);
             latRock.position.set(-14.2, 0.55, 5.0);
             latRock.rotation.y = 0.4;
-            sahelLeftGroup.add(sahelGroundL, baobabTreeL, latRock);
+            sahelLeftGroup.add(sahelStepped, baobabTreeL, latRock);
 
             // 4. VDN & Grands Boulevards Africains (lampadaires doubles, haies taillées & drapeaux/fanions)
             const vdnLeftGroup = new THREE.Group();
@@ -9729,11 +10056,7 @@ function initGame() {
             const ruralBothSidesGroup = new THREE.Group();
             ruralBothSidesGroup.visible = false;
 
-            const plainL = new THREE.Mesh(new THREE.BoxGeometry(55, 0.4, 22), (i % 2 === 0 ? matSavannaGold : matSavannaGrass));
-            plainL.position.set(-38, -0.1, 0);
-            const plainR = new THREE.Mesh(new THREE.BoxGeometry(55, 0.4, 22), (i % 2 === 0 ? matSavannaGrass : matSavannaGold));
-            plainR.position.set(38, -0.1, 0);
-            ruralBothSidesGroup.add(plainL, plainR);
+            ruralBothSidesGroup.add(createMinecraftSteppedTerrainAndGrass(i, 'savanna', 19.2));
 
             if (i % 2 === 0) {
                 const hutL = createHutMesh(true);
@@ -9782,23 +10105,17 @@ function initGame() {
             const widePlainsBothSidesGroup = new THREE.Group();
             widePlainsBothSidesGroup.visible = false;
 
-            const openPlainL = new THREE.Mesh(new THREE.BoxGeometry(72, 0.36, 22.4), (i % 3 === 0 ? matSavannaGrass : matSavannaGold));
-            openPlainL.position.set(-46, -0.08, 0);
-            const openPlainR = new THREE.Mesh(new THREE.BoxGeometry(72, 0.36, 22.4), (i % 3 === 1 ? matSavannaGold : matSavannaGrass));
-            openPlainR.position.set(46, -0.08, 0);
-            widePlainsBothSidesGroup.add(openPlainL, openPlainR);
+            widePlainsBothSidesGroup.add(createMinecraftSteppedTerrainAndGrass(i, 'savanna', 13.4));
 
-            // Grands acacias / arbres de savane espacés au loin dans la plaine avec ombre portée douce
+            // Grands acacias / arbres de savane posés sur le premier palier cubique Minecraft !
             if (i % 2 === 0) {
                 const px = (i % 4 === 0) ? -19.5 : 20.5;
-                const acaciaShadow = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 8.2), matSoftShadowBlob);
-                acaciaShadow.rotation.x = -Math.PI / 2;
-                acaciaShadow.position.set(px + 0.8, 0.12, -1.5);
-                const acaciaTrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.68, 4.4, 8), matTrunk);
-                acaciaTrunk.position.set(px, 2.2, -1.2);
-                const acaciaFlatTop = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 2.6, 1.15, 9), matForestLush);
-                acaciaFlatTop.position.set(px, 4.65, -1.2);
-                widePlainsBothSidesGroup.add(acaciaShadow, acaciaTrunk, acaciaFlatTop);
+                const py = 0.76 + ((i * 5) % 3) * 0.45;
+                const acaciaTrunk = new THREE.Mesh(new THREE.BoxGeometry(0.72, 4.4, 0.72), matTrunk);
+                acaciaTrunk.position.set(px, py + 2.2, -1.2);
+                const acaciaFlatTop = new THREE.Mesh(new THREE.BoxGeometry(6.2, 1.15, 5.6), matForestLush);
+                acaciaFlatTop.position.set(px, py + 4.65, -1.2);
+                widePlainsBothSidesGroup.add(acaciaTrunk, acaciaFlatTop);
             }
             // Touffes d'herbes hautes et buissons bas en bordure de plaine
             const bushX = (i % 2 === 0) ? 12.2 : -12.4;
@@ -9813,11 +10130,7 @@ function initGame() {
             const woodedForestBothSidesGroup = new THREE.Group();
             woodedForestBothSidesGroup.visible = false;
 
-            const forestFloorL = new THREE.Mesh(new THREE.BoxGeometry(62, 0.4, 22.4), matForestMeadow);
-            forestFloorL.position.set(-41, -0.08, 0);
-            const forestFloorR = new THREE.Mesh(new THREE.BoxGeometry(62, 0.4, 22.4), matForestMeadow);
-            forestFloorR.position.set(41, -0.08, 0);
-            woodedForestBothSidesGroup.add(forestFloorL, forestFloorR);
+            woodedForestBothSidesGroup.add(createMinecraftSteppedTerrainAndGrass(i, 'forest', 19.8));
 
             [-1, 1].forEach((sideSign, sIdx) => {
                 // Premier rideau d'arbres près de la piste avec grandes ombres portées au sol
@@ -9903,24 +10216,19 @@ function initGame() {
             const forestTallGrassBothSidesGroup = new THREE.Group();
             forestTallGrassBothSidesGroup.visible = false;
 
-            const ftgFloorL = new THREE.Mesh(new THREE.BoxGeometry(62, 0.4, 22.4), matSavannaGrass);
-            ftgFloorL.position.set(-41, -0.08, 0);
-            const ftgFloorR = new THREE.Mesh(new THREE.BoxGeometry(62, 0.4, 22.4), matSavannaGrass);
-            ftgFloorR.position.set(41, -0.08, 0);
-            forestTallGrassBothSidesGroup.add(ftgFloorL, ftgFloorR);
+            forestTallGrassBothSidesGroup.add(createMinecraftSteppedTerrainAndGrass(i, 'tall_forest', 14.8));
 
+            const ftgEdgeTufts = [];
             [-1, 1].forEach((sideSign, sIdx) => {
-                // Rideau dense de hautes herbes d'éléphant dorées et vertes encadrant immédiatement les bas-côtés
-                for (let gz = -8.5; gz <= 8.5; gz += 4.25) {
-                    const gH = 1.45 + ((i + sIdx + Math.abs(Math.round(gz))) % 3) * 0.32;
-                    const gWall = new THREE.Mesh(
-                        new THREE.BoxGeometry(1.65, gH, 2.8),
-                        ((i + Math.round(gz)) % 2 === 0) ? matElephantGrass : matSavannaGold
-                    );
-                    gWall.position.set(sideSign * (9.2 + (Math.abs(Math.round(gz)) % 2) * 0.8), gH * 0.48, gz);
-                    const gTop = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.32, 2.1), matElephantPlume);
-                    gTop.position.set(gWall.position.x, gH + 0.12, gz);
-                    forestTallGrassBothSidesGroup.add(gWall, gTop);
+                // Bordure d'herbes debout croisées façon Minecraft : alternance naturelle de touffes courtes (0.45m) et de poches hautes (1.35m-1.75m)
+                for (let gz = -9.2; gz <= 9.2; gz += 2.3) {
+                    const slotIdx = Math.round((gz + 9.2) / 2.3);
+                    const isTallCluster = ((slotIdx + i + sIdx * 2) % 3 === 0);
+                    const gx = sideSign * (9.3 + ((slotIdx + sIdx) % 2) * 1.15);
+                    const gw = isTallCluster ? 1.08 : 0.68;
+                    const gh = isTallCluster ? (1.32 + (slotIdx % 3) * 0.20) : (0.42 + (slotIdx % 2) * 0.10);
+                    const gc = ((slotIdx + i) % 4 === 3) ? 3 : ((slotIdx + sIdx) % 3);
+                    ftgEdgeTufts.push([gx, 0.16, gz, gw, gh, (slotIdx * 0.9 + i * 0.4), gc]);
                 }
 
                 // Grands arbres parasols & fromagers à contreforts étendant leurs branches au-dessus des hautes herbes et de la route !
@@ -9953,6 +10261,8 @@ function initGame() {
                 forestTallGrassBothSidesGroup.add(overGrp);
                 rowOverheadItems.push(overGrp); rowCanopyItems.push(overGrp);
             });
+            const ftgEdgeInst = buildInstancedCrossGrassMesh(ftgEdgeTufts);
+            if (ftgEdgeInst) forestTallGrassBothSidesGroup.add(ftgEdgeInst);
             if (i % 2 === 1) {
                 const tgArch = new THREE.Group();
                 const crownBridge = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.10, 4.6), matForestLush);
@@ -9966,11 +10276,7 @@ function initGame() {
             const forestFordBothSidesGroup = new THREE.Group();
             forestFordBothSidesGroup.visible = false;
 
-            const ffdFloorL = new THREE.Mesh(new THREE.BoxGeometry(62, 0.4, 22.4), matForestDeep);
-            ffdFloorL.position.set(-41, -0.08, 0);
-            const ffdFloorR = new THREE.Mesh(new THREE.BoxGeometry(62, 0.4, 22.4), matForestDeep);
-            ffdFloorR.position.set(41, -0.08, 0);
-            forestFordBothSidesGroup.add(ffdFloorL, ffdFloorR);
+            forestFordBothSidesGroup.add(createMinecraftSteppedTerrainAndGrass(i, 'forest', 26.5));
 
             // Ruisseau transversal arrivant d'une rive, traversant la piste et repartant dans le sous-bois opposé !
             if (i % 2 === 1) {
@@ -10039,11 +10345,7 @@ function initGame() {
             const bambooFlamboyantBothSidesGroup = new THREE.Group();
             bambooFlamboyantBothSidesGroup.visible = false;
 
-            const bfFloorL = new THREE.Mesh(new THREE.BoxGeometry(62, 0.4, 22.4), matForestMeadow);
-            bfFloorL.position.set(-41, -0.08, 0);
-            const bfFloorR = new THREE.Mesh(new THREE.BoxGeometry(62, 0.4, 22.4), matForestMeadow);
-            bfFloorR.position.set(41, -0.08, 0);
-            bambooFlamboyantBothSidesGroup.add(bfFloorL, bfFloorR);
+            bambooFlamboyantBothSidesGroup.add(createMinecraftSteppedTerrainAndGrass(i, 'forest', 15.8));
 
             [-1, 1].forEach((sideSign, sIdx) => {
                 // Bosquets de bambous géants élancés (tiges vertes et dorées inclinées en voûte au-dessus de la piste)
@@ -10114,11 +10416,7 @@ function initGame() {
             const forestStreamBothSidesGroup = new THREE.Group();
             forestStreamBothSidesGroup.visible = false;
 
-            const fsGroundL = new THREE.Mesh(new THREE.BoxGeometry(58, 0.38, 22.4), matForestMeadow);
-            fsGroundL.position.set(-40, -0.10, 0);
-            const fsGroundR = new THREE.Mesh(new THREE.BoxGeometry(58, 0.38, 22.4), matForestMeadow);
-            fsGroundR.position.set(40, -0.10, 0);
-            forestStreamBothSidesGroup.add(fsGroundL, fsGroundR);
+            forestStreamBothSidesGroup.add(createMinecraftSteppedTerrainAndGrass(i, 'stream_forest', 21.0));
 
             // Ruisseau d'eau vive serpentant sous les arbres des deux côtés de la piste rurale !
             [-1, 1].forEach((sideSign, sIdx) => {
@@ -10181,11 +10479,7 @@ function initGame() {
             const ruralMarketBothSidesGroup = new THREE.Group();
             ruralMarketBothSidesGroup.visible = false;
 
-            const mktGroundL = new THREE.Mesh(new THREE.BoxGeometry(56, 0.38, 22.4), matSavannaGold);
-            mktGroundL.position.set(-38, -0.08, 0);
-            const mktGroundR = new THREE.Mesh(new THREE.BoxGeometry(56, 0.38, 22.4), matSavannaGold);
-            mktGroundR.position.set(38, -0.08, 0);
-            ruralMarketBothSidesGroup.add(mktGroundL, mktGroundR);
+            ruralMarketBothSidesGroup.add(createMinecraftSteppedTerrainAndGrass(i, 'savanna', 19.5));
 
             [-1, 1].forEach((sideSign, sIdx) => {
                 // Premier rang près de la piste : étals colorés en pagne Wax + paniers de récoltes & poteries
@@ -15083,7 +15377,28 @@ function initGame() {
             return group;
         }
 
-        function createRivalCarRapideMesh(lane) {
+        function getRivalAggressionProfile() {
+            const effDay = (activeCountryId === 'SENEGAL') ? currentDay : Math.max(currentDay, 11 + activeCityIndex * 2);
+            const aggr = Math.max(0.12, Math.min(1.0, (effDay - 1) / 11)); // 0.12 au J1 -> 1.0 dès J12+
+            const tierLvl = effDay <= 3 ? 1 : (effDay <= 6 ? 2 : (effDay <= 10 ? 3 : 4));
+            return {
+                level: tierLvl,
+                aggr: aggr,
+                // Vitesse de croisière évolutive : plus vive avec les jours !
+                cruiseSpeed: 0.50 + aggr * 0.24,
+                // Vitesse de sprint quand il chasse un client ou remonte derrière le joueur pour le pousser !
+                surgeSpeed: 0.84 + aggr * 0.34,
+                // Réactivité latérale pour couper la route aux clients ou tasser le joueur côte à côte
+                steerRate: 3.4 + aggr * 4.8,
+                // Portée de détection des clients sur le trottoir
+                clientSeekRange: 48 + aggr * 55,
+                // Cooldown d'apparition de plus en plus court avec les jours
+                nextCooldownMin: Math.max(6.5, 18.0 - aggr * 10.5),
+                nextCooldownSpan: Math.max(4.0, 10.0 - aggr * 5.0)
+            };
+        }
+
+        function createRivalCarRapideMesh(lane, fromBehind = false) {
             const group = new THREE.Group();
             // Livrée rivale flamboyante (rouge rubis, toit ivoire, bandes jaune d'or & galerie chargée)
             const bodyLow = new THREE.Mesh(new THREE.BoxGeometry(2.14, 1.06, 4.75), matBrightRed);
@@ -15129,33 +15444,63 @@ function initGame() {
                 group.add(w);
             });
 
+            // Pare-buffle agressif et phares jaunes perçants pour identifier immédiatement la menace dans le rétro ou devant !
+            const bullBar = new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.34, 0.20), matBlack);
+            bullBar.position.set(0, 0.66, -2.46);
+            const headGlowL = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.26, 0.12), matEmissiveYellow);
+            headGlowL.position.set(-0.68, 1.06, -2.44);
+            const headGlowR = headGlowL.clone();
+            headGlowR.position.x = 0.68;
+
             group.add(
                 bodyLow, bodyTop, hood, goldBandL, goldBandR,
                 winF, winSideL, winSideR, roofRack, bag1, bag2,
-                rivalSign, rivalRearSign, tailL, tailR
+                rivalSign, rivalRearSign, tailL, tailR,
+                bullBar, headGlowL, headGlowR
             );
 
+            const prof = getRivalAggressionProfile();
             group.userData = {
                 type: 'rival_car',
                 lane: lane,
+                targetRivalLane: lane,
                 width: 2.16,
                 length: 4.85,
-                // Roule plus vite que les voitures civiles mais légèrement moins vite que le joueur, créant un vrai duel !
-                speed: 0.44 + Math.random() * 0.08,
+                baseRivalSpeed: prof.cruiseSpeed + Math.random() * 0.06,
+                speed: fromBehind ? (prof.surgeSpeed + 0.14) : (prof.cruiseSpeed + Math.random() * 0.06),
+                rivalLevel: prof.level,
+                aggr: prof.aggr,
+                steerRate: prof.steerRate,
+                clientSeekRange: prof.clientSeekRange,
+                spawnedBehind: Boolean(fromBehind),
                 inJam: false,
-                overtaken: false,
+                overtaken: Boolean(fromBehind), // S'il vient de derrière, il doit d'abord nous dépasser puis être redoublé pour compter
+                hasPassedPlayer: false,
+                sideSwipeTimer: 0,
+                rearBumpCooldown: 0,
                 stealCooldown: 0,
                 tailL: tailL,
                 tailR: tailR,
+                headGlowL: headGlowL,
+                headGlowR: headGlowR,
                 blinkPhase: Math.random() * Math.PI * 2
             };
             return group;
         }
 
+        function hasActiveRivalOnRoad() {
+            for (let i = 0; i < obstacles.length; i++) {
+                if (obstacles[i].userData && obstacles[i].userData.type === 'rival_car') return true;
+            }
+            return false;
+        }
+
         function createRandomRoadVehicle(lane, inJam = false) {
-            if (!inJam && rivalSpawnCooldown <= 0 && currentDay >= 2 && Math.random() < 0.38) {
-                rivalSpawnCooldown = 19 + Math.random() * 12;
-                return createRivalCarRapideMesh(lane);
+            const rProf = getRivalAggressionProfile();
+            const spawnProb = 0.34 + rProf.aggr * 0.28;
+            if (!inJam && rivalSpawnCooldown <= 0 && !hasActiveRivalOnRoad() && Math.random() < spawnProb) {
+                rivalSpawnCooldown = rProf.nextCooldownMin + Math.random() * rProf.nextCooldownSpan;
+                return createRivalCarRapideMesh(lane, false);
             }
             const pick = Math.random();
             if (pick < 0.24) return createDakarTaxiMesh(lane, inJam);
@@ -16879,6 +17224,7 @@ function initGame() {
                 seenPoliceTuto = false;
                 seenLinesTuto = false;
                 seenChronoTuto = false;
+                seenContractsTuto = false;
                 seenRainTuto = false;
                 seenRuralTuto = false;
                 seenJamTuto = false;
@@ -16907,6 +17253,7 @@ function initGame() {
                     seenPoliceTuto = !!saved.seenPoliceTuto;
                     seenLinesTuto = !!saved.seenLinesTuto;
                     seenChronoTuto = (saved.seenChronoTuto !== undefined) ? !!saved.seenChronoTuto : !!saved.seenLinesTuto;
+                    seenContractsTuto = !!saved.seenContractsTuto;
                     seenRainTuto = !!saved.seenRainTuto;
                     seenRuralTuto = !!saved.seenRuralTuto;
                     seenJamTuto = !!saved.seenJamTuto;
@@ -17074,15 +17421,29 @@ function initGame() {
             saveCareerToStorage();
             renderer.render(scene, camera);
 
-            if (currentDay === 3 && !seenChronoTuto) {
-                seenChronoTuto = true;
+            if (currentDay >= DAILY_CONTRACTS_START_DAY && ((currentDay === 3 && !seenChronoTuto) || !seenContractsTuto)) {
+                const day3Cards = [];
+                if (currentDay === 3 && !seenChronoTuto) {
+                    seenChronoTuto = true;
+                    day3Cards.push({
+                        badge: 'NOUVEAU • JOUR 3 (CHRONO 2:20)',
+                        icon: '⏱️',
+                        title: '2 MIN 20 PAR JOURNÉE !',
+                        text: 'À partir du Jour 3, vous disposez de 2 minutes 20 (2:20) par journée pour atteindre votre objectif de caisse !'
+                    });
+                }
+                if (!seenContractsTuto) {
+                    seenContractsTuto = true;
+                    day3Cards.push({
+                        badge: 'NOUVEAU • JOUR 3 (DÉFIS DU JOUR)',
+                        icon: '🎯🏆',
+                        title: '3 DÉFIS QUOTIDIENS !',
+                        text: 'Dès le Jour 3, relevez 3 micro-contrats optionnels affichés en haut à droite (frôlements, clients, rival, aspiration…). Chaque défi rapporte +150 à +180 FCFA cash, et réussir le 3/3 offre un super bonus de +300 FCFA + 1 🌰 Bitakola gratuit !',
+                        small: true
+                    });
+                }
                 saveCareerToStorage();
-                openTutorialCards([{
-                    badge: 'NOUVEAU • JOUR 3 (CHRONO 2:20)',
-                    icon: '⏱️',
-                    title: '2 MIN 20 PAR JOURNÉE !',
-                    text: 'À partir du Jour 3, vous disposez de 2 minutes 20 (2:20) par journée pour atteindre votre objectif de caisse !'
-                }]);
+                if (day3Cards.length > 0) openTutorialCards(day3Cards);
             } else if (currentDay === 4 && !seenLinesTuto) {
                 seenLinesTuto = true;
                 saveCareerToStorage();
@@ -17537,7 +17898,19 @@ function initGame() {
                 obs = createMototaxiObstacleMesh(lane);
             }
 
-            const spawnZ = -215 - Math.random() * 20;
+            // Si c'est un Car Rapide Rival (dès J2 hors détour), une fois sur trois il déboule PLEIN GAZ DE DERRIÈRE LE JOUEUR (z = +16.5m) pour le pousser ou le tasser !
+            let spawnZ = -215 - Math.random() * 20;
+            if (!spawnOnDetour && obs.userData && obs.userData.type === 'rival_car' && currentDay >= 2 && Math.random() < (0.32 + obs.userData.aggr * 0.22)) {
+                const playerLaneX = lanes[currentLane] || 0;
+                obs.userData.lane = playerLaneX;
+                obs.userData.targetRivalLane = playerLaneX;
+                obs.userData.spawnedBehind = true;
+                obs.userData.overtaken = true;
+                obs.userData.speed = getRivalAggressionProfile().surgeSpeed + 0.16;
+                spawnZ = 16.5;
+                sfxCarRapideHorn();
+                showFloatingGain(`⚠️ RIVAL NIV.${obs.userData.rivalLevel} DANS TON RÉTRO !`, '#fb923c');
+            }
             obs.userData.onDetour = spawnOnDetour;
             obs.userData.detourSubIdx = detourSubIdx;
             if (spawnOnDetour) {
@@ -20446,6 +20819,13 @@ function initGame() {
             // Seule la gestion des obstacles (cadence, densité, vitesse des autres véhicules via intraDayMult) évolue.
             // --- Mise à jour Jauge Fever, Fenêtre Combo, Défi VIP Pressé & Cooldown Rival ---
             if (rivalSpawnCooldown > 0) rivalSpawnCooldown = Math.max(0, rivalSpawnCooldown - delta);
+            if (rivalSidePushLockTimer > 0) rivalSidePushLockTimer = Math.max(0, rivalSidePushLockTimer - delta);
+            if (rivalRearShoveBoost > 0) rivalRearShoveBoost = Math.max(0, rivalRearShoveBoost - delta * 1.65);
+            if (Math.abs(rivalLateralBumpVel) > 0.01) {
+                rivalLateralBumpVel *= Math.pow(0.04, delta);
+            } else {
+                rivalLateralBumpVel = 0;
+            }
             if (draftTargetCooldown > 0) draftTargetCooldown = Math.max(0, draftTargetCooldown - delta);
             if (draftBoostTime > 0) draftBoostTime = Math.max(0, draftBoostTime - delta);
 
@@ -20480,6 +20860,7 @@ function initGame() {
             let currentSpeed = baseSpeed + (activeVeh.speedBonus * GLOBAL_SPEED_BOOST);
             if (feverActiveTime > 0) currentSpeed *= 1.18; // Survitesse gratuite en mode Chauffeur Chaud !
             if (draftBoostTime > 0)  currentSpeed *= 1.24; // Boost gratuit d'aspiration !
+            if (rivalRearShoveBoost > 0) currentSpeed *= (1.0 + rivalRearShoveBoost * 0.48); // Poussée vers l'avant quand le rival nous tamponne de derrière !
 
             // Légère inertie de poids si une Mama avec gros bagages est à bord
             const mamaWeightHandling = mamaAboardCount > 0 ? Math.max(0.84, 1 - mamaAboardCount * 0.07) : 1.0;
@@ -20744,7 +21125,7 @@ function initGame() {
                 const wetResponseFactor = rainMix > 0.05 ? (isAccelerating ? 0.68 : 0.85) : 1.0;
                 const laneChangeResponse = baseResponse * wetResponseFactor * mamaWeightHandling;
 
-                carRapide.position.x += (desiredX - carRapide.position.x) * laneChangeResponse * delta;
+                carRapide.position.x += (desiredX - carRapide.position.x) * laneChangeResponse * delta + rivalLateralBumpVel * delta;
                 carRapide.position.y = groundY + bounceOffset;
                 carRapide.position.z += (0 - carRapide.position.z) * 8 * delta;
 
@@ -21016,11 +21397,124 @@ function initGame() {
                     }
                 }
 
-                if (obs.position.z > 20) {
+                // Le Car Rival apparu derrière le joueur peut évoluer jusqu'à z = +24m sans disparaître prématurément
+                const despawnZLimit = (obs.userData.type === 'rival_car') ? 25.5 : 20;
+                if (obs.position.z > despawnZLimit) {
                     scene.remove(obs);
                     disposeObject3D(obs);
                     obstacles.splice(i, 1);
                     continue;
+                }
+
+                // =====================================================================
+                // IA AGGRESSIVE & ÉVOLUTIVE DU CAR RAPIDE CONCURRENT (`rival_car`)
+                // =====================================================================
+                if (obs.userData.type === 'rival_car' && !obs.userData.leaving && !obs.userData.onDetour && !inCarrefourPhase && !isTurning) {
+                    const rAggr = obs.userData.aggr || 0.25;
+                    if (obs.userData.rearBumpCooldown > 0) obs.userData.rearBumpCooldown = Math.max(0, obs.userData.rearBumpCooldown - delta);
+                    if (obs.userData.sideSwipeTimer > 0) obs.userData.sideSwipeTimer = Math.max(0, obs.userData.sideSwipeTimer - delta);
+
+                    // Clignotement nerveux des feux arrière et appels de phares
+                    if (obs.userData.tailL && obs.userData.tailR) {
+                        const rBlink = Math.sin(now * 0.024 + obs.userData.blinkPhase) > 0;
+                        obs.userData.tailL.material = rBlink ? matEmissiveYellow : matEmissiveRed;
+                        obs.userData.tailR.material = rBlink ? matEmissiveRed : matEmissiveYellow;
+                    }
+
+                    // 1) CHASSE ACTIVE AUX CLIENTS : repère le client `pickup` le plus proche devant lui et plonge vers le trottoir pour le happer au contact !
+                    let huntedClient = null;
+                    let bestClientDist = obs.userData.clientSeekRange || 65;
+                    for (let ci = 0; ci < clients.length; ci++) {
+                        const cl = clients[ci];
+                        if (!cl || cl.userData.type !== 'pickup' || cl.userData.missed || cl.userData.onDetour) continue;
+                        // Le client doit être devant le rival (z plus négatif) ou juste à sa hauteur
+                        const dZToClient = obs.position.z - cl.position.z;
+                        if (dZToClient >= -2.2 && dZToClient < bestClientDist) {
+                            bestClientDist = dZToClient;
+                            huntedClient = cl;
+                        }
+                    }
+
+                    const relZToPlayer = obs.position.z - carRapide.position.z; // >0 = rival derrière le joueur, <0 = rival devant, ~0 = côte à côte
+                    const relXToPlayer = carRapide.position.x - obs.position.x;
+                    const absZPlayer = Math.abs(relZToPlayer);
+                    const absXPlayer = Math.abs(relXToPlayer);
+
+                    let desiredRivalLaneX = obs.userData.targetRivalLane;
+                    let desiredRivalSpeed = obs.userData.baseRivalSpeed || 0.54;
+
+                    if (huntedClient && obs.position.z < 2.0) {
+                        // Plonge franchement vers le bord du trottoir où attend le client pour entrer physiquement en contact avec lui !
+                        const curbTargetX = (huntedClient.userData.side < 0 ? -1 : 1) * (laneWidth + 1.15);
+                        desiredRivalLaneX = curbTargetX;
+                        desiredRivalSpeed = (obs.userData.baseRivalSpeed || 0.54) * (1.12 + rAggr * 0.22);
+                    } else if (relZToPlayer > 2.4 && relZToPlayer < 19.5 && !(splitTrackState.active && splitTrackState.committed)) {
+                        // 2) RIVAL DERRIÈRE LE JOUEUR : s'aligne dans le pare-chocs arrière du joueur et accélère fort pour venir le pousser vers l'avant !
+                        desiredRivalLaneX = lanes[currentLane] || 0;
+                        const playerBaseRef = (currentSpeed / Math.max(0.1, GLOBAL_SPEED_BOOST));
+                        desiredRivalSpeed = Math.max(playerBaseRef + 0.22 + rAggr * 0.24, 0.92 + rAggr * 0.26);
+                    } else if (absZPlayer < 3.4 && absXPlayer > 1.3 && absXPlayer < (laneWidth + 1.45) && rivalSidePushLockTimer <= 0 && !(splitTrackState.active && splitTrackState.committed)) {
+                        // 3) CÔTE À CÔTE : donne un coup de volant agressif vers la voie du joueur pour le tasser sur une autre voie !
+                        desiredRivalLaneX = lanes[currentLane] || 0;
+                        desiredRivalSpeed = (currentSpeed / Math.max(0.1, GLOBAL_SPEED_BOOST)) * (0.98 + rAggr * 0.06);
+                    } else {
+                        // Sinon se recale proprement sur la voie routière la plus proche (évite de rester sur le trottoir après avoir pris un client)
+                        let nearestLane = lanes[1];
+                        let bestLD = Infinity;
+                        for (let li = 0; li < lanes.length; li++) {
+                            if (splitTrackState.active && isLaneOccupiedBySplitTrackAtZ(lanes[li], obs.position.z, 20.0)) continue;
+                            const ld = Math.abs((obs.userData.lane || 0) - lanes[li]);
+                            if (ld < bestLD) { bestLD = ld; nearestLane = lanes[li]; }
+                        }
+                        desiredRivalLaneX = nearestLane;
+                    }
+
+                    // Applique le déplacement latéral et l'inclinaison agressive de carrosserie du rival
+                    const prevRivalLane = obs.userData.lane || 0;
+                    const steerStep = (obs.userData.steerRate || 4.8) * delta;
+                    obs.userData.lane += (desiredRivalLaneX - prevRivalLane) * Math.min(1, steerStep);
+                    obs.userData.speed += (desiredRivalSpeed - obs.userData.speed) * Math.min(1, delta * 5.0);
+                    obs.position.x = getRoadCurveX(obs.position.z) + obs.userData.lane;
+                    const rivalLatVel = delta > 0 ? (obs.userData.lane - prevRivalLane) / delta : 0;
+                    obs.rotation.y = -rivalLatVel * 0.045;
+                    obs.rotation.z = -rivalLatVel * 0.022;
+
+                    // CONTACT PHYSIQUE RIVAL <-> CLIENT : dès que le car concurrent touche le client, le client disparaît !
+                    for (let ci = clients.length - 1; ci >= 0; ci--) {
+                        const cl = clients[ci];
+                        if (!cl || cl.userData.type !== 'pickup' || cl.userData.missed || cl.userData.onDetour) continue;
+                        const dzCl = Math.abs(cl.position.z - obs.position.z);
+                        const dxCl = Math.abs(cl.position.x - obs.position.x);
+                        if (dzCl < 2.85 && dxCl < 2.45) {
+                            spawnPotholeDust(cl.position.x, cl.position.y + 0.45, cl.position.z, false);
+                            scene.remove(cl);
+                            disposeObject3D(cl);
+                            clients.splice(ci, 1);
+                            if (obs.position.z > -95 && obs.position.z < 6) {
+                                sfxTrafficHorn();
+                                showFloatingGain('😤 LE RIVAL A EMBARQUÉ LE CLIENT !', '#fb923c');
+                            }
+                            // Après avoir pris le client, le rival repart sur une voie libre
+                            obs.userData.targetRivalLane = cl.userData.side < 0 ? lanes[0] : lanes[2];
+                            break;
+                        }
+                    }
+
+                    // Suivi dépassement pour récompense de duel : si le rival était passé devant puis qu'on le redouble (ou qu'il était devant dès le départ)
+                    if (obs.position.z < carRapide.position.z - 4.0) {
+                        obs.userData.hasPassedPlayer = true;
+                        obs.userData.overtaken = false;
+                    } else if (!obs.userData.overtaken && obs.position.z > carRapide.position.z + 3.6) {
+                        obs.userData.overtaken = true;
+                        const rivalBonus = 75 + (obs.userData.rivalLevel - 1) * 25;
+                        score += rivalBonus;
+                        updateScoreHUD();
+                        addFeverProgress(34);
+                        progressDailyContract('rival', 1);
+                        sfxCarRapideHorn();
+                        triggerRandomMotorboyCelebration(2.0);
+                        showFloatingGain(`🚐💨 RIVAL NIV.${obs.userData.rivalLevel} DOUBLÉ ! +${rivalBonus} F`, '#4ade80');
+                    }
                 }
 
                 if (!isTurning) {
@@ -21030,6 +21524,88 @@ function initGame() {
                     if (dy < 1.65 && dz < (obs.userData.length / 2 + 1.9) && obs.userData.type !== 'pothole' && obs.userData.type !== 'station') {
                         obs.userData.nbMinDx = Math.min(obs.userData.nbMinDx === undefined ? 99 : obs.userData.nbMinDx, dx);
                     }
+
+                    // =================================================================
+                    // COLLISIONS DIRECTIONNELLES SPÉCIFIQUES AVEC LE CAR RIVAL IA :
+                    // 1) Rival DERRIÈRE le joueur -> nous pousse violemment vers l'avant !
+                    // 2) Rival CÔTE À CÔTE -> nous pousse / tasse vers une autre voie !
+                    // 3) Joueur touche l'arrière du Rival (Rival devant) -> ACCIDENT !
+                    // =================================================================
+                    if (obs.userData.type === 'rival_car' && !obs.userData.leaving && dy < 1.65) {
+                        const hitHalfZ = obs.userData.length / 2 + 1.92;
+                        const hitHalfX = obs.userData.width / 2 + 0.96;
+                        if (dz < hitHalfZ && dx < hitHalfX) {
+                            const signedZ = obs.position.z - carRapide.position.z; // >0 : rival derrière nous ; <0 : rival devant nous
+
+                            if (signedZ > 1.35) {
+                                // CAS 1 : LE RIVAL EST DERRIÈRE LE JOUEUR -> IL NOUS POUSSE DE L'AVANT (PAS D'ACCIDENT !)
+                                if ((obs.userData.rearBumpCooldown || 0) <= 0) {
+                                    obs.userData.rearBumpCooldown = 0.85;
+                                    rivalRearShoveBoost = Math.min(1.25, 0.72 + (obs.userData.aggr || 0.3) * 0.45);
+                                    cameraShakeTime = 0.24;
+                                    // Recule légèrement le rival à l'impact et réduit brièvement son allure pour un rebond physique réaliste
+                                    obs.position.z = carRapide.position.z + hitHalfZ + 0.45;
+                                    obs.userData.speed = Math.max(0.32, (currentSpeed / Math.max(0.1, GLOBAL_SPEED_BOOST)) * 0.76);
+                                    // Change parfois de voie après le tamponnement pour tenter de déborder sur le côté !
+                                    if (Math.random() < 0.65) {
+                                        const altLanes = lanes.filter((_, idx) => idx !== currentLane);
+                                        if (altLanes.length) obs.userData.targetRivalLane = altLanes[Math.floor(Math.random() * altLanes.length)];
+                                    }
+                                    sfxPothole();
+                                    sfxTrafficHorn();
+                                    spawnBoostExhaustSparks(carRapide.position.x, carRapide.position.y + 0.5, carRapide.position.z + 2.2);
+                                    showFloatingGain('💥 POUSSÉ PAR LE RIVAL ! +VITESSE !', '#fde047');
+                                }
+                                continue;
+                            } else if (signedZ >= -1.55 && dx >= 0.72) {
+                                // CAS 2 : CÔTE À CÔTE -> LE RIVAL NOUS TASSE ET NOUS POUSSE VERS UNE AUTRE VOIE !
+                                const pushDir = (carRapide.position.x >= obs.position.x) ? 1 : -1;
+                                if (rivalSidePushLockTimer <= 0 && !(splitTrackState.active && splitTrackState.committed)) {
+                                    rivalSidePushLockTimer = 0.75;
+                                    let pushedLane = currentLane + pushDir;
+                                    // Si le joueur est déjà sur la voie du bord, le choc le rabat ou le secoue violemment pendant que le rival s'écarte d'un cran
+                                    if (pushedLane < 0 || pushedLane > 2 || !canSwitchToSplitLane(currentLane, pushedLane)) {
+                                        rivalLateralBumpVel = pushDir * 6.5;
+                                        obs.userData.lane -= pushDir * 1.35;
+                                        obs.userData.targetRivalLane = lanes[Math.max(0, Math.min(2, currentLane - pushDir))];
+                                    } else {
+                                        currentLane = pushedLane;
+                                        rivalLateralBumpVel = pushDir * 9.5;
+                                        // Le rival prend fièrement la voie qu'il vient de nous disputer !
+                                        obs.userData.lane = lanes[pushedLane - pushDir] || obs.userData.lane;
+                                        obs.userData.targetRivalLane = obs.userData.lane;
+                                    }
+                                    obs.position.x = getRoadCurveX(obs.position.z) + obs.userData.lane;
+                                    cameraShakeTime = 0.26;
+                                    sfxPothole();
+                                    sfxTrafficHorn();
+                                    spawnCelebrationSparks((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.9, carRapide.position.z, 0xf97316);
+                                    showFloatingGain('💢 TASSÉ PAR LE RIVAL !', '#fb923c');
+                                }
+                                continue;
+                            } else {
+                                // CAS 3 : LE RIVAL EST DEVANT (signedZ < -1.55 ou impact plein arrière du rival) -> ACCIDENT SI NON PROTÉGÉ !
+                                if (bitakolaShieldTime > 0 || toupapsTime > 0) {
+                                    continue;
+                                } else if (grisGrisCharges > 0) {
+                                    grisGrisCharges = 0;
+                                    trackBadge('grisSaves');
+                                    bitakolaShieldTime = 1.2;
+                                    scene.remove(obs);
+                                    obstacles.splice(i, 1);
+                                    try { sfxBitakolaRevive(); } catch (e) {}
+                                    showFloatingGain('🧿 GRIS-GRIS : ACCIDENT ÉVITÉ !', '#a78bfa');
+                                    updateBoostHud(true);
+                                    syncBoosterBar(true);
+                                    continue;
+                                } else {
+                                    gameOver('RIVAL PERCUTÉ PAR DERRIÈRE !');
+                                    return;
+                                }
+                            }
+                        }
+                    }
+
                     if (dy < 1.65 && dz < (obs.userData.length / 2 + 1.9) && dx < (obs.userData.width / 2 + 0.88)) {
                         if (obs.userData.type === 'station') {
                             if (fuel < 99 && score > 0) {
@@ -21088,43 +21664,7 @@ function initGame() {
                     }
                 }
 
-                // --- DUEL CAR RAPIDE RIVAL IA : tente de chiper les clients sur son côté & récompense quand on le double ! ---
-                if (obs.userData.type === 'rival_car' && !obs.userData.leaving) {
-                    // Clignotement vif des feux du rival
-                    if (obs.userData.tailL && obs.userData.tailR) {
-                        const rBlink = Math.sin(now * 0.02 + obs.userData.blinkPhase) > 0;
-                        obs.userData.tailL.material = rBlink ? matEmissiveYellow : matEmissiveRed;
-                        obs.userData.tailR.material = rBlink ? matEmissiveRed : matEmissiveYellow;
-                    }
-                    // Si le rival arrive devant le joueur (z entre -65 et -6) à hauteur d'un client du même côté, il le chipe !
-                    if (obs.position.z > -62 && obs.position.z < -5) {
-                        for (let ci = clients.length - 1; ci >= 0; ci--) {
-                            const cl = clients[ci];
-                            if (cl.userData.type !== 'pickup' || cl.userData.missed) continue;
-                            const sameSide = (obs.userData.lane < -1 && cl.userData.side < 0) || (obs.userData.lane > 1 && cl.userData.side > 0);
-                            if (sameSide && Math.abs(cl.position.z - obs.position.z) < 2.5) {
-                                spawnPotholeDust(cl.position.x, cl.position.y + 0.4, cl.position.z, false);
-                                scene.remove(cl);
-                                disposeObject3D(cl);
-                                clients.splice(ci, 1);
-                                sfxTrafficHorn();
-                                showFloatingGain('😤 CLIENT CHIPÉ PAR LE RIVAL ! DOUBLE-LE !', '#fb923c');
-                                break;
-                            }
-                        }
-                    }
-                    // Récompense d'adrénaline dès que le joueur double le Car Rapide Rival !
-                    if (!obs.userData.overtaken && obs.position.z > carRapide.position.z + 3.2) {
-                        obs.userData.overtaken = true;
-                        score += 75;
-                        updateScoreHUD();
-                        addFeverProgress(34);
-                        progressDailyContract('rival', 1);
-                        sfxCarRapideHorn();
-                        triggerRandomMotorboyCelebration(2.0);
-                        showFloatingGain('🚐💨 RIVAL DOUBLÉ ! +75 F & 🔥FEVER !', '#4ade80');
-                    }
-                }
+
 
                 // --- DÉTECTION ASPIRATION (DRAFTING) derrière un véhicule roulant sur la même voie ---
                 if (!isTurning && !inCarrefourPhase && draftBoostTime <= 0 && draftTargetCooldown <= 0 &&
