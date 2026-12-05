@@ -3389,6 +3389,8 @@ function initGame() {
         let draftTargetCooldown = 0;
         let rivalSpawnCooldown = 9;
         let rivalRearShoveBoost = 0;     // Poussée vers l'avant quand le rival nous tamponne par-derrière
+        let rivalFrontBlockTimer = 0;    // Freinage tant que le joueur reste bloqué derrière le pare-chocs du rival
+        let rivalFrontBlockToastCd = 0;  // Cooldown d'affichage du message de blocage arrière
         let rivalLateralBumpVel = 0;     // Secousse latérale lors d'un coup de volant côte à côte
         let rivalSidePushLockTimer = 0;  // Cooldown anti-spam entre deux coups d'épaule latéraux
         let playerLateralShoveTimer = 0; // Fenêtre active de coup d'épaule latéral déclenché par le joueur
@@ -3649,6 +3651,8 @@ function initGame() {
             draftTargetCooldown = 0;
             rivalSpawnCooldown = Math.max(5.5, 13 - Math.min(8, (dayNum || 1) * 0.65)) + Math.random() * 5;
             rivalRearShoveBoost = 0;
+            rivalFrontBlockTimer = 0;
+            rivalFrontBlockToastCd = 0;
             rivalLateralBumpVel = 0;
             rivalSidePushLockTimer = 0;
             playerLateralShoveTimer = 0;
@@ -15080,9 +15084,15 @@ function initGame() {
             return zPos >= (jZ - 42) && zPos <= (jZ + 105);
         }
 
+        function isActivePersistentRival(obs) {
+            const ud = obs && obs.userData;
+            return Boolean(ud && ud.type === 'rival_car' && !ud.departing && !ud.leaving && (ud.rivalLifetime === undefined || ud.rivalLifetime > 0));
+        }
+
         function purgeEntitiesInCarrefourZone() {
             if (!inCarrefourPhase || !carrefourObj) return;
             for (let i = obstacles.length - 1; i >= 0; i--) {
+                if (isActivePersistentRival(obstacles[i])) continue;
                 if (isZInsideCarrefourSafeZone(obstacles[i].position.z)) {
                     scene.remove(obstacles[i]);
                     obstacles.splice(i, 1);
@@ -19811,7 +19821,16 @@ function initGame() {
             overheadBridges.forEach(b => updateOverheadBridgeVisibility(b));
             roadSlices.forEach(alignRoadSlice);
 
-            while (obstacles.length > 0) scene.remove(obstacles.pop());
+            const survivingRivals = [];
+            while (obstacles.length > 0) {
+                const o = obstacles.pop();
+                if (isActivePersistentRival(o)) {
+                    survivingRivals.push(o);
+                } else {
+                    scene.remove(o);
+                    disposeObject3D(o);
+                }
+            }
             while (clients.length > 0) scene.remove(clients.pop());
 
             currentLane = 1;
@@ -19819,6 +19838,22 @@ function initGame() {
             const resetY = getRoadElevationY(0);
             carRapide.position.set(resetX, resetY, 0);
             carRapide.rotation.set(0, 0, 0);
+
+            // Replace chaque Rival actif sur la nouvelle avenue (voie voisine, juste devant ou à côté du joueur)
+            survivingRivals.forEach((rv, rIdx) => {
+                const sideSign = (rv.userData.carrefourSideSign !== undefined) ? rv.userData.carrefourSideSign : ((rIdx % 2 === 0) ? -1 : 1);
+                const rivalLaneIdx = sideSign < 0 ? 0 : 2;
+                const newLaneX = lanes[rivalLaneIdx];
+                const newZ = -11.5 - rIdx * 8.0;
+                rv.userData.lane = newLaneX;
+                rv.userData.targetRivalLane = newLaneX;
+                rv.userData.carrefourTurnStartX = undefined;
+                rv.userData.carrefourTurnStartZ = undefined;
+                rv.userData.carrefourTurnStartY = undefined;
+                rv.position.set(getRoadCurveX(newZ) + newLaneX, getRoadElevationY(newZ), newZ);
+                rv.rotation.set(0, 0, 0);
+                obstacles.push(rv);
+            });
             // Aligne la caméra exactement sur la même formule que la boucle principale pour éviter tout saut d'angle !
             camera.position.set(resetX * 0.45, resetY + CAM_POS_Y, CAM_POS_Z);
             camera.lookAt(getRoadCurveX(CAM_LOOK_Z) * 0.45, getRoadElevationY(CAM_LOOK_Z) + CAM_LOOK_Y, CAM_LOOK_Z);
@@ -22214,6 +22249,8 @@ function initGame() {
             if (rivalSidePushLockTimer > 0) rivalSidePushLockTimer = Math.max(0, rivalSidePushLockTimer - delta);
             if (playerLateralShoveTimer > 0) playerLateralShoveTimer = Math.max(0, playerLateralShoveTimer - delta);
             if (rivalRearShoveBoost > 0) rivalRearShoveBoost = Math.max(0, rivalRearShoveBoost - delta * 1.65);
+            if (rivalFrontBlockTimer > 0) rivalFrontBlockTimer = Math.max(0, rivalFrontBlockTimer - delta);
+            if (rivalFrontBlockToastCd > 0) rivalFrontBlockToastCd = Math.max(0, rivalFrontBlockToastCd - delta);
             if (Math.abs(rivalLateralBumpVel) > 0.01) {
                 rivalLateralBumpVel *= Math.pow(0.04, delta);
             } else {
@@ -22254,6 +22291,7 @@ function initGame() {
             if (feverActiveTime > 0) currentSpeed *= 1.18; // Survitesse gratuite en mode Chauffeur Chaud !
             if (draftBoostTime > 0)  currentSpeed *= 1.24; // Boost gratuit d'aspiration !
             if (rivalRearShoveBoost > 0) currentSpeed *= (1.0 + rivalRearShoveBoost * 0.48); // Poussée vers l'avant quand le rival nous tamponne de derrière !
+            if (rivalFrontBlockTimer > 0) currentSpeed *= 0.42; // Ralentissement tant que le joueur reste collé derrière le rival
 
             // Légère inertie de poids si une Mama avec gros bagages est à bord
             const mamaWeightHandling = mamaAboardCount > 0 ? Math.max(0.84, 1 - mamaAboardCount * 0.07) : 1.0;
@@ -22510,6 +22548,32 @@ function initGame() {
                     turnFadeOverlayEl.style.opacity = '0.20';
                 }
 
+                // Le Rival actif tourne en même temps que le joueur dans le carrefour !
+                for (let ri = 0; ri < obstacles.length; ri++) {
+                    const rv = obstacles[ri];
+                    if (!isActivePersistentRival(rv)) continue;
+                    if (rv.userData.carrefourTurnStartX === undefined) {
+                        rv.userData.carrefourTurnStartX = rv.position.x;
+                        rv.userData.carrefourTurnStartZ = rv.position.z;
+                        rv.userData.carrefourTurnStartY = rv.position.y;
+                        rv.userData.carrefourSideSign = ((rv.userData.lane || 0) <= (lanes[currentLane] || 0)) ? -1 : 1;
+                    }
+                    const sideOff = (rv.userData.carrefourSideSign || 1) * laneWidth;
+                    const rStartX = rv.userData.carrefourTurnStartX;
+                    const rStartZ = rv.userData.carrefourTurnStartZ;
+                    const rStartY = rv.userData.carrefourTurnStartY;
+                    const rEndX = turnStartX + turnAnimDir * 42;
+                    const rEndZ = jZ + sideOff;
+                    const rCtrlX = rStartX + turnAnimDir * 3.8;
+                    const rCtrlZ = rEndZ + 1.8;
+                    rv.position.x = invT * invT * rStartX + 2 * invT * smooth * rCtrlX + smooth * smooth * rEndX;
+                    rv.position.y = carrefourObj.position.y * smooth + rStartY * invT;
+                    rv.position.z = invT * invT * rStartZ + 2 * invT * smooth * rCtrlZ + smooth * smooth * rEndZ;
+                    rv.rotation.order = 'YXZ';
+                    rv.rotation.y = -turnAnimDir * arcAngle;
+                    rv.rotation.z = turnAnimDir * Math.sin(t * Math.PI) * 0.06;
+                }
+
                 if (t >= 1) finishCarrefourCleanup();
             } else {
                 const desiredX = ((splitTrackState.active && splitTrackState.committed)
@@ -22677,7 +22741,7 @@ function initGame() {
                 const obsSpeedScale = currentDay >= 4 ? (1 + (intraDayMult - 1) * 0.45) : 1;
                 obs.position.z += moveZ - (obs.userData.speed * obsSpeedScale * GLOBAL_SPEED_BOOST * 58 * delta);
 
-                if (isZInsideCarrefourSafeZone(obs.position.z)) {
+                if (isZInsideCarrefourSafeZone(obs.position.z) && !isActivePersistentRival(obs)) {
                     scene.remove(obs);
                     disposeObject3D(obs);
                     obstacles.splice(i, 1);
@@ -22890,7 +22954,7 @@ function initGame() {
                 // IA RIVAL : CHASSE D'ABORD LES CLIENTS SUR UNE VOIE ADJACENTE,
                 // PUIS CHERCHE À COGNER SI LE JOUEUR LE RATTRAPE OU LE DÉPASSE !
                 // =====================================================================
-                if (obs.userData.type === 'rival_car' && !obs.userData.departing && !obs.userData.leaving && !obs.userData.onDetour && !inCarrefourPhase && !isTurning) {
+                if (obs.userData.type === 'rival_car' && !obs.userData.departing && !obs.userData.leaving && !obs.userData.onDetour && !isTurning) {
                     const rAggr = obs.userData.aggr || 0.10;
                     if (obs.userData.rearBumpCooldown > 0) obs.userData.rearBumpCooldown = Math.max(0, obs.userData.rearBumpCooldown - delta);
                     if (obs.userData.sideSwipeTimer > 0) obs.userData.sideSwipeTimer = Math.max(0, obs.userData.sideSwipeTimer - delta);
@@ -22948,7 +23012,18 @@ function initGame() {
                     let desiredRivalLaneX = sideBySideLaneX;
                     let desiredRivalSpeed = obs.userData.baseRivalSpeed || 0.46;
 
-                    if (obs.userData.engagedByPlayer || obs.userData.comebackActive) {
+                    if (inCarrefourPhase) {
+                        // Approche du carrefour : le Rival se place sur la voie voisine à hauteur du joueur pour tourner avec lui
+                        const playerBaseRef = (currentSpeed / Math.max(0.1, GLOBAL_SPEED_BOOST));
+                        desiredRivalLaneX = sideBySideLaneX;
+                        if (relZToPlayer > 2.5) {
+                            desiredRivalSpeed = Math.max(playerBaseRef + 0.12, 0.56);
+                        } else if (relZToPlayer < -10.0) {
+                            desiredRivalSpeed = Math.max(0.28, playerBaseRef * 0.72);
+                        } else {
+                            desiredRivalSpeed = playerBaseRef * 0.96;
+                        }
+                    } else if (obs.userData.engagedByPlayer || obs.userData.comebackActive) {
                         // PHASE 2 (RIPOSTE & RETOUR EN COURSE) : si le joueur le devance, le rival accélère sur une voie voisine pour revenir au duel !
                         const playerBaseRef = (currentSpeed / Math.max(0.1, GLOBAL_SPEED_BOOST));
                         const canInterfere = !(splitTrackState.active && splitTrackState.committed);
@@ -23137,24 +23212,27 @@ function initGame() {
                                 }
                                 continue;
                             } else {
-                                // CAS 3 : LE DEVANT DU JOUEUR PERCUTE LE DERRIÈRE DU RIVAL -> GAME OVER SI NON PROTÉGÉ !
-                                if (bitakolaShieldTime > 0 || toupapsTime > 0) {
-                                    continue;
-                                } else if (grisGrisCharges > 0) {
-                                    grisGrisCharges = 0;
-                                    trackBadge('grisSaves');
-                                    bitakolaShieldTime = 1.2;
-                                    scene.remove(obs);
-                                    obstacles.splice(i, 1);
-                                    try { sfxBitakolaRevive(); } catch (e) {}
-                                    showFloatingGain('🧿 GRIS-GRIS : ACCIDENT ÉVITÉ !', '#a78bfa');
-                                    updateBoostHud(true);
-                                    syncBoosterBar(true);
-                                    continue;
-                                } else {
-                                    gameOver('RIVAL PERCUTÉ PAR DERRIÈRE !');
-                                    return;
+                                // CAS 3 : LE DEVANT DU JOUEUR TOUCHE L'ARRIÈRE DU RIVAL -> RALENTIT LE JOUEUR TANT QU'IL RESTE DERRIÈRE (JAMAIS DE GAME OVER)
+                                rivalFrontBlockTimer = 0.24;
+                                // Maintient le rival juste devant le pare-chocs du joueur sans interpénétration
+                                const minClearZ = carRapide.position.z - hitHalfZ - 0.12;
+                                if (obs.position.z > minClearZ) {
+                                    obs.position.z = minClearZ;
                                 }
+                                // Assure que le rival continue d'avancer devant tant que le joueur reste sur sa voie
+                                const minLeadSpeed = Math.max(0.36, (baseSpeed + activeVeh.speedBonus * GLOBAL_SPEED_BOOST) / Math.max(0.1, GLOBAL_SPEED_BOOST) * 0.78);
+                                if ((obs.userData.speed || 0) < minLeadSpeed) {
+                                    obs.userData.speed = minLeadSpeed;
+                                }
+                                if (rivalFrontBlockToastCd <= 0) {
+                                    rivalFrontBlockToastCd = 1.15;
+                                    cameraShakeTime = 0.16;
+                                    sfxBrake();
+                                    sfxTrafficHorn();
+                                    spawnCelebrationSparks(carRapide.position.x, carRapide.position.y + 0.85, carRapide.position.z - 2.3, 0xfacc15);
+                                    showFloatingGain('🚧 BLOQUÉ DERRIÈRE LE RIVAL ! DÉBOÎTEZ !', '#fb923c');
+                                }
+                                continue;
                             }
                         }
                     }
