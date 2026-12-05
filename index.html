@@ -17807,11 +17807,30 @@ function initGame() {
         // =========================================================================
         // LOGIQUE CARTE D'AFRIQUE PLEIN ÉCRAN HORS CADRE + CLASSEMENTS (ONLINE TOP 3 / TOP 30 & OFFLINE RECORDS)
         // =========================================================================
-        const LEADERBOARD_API_URL = ''; // Endpoint REST/Firebase optionnel ({ players: [{name, countryId, pts}] })
+        const LEADERBOARD_API_URL = 'https://carrapide-leaderboard-api.jorelfokoua.workers.dev/api/leaderboard';
+        const PLAYER_UID_KEY = 'car_rapide_3d_player_uid_v1';
         const HALL_OF_FAME_KEY = 'car_rapide_3d_african_hall_of_fame_v1';
         let remoteLeaderboardCache = null;
+        let lbLastSyncedAt = 0;
+        let lbSyncInFlight = false;
         let lbCountryFilter = 'ALL';
         let amForceOfflinePreview = false;
+
+        function getOrCreatePlayerUid() {
+            try {
+                let uid = localStorage.getItem(PLAYER_UID_KEY);
+                if (!uid || uid.length < 6) {
+                    uid = 'cr_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+                    localStorage.setItem(PLAYER_UID_KEY, uid);
+                }
+                return uid;
+            } catch (e) {
+                if (!window.__tempCrUid) {
+                    window.__tempCrUid = 'cr_mem_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+                }
+                return window.__tempCrUid;
+            }
+        }
 
         // Positions dédiées sur le SVG pour les cartouches Top 3 par pays (vérifiées sans chevauchement)
         const COUNTRY_PODIUM_CALLOUTS = {
@@ -17878,17 +17897,40 @@ function initGame() {
         function getCountryLeaderboard(cid) {
             const cObj = AFRICAN_COUNTRIES.find(c => c.id === cid) || AFRICAN_COUNTRIES[0];
             const entries = [];
+            const myUid = getOrCreatePlayerUid();
             const myName = ((driverName || 'Vous').trim() || 'Vous');
             const myPts = getPlayerCountryPts(cid);
 
-            const sourceRivals = (remoteLeaderboardCache && remoteLeaderboardCache.length)
-                ? remoteLeaderboardCache.filter(p => p.countryId === cid).map(p => [p.name, p.pts])
-                : (AFRICAN_RIVAL_ROSTER[cid] || []);
+            // 1) Vrais joueurs en direct depuis Cloudflare D1 (`remoteLeaderboardCache`)
+            if (Array.isArray(remoteLeaderboardCache) && remoteLeaderboardCache.length > 0) {
+                remoteLeaderboardCache.forEach((p) => {
+                    if (!p || p.countryId !== cid) return;
+                    const pUid = p.playerId ? String(p.playerId).trim() : '';
+                    const cleanName = String(p.name || 'Chauffeur').trim();
+                    const pPts = Math.max(0, Math.floor(Number(p.pts) || 0));
+                    if (pPts <= 0) return;
+                    // On évite le doublon avec soi-même (fusionné plus bas avec le score local temps réel)
+                    if (pUid && pUid === myUid) return;
+                    if (!pUid && cleanName.toLowerCase() === myName.toLowerCase()) return;
+                    entries.push({
+                        playerId: pUid,
+                        name: cleanName,
+                        countryId: cid,
+                        flag: cObj.flag,
+                        countryName: cObj.name,
+                        pts: pPts,
+                        isLivePlayer: true,
+                        isMe: false
+                    });
+                });
+            }
 
+            // 2) Repères des chauffeurs africains locaux pour garantir un Top complet même au lancement du serveur
             const hourSeed = Math.floor(Date.now() / 3600000);
-            sourceRivals.forEach(([rName, basePts], idx) => {
+            (AFRICAN_RIVAL_ROSTER[cid] || []).forEach(([rName, basePts], idx) => {
                 const cleanName = String(rName).trim();
                 if (cleanName.toLowerCase() === myName.toLowerCase()) return;
+                if (entries.some(e => e.name.toLowerCase() === cleanName.toLowerCase())) return;
                 const liveJitter = isLeaderboardOnline() ? ((hourSeed + idx * 17 + cid.length * 13) % 9) * 50 : 0;
                 entries.push({
                     name: cleanName,
@@ -17896,11 +17938,12 @@ function initGame() {
                     flag: cObj.flag,
                     countryName: cObj.name,
                     pts: basePts + liveJitter,
+                    isLivePlayer: false,
                     isMe: false
                 });
             });
 
-            // Inclut aussi les anciens chauffeurs enregistrés sur l'appareil (Hall of Fame multi-joueurs local)
+            // 3) Anciens chauffeurs enregistrés localement sur cet appareil (Hall of Fame local)
             const hof = loadLocalHallOfFame();
             hof.forEach(h => {
                 if (!h || h.countryId !== cid || !h.name) return;
@@ -17912,23 +17955,79 @@ function initGame() {
                         flag: cObj.flag,
                         countryName: cObj.name,
                         pts: h.pts || 0,
+                        isLivePlayer: false,
                         isMe: false
                     });
                 }
             });
 
+            // 4) Le joueur actif (toujours à jour à la milliseconde près)
             entries.push({
+                playerId: myUid,
                 name: myName,
                 countryId: cid,
                 flag: cObj.flag,
                 countryName: cObj.name,
                 pts: myPts,
+                isLivePlayer: true,
                 isMe: true
             });
 
             entries.sort((a, b) => b.pts - a.pts || (a.isMe ? -1 : 1));
             entries.forEach((item, idx) => { item.rank = idx + 1; });
             return entries;
+        }
+
+        async function pushPlayerScoresToCloudflare() {
+            if (!isLeaderboardOnline() || !LEADERBOARD_API_URL || !hasCompletedOnboarding) return false;
+            const scoresPayload = AFRICAN_COUNTRIES
+                .map(c => ({ countryId: c.id, pts: getPlayerCountryPts(c.id) }))
+                .filter(s => s.pts > 0);
+            if (scoresPayload.length === 0) return false;
+
+            try {
+                const res = await fetch(LEADERBOARD_API_URL, {
+                    method: 'POST',
+                    mode: 'cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        playerId: getOrCreatePlayerUid(),
+                        name: ((driverName || 'Chauffeur').trim() || 'Chauffeur'),
+                        scores: scoresPayload
+                    })
+                });
+                return Boolean(res && res.ok);
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function syncOnlineLeaderboard(pushFirst = false) {
+            if (!isLeaderboardOnline() || !LEADERBOARD_API_URL || lbSyncInFlight) return;
+            lbSyncInFlight = true;
+            try {
+                if (pushFirst) {
+                    await pushPlayerScoresToCloudflare();
+                }
+                const res = await fetch(LEADERBOARD_API_URL, {
+                    method: 'GET',
+                    mode: 'cors',
+                    cache: 'no-store'
+                });
+                if (res && res.ok) {
+                    const data = await res.json();
+                    if (data && Array.isArray(data.players)) {
+                        remoteLeaderboardCache = data.players;
+                        lbLastSyncedAt = Date.now();
+                        if (africaMapOverlay && africaMapOverlay.style.display === 'flex') {
+                            renderAfricaMapUI();
+                        }
+                    }
+                }
+            } catch (e) {
+            } finally {
+                lbSyncInFlight = false;
+            }
         }
 
         function refreshPlayerBestCountryRecords() {
@@ -17947,20 +18046,8 @@ function initGame() {
                 }
             });
             savePlayerToHallOfFame();
-        }
-
-        async function syncOnlineLeaderboard() {
-            if (!isLeaderboardOnline() || !LEADERBOARD_API_URL) return;
-            try {
-                const res = await fetch(LEADERBOARD_API_URL, { cache: 'no-store' });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data && Array.isArray(data.players)) {
-                        remoteLeaderboardCache = data.players;
-                        if (africaMapOverlay.style.display === 'flex') renderAfricaMapUI();
-                    }
-                }
-            } catch (e) {}
+            // Envoie automatiquement les nouveaux records du joueur sur Cloudflare D1 puis rafraîchit le classement !
+            syncOnlineLeaderboard(true);
         }
 
         function getPanAfricanAllRanked() {
@@ -18062,7 +18149,7 @@ function initGame() {
                 : getCountryLeaderboard(lbCountryFilter);
             const chosenCountry = AFRICAN_COUNTRIES.find(c => c.id === lbCountryFilter);
             titleEl.innerText = lbCountryFilter === 'ALL' ? '🏆 TOP 30 AFRIQUE' : `${chosenCountry.flag} TOP ${chosenCountry.name.toUpperCase()}`;
-            subEl.innerText = '🟢 EN DIRECT';
+            subEl.innerText = Array.isArray(remoteLeaderboardCache) ? `🟢 CLOUDFLARE LIVE (${remoteLeaderboardCache.length})` : '🟢 CONNEXION LIVE...';
 
             const bestMeAfrica = allAfrican.find(r => r.isMe);
             const myAfricaRankTxt = bestMeAfrica ? `#${bestMeAfrica.africaRank}` : '-';
@@ -18392,11 +18479,19 @@ function initGame() {
             window.addEventListener('resize', () => { if (africaMapOverlay.style.display === 'flex') amApplyView(); });
         })();
 
+        // Rafraîchissement automatique en arrière-plan toutes les 15s quand la Carte d'Afrique est affichée + premier sync au démarrage !
+        setTimeout(() => { syncOnlineLeaderboard(true); }, 1800);
+        setInterval(() => {
+            if (africaMapOverlay && africaMapOverlay.style.display === 'flex' && !document.hidden) {
+                syncOnlineLeaderboard(false);
+            }
+        }, 15000);
+
         function openAfricaMapModal() {
             if (!africaMapUnlocked) return;
             selectedMapCountryId = activeCountryId;
             amSelectedId = null;
-            syncOnlineLeaderboard();
+            syncOnlineLeaderboard(true);
             renderAfricaMapUI();
             sfxSlidePopup('open');
             africaMapOverlay.style.display = 'flex';
