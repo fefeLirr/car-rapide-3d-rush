@@ -6579,7 +6579,8 @@ function initGame() {
         function enableShadowReceive(obj3d) {
             if (!obj3d) return obj3d;
             obj3d.traverse((node) => {
-                if (node.isMesh && node.material && !node.material.transparent) {
+                const isWaterMat = Boolean(node.material && node.material.userData && node.material.userData.isTranslucentWater);
+                if (node.isMesh && node.material && (!node.material.transparent || isWaterMat)) {
                     node.receiveShadow = true;
                 }
             });
@@ -6768,6 +6769,35 @@ function initGame() {
                 matCloudShade.color.copy(tempCloudColor).multiplyScalar(0.91);
                 matCloudBright.emissive.copy(tempSunHaloColor).lerp(skyGreyCloudTint, Math.max(ov, rainFactor) * 0.75);
                 matCloudShade.emissive.copy(matCloudBright.emissive);
+
+                // Réaction dynamique de l'eau translucide au système lumière/ombres (soleil, couchant, couvert, sous-bois)
+                if (typeof matOcean !== 'undefined' && typeof matFordWater !== 'undefined') {
+                    const shadeDim = underDenseCanopyShade ? 0.74 : 1.0;
+                    const clearLight = Math.max(0.18, (1.0 - Math.max(ov, rainFactor) * 0.65) * shadeDim);
+                    const duskWarmth = Math.max(0, Math.min(1, (0.42 - clampedRatio) / 0.32));
+
+                    // Teinte de base de l'eau réagissant au ciel, aux nuages et à l'ombre du couvert forestier
+                    _skyTmpA.setHex(0x0ea5e9).lerp(_skyTmpB.setHex(0x0369a1), duskWarmth * 0.65 + rainFactor * 0.55);
+                    if (ov > 0.001) _skyTmpA.lerp(_skyTmpB.setHex(0x334155), ov * 0.55);
+                    if (underDenseCanopyShade) _skyTmpA.lerp(_skyTmpB.setHex(0x0f3d3e), 0.38);
+                    matOcean.color.copy(_skyTmpA);
+                    matFordWater.color.copy(_skyTmpA).lerp(_skyTmpB.setHex(0x38bdf8), 0.24);
+
+                    // Reflets spéculaires du soleil sur l'eau (or/corail au couchant, atténués à l'ombre)
+                    matOcean.specular.copy(tempSunHaloColor).lerp(matWhite.color, 0.38).multiplyScalar(clearLight);
+                    matFordWater.specular.copy(tempSunCoreColor).lerp(matWhite.color, 0.48).multiplyScalar(clearLight);
+                    matOcean.shininess = 48 + clearLight * 58;
+                    matFordWater.shininess = 54 + clearLight * 56;
+
+                    // Translucidité adaptative : laisse apparaître le fond marin/lit du ruisseau et les ombres portées
+                    matOcean.opacity = 0.60 + (1.0 - clearLight) * 0.14;
+                    matFordWater.opacity = 0.64 + (1.0 - clearLight) * 0.14;
+
+                    if (window.__matWaterSkyReflect) {
+                        window.__matWaterSkyReflect.color.copy(_skyColH).lerp(tempSunHaloColor, duskWarmth * 0.45);
+                        window.__matWaterSkyReflect.opacity = 0.14 + clearLight * 0.34;
+                    }
+                }
 
                 for (let i = 0; i < volumetricClouds.length; i++) {
                     const cl = volumetricClouds[i];
@@ -7302,7 +7332,8 @@ function initGame() {
         }
 
         // Matériaux des décors (Océan, Mamelles, Monument de la Renaissance Africaine, Ponts VDN, Djilor, Touba, Thiès & Abidjan)
-        const matOcean = new THREE.MeshPhongMaterial({ color: 0x0ea5e9, map: texVoxelWater, specular: 0xe0f2fe, shininess: 92, transparent: true, opacity: 0.73, depthWrite: false });
+        const matOcean = new THREE.MeshPhongMaterial({ color: 0x0ea5e9, map: texVoxelWater, specular: 0xe0f2fe, shininess: 96, transparent: true, opacity: 0.64, depthWrite: false });
+        matOcean.userData = { isTranslucentWater: true };
         const matSeaFoam = new THREE.MeshLambertMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.88 });
         const matBasalt = new THREE.MeshLambertMaterial({ color: 0x292524 });
         const matCornicheWall = new THREE.MeshLambertMaterial({ color: 0xfef3c7, map: texVoxelWallStucco });
@@ -7753,20 +7784,25 @@ function initGame() {
             const deepSeabedPlane = new THREE.Mesh(new THREE.PlaneGeometry(240, 470), getSharedLambertColorMat(0x0c4a6e));
             deepSeabedPlane.rotation.x = -Math.PI / 2;
             deepSeabedPlane.position.set(-128, -0.55, -145);
+            deepSeabedPlane.receiveShadow = true;
             const shallowSeabedShelf = new THREE.Mesh(new THREE.PlaneGeometry(34, 468), matVoxelSeabed);
             shallowSeabedShelf.rotation.x = -Math.PI / 2;
             shallowSeabedShelf.position.set(-26.0, -0.32, -145);
+            shallowSeabedShelf.receiveShadow = true;
 
             const oceanPlane = new THREE.Mesh(new THREE.PlaneGeometry(240, 470), matOcean);
             oceanPlane.rotation.x = -Math.PI / 2;
             oceanPlane.position.set(-128, 0, -145);
+            oceanPlane.receiveShadow = true;
             // Hauts-fonds turquoise & récifs cubiques style Minecraft le long du rivage et autour des îlots
+            matTurquoiseLagoonShelf.userData = { isTranslucentWater: true };
             const shallowLagoon = new THREE.Mesh(new THREE.PlaneGeometry(26, 465), matTurquoiseLagoonShelf);
             shallowLagoon.rotation.x = -Math.PI / 2;
             shallowLagoon.position.set(-24.5, 0.04, -145);
-            const matWaterSkyReflect = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, map: texVoxelWaterReflection, transparent: true, opacity: 0.55, depthWrite: false });
-            matWaterSkyReflect.__protectedShared = true;
-            const oceanReflectLayer = new THREE.Mesh(new THREE.PlaneGeometry(240, 470), matWaterSkyReflect);
+            shallowLagoon.receiveShadow = true;
+            window.__matWaterSkyReflect = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, map: texVoxelWaterReflection, transparent: true, opacity: 0.44, depthWrite: false });
+            window.__matWaterSkyReflect.__protectedShared = true;
+            const oceanReflectLayer = new THREE.Mesh(new THREE.PlaneGeometry(240, 470), window.__matWaterSkyReflect);
             oceanReflectLayer.rotation.x = -Math.PI / 2;
             oceanReflectLayer.position.set(-128, 0.025, -145);
             oceanHorizonGroup.add(deepSeabedPlane, shallowSeabedShelf, oceanPlane, oceanReflectLayer, shallowLagoon);
@@ -8296,7 +8332,8 @@ function initGame() {
         const matFlamboyantCoral = new THREE.MeshLambertMaterial({ color: 0xf97316, map: texVoxelFoliage });
         const matElephantGrass = new THREE.MeshLambertMaterial({ color: 0x84cc16, map: texVoxelFoliage });
         const matElephantPlume = new THREE.MeshLambertMaterial({ color: 0xfde68a });
-        const matFordWater = new THREE.MeshPhongMaterial({ color: 0x0ea5e9, map: texVoxelWater, specular: 0xffffff, shininess: 96, transparent: true, opacity: 0.80, depthWrite: false });
+        const matFordWater = new THREE.MeshPhongMaterial({ color: 0x0ea5e9, map: texVoxelWater, specular: 0xffffff, shininess: 100, transparent: true, opacity: 0.68, depthWrite: false });
+        matFordWater.userData = { isTranslucentWater: true };
 
         // =====================================================================
         // HERBES 3D CROISÉES EN X & RELIEFS CUBIQUES MINECRAFT (v28 - MOBILE)
@@ -8909,6 +8946,7 @@ function initGame() {
                     : (isSecondStream ? -0.85 : 0.85);
                 const waterSheet = new THREE.Mesh(new THREE.PlaneGeometry(waterW, waterLen), matFordWater);
                 waterSheet.rotation.x = -Math.PI / 2;
+                waterSheet.receiveShadow = true;
                 waterSheet.position.set(0, 0.052, waterZ);
                 streamFordRoadGroup.add(waterSheet);
 
@@ -10816,10 +10854,12 @@ function initGame() {
             const bolongSeabedR = new THREE.Mesh(new THREE.PlaneGeometry(145, 22.6), matVoxelSeabed);
             bolongSeabedR.rotation.x = -Math.PI / 2;
             bolongSeabedR.position.set(84.0, -0.98, 0);
+            bolongSeabedR.receiveShadow = true;
 
             const bolongWaterR = new THREE.Mesh(new THREE.PlaneGeometry(145, 22.6), matOcean);
             bolongWaterR.rotation.x = -Math.PI / 2;
             bolongWaterR.position.set(84.0, -0.62, 0);
+            bolongWaterR.receiveShadow = true;
 
             // Bande côtière sablonneuse et verdoyante à gauche (entre la route et l'océan, Photo 2) + berge sablonneuse du bolong à droite
             const peninsulaLeftLand = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.36, 22.4), matsMcBlockMeadow);
@@ -11249,6 +11289,7 @@ function initGame() {
                     const sideStreamBed = new THREE.Mesh(new THREE.BoxGeometry(26.0, 0.20, 6.2), matHutWall);
                     sideStreamBed.position.set(sideSign * 21.5, 0.02, 0);
                     const sideStreamWater = new THREE.Mesh(new THREE.BoxGeometry(26.0, 0.24, 5.0), matFordWater);
+                    sideStreamWater.receiveShadow = true;
                     sideStreamWater.position.set(sideSign * 21.5, 0.07, 0);
                     const sideFoam = new THREE.Mesh(new THREE.PlaneGeometry(24.0, 0.85), matSeaFoam);
                     sideFoam.rotation.x = -Math.PI / 2;
@@ -11395,6 +11436,7 @@ function initGame() {
                 const streamBed = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.24, 22.6), matHutWall);
                 streamBed.position.set(streamCenterX, -0.02, 0);
                 const streamWater = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.26, 22.6), matOcean);
+                streamWater.receiveShadow = true;
                 streamWater.position.set(streamCenterX, 0.05, 0);
                 streamWater.rotation.y = sideSign * (i % 2 === 0 ? 0.06 : -0.06);
                 const streamFoam = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 21.8), matSeaFoam);
@@ -11524,9 +11566,11 @@ function initGame() {
             const lakeSeabedR = new THREE.Mesh(new THREE.PlaneGeometry(140, 22.6), matVoxelSeabed);
             lakeSeabedR.rotation.x = -Math.PI / 2;
             lakeSeabedR.position.set(83.0, -1.02, 0);
+            lakeSeabedR.receiveShadow = true;
             const lakeWaterR = new THREE.Mesh(new THREE.PlaneGeometry(140, 22.6), matOcean);
             lakeWaterR.rotation.x = -Math.PI / 2;
             lakeWaterR.position.set(83.0, -0.65, 0);
+            lakeWaterR.receiveShadow = true;
             const lakeShoreFoamR = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 22.6), matSeaFoam);
             lakeShoreFoamR.rotation.x = -Math.PI / 2;
             lakeShoreFoamR.position.set(14.1, -0.58, 0);
@@ -11570,9 +11614,11 @@ function initGame() {
             const woodSeabedL = new THREE.Mesh(new THREE.PlaneGeometry(180, 23.2), matVoxelSeabed);
             woodSeabedL.rotation.x = -Math.PI / 2;
             woodSeabedL.position.set(-99.5, -2.05, 0);
+            woodSeabedL.receiveShadow = true;
             const woodWaterL = new THREE.Mesh(new THREE.PlaneGeometry(180, 23.2), matOcean);
             woodWaterL.rotation.x = -Math.PI / 2;
             woodWaterL.position.set(-99.5, -1.65, 0);
+            woodWaterL.receiveShadow = true;
             const woodFoamL = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 23.2), matSeaFoam);
             woodFoamL.rotation.x = -Math.PI / 2;
             woodFoamL.position.set(-11.4, -1.56, 0);
@@ -11580,9 +11626,11 @@ function initGame() {
             const woodSeabedR = new THREE.Mesh(new THREE.PlaneGeometry(180, 23.2), matVoxelSeabed);
             woodSeabedR.rotation.x = -Math.PI / 2;
             woodSeabedR.position.set(99.5, -2.05, 0);
+            woodSeabedR.receiveShadow = true;
             const woodWaterR = new THREE.Mesh(new THREE.PlaneGeometry(180, 23.2), matOcean);
             woodWaterR.rotation.x = -Math.PI / 2;
             woodWaterR.position.set(99.5, -1.65, 0);
+            woodWaterR.receiveShadow = true;
             const woodFoamR = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 23.2), matSeaFoam);
             woodFoamR.rotation.x = -Math.PI / 2;
             woodFoamR.position.set(11.4, -1.56, 0);
@@ -11670,6 +11718,7 @@ function initGame() {
             const lagoonLeftPlane = new THREE.Mesh(new THREE.PlaneGeometry(180, 23.2), matOcean);
             lagoonLeftPlane.rotation.x = -Math.PI / 2;
             lagoonLeftPlane.position.set(-99.5, -1.95, 0);
+            lagoonLeftPlane.receiveShadow = true;
             const lagoonFoamL = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 23.2), matSeaFoam);
             lagoonFoamL.rotation.x = -Math.PI / 2;
             lagoonFoamL.position.set(-11.8, -1.86, 0);
@@ -11677,6 +11726,7 @@ function initGame() {
             const lagoonRightPlane = new THREE.Mesh(new THREE.PlaneGeometry(180, 23.2), matOcean);
             lagoonRightPlane.rotation.x = -Math.PI / 2;
             lagoonRightPlane.position.set(99.5, -1.95, 0);
+            lagoonRightPlane.receiveShadow = true;
             const lagoonFoamR = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 23.2), matSeaFoam);
             lagoonFoamR.rotation.x = -Math.PI / 2;
             lagoonFoamR.position.set(11.8, -1.86, 0);
@@ -13039,8 +13089,10 @@ function initGame() {
                 ocBeachStrip.position.set(6.2, -8.75, 0);
                 const ocShallowTurq = new THREE.Mesh(new THREE.BoxGeometry(18.0, 0.36, segDepth), matFordWater);
                 ocShallowTurq.position.set(19.5, -8.85, 0);
+                ocShallowTurq.receiveShadow = true;
                 const ocDeepSea = new THREE.Mesh(new THREE.BoxGeometry(72.0, 0.34, segDepth), matOcean);
                 ocDeepSea.position.set(63.0, -8.92, 0);
+                ocDeepSea.receiveShadow = true;
                 const ocSurfFoam = new THREE.Mesh(new THREE.PlaneGeometry(1.4, segDepth * 0.95), matSeaFoam);
                 ocSurfFoam.rotation.x = -Math.PI / 2;
                 ocSurfFoam.position.set(11.4 + Math.sin(s * 0.6) * 0.6, -8.52, 0);
@@ -13730,14 +13782,25 @@ function initGame() {
         }
 
         // =========================================================================
-        // DIORAMA D'HORIZON LOINTAIN STYLE MINECRAFT VOXEL (Z = -238m)
-        // Élimine l'horizon plat/vide partout SAUF en grande savane ouverte !
-        // 100% figé par freezeStaticSubtree = fluidité mobile préservée.
+        // DIORAMA D'HORIZON LOINTAIN SOMBRE & ÉPARS (Z = -238m)
+        // Silhouettes sombres variées, principalement montagneuses et réparties de façon éparse à l'horizon.
         // =========================================================================
         const voxelFarHorizonGroup = new THREE.Group();
         voxelFarHorizonGroup.position.set(0, -1.8, -238);
         scene.add(voxelFarHorizonGroup);
         let farHorizonTargetY = -1.8;
+
+        // Matériaux sombres d'arrière-plan lointain (silhouettes atmosphériques profondes)
+        const matHorizonDarkDeep = new THREE.MeshLambertMaterial({ color: 0x131c2b });
+        const matHorizonDarkMid  = new THREE.MeshLambertMaterial({ color: 0x1b273b });
+        const matHorizonDarkSoft = new THREE.MeshLambertMaterial({ color: 0x24334a });
+        const matHorizonDarkPeak = new THREE.MeshLambertMaterial({ color: 0x0f1726 });
+        const matHorizonDarkTree = new THREE.MeshLambertMaterial({ color: 0x111d24 });
+        const matHorizonDarkIsle = new THREE.MeshLambertMaterial({ color: 0x172638 });
+        [
+            matHorizonDarkDeep, matHorizonDarkMid, matHorizonDarkSoft,
+            matHorizonDarkPeak, matHorizonDarkTree, matHorizonDarkIsle
+        ].forEach((m) => { m.__protectedShared = true; });
 
         const horizonBackdropModes = {
             mountains: new THREE.Group(),
@@ -13754,164 +13817,170 @@ function initGame() {
             horizonBackdropModes.savanna
         );
 
+        // Constructeur de sommets montagneux sombres variés (pic escarpé, mesa tabulaire, double crête, colline basse)
+        function addVariedDarkMountain(targetGroup, cx, cz, width, height, depth, shapeType, toneIdx = 0) {
+            const baseMat = toneIdx === 0 ? matHorizonDarkMid : (toneIdx === 1 ? matHorizonDarkDeep : matHorizonDarkSoft);
+            const ridgeMat = toneIdx === 2 ? matHorizonDarkMid : matHorizonDarkPeak;
+
+            if (shapeType === 'mesa') {
+                // Plateau tabulaire large à deux gradins sombres
+                const t1 = new THREE.Mesh(new THREE.BoxGeometry(width, height * 0.58, depth), baseMat);
+                t1.position.set(cx, height * 0.29, cz);
+                const t2 = new THREE.Mesh(new THREE.BoxGeometry(width * 0.68, height * 0.42, depth * 0.78), ridgeMat);
+                t2.position.set(cx + width * 0.05, height * 0.79, cz - 1.2);
+                targetGroup.add(t1, t2);
+            } else if (shapeType === 'twin') {
+                // Double sommet volcanique asymétrique
+                const base = new THREE.Mesh(new THREE.BoxGeometry(width, height * 0.44, depth), baseMat);
+                base.position.set(cx, height * 0.22, cz);
+                const leftPeak = new THREE.Mesh(new THREE.BoxGeometry(width * 0.42, height * 0.56, depth * 0.74), ridgeMat);
+                leftPeak.position.set(cx - width * 0.22, height * 0.70, cz - 1.0);
+                const leftTip = new THREE.Mesh(new THREE.BoxGeometry(width * 0.20, height * 0.22, depth * 0.55), matHorizonDarkPeak);
+                leftTip.position.set(cx - width * 0.24, height * 1.04, cz - 1.2);
+                const rightPeak = new THREE.Mesh(new THREE.BoxGeometry(width * 0.36, height * 0.42, depth * 0.70), baseMat);
+                rightPeak.position.set(cx + width * 0.24, height * 0.63, cz + 0.8);
+                targetGroup.add(base, leftPeak, leftTip, rightPeak);
+            } else if (shapeType === 'jagged') {
+                // Crête rocheuse asymétrique en escalier
+                const steps = 4;
+                for (let s = 0; s < steps; s++) {
+                    const frac = s / steps;
+                    const sw = width * (1 - frac * 0.64);
+                    const sh = height * (0.32 + frac * 0.20);
+                    const sd = depth * (1 - frac * 0.45);
+                    const shiftX = (s % 2 === 0 ? -1 : 1) * width * 0.06 * frac;
+                    const blk = new THREE.Mesh(new THREE.BoxGeometry(sw, sh, sd), s >= 2 ? ridgeMat : baseMat);
+                    blk.position.set(cx + shiftX, (s * height * 0.23) + sh * 0.5, cz - s * 1.1);
+                    targetGroup.add(blk);
+                }
+            } else {
+                // Colline / massif arrondi en gradins larges
+                const b1 = new THREE.Mesh(new THREE.BoxGeometry(width, height * 0.55, depth), baseMat);
+                b1.position.set(cx, height * 0.275, cz);
+                const b2 = new THREE.Mesh(new THREE.BoxGeometry(width * 0.58, height * 0.45, depth * 0.72), ridgeMat);
+                b2.position.set(cx - width * 0.08, height * 0.75, cz - 1.0);
+                targetGroup.add(b1, b2);
+            }
+        }
+
+        function addSparseDarkTreeSilhouette(targetGroup, x, z, scale = 1.0) {
+            const tr = new THREE.Mesh(new THREE.BoxGeometry(1.4 * scale, 5.4 * scale, 1.4 * scale), matHorizonDarkTree);
+            tr.position.set(x, 2.7 * scale, z);
+            const cr = new THREE.Mesh(new THREE.BoxGeometry(8.8 * scale, 2.2 * scale, 6.5 * scale), matHorizonDarkTree);
+            cr.position.set(x + 0.6 * scale, 5.8 * scale, z);
+            targetGroup.add(tr, cr);
+        }
+
         try {
-            // A) Montagnes cubiques étagées façon Minecraft (strates ocre/terre cuite + sommets verts + chutes d'eau)
-            for (let m = -6; m <= 6; m++) {
-                const absM = Math.abs(m);
-                const levels = (absM === 0) ? 2 : (3 + ((absM * 3) % 4));
-                const bx = m * 25 + ((m % 2) * 5);
-                const bz = (absM === 0) ? -14 : (-absM * 3);
-                for (let lv = 0; lv < levels; lv++) {
-                    const w = Math.max(10, 29 - lv * 4.8);
-                    const h = (absM === 0 ? 3.8 : 5.4) + (lv === levels - 1 ? 2.4 : 0);
-                    const d = Math.max(8, 18 - lv * 2.4);
-                    const mt = (lv === 0) ? matSudanoAdobe : ((lv >= levels - 2) ? matMamellesHill : matMamellesOchre);
-                    const blk = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mt);
-                    blk.position.set(bx, lv * 5.0 + h * 0.5, bz);
-                    horizonBackdropModes.mountains.add(blk);
-                }
-                // Couronne les collines lointaines d'arbres Minecraft et de petites maisons de crête !
-                if (absM >= 1 && absM % 2 === 1) {
-                    const topY = levels * 5.0 + 1.2;
-                    const mTreeTr = new THREE.Mesh(new THREE.BoxGeometry(1.5, 5.2, 1.5), matTrunk);
-                    mTreeTr.position.set(bx - 3.2, topY + 2.6, bz + 1.0);
-                    const mTreeCr = new THREE.Mesh(new THREE.BoxGeometry(8.6, 2.4, 7.6), matForestLush);
-                    mTreeCr.position.set(bx - 3.2, topY + 5.8, bz + 1.0);
-                    const mHouse = new THREE.Mesh(new THREE.BoxGeometry(5.2, 3.6, 4.8), matHutWall);
-                    mHouse.position.set(bx + 4.4, topY + 1.8, bz + 1.5);
-                    const mRoof = new THREE.Mesh(new THREE.BoxGeometry(6.0, 1.1, 5.6), matThatchRoof);
-                    mRoof.position.set(bx + 4.4, topY + 4.1, bz + 1.5);
-                    horizonBackdropModes.mountains.add(mTreeTr, mTreeCr, mHouse, mRoof);
-                }
-                if (m === -4) {
-                    const rareHzFall = new THREE.Group();
-                    rareHzFall.visible = false;
-                    const wFall = new THREE.Mesh(new THREE.BoxGeometry(2.4, levels * 4.7, 1.4), matFordWater);
-                    wFall.position.set(bx, levels * 2.35, bz + 7.5);
-                    const wPool = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.9, 3.2), matSeaFoam);
-                    wPool.position.set(bx, 0.8, bz + 8.4);
-                    rareHzFall.add(wFall, wPool);
-                    horizonBackdropModes.mountains.add(rareHzFall);
-                    voxelFarHorizonGroup.userData.rareMountainFall = rareHzFall;
-                }
-            }
+            // A) Montagnes sombres principales & éparses (grands intervalles de ciel libre entre les massifs !)
+            const mainMountainClusters = [
+                { x: -146, z: -14, w: 36, h: 24, d: 18, type: 'jagged', tone: 1 },
+                { x: -118, z: -6,  w: 22, h: 11, d: 13, type: 'low',    tone: 2 },
+                // Large trouée de ciel dégagé entre -105 et -68
+                { x: -58,  z: -16, w: 38, h: 27, d: 19, type: 'twin',   tone: 0 },
+                // Trouée centrale dégagée autour de l'axe de la route (-35 à +28) avec juste une lointaine crête basse
+                { x: 14,   z: -24, w: 26, h: 9.5, d: 14, type: 'mesa',  tone: 2 },
+                // Large espace libre entre +30 et +72
+                { x: 84,   z: -15, w: 40, h: 25, d: 19, type: 'jagged', tone: 1 },
+                { x: 114,  z: -8,  w: 24, h: 13, d: 14, type: 'mesa',   tone: 0 },
+                { x: 148,  z: -18, w: 34, h: 22, d: 17, type: 'twin',   tone: 2 }
+            ];
+            mainMountainClusters.forEach((m) => {
+                addVariedDarkMountain(horizonBackdropModes.mountains, m.x, m.z, m.w, m.h, m.d, m.type, m.tone);
+            });
+            // Quelques rares silhouettes sombres d'arbres isolés dans les plaines entre les montagnes
+            addSparseDarkTreeSilhouette(horizonBackdropModes.mountains, -86, -4, 0.95);
+            addSparseDarkTreeSilhouette(horizonBackdropModes.mountains, -24, -5, 0.80);
+            addSparseDarkTreeSilhouette(horizonBackdropModes.mountains, 48, -4, 1.05);
 
-            // B) Crêtes forestières cubiques denses & grands arbres silhouettes au loin
-            for (let f = -6; f <= 6; f++) {
-                const fx = f * 23;
-                const absF = Math.abs(f);
-                const baseH = (absF === 0 ? 5.5 : 8.5) + ((absF * 5) % 8);
-                const hill = new THREE.Mesh(
-                    new THREE.BoxGeometry(26, baseH, 16),
-                    (f % 2 === 0) ? matForestDeep : matForestLush
-                );
-                hill.position.set(fx, baseH * 0.5, -6 - (absF % 3) * 4);
-                const tier2 = new THREE.Mesh(new THREE.BoxGeometry(17, 4.8, 12), matFoliage);
-                tier2.position.set(fx + (f % 2) * 2.5, baseH + 2.0, hill.position.z);
-                horizonBackdropModes.forest.add(hill, tier2);
-                if (absF >= 1 && absF % 2 === 1) {
-                    const giantTrunk = new THREE.Mesh(new THREE.BoxGeometry(2.2, 7.5, 2.2), matTrunk);
-                    giantTrunk.position.set(fx, baseH + 5.2, hill.position.z + 1);
-                    const giantCanopy = new THREE.Mesh(new THREE.BoxGeometry(11.5, 3.4, 9.5), matForestLush);
-                    giantCanopy.position.set(fx, baseH + 9.4, hill.position.z + 1);
-                    horizonBackdropModes.forest.add(giantTrunk, giantCanopy);
-                }
-            }
-
-            // C) Skyline métropolitaine colorée étendue au loin (tours variées, dômes dorés & silhouettes urbaines)
-            for (let c = -8; c <= 8; c++) {
-                const absC = Math.abs(c);
-                const cx = c * 17.5;
-                const cz = (absC === 0) ? -18 : (-6 - (absC % 3) * 6);
-                const pal = SKYSCRAPER_COLOR_PALETTES[(absC * 3 + (c > 0 ? 2 : 0)) % SKYSCRAPER_COLOR_PALETTES.length];
-                const th = (absC === 0 ? 10 : 14) + ((absC * 7) % 19);
-                const tw = 8.5 + (absC % 3) * 2.2;
-                const td = 8.5 + ((absC + 1) % 2) * 2.0;
-                const tower = new THREE.Mesh(new THREE.BoxGeometry(tw, th, td), getSharedVoxelWallMat(pal.wall));
-                tower.position.set(cx, th * 0.5, cz);
-                const upper = new THREE.Mesh(new THREE.BoxGeometry(tw * 0.68, 4.2, td * 0.68), getSharedVoxelWallMat(pal.sec));
-                upper.position.set(cx, th + 2.1, cz);
-                const crown = new THREE.Mesh(new THREE.BoxGeometry(tw * 0.48, 1.6, td * 0.48), pal.crown);
-                crown.position.set(cx, th + 4.9, cz);
-                horizonBackdropModes.city.add(tower, upper, crown);
-            }
-
-            // D) Horizon océanique / lagunaire voxel (récifs turquoise, archipel en terrasses & voiles blanches au loin)
-            const farTurquoiseBar = new THREE.Mesh(new THREE.BoxGeometry(340, 0.6, 28), matFordWater);
-            farTurquoiseBar.position.set(0, 0.3, 10);
-            horizonBackdropModes.ocean.add(farTurquoiseBar);
-            [-125, -72, -26, 34, 82, 130].forEach((ox, idx) => {
-                const sandIsle = new THREE.Mesh(new THREE.BoxGeometry(20 + (idx % 2) * 6, 1.5, 13), matHutWall);
-                sandIsle.position.set(ox, 0.75, -4 - (idx % 3) * 5);
-                const greenIsle = new THREE.Mesh(new THREE.BoxGeometry(13 + (idx % 2) * 4, 4.2 + (idx % 3) * 1.8, 9), matMamellesHill);
-                greenIsle.position.set(ox, 3.4, sandIsle.position.z);
-                horizonBackdropModes.ocean.add(sandIsle, greenIsle);
-                if (idx % 2 === 0) {
-                    const distantSail = new THREE.Mesh(new THREE.BoxGeometry(2.6, 4.4, 0.4), (idx === 0) ? matEmissiveYellow : matWhite);
-                    distantSail.position.set(ox + 14, 2.4, 6);
-                    horizonBackdropModes.ocean.add(distantSail);
-                }
+            // B) Horizon forestier & montagneux sombre (montagnes boisées éparses + quelques cimes sombres)
+            const forestMountainClusters = [
+                { x: -138, z: -14, w: 34, h: 21, d: 17, type: 'twin',   tone: 1 },
+                { x: -82,  z: -10, w: 28, h: 15, d: 15, type: 'low',    tone: 0 },
+                { x: -34,  z: -18, w: 32, h: 22, d: 17, type: 'jagged', tone: 2 },
+                { x: 38,   z: -16, w: 30, h: 18, d: 16, type: 'mesa',   tone: 1 },
+                { x: 96,   z: -12, w: 36, h: 24, d: 18, type: 'jagged', tone: 0 },
+                { x: 144,  z: -15, w: 26, h: 14, d: 14, type: 'low',    tone: 2 }
+            ];
+            forestMountainClusters.forEach((m) => {
+                addVariedDarkMountain(horizonBackdropModes.forest, m.x, m.z, m.w, m.h, m.d, m.type, m.tone);
+            });
+            [-110, -56, 8, 66, 122].forEach((tx, idx) => {
+                addSparseDarkTreeSilhouette(horizonBackdropModes.forest, tx, -4 - (idx % 2) * 3, 1.0 + (idx % 3) * 0.22);
             });
 
-            // E) Horizon Savane Africaine façon Minecraft (kopjes rocheux dorés, grands acacias silhouettes, rivière brillante & chute d'eau lointaine !)
-            for (let s = -7; s <= 7; s++) {
-                const absS = Math.abs(s);
-                const sx = s * 22;
-                const sz = (absS === 0) ? -16 : (-5 - (absS % 3) * 4);
-                const kopjeH = (absS <= 1 ? 2.6 : 4.2) + ((absS * 3) % 4) * 2.2;
-                const kopje = new THREE.Mesh(
-                    new THREE.BoxGeometry(24, kopjeH, 14),
-                    (s % 2 === 0) ? matSavannaGold : matMamellesOchre
-                );
-                kopje.position.set(sx, kopjeH * 0.5, sz);
-                const grassCrown = new THREE.Mesh(new THREE.BoxGeometry(19, 1.3, 11), matSavannaGrass);
-                grassCrown.position.set(sx, kopjeH + 0.5, sz);
-                horizonBackdropModes.savanna.add(kopje, grassCrown);
+            // C) Horizon urbain : montagnes sombres en toile de fond + groupes épars de silhouettes d'immeubles sombres
+            addVariedDarkMountain(horizonBackdropModes.city, -126, -22, 42, 23, 18, 'jagged', 2);
+            addVariedDarkMountain(horizonBackdropModes.city, -18,  -26, 36, 16, 16, 'mesa',   2);
+            addVariedDarkMountain(horizonBackdropModes.city, 118,  -22, 44, 25, 19, 'twin',   2);
 
-                if (absS >= 1 && absS % 2 === 1) {
-                    const acTr = new THREE.Mesh(new THREE.BoxGeometry(1.6, 6.2, 1.6), matTrunk);
-                    acTr.position.set(sx, kopjeH + 3.6, sz + 1);
-                    const acTop = new THREE.Mesh(new THREE.BoxGeometry(11.5, 1.8, 9.0), matForestLush);
-                    acTop.position.set(sx + 1.0, kopjeH + 7.1, sz + 1);
-                    horizonBackdropModes.savanna.add(acTr, acTop);
-                }
-                if (absS >= 2 && absS % 2 === 0) {
-                    // Grands baobabs, touffes géantes d'herbes dorées & cases de savane à l'horizon (zéro cascade permanente !)
-                    const baoTr = new THREE.Mesh(new THREE.BoxGeometry(2.4, 5.8, 2.4), matTrunk);
-                    baoTr.position.set(sx - 3.5, kopjeH + 3.2, sz);
-                    const baoCr = new THREE.Mesh(new THREE.BoxGeometry(9.6, 2.8, 8.2), matForestDeep);
-                    baoCr.position.set(sx - 3.5, kopjeH + 6.8, sz);
-                    const savHouse = new THREE.Mesh(new THREE.BoxGeometry(5.0, 3.4, 4.8), matHutWall);
-                    savHouse.position.set(sx + 4.5, kopjeH + 2.0, sz + 1.2);
-                    const savRoof = new THREE.Mesh(new THREE.BoxGeometry(5.8, 1.2, 5.6), matThatchRoof);
-                    savRoof.position.set(sx + 4.5, kopjeH + 4.2, sz + 1.2);
-                    horizonBackdropModes.savanna.add(baoTr, baoCr, savHouse, savRoof);
-                }
-            }
+            const sparseCityTowers = [
+                { x: -94, w: 9.5,  h: 22, z: -10 },
+                { x: -81, w: 11.0, h: 29, z: -13 },
+                { x: -67, w: 8.5,  h: 17, z: -9  },
+                // Espace ouvert au centre-gauche
+                { x: -36, w: 10.0, h: 24, z: -12 },
+                { x: 26,  w: 11.5, h: 31, z: -13 },
+                { x: 40,  w: 9.0,  h: 19, z: -9  },
+                // Espace ouvert avant le groupe de droite
+                { x: 78,  w: 10.5, h: 26, z: -11 },
+                { x: 92,  w: 8.5,  h: 18, z: -8  }
+            ];
+            sparseCityTowers.forEach((tw, idx) => {
+                const matT = idx % 2 === 0 ? matHorizonDarkDeep : matHorizonDarkMid;
+                const tower = new THREE.Mesh(new THREE.BoxGeometry(tw.w, tw.h, 9), matT);
+                tower.position.set(tw.x, tw.h * 0.5, tw.z);
+                const crown = new THREE.Mesh(new THREE.BoxGeometry(tw.w * 0.62, 3.6, 6.2), matHorizonDarkPeak);
+                crown.position.set(tw.x, tw.h + 1.8, tw.z);
+                horizonBackdropModes.city.add(tower, crown);
+            });
+
+            // D) Horizon océanique / lagunaire : quelques îlots montagneux sombres épars au loin
+            const darkSeaLine = new THREE.Mesh(new THREE.BoxGeometry(360, 0.7, 22), matHorizonDarkIsle);
+            darkSeaLine.position.set(0, 0.35, 8);
+            horizonBackdropModes.ocean.add(darkSeaLine);
+            addVariedDarkMountain(horizonBackdropModes.ocean, -112, -10, 32, 13, 14, 'twin', 1);
+            addVariedDarkMountain(horizonBackdropModes.ocean, 18,   -14, 24, 7.5, 11, 'low', 2);
+            addVariedDarkMountain(horizonBackdropModes.ocean, 124,  -11, 34, 15, 15, 'jagged', 0);
+
+            // E) Horizon Savane / Plaines : montagnes sombres éparses & rares silhouettes d'acacias/baobabs
+            const savannaMountains = [
+                { x: -136, z: -15, w: 36, h: 20, d: 17, type: 'mesa',   tone: 1 },
+                { x: -74,  z: -12, w: 26, h: 12, d: 14, type: 'low',    tone: 2 },
+                // Large horizon ouvert au centre
+                { x: 32,   z: -18, w: 34, h: 19, d: 16, type: 'twin',   tone: 0 },
+                { x: 112,  z: -14, w: 38, h: 22, d: 17, type: 'jagged', tone: 1 }
+            ];
+            savannaMountains.forEach((m) => {
+                addVariedDarkMountain(horizonBackdropModes.savanna, m.x, m.z, m.w, m.h, m.d, m.type, m.tone);
+            });
+            addSparseDarkTreeSilhouette(horizonBackdropModes.savanna, -104, -4, 1.1);
+            addSparseDarkTreeSilhouette(horizonBackdropModes.savanna, -22,  -4, 0.85);
+            addSparseDarkTreeSilhouette(horizonBackdropModes.savanna, 72,   -4, 1.05);
+            addSparseDarkTreeSilhouette(horizonBackdropModes.savanna, 146,  -5, 0.9);
 
             freezeStaticSubtree(voxelFarHorizonGroup, new Set([
                 horizonBackdropModes.mountains,
                 horizonBackdropModes.forest,
                 horizonBackdropModes.city,
                 horizonBackdropModes.ocean,
-                horizonBackdropModes.savanna,
-                voxelFarHorizonGroup.userData.rareMountainFall
-            ].filter(Boolean)));
+                horizonBackdropModes.savanna
+            ]));
         } catch (e) {}
 
         function getFarHorizonKindForZone(zoneObj) {
             if (!zoneObj) return 'mountains';
             const zid = zoneObj.id;
-            if (zid === 'RURAL_WIDE_PLAINS') return 'savanna';
             if (zoneObj.showOcean) return 'ocean';
             if (isCoveredCanopyForestZone(zid)) return 'forest';
-            if (zid === 'DJILOR_BOUGAINVILLEA_LODGE' || zid === 'DJILOR_AERODROME_POUT' || zid === 'DJILOR_VILLAGE_HIGH_STREET') {
+            if (zid === 'RURAL_WIDE_PLAINS' || zid === 'DJILOR_BOUGAINVILLEA_LODGE' || zid === 'DJILOR_AERODROME_POUT') {
                 return 'savanna';
             }
-            if (zoneObj.showMamelles || zid === 'THIES_PLATEAU_FALAISE' || zid === 'CAMPAGNE_DIRT' || zid === 'DJILOR_RURAL' || zid === 'RURAL_LOCAL_MARKET' || zid === 'TOUBA_RURAL_OUTSKIRTS') {
-                return 'mountains';
+            if (zid === 'SKYSCRAPER_CBD' || zid === 'VDN' || zid === 'URBAN' || zid === 'ABIDJAN_NEW_BRIDGE' || zid === 'DAKAR_ALLEYS') {
+                return 'city';
             }
-            return 'city';
+            // Par défaut : des montagnes sombres variées et éparses à l'horizon !
+            return 'mountains';
         }
 
         function syncFarHorizonForZone(zoneObj, immediate = false) {
@@ -13927,9 +13996,6 @@ function initGame() {
             horizonBackdropModes.mountains.visible = (kind === 'mountains');
             horizonBackdropModes.savanna.visible = (kind === 'savanna');
             const allowRareForeignFall = canShowRareForeignWaterfall(2);
-            if (voxelFarHorizonGroup.userData && voxelFarHorizonGroup.userData.rareMountainFall) {
-                voxelFarHorizonGroup.userData.rareMountainFall.visible = (kind === 'mountains' && allowRareForeignFall);
-            }
             if (mamellesHorizonGroup && mamellesHorizonGroup.userData && mamellesHorizonGroup.userData.mtnWaterfallGroup) {
                 mamellesHorizonGroup.userData.mtnWaterfallGroup.visible = allowRareForeignFall;
             }
