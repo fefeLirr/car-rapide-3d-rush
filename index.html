@@ -53,6 +53,7 @@
             height: 100% !important;
             display: block;
             z-index: 1;
+            filter: saturate(0.85);
         }
         #speed-lines {
             position: fixed;
@@ -6366,7 +6367,10 @@ function initGame() {
             precision: 'highp',
             powerPreference: 'high-performance'
         });
-        renderer.shadowMap.enabled = false;
+        renderer.shadowMap.enabled = !ecoBatteryMode;
+        renderer.shadowMap.type = THREE.PCFShadowMap;
+        renderer.toneMapping = THREE.LinearToneMapping;
+        renderer.toneMappingExposure = 0.75;
         function applyRendererQuality() {
             const dpr = window.devicePixelRatio || 1;
             // Finesse Voxel HD façon Minecraft tout en restant léger sur mobile (DPR plafonné à 1.50 mobile / 1.95 PC / 1.0 Éco)
@@ -6375,6 +6379,11 @@ function initGame() {
             const w = Math.max(320, window.innerWidth || document.documentElement.clientWidth);
             const h = Math.max(240, window.innerHeight || document.documentElement.clientHeight);
             renderer.setSize(w, h);
+            const wantShadows = !ecoBatteryMode;
+            if (renderer.shadowMap.enabled !== wantShadows) {
+                renderer.shadowMap.enabled = wantShadows;
+                renderer.shadowMap.needsUpdate = true;
+            }
         }
         applyRendererQuality();
         renderer.setClearColor(0x52c4f7, 1);
@@ -6400,16 +6409,59 @@ function initGame() {
             }
         });
 
-        const hemiLight = new THREE.HemisphereLight(0xfff9eb, 0xb88655, 0.96);
+        const hemiLight = new THREE.HemisphereLight(0xfff9eb, 0x1e293b, 0.326);
         hemiLight.position.set(0, 60, 0);
         scene.add(hemiLight);
 
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.38);
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.096);
         scene.add(ambientLight);
 
-        const dirLight = new THREE.DirectionalLight(0xfff4d2, 1.28);
-        dirLight.position.set(-34, 48, 28);
+        const dirLight = new THREE.DirectionalLight(0xfff4d2, 2.44);
+        dirLight.position.set(-48, 28, -6);
+        dirLight.castShadow = !ecoBatteryMode;
+        const shadowMapRes = isMobileDevice ? 1536 : 2048;
+        dirLight.shadow.mapSize.width = shadowMapRes;
+        dirLight.shadow.mapSize.height = shadowMapRes;
+        dirLight.shadow.radius = 1;
+        dirLight.shadow.camera.near = 1;
+        dirLight.shadow.camera.far = 320;
+        dirLight.shadow.camera.left = -135;
+        dirLight.shadow.camera.right = 135;
+        dirLight.shadow.camera.top = 135;
+        dirLight.shadow.camera.bottom = -135;
+        dirLight.shadow.camera.updateProjectionMatrix();
+        dirLight.shadow.bias = -0.00035;
+        dirLight.shadow.normalBias = 0.018;
+        const dirLightTarget = new THREE.Object3D();
+        dirLightTarget.position.set(0, 0, -75);
+        scene.add(dirLightTarget);
+        dirLight.target = dirLightTarget;
         scene.add(dirLight);
+
+        function enableShadowCast(obj3d) {
+            if (!obj3d) return obj3d;
+            obj3d.traverse((node) => {
+                if (node.isSprite || (node.userData && node.userData.noShadow)) {
+                    node.castShadow = false;
+                    node.receiveShadow = false;
+                    return;
+                }
+                if (node.isMesh && node.material && !node.material.transparent && node.material.toneMapped !== false) {
+                    node.castShadow = true;
+                }
+            });
+            return obj3d;
+        }
+
+        function enableShadowReceive(obj3d) {
+            if (!obj3d) return obj3d;
+            obj3d.traverse((node) => {
+                if (node.isMesh && node.material && !node.material.transparent) {
+                    node.receiveShadow = true;
+                }
+            });
+            return obj3d;
+        }
 
         // =========================================================================
         // CIEL DYNAMIQUE : SOLEIL COUCHANT AVEC HALO & NUAGES 3D VOLUMÉTRIQUES
@@ -6417,14 +6469,20 @@ function initGame() {
         const skyCelestialGroup = new THREE.Group();
         scene.add(skyCelestialGroup);
 
-        const matSunCore = new THREE.MeshBasicMaterial({ color: 0xfffbeb, transparent: true, opacity: 1.0, fog: false });
-        const matSunInnerHalo = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.36, fog: false });
-        const matSunOuterHalo = new THREE.MeshBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.16, fog: false });
+        const matSunCore = new THREE.MeshBasicMaterial({ color: 0xfffbeb, transparent: true, opacity: 1.0, fog: false, toneMapped: false });
+        const matSunInnerHalo = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.36, fog: false, toneMapped: false });
+        const matSunOuterHalo = new THREE.MeshBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.16, fog: false, toneMapped: false });
 
         const sunGroup = new THREE.Group();
+        sunGroup.userData.noShadow = true;
         const sunCoreMesh = new THREE.Mesh(new THREE.SphereGeometry(11.5, 22, 22), matSunCore);
         const sunInnerHaloMesh = new THREE.Mesh(new THREE.SphereGeometry(17.5, 22, 22), matSunInnerHalo);
         const sunOuterHaloMesh = new THREE.Mesh(new THREE.SphereGeometry(24.5, 22, 22), matSunOuterHalo);
+        [sunCoreMesh, sunInnerHaloMesh, sunOuterHaloMesh].forEach((m) => {
+            m.castShadow = false;
+            m.receiveShadow = false;
+            m.userData.noShadow = true;
+        });
         sunGroup.add(sunCoreMesh, sunInnerHaloMesh, sunOuterHaloMesh);
         sunGroup.position.set(-36, 74, -275);
         skyCelestialGroup.add(sunGroup);
@@ -6551,9 +6609,37 @@ function initGame() {
                 }
 
                 const underDenseCanopyShade = (screenMode === 'playing' && ((typeof playerInMangroveWater !== 'undefined' && playerInMangroveWater && splitTrackState.theme === 'DOWN_MANGROVE') || (typeof activeSceneryZone !== 'undefined' && activeSceneryZone && isCoveredCanopyForestZone(activeSceneryZone.id))));
-                dirLight.intensity = Math.max(0.34, baseDirInt * (underDenseCanopyShade ? 0.72 : 1.0));
+                dirLight.intensity = Math.max(0.78, baseDirInt * 2.03 * (underDenseCanopyShade ? 0.72 : 1.0));
                 dirLight.color.copy(tempSunCoreColor).lerp(skyDiffuseLightTint, Math.max(ov, rainFactor) * 0.65);
-                dirLight.position.set(arcX * 0.65, Math.max(10, arcY * 0.62), -30);
+                dirLight.castShadow = !ecoBatteryMode;
+                const carX = (typeof carRapide !== 'undefined' && carRapide) ? carRapide.position.x : 0;
+                const carY = (typeof carRapide !== 'undefined' && carRapide) ? carRapide.position.y : 0;
+                const carZ = (typeof carRapide !== 'undefined' && carRapide) ? carRapide.position.z : 0;
+                // Ancrage central du frustum d'ombre à 75m devant le joueur : avec ±135m en X et Y, les ombres couvrent en continu de +60m derrière le car jusqu'à -210m à l'horizon sans jamais disparaître !
+                const focusZ = carZ - 75;
+                dirLightTarget.position.set(carX, carY, focusZ);
+                dirLightTarget.updateMatrixWorld();
+
+                // Course solaire latérale large (-52m gauche -> +52m droite) et élévation (35m -> 10.5m)
+                // pour créer un fort contraste entre le flanc éclairé et le flanc ombré du Car Rapide !
+                const sunSweep = (progress - 0.5) * 2.0; // -1.0 (matin à gauche) -> +1.0 (soir à droite)
+                const sunLateralOffset = sunSweep * 52.0;
+                const sunHeight = Math.max(10.5, Math.min(35.0, 10.5 + clampedRatio * 24.5));
+                const sunDepthOffset = -14.0 + progress * 24.0;
+                dirLight.position.set(carX + sunLateralOffset, carY + sunHeight, focusZ + sunDepthOffset);
+
+                // Ombre au sol dédiée du Car Rapide : décalée latéralement selon l'azimut du soleil pour être bien visible à côté du véhicule
+                if (typeof playerGroundShadow !== 'undefined' && playerGroundShadow) {
+                    const sunNormH = Math.max(0.18, Math.min(1.0, (sunHeight - 8) / 27));
+                    const shadowOffsetX = -sunSweep * (1.85 - sunNormH * 0.65);
+                    playerGroundShadow.position.x = shadowOffsetX;
+                    playerGroundShadow.position.z = 0.25 - (sunDepthOffset / 40) * 0.55;
+                    playerGroundShadow.scale.set(1.28 + (1.0 - sunNormH) * 0.48, 1.12 + (1.0 - sunNormH) * 0.22, 1);
+                    if (playerGroundShadow.material) {
+                        const clearSunFactor = Math.min(1.0, Math.max(0.65, 1.0 - Math.max(ov, rainFactor) * 0.40) * Math.max(0.57, clampedRatio * 0.55 + 0.45) * 1.04);
+                        playerGroundShadow.material.opacity = clearSunFactor;
+                    }
+                }
 
                 matCloudBright.color.copy(tempCloudColor);
                 matCloudShade.color.copy(tempCloudColor).multiplyScalar(0.91);
@@ -7199,10 +7285,10 @@ function initGame() {
             c.width = 64; c.height = 64;
             const cx = c.getContext('2d');
             const g = cx.createRadialGradient(32, 32, 3, 32, 32, 31);
-            g.addColorStop(0.0, 'rgba(15, 23, 42, 0.50)');
-            g.addColorStop(0.48, 'rgba(15, 23, 42, 0.28)');
-            g.addColorStop(0.82, 'rgba(15, 23, 42, 0.08)');
-            g.addColorStop(1.0, 'rgba(15, 23, 42, 0.0)');
+            g.addColorStop(0.0, 'rgba(9, 14, 26, 0.71)');
+            g.addColorStop(0.58, 'rgba(9, 14, 26, 0.50)');
+            g.addColorStop(0.86, 'rgba(9, 14, 26, 0.17)');
+            g.addColorStop(1.0, 'rgba(9, 14, 26, 0.0)');
             cx.fillStyle = g;
             cx.fillRect(0, 0, 64, 64);
             const tex = new THREE.CanvasTexture(c);
@@ -7318,7 +7404,7 @@ function initGame() {
         let sceneryCycleCursor = 0;
         let pendingCarrefourNextZone = null;
 
-        // Graphe d'affinité géographique pour connecter deux décors cohérents de part et d'autre d'un carrefour
+        // Graphe d'affinité géographique stricte pour connecter deux décors cohérents de part et d'autre d'un carrefour
         const COHERENT_ZONE_LINKS = {
             RURAL_WIDE_PLAINS:       ['RURAL_FOREST_TALL_GRASS', 'RURAL_WOODED_FOREST', 'RURAL_FOREST_FORD', 'DJILOR_RURAL', 'RURAL_SCENIC_LAKES'],
             RURAL_WOODED_FOREST:     ['RURAL_FOREST_FORD', 'RURAL_FOREST_TALL_GRASS', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_STREAMS', 'RURAL_SCENIC_LAKES', 'DJILOR_RURAL'],
@@ -7326,33 +7412,39 @@ function initGame() {
             RURAL_FOREST_FORD:       ['RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_TALL_GRASS', 'RURAL_WOODED_FOREST', 'RURAL_SCENIC_LAKES', 'RURAL_WIDE_PLAINS'],
             RURAL_BAMBOO_FLAMBOYANT: ['RURAL_WOODED_FOREST', 'RURAL_FOREST_FORD', 'RURAL_FOREST_TALL_GRASS', 'DJILOR_RURAL', 'THIES_GARDENS'],
             RURAL_FOREST_STREAMS:    ['RURAL_BAMBOO_FLAMBOYANT', 'RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET', 'RURAL_WIDE_PLAINS'],
-            RURAL_SCENIC_LAKES:    ['RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_WIDE_PLAINS', 'ABIDJAN_LAGUNE'],
-            WOODEN_WATER_BRIDGE:        ['DJILOR_BOUGAINVILLEA_LODGE', 'DJILOR_RURAL', 'DJILOR_VILLAGE_HIGH_STREET', 'RURAL_SCENIC_LAKES', 'TOUBA_PAVED_PALMS'],
-            DJILOR_BOUGAINVILLEA_LODGE: ['WOODEN_WATER_BRIDGE', 'DJILOR_RURAL', 'DJILOR_SINE_SALOUM_JETTY', 'DJILOR_VILLAGE_HIGH_STREET', 'RURAL_WOODED_FOREST'],
-            DJILOR_SINE_SALOUM_JETTY:   ['DJILOR_BOUGAINVILLEA_LODGE', 'DJILOR_RURAL', 'DJILOR_AERODROME_POUT', 'RURAL_WOODED_FOREST'],
+            RURAL_SCENIC_LAKES:      ['DJILOR_SINE_SALOUM_JETTY', 'WOODEN_WATER_BRIDGE', 'RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_WIDE_PLAINS'],
+            WOODEN_WATER_BRIDGE:        ['DJILOR_SINE_SALOUM_JETTY', 'DJILOR_BOUGAINVILLEA_LODGE', 'RURAL_SCENIC_LAKES', 'DJILOR_RURAL', 'TOUBA_PAVED_PALMS'],
+            DJILOR_BOUGAINVILLEA_LODGE: ['DJILOR_SINE_SALOUM_JETTY', 'DJILOR_VILLAGE_HIGH_STREET', 'WOODEN_WATER_BRIDGE', 'DJILOR_RURAL', 'RURAL_WOODED_FOREST'],
+            DJILOR_SINE_SALOUM_JETTY:   ['WOODEN_WATER_BRIDGE', 'DJILOR_BOUGAINVILLEA_LODGE', 'DJILOR_RURAL', 'DJILOR_AERODROME_POUT', 'RURAL_SCENIC_LAKES'],
             DJILOR_VILLAGE_HIGH_STREET: ['DJILOR_BOUGAINVILLEA_LODGE', 'DJILOR_AERODROME_POUT', 'DJILOR_RURAL', 'DJILOR_SINE_SALOUM_JETTY'],
             DJILOR_AERODROME_POUT:      ['DJILOR_VILLAGE_HIGH_STREET', 'DJILOR_SINE_SALOUM_JETTY', 'DJILOR_RURAL', 'RURAL_FOREST_TALL_GRASS'],
             DJILOR_RURAL:               ['DJILOR_BOUGAINVILLEA_LODGE', 'DJILOR_SINE_SALOUM_JETTY', 'DJILOR_VILLAGE_HIGH_STREET', 'RURAL_WOODED_FOREST', 'VILLAGE_SLABS'],
             RURAL_LOCAL_MARKET:    ['DJILOR_RURAL', 'RURAL_WOODED_FOREST', 'RURAL_WIDE_PLAINS', 'VILLAGE_SLABS'],
-            TOUBA_RURAL_OUTSKIRTS: ['RURAL_WOODED_FOREST', 'TOUBA_ESPLANADE', 'TOUBA_PAVED_PALMS'],
-            TOUBA_ESPLANADE:       ['TOUBA_PAVED_PALMS', 'TOUBA_CITY', 'VILLAGE_SLABS', 'RURAL_WOODED_FOREST'],
-            TOUBA_PAVED_PALMS:     ['TOUBA_ESPLANADE', 'VILLAGE_SLABS', 'RURAL_WIDE_PLAINS', 'THIES_GARDENS'],
+            TOUBA_RURAL_OUTSKIRTS: ['RURAL_WOODED_FOREST', 'TOUBA_PAVED_PALMS', 'TOUBA_ESPLANADE'],
+            TOUBA_ESPLANADE:       ['TOUBA_PAVED_PALMS', 'TOUBA_CITY', 'VILLAGE_SLABS', 'TOUBA_RURAL_OUTSKIRTS'],
+            TOUBA_PAVED_PALMS:     ['TOUBA_ESPLANADE', 'VILLAGE_SLABS', 'WOODEN_WATER_BRIDGE', 'THIES_GARDENS'],
             TOUBA_CITY:            ['TOUBA_ESPLANADE', 'URBAN', 'DAKAR_ALLEYS', 'VILLAGE_SLABS'],
-            THIES_GARDENS:         ['THIES_CITY', 'DAKAR_ALLEYS', 'URBAN', 'VDN'],
+            THIES_GARDENS:         ['THIES_CITY', 'DAKAR_ALLEYS', 'URBAN', 'RURAL_BAMBOO_FLAMBOYANT', 'VDN'],
             THIES_CITY:            ['THIES_GARDENS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS'],
             THIES_PLATEAU_FALAISE: ['RURAL_WOODED_FOREST', 'MAMELLES', 'THIES_GARDENS', 'CAMPAGNE_DIRT'],
             DAKAR_BEACH:           ['CORNICHE', 'SKYSCRAPER_CBD', 'MAMELLES', 'DAKAR_ALLEYS', 'URBAN'],
             SKYSCRAPER_CBD:        ['ABIDJAN_NEW_BRIDGE', 'ABIDJAN_LAGUNE', 'VDN', 'DAKAR_BEACH', 'CORNICHE', 'URBAN'],
-            DAKAR_ALLEYS:          ['SKYSCRAPER_CBD', 'DAKAR_BEACH', 'URBAN', 'VILLAGE_SLABS', 'THIES_GARDENS', 'CORNICHE'],
-            CORNICHE:              ['DAKAR_BEACH', 'SKYSCRAPER_CBD', 'MAMELLES', 'URBAN', 'ABIDJAN_LAGUNE', 'DAKAR_ALLEYS'],
-            MAMELLES:              ['DAKAR_BEACH', 'CORNICHE', 'SKYSCRAPER_CBD', 'VDN', 'URBAN'],
-            URBAN:                 ['SKYSCRAPER_CBD', 'DAKAR_BEACH', 'DAKAR_ALLEYS', 'VDN', 'CORNICHE', 'THIES_GARDENS'],
-            VDN:                   ['SKYSCRAPER_CBD', 'ABIDJAN_NEW_BRIDGE', 'URBAN', 'MAMELLES', 'ABIDJAN_LAGUNE', 'DAKAR_BEACH'],
-            ABIDJAN_NEW_BRIDGE:    ['SKYSCRAPER_CBD', 'ABIDJAN_LAGUNE', 'VDN', 'URBAN', 'CORNICHE'],
-            ABIDJAN_LAGUNE:        ['ABIDJAN_NEW_BRIDGE', 'SKYSCRAPER_CBD', 'CORNICHE', 'VDN', 'THIES_GARDENS'],
-            CAMPAGNE_DIRT:         ['VILLAGE_SLABS', 'RURAL_WOODED_FOREST', 'DAKAR_ALLEYS', 'THIES_GARDENS'],
+            DAKAR_ALLEYS:          ['URBAN', 'VILLAGE_SLABS', 'THIES_GARDENS', 'DAKAR_BEACH', 'CORNICHE', 'SKYSCRAPER_CBD'],
+            CORNICHE:              ['DAKAR_BEACH', 'ABIDJAN_LAGUNE', 'MAMELLES', 'SKYSCRAPER_CBD', 'URBAN', 'DAKAR_ALLEYS'],
+            MAMELLES:              ['CORNICHE', 'DAKAR_BEACH', 'SKYSCRAPER_CBD', 'VDN', 'URBAN'],
+            URBAN:                 ['SKYSCRAPER_CBD', 'DAKAR_ALLEYS', 'VDN', 'CORNICHE', 'DAKAR_BEACH', 'THIES_GARDENS'],
+            VDN:                   ['SKYSCRAPER_CBD', 'ABIDJAN_NEW_BRIDGE', 'URBAN', 'ABIDJAN_LAGUNE', 'MAMELLES', 'DAKAR_BEACH'],
+            ABIDJAN_NEW_BRIDGE:    ['ABIDJAN_LAGUNE', 'SKYSCRAPER_CBD', 'VDN', 'CORNICHE', 'URBAN'],
+            ABIDJAN_LAGUNE:        ['ABIDJAN_NEW_BRIDGE', 'CORNICHE', 'SKYSCRAPER_CBD', 'VDN', 'THIES_GARDENS'],
+            CAMPAGNE_DIRT:         ['VILLAGE_SLABS', 'RURAL_WOODED_FOREST', 'THIES_PLATEAU_FALAISE', 'THIES_GARDENS'],
             VILLAGE_SLABS:         ['DAKAR_ALLEYS', 'THIES_GARDENS', 'TOUBA_PAVED_PALMS', 'URBAN']
         };
+
+        function getCanonicalSurfaceFamily(surf) {
+            if (surf === 'bridge_wood' || surf === 'dirt') return 'dirt';
+            if (surf === 'slabs') return 'slabs';
+            return 'asphalt'; // 'asphalt' & 'bridge_abj'
+        }
 
         function pickCoherentNextZone(fromZone) {
             if (activeCountryId === 'SENEGAL' && currentDay === 4) {
@@ -7362,46 +7454,52 @@ function initGame() {
             const preferredIds = locCtx.preferredZones || ['RURAL_WIDE_PLAINS'];
             const allowedSet = new Set(preferredIds);
             const curId = fromZone ? fromZone.id : '';
+            const fromFam = fromZone ? getCanonicalSurfaceFamily(fromZone.surface) : 'dirt';
 
             // 1) Voisins géographiques directs autorisés dans la ville/journée actuelle
             const neighbors = (COHERENT_ZONE_LINKS[curId] || []).filter(id => id !== curId && allowedSet.has(id));
             if (neighbors.length > 0) {
-                const sameSurface = neighbors.filter(id => {
+                const sameFamily = neighbors.filter(id => {
                     const z = SCENERY_ZONES.find(s => s.id === id);
-                    return z && fromZone && z.surface === fromZone.surface;
+                    return z && getCanonicalSurfaceFamily(z.surface) === fromFam;
                 });
-                const gentleBridge = neighbors.filter(id => {
+                const gentleStep = neighbors.filter(id => {
                     const z = SCENERY_ZONES.find(s => s.id === id);
-                    if (!z || !fromZone) return false;
-                    if (fromZone.surface === 'dirt') return z.surface === 'dirt' || z.surface === 'slabs';
-                    if (fromZone.surface === 'asphalt') return z.surface !== 'dirt';
+                    if (!z) return false;
+                    const toFam = getCanonicalSurfaceFamily(z.surface);
+                    // Transition progressive : jamais de saut direct terre <-> asphalte sans passer par dalles/transition si disponible
+                    if (fromFam === 'dirt') return toFam === 'dirt' || toFam === 'slabs';
+                    if (fromFam === 'asphalt') return toFam === 'asphalt' || toFam === 'slabs';
                     return true;
                 });
                 const fromCovered = fromZone && isCoveredCanopyForestZone(fromZone.id) && fromZone.id !== 'RURAL_FOREST_STREAMS';
                 const openSkyNeighbors = fromCovered
                     ? neighbors.filter(id => !isCoveredCanopyForestZone(id) || id === 'RURAL_FOREST_STREAMS')
                     : [];
-                const pickList = (openSkyNeighbors.length > 0 && Math.random() < 0.78)
+                const pickList = (openSkyNeighbors.length > 0 && Math.random() < 0.72)
                     ? openSkyNeighbors
-                    : ((sameSurface.length > 0 && Math.random() < 0.55)
-                        ? sameSurface
-                        : (gentleBridge.length > 0 ? gentleBridge : neighbors));
+                    : ((sameFamily.length > 0 && Math.random() < 0.65)
+                        ? sameFamily
+                        : (gentleStep.length > 0 ? gentleStep : neighbors));
                 const chosenId = pickList[sceneryCycleCursor % pickList.length];
                 sceneryCycleCursor++;
                 const found = SCENERY_ZONES.find(z => z.id === chosenId);
                 if (found) return found;
             }
 
-            // 2) Repli ordonné et cohérent dans preferredZones (même famille de revêtement en priorité)
-            const orderedPool = preferredIds.map(id => SCENERY_ZONES.find(z => z.id === id)).filter(z => z && z.id !== curId);
-            const sameSurfPool = orderedPool.filter(z => fromZone && z.surface === fromZone.surface);
-            if (sameSurfPool.length > 0) {
-                return sameSurfPool[sceneryCycleCursor++ % sameSurfPool.length];
+            // 2) Repli ordonné dans preferredZones en suivant l'ordre séquentiel naturel de la ville
+            const orderedPool = preferredIds.map(id => SCENERY_ZONES.find(z => z.id === id)).filter(Boolean);
+            if (orderedPool.length > 1) {
+                const curPos = orderedPool.findIndex(z => z.id === curId);
+                if (curPos >= 0) {
+                    return orderedPool[(curPos + 1) % orderedPool.length];
+                }
+                const sameFamPool = orderedPool.filter(z => z.id !== curId && getCanonicalSurfaceFamily(z.surface) === fromFam);
+                if (sameFamPool.length > 0) {
+                    return sameFamPool[sceneryCycleCursor++ % sameFamPool.length];
+                }
             }
-            if (orderedPool.length > 0) {
-                return orderedPool[sceneryCycleCursor++ % orderedPool.length];
-            }
-            return fromZone || SCENERY_ZONES[0];
+            return orderedPool.find(z => z.id !== curId) || fromZone || SCENERY_ZONES[0];
         }
 
         function pickRandomSceneryZone(excludeCurrent = true) {
@@ -8532,10 +8630,15 @@ function initGame() {
             const curbR = new THREE.Mesh(sharedCurbGeo, curbMat);
             curbR.position.set(6.32, 0.16, 0);
 
+            road.receiveShadow = true;
+            curbL.receiveShadow = true;
+            curbR.receiveShadow = true;
             const sideL = new THREE.Mesh(sharedSidewalkGeo, matSidewalk);
             sideL.position.set(-8.7, 0.17, 0);
+            sideL.receiveShadow = true;
             const sideR = new THREE.Mesh(sharedSidewalkGeo, matSidewalk);
             sideR.position.set(8.7, 0.17, 0);
+            sideR.receiveShadow = true;
             slice.add(curbL, curbR, sideL, sideR);
 
             const dashes = new THREE.Group();
@@ -11682,6 +11785,7 @@ function initGame() {
             row.position.x = getRoadCurveX(row.position.z);
             row.position.y = getRoadElevationY(row.position.z);
             scene.add(row);
+            enableShadowCast(row);
             roadsideProps.push(row);
         }
 
@@ -13354,7 +13458,7 @@ function initGame() {
             }
             if (inCarrefourPhase && carrefourObj) {
                 const junctionZ = carrefourObj.position.z;
-                row.visible = (row.position.z > junctionZ + 17.5);
+                row.visible = (row.position.z > junctionZ + 10.2);
             } else {
                 row.visible = true;
             }
@@ -13443,6 +13547,7 @@ function initGame() {
             bridge.position.x = getRoadCurveX(bridge.position.z);
             bridge.position.y = getRoadElevationY(bridge.position.z);
             scene.add(bridge);
+            enableShadowCast(bridge);
             overheadBridges.push(bridge);
         }
 
@@ -13879,7 +13984,10 @@ function initGame() {
             ctx.fillText(text, 128, 50);
 
             const tex = new THREE.CanvasTexture(canvas);
-            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, fog: false, toneMapped: false }));
+            sprite.castShadow = false;
+            sprite.receiveShadow = false;
+            sprite.userData.noShadow = true;
             sprite.scale.set(5.2, 2.6, 1);
             return sprite;
         }
@@ -15071,6 +15179,8 @@ function initGame() {
         playerGroundShadow.position.set(0.22, 0.035, 0.1);
         carRapide.add(playerGroundShadow);
         let mainVehRefs = buildVehicleBodyMeshes(carRapide, activeVehicleId, false);
+            enableShadowCast(carRapide);
+        enableShadowCast(carRapide);
 
         // Faisceaux de phares améliorés : projection dégradée au sol + cônes volumétriques doux + halos optiques (100% MeshBasic = zéro surchauffe GPU)
         function createHeadlightTextures() {
@@ -16404,13 +16514,13 @@ function initGame() {
             const spawnProb = 0.34 + rProf.aggr * 0.28;
             if (effRivalDay >= 5 && !inJam && rivalSpawnCooldown <= 0 && !hasActiveRivalOnRoad() && Math.random() < spawnProb) {
                 rivalSpawnCooldown = rProf.nextCooldownMin + Math.random() * rProf.nextCooldownSpan;
-                return createRivalCarRapideMesh(lane, false);
+                return enableShadowCast(createRivalCarRapideMesh(lane, false));
             }
             const pick = Math.random();
-            if (pick < 0.24) return createDakarTaxiMesh(lane, inJam);
-            if (pick < 0.56) return createCivilianCarMesh(lane, inJam);
-            if (pick < 0.80) return createTricycleObstacleMesh(lane, inJam);
-            return createTruckObstacleMesh(lane, inJam);
+            if (pick < 0.24) return enableShadowCast(createDakarTaxiMesh(lane, inJam));
+            if (pick < 0.56) return enableShadowCast(createCivilianCarMesh(lane, inJam));
+            if (pick < 0.80) return enableShadowCast(createTricycleObstacleMesh(lane, inJam));
+            return enableShadowCast(createTruckObstacleMesh(lane, inJam));
         }
 
         function createTwoLanePoliceRoadblockMesh() {
@@ -18006,8 +18116,8 @@ function initGame() {
 
             rebuildMainAndGarageVehicles();
             updateSkyGradientBackdrop(0.92, 0, performance.now(), true);
-            ambientLight.intensity = 0.45;
-            hemiLight.intensity = 1.05;
+            ambientLight.intensity = 0.096;
+            hemiLight.intensity = 0.326;
 
             const startX = getRoadCurveX(0);
             const startY = getRoadElevationY(0);
@@ -18337,8 +18447,8 @@ function initGame() {
             camera.lookAt(getRoadCurveX(CAM_LOOK_Z), getRoadElevationY(CAM_LOOK_Z) + CAM_LOOK_Y, CAM_LOOK_Z);
 
             updateSkyGradientBackdrop(1.0, rainMix, performance.now(), true);
-            ambientLight.intensity = isRaining ? 0.35 : 0.45;
-            hemiLight.intensity = isRaining ? 0.80 : 1.05;
+            ambientLight.intensity = isRaining ? 0.077 : 0.096;
+            hemiLight.intensity = isRaining ? 0.25 : 0.326;
             matAsphalt.color.setHex(isRaining ? 0x1e293b : 0x333333);
             matOcean.color.setHex(isRaining ? 0x1e3a8a : 0x0ea5e9);
 
@@ -19007,6 +19117,7 @@ function initGame() {
                 cGroup.position.set(getRoadCurveX(spawnZ) + cGroup.userData.laneOffset, getRoadElevationY(spawnZ), spawnZ);
             }
             scene.add(cGroup);
+            enableShadowCast(cGroup);
             clients.push(cGroup);
         }
 
@@ -19054,24 +19165,48 @@ function initGame() {
                 carrefourObj.add(groundArrow);
             }
 
-            // Chaussée transversale cohérente : côté opposé garde le revêtement actuel, et la branche du virage adopte déjà le revêtement de la zone cible !
-            const fromSurfMat = (activeSceneryZone.surface === 'dirt') ? matDirtRoad : ((activeSceneryZone.surface === 'slabs') ? matSlabRoad : matAsphalt);
-            const nextSurfMat = (targetSurf === 'dirt') ? matDirtRoad : ((targetSurf === 'slabs') ? matSlabRoad : matAsphalt);
+            // Chaussée transversale cohérente : inclut les tabliers de pont bois/haubans, dalles pavées, terre ou bitume !
+            const resolveSurfMat = (s) => {
+                if (s === 'bridge_wood') return matTrunk;
+                if (s === 'dirt') return matDirtRoad;
+                if (s === 'slabs') return matSlabRoad;
+                return matAsphalt;
+            };
+            const fromSurfMat = resolveSurfMat(activeSceneryZone.surface);
+            const nextSurfMat = resolveSurfMat(targetSurf);
             const crossCenter = new THREE.Mesh(new THREE.PlaneGeometry(24, 14.5), fromSurfMat);
             crossCenter.rotation.x = -Math.PI / 2;
             crossCenter.position.set(0, 0.016, 0);
-            const crossTurnBranch = new THREE.Mesh(new THREE.PlaneGeometry(155, 14.5), nextSurfMat);
+            const crossTurnBranch = new THREE.Mesh(new THREE.PlaneGeometry(185, 14.5), nextSurfMat);
             crossTurnBranch.rotation.x = -Math.PI / 2;
-            crossTurnBranch.position.set(carrefourDirection * 88.5, 0.016, 0);
-            const crossOtherBranch = new THREE.Mesh(new THREE.PlaneGeometry(155, 14.5), fromSurfMat);
+            crossTurnBranch.position.set(carrefourDirection * 103.5, 0.016, 0);
+            const crossOtherBranch = new THREE.Mesh(new THREE.PlaneGeometry(185, 14.5), fromSurfMat);
             crossOtherBranch.rotation.x = -Math.PI / 2;
-            crossOtherBranch.position.set(-carrefourDirection * 88.5, 0.015, 0);
+            crossOtherBranch.position.set(-carrefourDirection * 103.5, 0.015, 0);
             const crossRoad = new THREE.Group();
             crossRoad.add(crossCenter, crossTurnBranch, crossOtherBranch);
 
-            const backdropGroundMat = isDirtZone ? matSavannaGrass : matSidewalk;
-            const backdropGround = new THREE.Mesh(new THREE.BoxGeometry(320, 0.34, 48), backdropGroundMat);
-            backdropGround.position.set(0, 0.08, -31.2);
+            // Raccords d'accotements avant le carrefour (+Z = +10m à +22m) pour combler l'espace entre la dernière rangée latérale et le carrefour
+            const approachShoulderMat = (activeSceneryZone.surface === 'dirt') ? matDirtRut : ((activeSceneryZone.surface === 'slabs') ? matStoneCurb : matSidewalk);
+            const approachL = new THREE.Mesh(new THREE.BoxGeometry(14, 0.36, 13.5), approachShoulderMat);
+            approachL.position.set(-13.2, 0.14, 15.8);
+            const approachR = new THREE.Mesh(new THREE.BoxGeometry(14, 0.36, 13.5), approachShoulderMat);
+            approachR.position.set(13.2, 0.14, 15.8);
+            crossRoad.add(approachL, approachR);
+
+            // Arrière-plan profond derrière le carrefour (240m) pour que l'horizon pendant le virage soit 100 % continu sans vide
+            const isTargetWaterZone = Boolean(
+                pendingCarrefourNextZone && (
+                    pendingCarrefourNextZone.showOcean ||
+                    pendingCarrefourNextZone.surface === 'bridge_wood' ||
+                    pendingCarrefourNextZone.surface === 'bridge_abj'
+                )
+            );
+            const backdropGroundMat = isTargetWaterZone
+                ? matOcean
+                : ((targetSurf === 'dirt') ? matSavannaGrass : (targetSurf === 'slabs' ? matVoxelPlazaMosaic : matSidewalk));
+            const backdropGround = new THREE.Mesh(new THREE.BoxGeometry(420, 0.34, 240), backdropGroundMat);
+            backdropGround.position.set(0, isTargetWaterZone ? -0.45 : 0.08, -127.2);
 
             // Trottoirs / accotements avant (coupés au centre pour laisser déboucher la route) et arrière continu
             const shoulderMat = isDirtZone ? matDirtRut : (isSlabsZone ? matStoneCurb : matSidewalk);
@@ -19311,13 +19446,41 @@ function initGame() {
                     previewSkyIn.position.set(dirS * 35, 0.15, 17.5);
                     carrefourObj.add(previewSky1, previewSky2, previewSkyIn);
                 } else if (nextId === 'MAMELLES' || nextId === 'THIES_PLATEAU_FALAISE' || nextId === 'CAMPAGNE_DIRT') {
-                    for (let mx = 22; mx <= 54; mx += 16) {
+                    for (let mx = 22; mx <= 68; mx += 15) {
                         const rockTerrace = new THREE.Mesh(new THREE.BoxGeometry(10, 4.8 + (mx % 3) * 1.8, 7), matMamellesOchre);
                         rockTerrace.position.set(dirS * mx, 2.4, -17.5);
                         const greenCap = new THREE.Mesh(new THREE.BoxGeometry(7.5, 2.2, 5.5), matMamellesHill);
                         greenCap.position.set(dirS * mx, 5.6, -17.5);
                         carrefourObj.add(rockTerrace, greenCap);
                     }
+                } else if (nextId === 'WOODEN_WATER_BRIDGE' || nextId === 'DJILOR_SINE_SALOUM_JETTY' || nextId === 'RURAL_SCENIC_LAKES') {
+                    // Garde-corps en bois & pilotis annonçant la traversée du bolong / lac dans la branche du virage
+                    for (let wx = 18; wx <= 74; wx += 14) {
+                        const postOut = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.5, 0.42), matTrunk);
+                        postOut.position.set(dirS * wx, 0.75, -7.8);
+                        const postIn = postOut.clone();
+                        postIn.position.z = 7.8;
+                        const reedPatch = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.40, 1.6, 6), matLakeReed);
+                        reedPatch.position.set(dirS * (wx + 5), 0.35, -11.5);
+                        carrefourObj.add(postOut, postIn, reedPatch);
+                    }
+                } else if (nextId === 'DJILOR_BOUGAINVILLEA_LODGE' || nextId === 'DJILOR_VILLAGE_HIGH_STREET' || nextId === 'DJILOR_AERODROME_POUT' || nextId === 'DJILOR_RURAL') {
+                    for (let dx = 20; dx <= 68; dx += 16) {
+                        const djHut = createHutMesh(dx % 32 === 0);
+                        djHut.position.set(dirS * dx, 0.15, -15.5);
+                        const djTree = createPolishedCubicTree(4.0, 3.5, matForestLush, matFoliage, true);
+                        djTree.position.set(dirS * (dx + 8), 0.15, 14.5);
+                        carrefourObj.add(djHut, djTree);
+                    }
+                } else if (nextId === 'ABIDJAN_NEW_BRIDGE') {
+                    // Pylônes blancs-orange-vert du pont à haubans dès l'entrée dans l'avenue du virage
+                    [-7.8, 7.8].forEach(pz => {
+                        const pPylon = new THREE.Mesh(new THREE.BoxGeometry(1.6, 20.0, 1.6), matWhite);
+                        pPylon.position.set(dirS * 38, 10.0, pz);
+                        const pBand = new THREE.Mesh(new THREE.BoxGeometry(1.72, 1.4, 1.72), matOrange);
+                        pBand.position.set(dirS * 38, 16.5, pz);
+                        carrefourObj.add(pPylon, pBand);
+                    });
                 }
             }
 
@@ -19420,12 +19583,13 @@ function initGame() {
             const resetY = getRoadElevationY(0);
             carRapide.position.set(resetX, resetY, 0);
             carRapide.rotation.set(0, 0, 0);
+            // Aligne la caméra exactement sur la même formule que la boucle principale pour éviter tout saut d'angle !
             camera.position.set(resetX * 0.45, resetY + CAM_POS_Y, CAM_POS_Z);
             camera.lookAt(getRoadCurveX(CAM_LOOK_Z) * 0.45, getRoadElevationY(CAM_LOOK_Z) + CAM_LOOK_Y, CAM_LOOK_Z);
 
-            requestAnimationFrame(() => {
+            setTimeout(() => {
                 turnFadeOverlayEl.style.opacity = '0';
-            });
+            }, 90);
         }
 
         function executeTurn(dir) {
@@ -21745,13 +21909,13 @@ function initGame() {
                 const t = (0.35 - ratio) / 0.25;
                 tempSkyColor.lerpColors(skySunset, skyDuskPurple, t * 0.72);
                 tempSkyColor.lerp(skyNight, t * 0.35);
-                baseAmbient = 0.28 - t * 0.10;
-                baseHemi = 0.75 - t * 0.28;
+                baseAmbient = 0.08 - t * 0.03;
+                baseHemi = 0.28 - t * 0.10;
             } else {
                 const t = (0.10 - ratio) / 0.10;
                 tempSkyColor.lerpColors(skyDuskPurple, skyNight, t * 0.65);
-                baseAmbient = 0.18 + t * 0.08;
-                baseHemi = 0.47 + t * 0.15;
+                baseAmbient = 0.06 + t * 0.02;
+                baseHemi = 0.18 + t * 0.06;
             }
 
             if (rainMix > 0.001) {
@@ -22054,18 +22218,18 @@ function initGame() {
             }
 
             if (isTurning && carrefourObj) {
-                turnProgress += delta * 1.18;
+                turnProgress += delta * 1.12;
                 const t = Math.min(1, turnProgress);
-                // Courbe quintique ultra-fluide (accélération et sortie de virage soyeuses)
+                // Courbe quintique ultra-fluide (entrée progressive, milieu dynamique, sortie parfaitement alignée)
                 const smooth = t * t * t * (t * (t * 6 - 15) + 10);
                 const arcAngle = smooth * (Math.PI / 2);
 
-                // Trajectoire courbe réaliste de Bézier quadratique vers le cœur de l'avenue transversale
+                // Trajectoire courbe de Bézier quadratique vers le centre de l'avenue transversale
                 const jZ = carrefourObj.position.z;
-                const endX = turnStartX + turnAnimDir * 34;
+                const endX = turnStartX + turnAnimDir * 42;
                 const endZ = jZ;
-                const ctrlX = turnStartX + turnAnimDir * 4.5;
-                const ctrlZ = jZ + 2.2;
+                const ctrlX = turnStartX + turnAnimDir * 3.8;
+                const ctrlZ = jZ + 1.8;
                 const invT = 1 - smooth;
 
                 const groundY = carrefourObj.position.y * smooth + turnStartY * invT;
@@ -22075,16 +22239,16 @@ function initGame() {
 
                 carRapide.rotation.order = 'YXZ';
                 carRapide.rotation.y = -turnAnimDir * arcAngle;
-                // Léger roulis naturel de carrosserie au cœur du virage qui revient à 0 en sortie
-                carRapide.rotation.z = turnAnimDir * Math.sin(t * Math.PI) * 0.085;
+                // Léger roulis naturel de carrosserie qui s'annule complètement en fin de courbe
+                carRapide.rotation.z = turnAnimDir * Math.sin(t * Math.PI) * 0.075;
                 carRapide.rotation.x *= invT;
 
-                // Caméra cinématique fluide à retard doux suivant l'axe du véhicule dans l'avenue
-                const camYaw = -turnAnimDir * (smooth * 0.96) * (Math.PI / 2);
+                // Caméra cinématique fluide qui accompagne exactement la rotation jusqu'à 90° sans à-coup final
+                const camYaw = -turnAnimDir * smooth * (Math.PI / 2);
                 const targetCamX = carRapide.position.x + Math.sin(camYaw) * CAM_POS_Z + shakeX;
                 const targetCamY = groundY + CAM_POS_Y + shakeY;
                 const targetCamZ = carRapide.position.z + Math.cos(camYaw) * CAM_POS_Z;
-                const camLerp = Math.min(1, delta * 12);
+                const camLerp = Math.min(1, delta * 15);
                 camera.position.x += (targetCamX - camera.position.x) * camLerp;
                 camera.position.y += (targetCamY - camera.position.y) * camLerp;
                 camera.position.z += (targetCamZ - camera.position.z) * camLerp;
@@ -22094,8 +22258,8 @@ function initGame() {
                     carRapide.position.z - Math.cos(camYaw) * 20
                 );
 
-                // Pré-aligne doucement l'horizon (océan / collines) de la zone suivante pendant la rotation
-                if (t >= 0.40 && pendingCarrefourNextZone) {
+                // Pré-aligne doucement l'horizon (océan / collines / bâtiments lointains) de la zone suivante dès 35% du virage
+                if (t >= 0.35 && pendingCarrefourNextZone) {
                     const isNextLake = (pendingCarrefourNextZone.id === 'RURAL_SCENIC_LAKES');
                     if (pendingCarrefourNextZone.showOcean) oceanHorizonGroup.visible = true;
                     if (pendingCarrefourNextZone.showMamelles) mamellesHorizonGroup.visible = true;
@@ -22103,10 +22267,10 @@ function initGame() {
                     mamellesTargetY = pendingCarrefourNextZone.showMamelles ? -2.1 : -44.0;
                     syncFarHorizonForZone(pendingCarrefourNextZone, false);
                 }
-                // Voile de fondu subtil juste à la fin de la courbe pour une reprise invisible sur le nouvel axe
-                if (t >= 0.82 && !turnFadeTriggered) {
+                // Voile lumineux ultra-léger (0.20) uniquement sur les derniers 10% pour masquer le changement d'axe sans flash sombre
+                if (t >= 0.90 && !turnFadeTriggered) {
                     turnFadeTriggered = true;
-                    turnFadeOverlayEl.style.opacity = '0.62';
+                    turnFadeOverlayEl.style.opacity = '0.20';
                 }
 
                 if (t >= 1) finishCarrefourCleanup();
