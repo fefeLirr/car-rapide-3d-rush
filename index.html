@@ -4846,11 +4846,16 @@ function initGame() {
         function getLocationContextForDay(dayNum, countryId = activeCountryId) {
             if (countryId === 'SENEGAL') {
                 if (dayNum <= 3) {
-                    // Djilor (J1-3) : 100 % route en terre battue ! J1 = plaines, forêts ombragées, lacs & villages ; J2-3 ajoutent les marchés locaux ruraux (Louma) !
+                    // Djilor (J1-3) : Étapes authentiques inspirées du vrai Djilor (Sine-Saloum) :
+                    // 1. Murs en banco ocre nervurés, toits de chaume & cascades de bougainvilliers rouges/magenta
+                    // 2. Ponton en planches de bois sur le bolong du Sine-Saloum & îlot aux baobabs
+                    // 3. Village de cases rondes en chaume, greniers à mil, poteaux électriques & charrettes
+                    // 4. Grande rue commerçante en latérite rouge (boutiques en tôle, auvents rayés, motos & réverbères)
+                    // 5. Aérodrome de Djilor - Pout Pout (hangar blanc voûté à fresque d'avion & piste ocre)
                     const djilorByDay = {
-                        1: ['RURAL_WOODED_FOREST', 'RURAL_WIDE_PLAINS', 'RURAL_FOREST_TALL_GRASS', 'DJILOR_RURAL', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_FORD'],
-                        2: ['RURAL_FOREST_TALL_GRASS', 'RURAL_LOCAL_MARKET', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_SCENIC_LAKES', 'DJILOR_RURAL', 'RURAL_FOREST_FORD'],
-                        3: ['RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_TALL_GRASS', 'RURAL_WOODED_FOREST', 'RURAL_LOCAL_MARKET', 'RURAL_SCENIC_LAKES', 'RURAL_FOREST_FORD']
+                        1: ['DJILOR_BOUGAINVILLEA_LODGE', 'WOODEN_WATER_BRIDGE', 'DJILOR_RURAL', 'DJILOR_SINE_SALOUM_JETTY', 'DJILOR_VILLAGE_HIGH_STREET'],
+                        2: ['DJILOR_VILLAGE_HIGH_STREET', 'WOODEN_WATER_BRIDGE', 'DJILOR_BOUGAINVILLEA_LODGE', 'DJILOR_AERODROME_POUT', 'DJILOR_RURAL'],
+                        3: ['WOODEN_WATER_BRIDGE', 'DJILOR_AERODROME_POUT', 'DJILOR_VILLAGE_HIGH_STREET', 'DJILOR_BOUGAINVILLEA_LODGE', 'DJILOR_SINE_SALOUM_JETTY']
                     };
                     return {
                         countryId: 'SENEGAL',
@@ -4858,13 +4863,17 @@ function initGame() {
                         countryName: 'Sénégal',
                         cityId: 'DJILOR',
                         cityName: 'Djilor',
-                        subtitle: dayNum >= 2
-                            ? 'Zone Rurale • Plaines, Forêts, Lacs & Marchés Locaux'
-                            : 'Zone Rurale • Plaines, Forêts, Lacs & Villages',
+                        subtitle: dayNum === 1
+                            ? 'Djilor • Murs Ocres, Bougainvilliers, Cases & Bolong'
+                            : (dayNum === 2
+                                ? 'Djilor • Rue Commerçante, Bolong & Aérodrome Pout-Pout'
+                                : 'Djilor • Ponton du Sine-Saloum, Aérodrome & Brousse'),
                         hudLabel: '🇸🇳 DJILOR',
-                        toastLabel: dayNum >= 2
-                            ? '🧺 DJILOR • FORÊTS, LACS & MARCHÉS RURAUX (J2-3)'
-                            : '🌾 DJILOR • PISTES, FORÊTS & LACS (J1)',
+                        toastLabel: dayNum === 1
+                            ? '🌺 DJILOR • BANCO OCRE, BOUGAINVILLIERS & BOLONG (J1)'
+                            : (dayNum === 2
+                                ? '🛵 DJILOR • ARTÈRE LATÉRITE & AÉRODROME POUT-POUT (J2)'
+                                : '🌉 DJILOR • PONTON DU SINE-SALOUM & VILLAGES (J3)'),
                         preferredZones: djilorByDay[dayNum] || djilorByDay[2]
                     };
                 } else if (dayNum === 4) {
@@ -4884,7 +4893,7 @@ function initGame() {
                     // Touba (J5-6) : ZÉRO asphalte avant Thiès ! Uniquement dalles pavées (Esplanade, Palmeraies) & pistes rurales (Forêts, Plaines, Lacs)
                     const toubaZones = (dayNum === 5)
                         ? ['TOUBA_ESPLANADE', 'RURAL_FOREST_TALL_GRASS', 'RURAL_FOREST_FORD', 'TOUBA_PAVED_PALMS', 'RURAL_BAMBOO_FLAMBOYANT']
-                        : ['TOUBA_PAVED_PALMS', 'RURAL_WIDE_PLAINS', 'TOUBA_ESPLANADE', 'RURAL_SCENIC_LAKES', 'VILLAGE_SLABS'];
+                        : ['TOUBA_PAVED_PALMS', 'WOODEN_WATER_BRIDGE', 'TOUBA_ESPLANADE', 'RURAL_SCENIC_LAKES', 'VILLAGE_SLABS'];
                     return {
                         countryId: 'SENEGAL',
                         flag: '🇸🇳',
@@ -4934,7 +4943,7 @@ function initGame() {
             const citySpecificZones = {
                 // CÔTE D'IVOIRE : Kong (forêts & ruisseaux ruraux) -> Man (forêt/ruisseaux/montagnes) -> Bouaké -> Yamoussoukro -> Abidjan
                 CI_KONG:      ['RURAL_FOREST_TALL_GRASS', 'RURAL_FOREST_FORD', 'RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'DJILOR_RURAL'],
-                CI_MAN:       ['RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_FORD', 'RURAL_WOODED_FOREST', 'RURAL_FOREST_STREAMS', 'THIES_PLATEAU_FALAISE'],
+                CI_MAN:       ['RURAL_BAMBOO_FLAMBOYANT', 'WOODEN_WATER_BRIDGE', 'RURAL_WOODED_FOREST', 'RURAL_FOREST_STREAMS', 'THIES_PLATEAU_FALAISE'],
                 CI_BOUAKE:    ['VILLAGE_SLABS', 'RURAL_FOREST_STREAMS', 'DAKAR_ALLEYS', 'THIES_GARDENS', 'URBAN'],
                 CI_YAKRO:     ['SKYSCRAPER_CBD', 'THIES_GARDENS', 'RURAL_SCENIC_LAKES', 'VDN', 'URBAN'],
                 CI_ABIDJAN:   ['ABIDJAN_NEW_BRIDGE', 'SKYSCRAPER_CBD', 'ABIDJAN_LAGUNE', 'VDN', 'DAKAR_ALLEYS'],
@@ -4942,7 +4951,7 @@ function initGame() {
                 // MALI : Siby (ruisseaux & vergers de mangues) -> Bandiagara -> Ségou -> Sikasso -> Bamako
                 ML_SIBY:      ['RURAL_FOREST_TALL_GRASS', 'RURAL_FOREST_FORD', 'RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET'],
                 ML_BANDIAGARA:['RURAL_FOREST_STREAMS', 'THIES_PLATEAU_FALAISE', 'DJILOR_RURAL', 'VILLAGE_SLABS'],
-                ML_SEGOU:     ['RURAL_SCENIC_LAKES', 'RURAL_FOREST_STREAMS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS'],
+                ML_SEGOU:     ['WOODEN_WATER_BRIDGE', 'RURAL_SCENIC_LAKES', 'RURAL_FOREST_STREAMS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS'],
                 ML_SIKASSO:   ['RURAL_FOREST_STREAMS', 'THIES_GARDENS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS', 'URBAN'],
                 ML_BAMAKO:    ['SKYSCRAPER_CBD', 'ABIDJAN_NEW_BRIDGE', 'URBAN', 'DAKAR_ALLEYS', 'VDN'],
 
@@ -4950,7 +4959,7 @@ function initGame() {
                 GN_DALABA:    ['RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_FORD', 'RURAL_WOODED_FOREST', 'RURAL_FOREST_STREAMS', 'THIES_PLATEAU_FALAISE'],
                 GN_NZEREKORE: ['RURAL_FOREST_FORD', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_TALL_GRASS', 'RURAL_WOODED_FOREST', 'RURAL_LOCAL_MARKET'],
                 GN_KINDIA:    ['RURAL_FOREST_STREAMS', 'THIES_GARDENS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS'],
-                GN_KAMSAR:    ['CORNICHE', 'RURAL_SCENIC_LAKES', 'VILLAGE_SLABS', 'URBAN'],
+                GN_KAMSAR:    ['WOODEN_WATER_BRIDGE', 'CORNICHE', 'RURAL_SCENIC_LAKES', 'VILLAGE_SLABS', 'URBAN'],
                 GN_CONAKRY:   ['SKYSCRAPER_CBD', 'CORNICHE', 'ABIDJAN_LAGUNE', 'VDN', 'DAKAR_ALLEYS'],
 
                 // BURKINA FASO : Tiébélé (ruisseaux boisés & cases peintes) -> Banfora (cascades & ruisseaux) -> Koudougou -> Bobo -> Ouagadougou
@@ -4963,13 +4972,13 @@ function initGame() {
                 // GHANA : Larabanga (forêt galerie & ruisseaux) -> Aburi (forêts & ruisseaux des collines) -> Cape Coast -> Kumasi -> Accra
                 GH_LARABANGA: ['RURAL_FOREST_TALL_GRASS', 'RURAL_WOODED_FOREST', 'RURAL_FOREST_FORD', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET'],
                 GH_ABURI:     ['RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_FORD', 'RURAL_WOODED_FOREST', 'THIES_PLATEAU_FALAISE', 'VILLAGE_SLABS'],
-                GH_CAPECOAST: ['CORNICHE', 'VILLAGE_SLABS', 'RURAL_SCENIC_LAKES', 'DAKAR_ALLEYS'],
+                GH_CAPECOAST: ['WOODEN_WATER_BRIDGE', 'CORNICHE', 'VILLAGE_SLABS', 'RURAL_SCENIC_LAKES', 'DAKAR_ALLEYS'],
                 GH_KUMASI:    ['DAKAR_ALLEYS', 'THIES_GARDENS', 'URBAN', 'VILLAGE_SLABS'],
                 GH_ACCRA:     ['SKYSCRAPER_CBD', 'ABIDJAN_NEW_BRIDGE', 'CORNICHE', 'VDN', 'DAKAR_ALLEYS'],
 
                 // CAMEROUN : Rhumsiki & Foumban (forêts équatoriales, ruisseaux, lavage des fruits & pêcheurs) -> Bafoussam -> Yaoundé -> Douala
                 CM_RHUMSIKI:  ['RURAL_FOREST_TALL_GRASS', 'RURAL_FOREST_FORD', 'RURAL_BAMBOO_FLAMBOYANT', 'THIES_PLATEAU_FALAISE', 'DJILOR_RURAL'],
-                CM_FOUMBAN:   ['RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_FORD', 'RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'RURAL_LOCAL_MARKET'],
+                CM_FOUMBAN:   ['WOODEN_WATER_BRIDGE', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'RURAL_LOCAL_MARKET'],
                 CM_BAFOUSSAM: ['MAMELLES', 'CAMPAGNE_DIRT', 'VILLAGE_SLABS', 'DAKAR_ALLEYS', 'THIES_GARDENS'],
                 CM_YAOUNDE:   ['SKYSCRAPER_CBD', 'MAMELLES', 'THIES_GARDENS', 'VDN', 'URBAN'],
                 CM_DOUALA:    ['SKYSCRAPER_CBD', 'ABIDJAN_NEW_BRIDGE', 'ABIDJAN_LAGUNE', 'VDN', 'URBAN']
@@ -6709,17 +6718,46 @@ function initGame() {
             }
         });
 
-        // 9) Eau vive & Océan pixelisé façon Water Block Minecraft
-        const texVoxelWater = createVoxelBlockTexture(16, 16, 5, 5, false, (ctx, w, h) => {
+        // 9) Eau vive & Océan pixelisé translucide façon Minecraft Water (reflets de surface + transparence révélant les fonds marins !)
+        const texVoxelWater = createVoxelBlockTexture(16, 16, 6, 6, false, (ctx, w, h) => {
             for (let y = 0; y < h; y++) {
                 for (let x = 0; x < w; x++) {
                     const r = vHash(x, y, 131);
-                    const wave = ((x + y * 2) % 7 === 0) ? 255 : (r < 0.25 ? 206 : 232);
-                    ctx.fillStyle = `rgb(${wave},${wave},${wave})`;
+                    const rippleA = ((x + y * 2) % 8 === 0);
+                    const rippleB = ((x * 2 - y + 16) % 9 === 0 && r > 0.35);
+                    if (rippleA) {
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+                    } else if (rippleB) {
+                        ctx.fillStyle = 'rgba(224, 242, 254, 0.86)';
+                    } else {
+                        const v = r < 0.25 ? 208 : (r < 0.72 ? 232 : 246);
+                        ctx.fillStyle = `rgba(${v},${v},${v},0.78)`;
+                    }
                     ctx.fillRect(x, y, 1, 1);
                 }
             }
         });
+
+        // Texture de fonds marins / lit lagunaire voxel (sable doré, herbiers marins verts & galets visibles par transparence sous l'eau !)
+        const texVoxelSeabed = createVoxelBlockTexture(16, 16, 8, 8, false, (ctx, w, h) => {
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const r = vHash(x, y, 173);
+                    if (r < 0.32) {
+                        ctx.fillStyle = '#3f6212'; // Herbier marin / algues olive-vert (typique du Sine-Saloum)
+                    } else if (r < 0.54) {
+                        ctx.fillStyle = '#65a30d'; // Touffe d'herbier lumineux
+                    } else if (r < 0.84) {
+                        ctx.fillStyle = '#d97706'; // Sable doré immergé
+                    } else {
+                        ctx.fillStyle = '#92400e'; // Galets & coquillages du fond
+                    }
+                    ctx.fillRect(x, y, 1, 1);
+                }
+            }
+        });
+        const matVoxelSeabed = new THREE.MeshLambertMaterial({ color: 0xeab308, map: texVoxelSeabed });
+        matVoxelSeabed.__protectedShared = true;
 
         // 10) Esplanade architecturale sobre en travertin beige, calcaire chaud & ardoise douce au pied des gratte-ciels
         const matVoxelPlazaMosaic = (() => {
@@ -7034,7 +7072,7 @@ function initGame() {
         }
 
         // Matériaux des décors (Océan, Mamelles, Monument de la Renaissance Africaine, Ponts VDN, Djilor, Touba, Thiès & Abidjan)
-        const matOcean = new THREE.MeshLambertMaterial({ color: 0x0284c7, map: texVoxelWater });
+        const matOcean = new THREE.MeshLambertMaterial({ color: 0x0ea5e9, map: texVoxelWater, transparent: true, opacity: 0.74, depthWrite: false });
         const matSeaFoam = new THREE.MeshLambertMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.88 });
         const matBasalt = new THREE.MeshLambertMaterial({ color: 0x292524 });
         const matCornicheWall = new THREE.MeshLambertMaterial({ color: 0xfef3c7, map: texVoxelWallStucco });
@@ -7188,7 +7226,12 @@ function initGame() {
             { id: 'RURAL_BAMBOO_FLAMBOYANT', label: '🌺 VOÛTE DE BAMBOUS GÉANTS & FLAMBOYANTS EN FLEURS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'RURAL_FOREST_STREAMS', label: '🏞️ FORÊT & RUISSEAUX • FRUITS LAVÉS & PÊCHEURS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'RURAL_SCENIC_LAKES', label: '🏞️ LACS NATURELS, BERGES & PIROGUES', surface: 'dirt', minDay: 1, showOcean: true, showMamelles: false, showBridges: false },
-            { id: 'DJILOR_RURAL', label: '🛖 VILLAGES RURAUX • CASES & GRENIERS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'DJILOR_BOUGAINVILLEA_LODGE', label: '🌺 DJILOR • BANCO OCRE, CHAUME & BOUGAINVILLIERS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'WOODEN_WATER_BRIDGE', label: '🪵 GRAND PONT EN BOIS TRAVERSANT LE BOLONG', surface: 'bridge_wood', minDay: 1, showOcean: true, showMamelles: false, showBridges: false },
+            { id: 'DJILOR_SINE_SALOUM_JETTY', label: '🌉 DJILOR • PONTON EN BOIS SUR LE BOLONG & BAOBABS', surface: 'dirt', minDay: 1, showOcean: true, showMamelles: false, showBridges: false },
+            { id: 'DJILOR_VILLAGE_HIGH_STREET', label: '🛵 DJILOR • RUE COMMERÇANTE EN LATÉRITE & BOUTIQUES', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'DJILOR_AERODROME_POUT', label: '🛩️ DJILOR • AÉRODROME POUT-POUT & HANGAR VOÛTÉ', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'DJILOR_RURAL', label: '🛖 DJILOR • VILLAGE DE CASES EN CHAUME & CHARRETTES', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'RURAL_LOCAL_MARKET', label: '🧺 MARCHÉ LOCAL RURAL • LOUMA & ÉTALS', surface: 'dirt', minDay: 2, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'TOUBA_RURAL_OUTSKIRTS', label: '🌾 PISTES DU BAOL & HAMEAUX', surface: 'dirt', minDay: 4, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'TOUBA_ESPLANADE', label: '🕌 ESPLANADE PAVÉE & GRANDE MOSQUÉE', surface: 'slabs', minDay: 4, showOcean: false, showMamelles: false, showBridges: false },
@@ -7263,7 +7306,12 @@ function initGame() {
             RURAL_BAMBOO_FLAMBOYANT: ['RURAL_WOODED_FOREST', 'RURAL_FOREST_FORD', 'RURAL_FOREST_TALL_GRASS', 'DJILOR_RURAL', 'THIES_GARDENS'],
             RURAL_FOREST_STREAMS:    ['RURAL_BAMBOO_FLAMBOYANT', 'RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET', 'RURAL_WIDE_PLAINS'],
             RURAL_SCENIC_LAKES:    ['RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_WIDE_PLAINS', 'ABIDJAN_LAGUNE'],
-            DJILOR_RURAL:          ['RURAL_LOCAL_MARKET', 'RURAL_WOODED_FOREST', 'RURAL_WIDE_PLAINS', 'VILLAGE_SLABS'],
+            WOODEN_WATER_BRIDGE:        ['DJILOR_BOUGAINVILLEA_LODGE', 'DJILOR_RURAL', 'DJILOR_VILLAGE_HIGH_STREET', 'RURAL_SCENIC_LAKES', 'TOUBA_PAVED_PALMS'],
+            DJILOR_BOUGAINVILLEA_LODGE: ['WOODEN_WATER_BRIDGE', 'DJILOR_RURAL', 'DJILOR_SINE_SALOUM_JETTY', 'DJILOR_VILLAGE_HIGH_STREET', 'RURAL_WOODED_FOREST'],
+            DJILOR_SINE_SALOUM_JETTY:   ['DJILOR_BOUGAINVILLEA_LODGE', 'DJILOR_RURAL', 'DJILOR_AERODROME_POUT', 'RURAL_WOODED_FOREST'],
+            DJILOR_VILLAGE_HIGH_STREET: ['DJILOR_BOUGAINVILLEA_LODGE', 'DJILOR_AERODROME_POUT', 'DJILOR_RURAL', 'DJILOR_SINE_SALOUM_JETTY'],
+            DJILOR_AERODROME_POUT:      ['DJILOR_VILLAGE_HIGH_STREET', 'DJILOR_SINE_SALOUM_JETTY', 'DJILOR_RURAL', 'RURAL_FOREST_TALL_GRASS'],
+            DJILOR_RURAL:               ['DJILOR_BOUGAINVILLEA_LODGE', 'DJILOR_SINE_SALOUM_JETTY', 'DJILOR_VILLAGE_HIGH_STREET', 'RURAL_WOODED_FOREST', 'VILLAGE_SLABS'],
             RURAL_LOCAL_MARKET:    ['DJILOR_RURAL', 'RURAL_WOODED_FOREST', 'RURAL_WIDE_PLAINS', 'VILLAGE_SLABS'],
             TOUBA_RURAL_OUTSKIRTS: ['RURAL_WOODED_FOREST', 'TOUBA_ESPLANADE', 'TOUBA_PAVED_PALMS'],
             TOUBA_ESPLANADE:       ['TOUBA_PAVED_PALMS', 'TOUBA_CITY', 'VILLAGE_SLABS', 'RURAL_WOODED_FOREST'],
@@ -7416,16 +7464,24 @@ function initGame() {
         let goreeIslandGroup = null;
         const pirogues = [];
         try {
-            const matTurquoiseLagoonShelf = new THREE.MeshLambertMaterial({ color: 0x06b6d4, map: texVoxelWater });
+            const matTurquoiseLagoonShelf = new THREE.MeshLambertMaterial({ color: 0x22d3ee, map: texVoxelWater, transparent: true, opacity: 0.68, depthWrite: false });
             matTurquoiseLagoonShelf.__protectedShared = true;
+            // Fond marin étagé sous l'eau translucide (sable doré & herbiers peu profonds -> fosse marine bleue au large, style Minecraft !)
+            const deepSeabedPlane = new THREE.Mesh(new THREE.PlaneGeometry(240, 470), getSharedLambertColorMat(0x0c4a6e));
+            deepSeabedPlane.rotation.x = -Math.PI / 2;
+            deepSeabedPlane.position.set(-128, -0.55, -145);
+            const shallowSeabedShelf = new THREE.Mesh(new THREE.PlaneGeometry(34, 468), matVoxelSeabed);
+            shallowSeabedShelf.rotation.x = -Math.PI / 2;
+            shallowSeabedShelf.position.set(-26.0, -0.32, -145);
+
             const oceanPlane = new THREE.Mesh(new THREE.PlaneGeometry(240, 470), matOcean);
             oceanPlane.rotation.x = -Math.PI / 2;
             oceanPlane.position.set(-128, 0, -145);
             // Hauts-fonds turquoise & récifs cubiques style Minecraft le long du rivage et autour des îlots
             const shallowLagoon = new THREE.Mesh(new THREE.PlaneGeometry(26, 465), matTurquoiseLagoonShelf);
             shallowLagoon.rotation.x = -Math.PI / 2;
-            shallowLagoon.position.set(-24.5, 0.06, -145);
-            oceanHorizonGroup.add(oceanPlane, shallowLagoon);
+            shallowLagoon.position.set(-24.5, 0.04, -145);
+            oceanHorizonGroup.add(deepSeabedPlane, shallowSeabedShelf, oceanPlane, shallowLagoon);
 
             seaFoamStrip = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 460), matSeaFoam);
             seaFoamStrip.rotation.x = -Math.PI / 2;
@@ -7864,7 +7920,7 @@ function initGame() {
         // Enveloppe localisée rare (~1 à 2 fois par journée de 2 min, pendant ~5-6s) créant un léger effet "roller coaster"
         // (montées/descentes plus franches ~8.5°-10° combinées à un enchaînement de virages en S dynamiques)
         function getRollerCoasterBurst(u, safeZ) {
-            if (!activeSceneryZone || activeSceneryZone.id === 'ABIDJAN_NEW_BRIDGE') return 0;
+            if (!activeSceneryZone || activeSceneryZone.id === 'ABIDJAN_NEW_BRIDGE' || activeSceneryZone.id === 'WOODEN_WATER_BRIDGE') return 0;
             // Désactivé en douceur si un tunnel ou une bifurcation de raccourci est actif pour préserver leurs géométries
             if (tunnelActive || splitTrackActiveFlag) {
                 return 0;
@@ -7907,8 +7963,8 @@ function initGame() {
             const u = roadDistance - safeZ;
             const rp = getActiveRoadProfile();
             const zoneId = (typeof activeSceneryZone !== 'undefined' && activeSceneryZone) ? activeSceneryZone.id : '';
-            const zoneReliefScale = (zoneId === 'ABIDJAN_NEW_BRIDGE')
-                ? 0.42
+            const zoneReliefScale = (zoneId === 'ABIDJAN_NEW_BRIDGE' || zoneId === 'WOODEN_WATER_BRIDGE')
+                ? 0.34
                 : (zoneId === 'RURAL_WIDE_PLAINS' ? 0.68 : 1.0);
             const reliefEnv = (0.78 + 0.28 * Math.cos(u * 0.0027 + activeCityIndex * 1.3)) * zoneReliefScale;
             let elev = (
@@ -8271,6 +8327,17 @@ function initGame() {
                 slice.userData.dirtDetails.visible = false;
                 if (slice.userData.railCrossingGroup) slice.userData.railCrossingGroup.visible = false;
 
+            } else if (surfaceType === 'bridge_wood') {
+                // Tablier en planches de bois massif traversant l'étendue d'eau : madriers alternés + joints transversaux en bois sombre + chasse-roues latéraux
+                slice.userData.roadMesh.material = (idx % 2 === 0) ? matThiesCream : matBridgeConcrete;
+                slice.userData.curbL.material = matTrunk;
+                slice.userData.curbR.material = matTrunk;
+                slice.userData.sideL.material = matThatchRoof;
+                slice.userData.sideR.material = matThatchRoof;
+                slice.userData.dashes.visible = false;
+                slice.userData.slabJoints.visible = true;
+                slice.userData.dirtDetails.visible = false;
+                if (slice.userData.railCrossingGroup) slice.userData.railCrossingGroup.visible = false;
             } else if (surfaceType === 'bridge_abj') {
                 slice.userData.roadMesh.material = matAsphalt;
                 const mod3 = idx % 3;
@@ -10356,6 +10423,406 @@ function initGame() {
                 zebu2.rotation.y = -1.1;
                 ruralBothSidesGroup.add(zebu1, zebu2);
             }
+            // Poteaux électriques en bois & fils aériens + charrette à cheval bleue typique de Djilor (Photos 6 & 7)
+            const utilPole = new THREE.Mesh(new THREE.BoxGeometry(0.24, 5.4, 0.24), matTrunk);
+            utilPole.position.set(-9.5, 2.7, 0);
+            const utilCross = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.14, 0.14), matRailIron);
+            utilCross.position.set(-9.5, 5.15, 0);
+            const utilWire = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 22.2), matRailIron);
+            utilWire.position.set(-9.5, 5.15, 0);
+            ruralBothSidesGroup.add(utilPole, utilCross, utilWire);
+
+            if (i % 2 === 1) {
+                // Charrette hippomobile bleue à ridelles sur pneus (Photo 7)
+                const cartGrp = new THREE.Group();
+                const cartBed = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.22, 2.7), matBridgeRail);
+                cartBed.position.y = 0.92;
+                const cartRailL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.42, 2.6), matBridgeRail);
+                cartRailL.position.set(-0.76, 1.22, 0);
+                const cartRailR = cartRailL.clone();
+                cartRailR.position.x = 0.76;
+                const cartWheelL = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.22, 10), matBlack);
+                cartWheelL.rotation.z = Math.PI / 2;
+                cartWheelL.position.set(-0.92, 0.56, 0.2);
+                const cartWheelR = cartWheelL.clone();
+                cartWheelR.position.x = 0.92;
+                const cartRimL = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.25, 8), matBridgeRail);
+                cartRimL.rotation.z = Math.PI / 2;
+                cartRimL.position.set(-0.92, 0.56, 0.2);
+                const cartRimR = cartRimL.clone();
+                cartRimR.position.x = 0.92;
+                const horseBody = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.88, 1.75), matZebuWhite);
+                horseBody.position.set(0, 1.28, -1.95);
+                const horseNeck = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.92, 0.52), matZebuWhite);
+                horseNeck.position.set(0, 1.85, -2.72);
+                horseNeck.rotation.x = 0.35;
+                cartGrp.add(cartBed, cartRailL, cartRailR, cartWheelL, cartWheelR, cartRimL, cartRimR, horseBody, horseNeck);
+                cartGrp.position.set(10.8, 0, -2.5);
+                ruralBothSidesGroup.add(cartGrp);
+            }
+
+            // 8-DJILOR-1. Clôtures en banco ocre nervuré, toits de chaume, cascades de bougainvilliers rouges & étal carburant/plantes (Photos 1 & 2)
+            const djilorBougainvilleaGroup = new THREE.Group();
+            djilorBougainvilleaGroup.visible = false;
+            djilorBougainvilleaGroup.add(createMinecraftSteppedTerrainAndGrass(i, 'savanna', 17.5));
+
+            [-1, 1].forEach((sideSign, sIdx) => {
+                const wallX = sideSign * 11.4;
+                // Alternance naturelle d'enceintes en banco nervuré et de cours ouvertes plantées d'arbres (Photos 1 & 2)
+                const hasCompoundWall = ((i + sIdx) % 3 !== 2);
+                if (hasCompoundWall) {
+                    const wallLen = ((i + sIdx) % 2 === 0) ? 18.6 : 14.4;
+                    const wallZOff = (sIdx === 0 ? -1.2 : 1.2);
+                    const stoneBase = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.42, wallLen + 0.3), matLateriteRed);
+                    stoneBase.position.set(wallX, 0.21, wallZOff);
+                    const mudWall = new THREE.Mesh(new THREE.BoxGeometry(0.68, 2.35, wallLen), matSudanoAdobe);
+                    mudWall.position.set(wallX, 1.48, wallZOff);
+                    djilorBougainvilleaGroup.add(stoneBase, mudWall);
+
+                    const halfSpan = wallLen * 0.46;
+                    for (let pz = -halfSpan; pz <= halfSpan; pz += 1.6) {
+                        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.84, 2.32, 0.44), matThiesBrick);
+                        rib.position.set(wallX, 1.48, wallZOff + pz);
+                        djilorBougainvilleaGroup.add(rib);
+                    }
+
+                    // Pavillon en banco derrière le mur avec large toiture en chaume débordante (Photo 1)
+                    const pavilionBody = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.6, Math.min(11.2, wallLen - 2.4)), matSudanoAdobe);
+                    pavilionBody.position.set(wallX + sideSign * 3.1, 2.55, wallZOff);
+                    const thatchEave1 = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.56, Math.min(13.0, wallLen - 0.8)), matThatchRoof);
+                    thatchEave1.position.set(wallX + sideSign * 2.9, 4.05, wallZOff);
+                    const thatchEave2 = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.48, Math.min(10.2, wallLen - 3.2)), matSavannaGold);
+                    thatchEave2.position.set(wallX + sideSign * 3.1, 4.55, wallZOff);
+                    djilorBougainvilleaGroup.add(pavilionBody, thatchEave1, thatchEave2);
+                } else {
+                    // Ouverture paysagère avec case ronde traditionnelle et verger ombragé
+                    const openHut = createHutMesh(i % 2 === 0);
+                    openHut.position.set(wallX + sideSign * 2.4, 0, 0);
+                    djilorBougainvilleaGroup.add(openHut);
+                }
+
+                // Haies verdoyantes débordant au-dessus du mur + grappes de fleurs de bougainvilliers magenta/rouge vif (Photos 1 & 2)
+                for (let bz = -8.4; bz <= 8.4; bz += 3.36) {
+                    const bushFol = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.65, 2.75), matForestLush);
+                    bushFol.position.set(wallX - sideSign * 0.15, 2.85 + ((Math.abs(Math.round(bz)) + i) % 2) * 0.35, bz);
+                    const bloom1 = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.62, 1.35), (Math.round(bz) % 2 === 0) ? matBrightRed : matFlamboyantRed);
+                    bloom1.position.set(wallX - sideSign * 0.25, 3.45, bz - 0.45);
+                    const bloom2 = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.52, 1.15), matFlamboyantCoral);
+                    bloom2.position.set(wallX - sideSign * 0.22, 2.55, bz + 0.55);
+                    djilorBougainvilleaGroup.add(bushFol, bloom1, bloom2);
+                }
+
+                // Grands arbres élancés en arrière-plan (Photo 2)
+                const tallTree = createPolishedCubicTree(5.2, 4.0, matForestDeep, matForestLush, true);
+                tallTree.position.set(wallX + sideSign * 4.5, 0, sIdx === 0 ? 6.8 : -6.8);
+                djilorBougainvilleaGroup.add(tallTree);
+            });
+
+            // Détails authentiques au bord de la piste (Photo 2) : rangée de sacs blancs de plants verts & petit stand d'essence en bidons
+            if (i % 2 === 0) {
+                for (let sz = -6.0; sz <= -1.2; sz += 1.2) {
+                    const whiteBag = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.62, 0.68), matWhite);
+                    whiteBag.position.set(-9.6, 0.31, sz);
+                    const plantTop = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.78, 0.82), matFoliage);
+                    plantTop.position.set(-9.6, 0.95, sz);
+                    djilorBougainvilleaGroup.add(whiteBag, plantTop);
+                }
+                // Petit stand de vente d'essence au détail (caisse en bois, bidon vert & bouteilles ambrées, Photo 2)
+                const fuelCrate = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.85, 1.35), matTrunk);
+                fuelCrate.position.set(-9.6, 0.42, 2.2);
+                const greenJerrycan = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.52, 0.32), matForestLush);
+                greenJerrycan.position.set(-9.55, 1.12, 2.0);
+                const fuelBottle = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.46, 6), matEmissiveYellow);
+                fuelBottle.position.set(-9.55, 1.08, 2.55);
+                djilorBougainvilleaGroup.add(fuelCrate, greenJerrycan, fuelBottle);
+            }
+
+            // 8-DJILOR-2. Sine-Saloum Authentique (inspiré des 3 photos : presqu'île entre mer & bolong, fond marin translucide,
+            // grand lodge circulaire en chaume à impluvium, pontons sur pilotis avec paillote sur l'eau, voilier catamaran & pieux d'amarrage !)
+            const djilorJettyGroup = new THREE.Group();
+            djilorJettyGroup.visible = false;
+
+            // Fond marin visible sous l'eau translucide du bolong (sable doré & herbiers vert-olive du Sine-Saloum, Photos 1 & 3)
+            const bolongSeabedR = new THREE.Mesh(new THREE.PlaneGeometry(145, 22.6), matVoxelSeabed);
+            bolongSeabedR.rotation.x = -Math.PI / 2;
+            bolongSeabedR.position.set(84.0, -0.98, 0);
+
+            const bolongWaterR = new THREE.Mesh(new THREE.PlaneGeometry(145, 22.6), matOcean);
+            bolongWaterR.rotation.x = -Math.PI / 2;
+            bolongWaterR.position.set(84.0, -0.62, 0);
+
+            // Bande côtière sablonneuse et verdoyante à gauche (entre la route et l'océan, Photo 2) + berge sablonneuse du bolong à droite
+            const peninsulaLeftLand = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.36, 22.4), matsMcBlockMeadow);
+            peninsulaLeftLand.position.set(-15.0, -0.05, 0);
+            const beachSandStripL = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.24, 22.4), matHutWall);
+            beachSandStripL.position.set(-24.0, -0.34, 0);
+            const bolongShoreR = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.34, 22.4), matHutWall);
+            bolongShoreR.position.set(11.4, -0.08, 0);
+            djilorJettyGroup.add(bolongSeabedR, bolongWaterR, peninsulaLeftLand, beachSandStripL, bolongShoreR);
+
+            // Côté gauche (Presqu'île Sine-Saloum, Photos 1, 2 & 3) : alternance entre grand Lodge circulaire en chaume à impluvium,
+            // villas blanches/terracotta/pourpres de villégiature et végétation côtière luxuriante
+            if (i % 3 === 0) {
+                // Grand pavillon circulaire en toit de chaume avec puits de lumière central (Photo 1 : 524034.jpg)
+                const roundLodge = new THREE.Group();
+                const lodgeWall = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.8, 1.85, 14), matSudanoAdobe);
+                lodgeWall.position.y = 0.92;
+                const lodgeThatchOuter = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 4.9, 1.35, 14), matThatchRoof);
+                lodgeThatchOuter.position.y = 2.45;
+                const lodgeCenterRing = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.35, 1.42, 12), matDirtRut);
+                lodgeCenterRing.position.y = 2.46;
+                roundLodge.add(lodgeWall, lodgeThatchOuter, lodgeCenterRing);
+                roundLodge.position.set(-14.6, 0.08, -1.8);
+
+                const smallBungalow = createHutMesh(false);
+                smallBungalow.position.set(-13.8, 0.08, 5.4);
+                const shoreTreeL = createPolishedCubicTree(4.6, 3.8, matForestDeep, matForestLush, true);
+                shoreTreeL.position.set(-17.8, 0.08, 3.2);
+                djilorJettyGroup.add(roundLodge, smallBungalow, shoreTreeL);
+            } else if (i % 3 === 1) {
+                // Villas côtières blanches à toit terrasse terracotta, façade pourpre & piscine bleue (Photo 3 : 524036.jpg)
+                const resortVilla = createPolishedCubicBuilding(4.8, 4.4, 9.6, 0xf8fafc, matThiesBrick, -1, false);
+                resortVilla.position.set(-15.2, 0.08, -2.2);
+                const purpleWing = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.7, 5.2), matPurple);
+                purpleWing.position.set(-14.4, 1.42, 5.6);
+                const poolRim = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.24, 4.4), matWhite);
+                poolRim.position.set(-11.4, 0.14, -2.2);
+                const poolWater = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.8), matEmissiveBlue);
+                poolWater.rotation.x = -Math.PI / 2;
+                poolWater.position.set(-11.4, 0.28, -2.2);
+                djilorJettyGroup.add(resortVilla, purpleWing, poolRim, poolWater);
+            } else {
+                // Bosquet côtier de palmiers & arbres verts sur la presqu'île (Photo 2 : 523972_2.jpg)
+                const coastTree1 = createPolishedCubicTree(4.8, 4.0, matForestLush, matFoliage, true);
+                coastTree1.position.set(-13.6, 0.08, -4.0);
+                const coastPalm = createPolishedCubicPalm(4.9);
+                coastPalm.position.set(-15.5, 0.08, 3.6);
+                djilorJettyGroup.add(coastTree1, coastPalm);
+            }
+
+            // Côté droit (Bolong du Sine-Saloum, Photos 1 & 3) :
+            // - Pontons en planches de bois sur pilotis terminés par une paillote sur pilotis au-dessus de l'eau
+            // - Voilier catamaran blanc à grand mât, pirogue amarrée & alignements d'anciens pieux d'amarrage dans l'eau claire !
+            if (i % 2 === 0) {
+                const jettyLen = 17.5;
+                const jCenterX = 12.6 + jettyLen * 0.5;
+                const plank1 = new THREE.Mesh(new THREE.BoxGeometry(jettyLen, 0.14, 0.44), matThiesCream);
+                plank1.position.set(jCenterX, -0.14, -0.26);
+                const plank2 = new THREE.Mesh(new THREE.BoxGeometry(jettyLen, 0.14, 0.44), matThiesCream);
+                plank2.position.set(jCenterX, -0.14, 0.26);
+                djilorJettyGroup.add(plank1, plank2);
+
+                for (let px = 2.6; px <= jettyLen - 0.8; px += 3.0) {
+                    const crossBeam = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.18, 1.38), matTrunk);
+                    crossBeam.position.set(12.6 + px, -0.28, 0);
+                    const postA = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.95, 0.22), matTrunk);
+                    postA.position.set(12.6 + px, -0.58, -0.56);
+                    const postB = postA.clone();
+                    postB.position.z = 0.56;
+                    djilorJettyGroup.add(crossBeam, postA, postB);
+                }
+
+                // Paillote sur pilotis au bout du ponton au-dessus de l'eau (Photo 3 : 524036.jpg)
+                const gazeboX = 12.6 + jettyLen + 2.0;
+                const gazeboDeck = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.22, 4.2), matThiesCream);
+                gazeboDeck.position.set(gazeboX, -0.12, 0);
+                [[-1.7, -1.7], [1.7, -1.7], [-1.7, 1.7], [1.7, 1.7]].forEach(([gx, gz]) => {
+                    const gPost = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.6, 0.22), matTrunk);
+                    gPost.position.set(gazeboX + gx, 0.65, gz);
+                    djilorJettyGroup.add(gPost);
+                });
+                const gazeboRoof = new THREE.Mesh(new THREE.ConeGeometry(3.2, 1.55, 8), matThatchRoof);
+                gazeboRoof.position.set(gazeboX, 2.65, 0);
+                djilorJettyGroup.add(gazeboDeck, gazeboRoof);
+
+                // Voilier catamaran blanc à mât élancé amarré près du ponton (Photo 3)
+                if (i % 4 === 0) {
+                    const cata = new THREE.Group();
+                    const hull1 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 5.2), matWhite);
+                    hull1.position.set(-0.85, 0.12, 0);
+                    const hull2 = hull1.clone();
+                    hull2.position.x = 0.85;
+                    const tramp = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.14, 2.8), matEmissiveYellow);
+                    tramp.position.set(0, 0.34, 0.2);
+                    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 5.6, 6), matSilver);
+                    mast.position.set(0, 3.0, -0.2);
+                    cata.add(hull1, hull2, tramp, mast);
+                    cata.position.set(gazeboX - 2.5, -0.62, 5.4);
+                    cata.rotation.y = 0.35;
+                    djilorJettyGroup.add(cata);
+                } else {
+                    // Pirogue colorée amarrée au ponton (Photo 1)
+                    const mooredPirogue = createSenegalBeachPirogueMesh(i);
+                    mooredPirogue.position.set(gazeboX - 3.2, -0.62, -4.6);
+                    mooredPirogue.rotation.y = 0.25;
+                    djilorJettyGroup.add(mooredPirogue);
+                }
+            } else {
+                // Alignement d'anciens pieux d'amarrage en bois sortant de l'eau transparente + îlot aux baobabs (Photos 1 & 3)
+                for (let st = 0; st < 6; st++) {
+                    const stakeH = 0.85 + (st % 3) * 0.25;
+                    const stake = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, stakeH, 6), matTrunk);
+                    stake.position.set(15.2 + st * 1.45, -0.62 + stakeH * 0.42, (st % 2 === 0 ? -2.4 : 2.2));
+                    djilorJettyGroup.add(stake);
+                }
+                const islandX = 34.5;
+                const isletSand = new THREE.Mesh(new THREE.BoxGeometry(12.6, 0.35, 11.8), matHutWall);
+                isletSand.position.set(islandX, -0.52, 0);
+                const isletGrass = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.62, 10.2), matsMcBlockMeadow);
+                isletGrass.position.set(islandX, -0.34, 0);
+                const islBaobab = createPolishedCubicTree(4.6, 4.4, matForestDeep, matForestLush, false);
+                islBaobab.position.set(islandX, -0.04, 0);
+                djilorJettyGroup.add(isletSand, isletGrass, islBaobab);
+            }
+
+            // 8-DJILOR-3. Grande rue commerçante en latérite rouge de Djilor (boutiques basses en tôle ondulée, auvents rayés/camouflage & réverbères, Photo 3)
+            const djilorHighStreetGroup = new THREE.Group();
+            djilorHighStreetGroup.visible = false;
+            djilorHighStreetGroup.add(createMinecraftSteppedTerrainAndGrass(i, 'savanna', 21.0));
+
+            [-1, 1].forEach((sideSign, sIdx) => {
+                const shopX = sideSign * 13.8;
+                const shopWallColor = ((i + sIdx) % 3 === 0) ? 0xe7d3b8 : (((i + sIdx) % 3 === 1) ? 0xfde68a : 0xd6c3a5);
+                const shopBlock = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.1, 18.6), getSharedVoxelWallMat(shopWallColor));
+                shopBlock.position.set(shopX, 1.55, 0);
+
+                // Toiture en tôle ondulée inclinée + auvent en toile rayée / bâche commerçante (Photo 3)
+                const tinRoof = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.24, 19.2), matSilver);
+                tinRoof.position.set(shopX - sideSign * 0.2, 3.22, 0);
+                tinRoof.rotation.z = sideSign * 0.08;
+
+                const awning = new THREE.Mesh(
+                    new THREE.BoxGeometry(2.4, 0.16, 16.5),
+                    ((i + sIdx) % 2 === 0) ? matAfricanWaxCanopy : matHutWall
+                );
+                awning.position.set(shopX - sideSign * 2.9, 2.45, 0);
+                awning.rotation.z = sideSign * 0.24;
+
+                // Poteaux de soutien d'auvent + petits étals & motos garées devant les boutiques (Photo 3)
+                [-6.5, 0, 6.5].forEach(az => {
+                    const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.45, 0.14), matTrunk);
+                    post.position.set(shopX - sideSign * 3.8, 1.22, az);
+                    djilorHighStreetGroup.add(post);
+                });
+
+                // Petit scooter/moto Jakarta garé devant la boutique (Photo 3)
+                if ((i + sIdx) % 2 === 0) {
+                    const moto = new THREE.Group();
+                    const mBody = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.52, 1.45), (sIdx === 0 ? matForestLush : matBrightRed));
+                    mBody.position.y = 0.58;
+                    const mWheelF = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.16, 8), matBlack);
+                    mWheelF.rotation.z = Math.PI / 2;
+                    mWheelF.position.set(0, 0.32, -0.55);
+                    const mWheelB = mWheelF.clone();
+                    mWheelB.position.z = 0.55;
+                    moto.add(mBody, mWheelF, mWheelB);
+                    moto.position.set(sideSign * 9.8, 0, sIdx === 0 ? -3.2 : 3.2);
+                    moto.rotation.y = sideSign * 0.45;
+                    djilorHighStreetGroup.add(moto);
+                }
+
+                // Grands arbres verts derrière les boutiques & grands réverbères métalliques (Photo 3)
+                const backTree = createPolishedCubicTree(5.0, 4.2, matForestDeep, matForestLush, false);
+                backTree.position.set(shopX + sideSign * 4.2, 0, sIdx === 0 ? 4.5 : -4.5);
+                djilorHighStreetGroup.add(shopBlock, tinRoof, awning, backTree);
+            });
+
+            if (i % 2 === 0) {
+                const stPole = new THREE.Mesh(new THREE.BoxGeometry(0.22, 6.2, 0.22), matSilver);
+                stPole.position.set(9.4, 3.1, 0);
+                const stArm = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.16, 0.16), matSilver);
+                stArm.position.set(8.8, 6.1, 0);
+                const stLamp = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.16, 0.28), matEmissiveWhite);
+                stLamp.position.set(8.2, 6.02, 0);
+                djilorHighStreetGroup.add(stPole, stArm, stLamp);
+            }
+
+            // 8-DJILOR-4. Aérodrome de Djilor - Pout Pout (hangar blanc voûté, liseré bleu, fresque d'avion & ULM blanc/orange, Photo 4)
+            const djilorAerodromeGroup = new THREE.Group();
+            djilorAerodromeGroup.visible = false;
+            djilorAerodromeGroup.add(createMinecraftSteppedTerrainAndGrass(i, 'savanna', 24.0));
+
+            // Bande de piste en latérite rouge bordant la route devant l'aérodrome (Photo 4)
+            const lateriteApronL = new THREE.Mesh(new THREE.BoxGeometry(14.0, 0.12, 22.4), matLateriteRed);
+            lateriteApronL.position.set(-16.5, 0.06, 0);
+            const lateriteApronR = new THREE.Mesh(new THREE.BoxGeometry(14.0, 0.12, 22.4), matLateriteRed);
+            lateriteApronR.position.set(16.5, 0.06, 0);
+            djilorAerodromeGroup.add(lateriteApronL, lateriteApronR);
+
+            if (i % 3 === 1) {
+                // Grand Hangar voûté blanc de l'Aérodrome de Djilor - Pout Pout (Photo 4)
+                const hangarGrp = new THREE.Group();
+                const hWallBack = new THREE.Mesh(new THREE.BoxGeometry(9.5, 5.4, 15.6), matWhite);
+                hWallBack.position.set(0, 2.7, 0);
+                const hInterior = new THREE.Mesh(new THREE.BoxGeometry(8.8, 4.8, 12.2), matDirtRut);
+                hInterior.position.set(-0.5, 2.4, 0);
+                const hDome = new THREE.Mesh(new THREE.CylinderGeometry(7.8, 7.8, 9.6, 12, 1, false, 0, Math.PI), matWhite);
+                hDome.rotation.z = Math.PI / 2;
+                hDome.rotation.y = Math.PI / 2;
+                hDome.scale.set(1.0, 0.42, 1.0);
+                hDome.position.set(0, 5.3, 0);
+                const hBlueTrim = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.36, 16.0), matPoliceBlue);
+                hBlueTrim.position.set(0, 5.35, 0);
+
+                // Panneaux latéraux blancs décorés (fresque avion jaune/vert & inscription aérodrome, Photo 4)
+                [-6.6, 6.6].forEach(pz => {
+                    const mural = new THREE.Mesh(new THREE.BoxGeometry(0.28, 3.2, 2.8), matEmissiveYellow);
+                    mural.position.set(-4.72, 2.4, pz);
+                    const muralStripe = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.55, 2.85), matPoliceBlue);
+                    muralStripe.position.set(-4.72, 0.95, pz);
+                    hangarGrp.add(mural, muralStripe);
+                });
+
+                // Petit avion ULM blanc à bandes orange stationné devant le hangar (Photo 4)
+                const ulm = new THREE.Group();
+                const fuse = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.75, 0.72), matWhite);
+                fuse.position.set(0, 0.85, 0);
+                const stripeOr = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.24, 0.76), matOrange);
+                stripeOr.position.set(0, 0.82, 0);
+                const wing = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.14, 6.4), matWhite);
+                wing.position.set(-0.2, 1.48, 0);
+                const wingTip = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.16, 6.5), matOrange);
+                wingTip.position.set(-0.2, 1.52, 0);
+                const tailFin = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.15, 0.14), matWhite);
+                tailFin.position.set(1.55, 1.35, 0);
+                const wheel1 = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.18, 8), matBlack);
+                wheel1.rotation.x = Math.PI / 2;
+                wheel1.position.set(-0.4, 0.26, 0.55);
+                const wheel2 = wheel1.clone();
+                wheel2.position.z = -0.55;
+                ulm.add(fuse, stripeOr, wing, wingTip, tailFin, wheel1, wheel2);
+                ulm.position.set(-6.8, 0, -1.8);
+                ulm.rotation.y = 0.28;
+
+                // Pick-up blanc 4x4 stationné à côté du hangar (Photo 4)
+                const pickupTruck = new THREE.Group();
+                const pkBody = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.15, 3.8), matWhite);
+                pkBody.position.y = 0.85;
+                const pkCab = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.78, 1.85), matWindow);
+                pkCab.position.set(0, 1.42, -0.35);
+                pickupTruck.add(pkBody, pkCab);
+                pickupTruck.position.set(-5.6, 0, 3.6);
+                pickupTruck.rotation.y = 1.35;
+
+                hangarGrp.add(hWallBack, hInterior, hDome, hBlueTrim, ulm, pickupTruck);
+                hangarGrp.position.set(18.5, 0, 0);
+                djilorAerodromeGroup.add(hangarGrp);
+            } else {
+                // Balises de piste d'aérodrome blanches & orange + manche à air
+                const runwayMarkerL = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.35, 0.6), matWhite);
+                runwayMarkerL.position.set(-11.2, 0.18, 0);
+                const runwayMarkerR = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.35, 0.6), matOrange);
+                runwayMarkerR.position.set(11.2, 0.18, 0);
+                djilorAerodromeGroup.add(runwayMarkerL, runwayMarkerR);
+                if (i % 3 === 0) {
+                    const sockPole = new THREE.Mesh(new THREE.BoxGeometry(0.16, 4.8, 0.16), matWhite);
+                    sockPole.position.set(12.2, 2.4, -3.5);
+                    const sockCone = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.12, 1.45, 8), matOrange);
+                    sockCone.rotation.z = Math.PI / 2.3;
+                    sockCone.position.set(13.0, 4.65, -3.5);
+                    djilorAerodromeGroup.add(sockPole, sockCone);
+                }
+            }
 
             // 8B. Grandes Plaines Herbeuses Dégagées (horizon ouvert, prairies dorées/vertes, acacias épars & belles ombres)
             const widePlainsBothSidesGroup = new THREE.Group();
@@ -10809,6 +11276,9 @@ function initGame() {
             // Grand lac naturel s'étendant aussi sur la droite avec rive herbeuse et reflets d'écume douce
             const lakeBankR = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.36, 22.4), matForestMeadow);
             lakeBankR.position.set(11.4, -0.04, 0);
+            const lakeSeabedR = new THREE.Mesh(new THREE.PlaneGeometry(140, 22.6), matVoxelSeabed);
+            lakeSeabedR.rotation.x = -Math.PI / 2;
+            lakeSeabedR.position.set(83.0, -1.02, 0);
             const lakeWaterR = new THREE.Mesh(new THREE.PlaneGeometry(140, 22.6), matOcean);
             lakeWaterR.rotation.x = -Math.PI / 2;
             lakeWaterR.position.set(83.0, -0.65, 0);
@@ -10820,7 +11290,7 @@ function initGame() {
             const lakeBankL = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.38, 22.4), matForestMeadow);
             lakeBankL.position.set(-11.2, -0.04, 0);
 
-            scenicLakeBothSidesGroup.add(lakeBankR, lakeWaterR, lakeShoreFoamR, lakeBankL);
+            scenicLakeBothSidesGroup.add(lakeBankR, lakeSeabedR, lakeWaterR, lakeShoreFoamR, lakeBankL);
 
             // Roseaux de berge et arbres d'eau avec ombres douces
             for (let rz = -7; rz <= 7; rz += 7) {
@@ -10846,6 +11316,106 @@ function initGame() {
                 canoe.position.set(22.0 + (i % 3) * 4.5, -0.5, 0);
                 canoe.rotation.y = 0.28;
                 scenicLakeBothSidesGroup.add(canoe);
+            }
+
+            // 8E. Grand Pont en Bois Traversant une Étendue d'Eau (bolong / rivière / lagune avec garde-corps en bois, pilotis, pirogues & îlots verts)
+            const woodenWaterBridgeGroup = new THREE.Group();
+            woodenWaterBridgeGroup.visible = false;
+
+            const woodSeabedL = new THREE.Mesh(new THREE.PlaneGeometry(180, 23.2), matVoxelSeabed);
+            woodSeabedL.rotation.x = -Math.PI / 2;
+            woodSeabedL.position.set(-99.5, -2.05, 0);
+            const woodWaterL = new THREE.Mesh(new THREE.PlaneGeometry(180, 23.2), matOcean);
+            woodWaterL.rotation.x = -Math.PI / 2;
+            woodWaterL.position.set(-99.5, -1.65, 0);
+            const woodFoamL = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 23.2), matSeaFoam);
+            woodFoamL.rotation.x = -Math.PI / 2;
+            woodFoamL.position.set(-11.4, -1.56, 0);
+
+            const woodSeabedR = new THREE.Mesh(new THREE.PlaneGeometry(180, 23.2), matVoxelSeabed);
+            woodSeabedR.rotation.x = -Math.PI / 2;
+            woodSeabedR.position.set(99.5, -2.05, 0);
+            const woodWaterR = new THREE.Mesh(new THREE.PlaneGeometry(180, 23.2), matOcean);
+            woodWaterR.rotation.x = -Math.PI / 2;
+            woodWaterR.position.set(99.5, -1.65, 0);
+            const woodFoamR = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 23.2), matSeaFoam);
+            woodFoamR.rotation.x = -Math.PI / 2;
+            woodFoamR.position.set(11.4, -1.56, 0);
+
+            // Longrines latérales en bois massif sous le tablier + garde-corps rustiques à double lisse en bois des deux côtés
+            const woodBeamL = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.72, 22.4), matTrunk);
+            woodBeamL.position.set(-10.35, -0.22, 0);
+            const woodBeamR = woodBeamL.clone();
+            woodBeamR.position.x = 10.35;
+
+            const woodTopRailL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 22.4), matThiesCream);
+            woodTopRailL.position.set(-10.55, 1.18, 0);
+            const woodMidRailL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 22.4), matThatchRoof);
+            woodMidRailL.position.set(-10.55, 0.68, 0);
+
+            const woodTopRailR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 22.4), matThiesCream);
+            woodTopRailR.position.set(10.55, 1.18, 0);
+            const woodMidRailR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 22.4), matThatchRoof);
+            woodMidRailR.position.set(10.55, 0.68, 0);
+
+            woodenWaterBridgeGroup.add(
+                woodSeabedL, woodWaterL, woodFoamL, woodSeabedR, woodWaterR, woodFoamR,
+                woodBeamL, woodBeamR,
+                woodTopRailL, woodMidRailL, woodTopRailR, woodMidRailR
+            );
+
+            // Poteaux de rambarde en bois & pilotis plongeant dans l'eau avec remous d'écume
+            [-7.4, 0, 7.4].forEach(pz => {
+                [-10.55, 10.55].forEach(rx => {
+                    const railPost = new THREE.Mesh(new THREE.BoxGeometry(0.34, 1.38, 0.34), matTrunk);
+                    railPost.position.set(rx, 0.62, pz);
+                    const capPost = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.42), matThiesCream);
+                    capPost.position.set(rx, 1.36, pz);
+                    woodenWaterBridgeGroup.add(railPost, capPost);
+                });
+            });
+
+            if (i % 2 === 0) {
+                [-11.1, 11.1].forEach(px => {
+                    const piling = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 2.2, 8), matTrunk);
+                    piling.position.set(px, -0.95, 0);
+                    const pilingFoam = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.8), matSeaFoam);
+                    pilingFoam.rotation.x = -Math.PI / 2;
+                    pilingFoam.position.set(px, -1.52, 0);
+                    woodenWaterBridgeGroup.add(piling, pilingFoam);
+                });
+            }
+
+            // Lanternes rustiques sur poteaux en bois bordant le pont (tous les 3 segments)
+            if (i % 3 === 1) {
+                [-10.6, 10.6].forEach(lx => {
+                    const lanternPole = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.6, 0.24), matTrunk);
+                    lanternPole.position.set(lx, 1.8, 0);
+                    const lanternCap = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.16, 0.62), matThatchRoof);
+                    lanternCap.position.set(lx, 3.68, 0);
+                    const lanternGlow = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), matEmissiveYellow);
+                    lanternGlow.position.set(lx, 3.38, 0);
+                    woodenWaterBridgeGroup.add(lanternPole, lanternCap, lanternGlow);
+                });
+            }
+
+            // Vie sur l'étendue d'eau : pirogues peintes de pêcheurs & petits îlots boisés à baobabs
+            if (i % 2 === 1) {
+                const pirogue = createSenegalBeachPirogueMesh(i);
+                pirogue.position.set(i % 4 === 1 ? -23.5 : 24.5, -1.62, (i % 3 - 1) * 3.0);
+                pirogue.rotation.y = (i % 4 === 1) ? 0.22 : -0.26;
+                woodenWaterBridgeGroup.add(pirogue);
+            }
+            if (i % 4 === 2) {
+                const isleSide = (i % 8 === 2) ? 1 : -1;
+                const isleX = isleSide * 38.0;
+                const isleSand = new THREE.Mesh(new THREE.BoxGeometry(15.0, 0.42, 14.0), matHutWall);
+                isleSand.position.set(isleX, -1.52, 0);
+                const isleGrass = new THREE.Mesh(new THREE.BoxGeometry(12.6, 0.65, 11.8), matsMcBlockMeadow);
+                isleGrass.position.set(isleX, -1.28, 0);
+                const isleTree = createPolishedCubicTree(4.6, 4.2, matForestDeep, matForestLush, false);
+                isleTree.position.set(isleX, -0.96, 0);
+                woodenWaterBridgeGroup.add(isleSand, isleGrass, isleTree);
             }
 
             // 9. Grand Nouveau Pont d'Abidjan (Pont à haubans Henri Konan Bédié / Cocody sur la Lagune Ébrié + Skyline du Plateau au loin !)
@@ -11088,6 +11658,7 @@ function initGame() {
                 cornicheGroup, urbanLeftGroup, sahelLeftGroup, vdnLeftGroup,
                 toubaBothSidesGroup, thiesRailBothSidesGroup, thiesGardensBothSidesGroup,
                 thiesBothSidesGroup, alleysBothSidesGroup, cityRightGroup, ruralBothSidesGroup,
+                woodenWaterBridgeGroup, djilorBougainvilleaGroup, djilorJettyGroup, djilorHighStreetGroup, djilorAerodromeGroup,
                 widePlainsBothSidesGroup, woodedForestBothSidesGroup, forestTallGrassBothSidesGroup, forestFordBothSidesGroup, bambooFlamboyantBothSidesGroup, forestStreamBothSidesGroup, ruralMarketBothSidesGroup, scenicLakeBothSidesGroup,
                 abjBridgeBothSidesGroup, skyscrapersBothSidesGroup, dakarBeachBothSidesGroup,
                 ruralFarFlanksGroup, urbanFarFlanksBothGroup, urbanFarFlanksRightOnlyGroup
@@ -11107,6 +11678,11 @@ function initGame() {
                 alleysBothSidesGroup: alleysBothSidesGroup,
                 cityRightGroup: cityRightGroup,
                 ruralBothSidesGroup: ruralBothSidesGroup,
+                woodenWaterBridgeGroup: woodenWaterBridgeGroup,
+                djilorBougainvilleaGroup: djilorBougainvilleaGroup,
+                djilorJettyGroup: djilorJettyGroup,
+                djilorHighStreetGroup: djilorHighStreetGroup,
+                djilorAerodromeGroup: djilorAerodromeGroup,
                 widePlainsBothSidesGroup: widePlainsBothSidesGroup,
                 woodedForestBothSidesGroup: woodedForestBothSidesGroup,
                 forestTallGrassBothSidesGroup: forestTallGrassBothSidesGroup,
@@ -11136,6 +11712,7 @@ function initGame() {
         function applyZoneStyleToRow(row, zoneId) {
             if (!row || !row.userData) return;
             const isAbjBridge = (zoneId === 'ABIDJAN_NEW_BRIDGE');
+            const isWoodenWaterBridge = (zoneId === 'WOODEN_WATER_BRIDGE');
             const isSkyscraperCBD = (zoneId === 'SKYSCRAPER_CBD');
             const isDakarBeach = (zoneId === 'DAKAR_BEACH');
             const isWidePlains = (zoneId === 'RURAL_WIDE_PLAINS');
@@ -11145,6 +11722,11 @@ function initGame() {
             const isBambooFlamboyant = (zoneId === 'RURAL_BAMBOO_FLAMBOYANT');
             const isAnyCoveredForest = (isWoodedForest || isForestTallGrass || isForestFord || isBambooFlamboyant);
             const isForestStreams = (zoneId === 'RURAL_FOREST_STREAMS');
+            const isDjilorBougainvillea = (zoneId === 'DJILOR_BOUGAINVILLEA_LODGE');
+            const isDjilorJetty = (zoneId === 'DJILOR_SINE_SALOUM_JETTY');
+            const isDjilorHighStreet = (zoneId === 'DJILOR_VILLAGE_HIGH_STREET');
+            const isDjilorAerodrome = (zoneId === 'DJILOR_AERODROME_POUT');
+            const isAnyDjilorCustom = (isDjilorBougainvillea || isDjilorJetty || isDjilorHighStreet || isDjilorAerodrome);
             const isRuralMarket = (zoneId === 'RURAL_LOCAL_MARKET');
             const isScenicLakes = (zoneId === 'RURAL_SCENIC_LAKES');
             const isPlateauFalaise = (zoneId === 'THIES_PLATEAU_FALAISE');
@@ -11156,7 +11738,7 @@ function initGame() {
             const isThies = (zoneId === 'THIES_CITY');
             const isAlleys = (zoneId === 'DAKAR_ALLEYS');
             const isStandardCity = (
-                !isWidePlains && !isAnyCoveredForest && !isForestStreams && !isRuralMarket && !isScenicLakes && !isPlateauFalaise &&
+                !isWoodenWaterBridge && !isAnyDjilorCustom && !isWidePlains && !isAnyCoveredForest && !isForestStreams && !isRuralMarket && !isScenicLakes && !isPlateauFalaise &&
                 !isRuralVillage && !isTouba && !isToubaPalms && !isThiesRail &&
                 !isThiesGardens && !isThies && !isAlleys && !isAbjBridge && !isSkyscraperCBD && !isDakarBeach
             );
@@ -11180,6 +11762,11 @@ function initGame() {
             if (row.userData.alleysBothSidesGroup) row.userData.alleysBothSidesGroup.visible = isAlleys;
             row.userData.cityRightGroup.visible = isStandardCity && !(isSahelOpenLayout && rIdx % 4 === 2);
             row.userData.ruralBothSidesGroup.visible = (isRuralVillage || isPlateauFalaise);
+            if (row.userData.woodenWaterBridgeGroup) row.userData.woodenWaterBridgeGroup.visible = isWoodenWaterBridge;
+            if (row.userData.djilorBougainvilleaGroup) row.userData.djilorBougainvilleaGroup.visible = isDjilorBougainvillea;
+            if (row.userData.djilorJettyGroup) row.userData.djilorJettyGroup.visible = isDjilorJetty;
+            if (row.userData.djilorHighStreetGroup) row.userData.djilorHighStreetGroup.visible = isDjilorHighStreet;
+            if (row.userData.djilorAerodromeGroup) row.userData.djilorAerodromeGroup.visible = isDjilorAerodrome;
             if (row.userData.widePlainsBothSidesGroup) row.userData.widePlainsBothSidesGroup.visible = isWidePlains;
             if (row.userData.woodedForestBothSidesGroup) row.userData.woodedForestBothSidesGroup.visible = isWoodedForest;
             if (row.userData.forestTallGrassBothSidesGroup) row.userData.forestTallGrassBothSidesGroup.visible = isForestTallGrass;
@@ -11209,11 +11796,12 @@ function initGame() {
             // - Toutes les autres zones urbaines (Centre-ville, Ruelles, Gratte-ciels, VDN, Touba, Thiès, Dalles) -> quartiers résidentiels étagés des deux côtés !
             const isLeftSeaZone = (zoneId === 'CORNICHE' || zoneId === 'ABIDJAN_LAGUNE' || isDakarBeach);
             const isRuralFlankZone = (
+                isDjilorBougainvillea || isDjilorHighStreet || isDjilorAerodrome ||
                 isWidePlains || isAnyCoveredForest || isForestStreams || isRuralMarket ||
                 isRuralVillage || isPlateauFalaise || zoneId === 'MAMELLES'
             );
             if (row.userData.ruralFarFlanksGroup) {
-                const showRuralFlank = isRuralFlankZone && !isScenicLakes && !isAbjBridge;
+                const showRuralFlank = isRuralFlankZone && !isScenicLakes && !isDjilorJetty && !isWoodenWaterBridge && !isAbjBridge;
                 row.userData.ruralFarFlanksGroup.visible = showRuralFlank;
                 const wfNodes = row.userData.ruralFarFlanksGroup.userData.rareWaterfallNodes;
                 if (wfNodes && wfNodes.length) {
@@ -11227,7 +11815,7 @@ function initGame() {
                 row.userData.urbanFarFlanksRightOnlyGroup.visible = isLeftSeaZone;
             }
             if (row.userData.urbanFarFlanksBothGroup) {
-                row.userData.urbanFarFlanksBothGroup.visible = (!isRuralFlankZone && !isLeftSeaZone && !isScenicLakes && !isAbjBridge);
+                row.userData.urbanFarFlanksBothGroup.visible = (!isRuralFlankZone && !isLeftSeaZone && !isScenicLakes && !isDjilorJetty && !isWoodenWaterBridge && !isAbjBridge);
             }
 
             if (row.userData.countryStreetDecorByCountry) {
@@ -11238,7 +11826,7 @@ function initGame() {
             }
             if (row.userData.cityLandmarksByCountry) {
                 const allowCityMonument = (
-                    !isWidePlains && !isAnyCoveredForest && !isForestStreams && !isRuralMarket && !isScenicLakes && !isAbjBridge && !isSkyscraperCBD && !isDakarBeach &&
+                    !isWoodenWaterBridge && !isAnyDjilorCustom && !isWidePlains && !isAnyCoveredForest && !isForestStreams && !isRuralMarket && !isScenicLakes && !isAbjBridge && !isSkyscraperCBD && !isDakarBeach &&
                     !isCurrentStageRural(activeCountryId, currentDay) && !(activeCountryId === 'SENEGAL' && currentDay < 11)
                 );
                 for (const cid in row.userData.cityLandmarksByCountry) {
@@ -11269,7 +11857,7 @@ function initGame() {
             if (activeCountryId !== 'SENEGAL' && activeCityIndex < 3) return false;
             if (!activeSceneryZone) return false;
             // Jamais sur piste rurale en terre battue ni sur le tablier du pont à haubans sur l'eau
-            if (activeSceneryZone.surface === 'dirt' || activeSceneryZone.id === 'ABIDJAN_NEW_BRIDGE') return false;
+            if (activeSceneryZone.surface === 'dirt' || activeSceneryZone.id === 'ABIDJAN_NEW_BRIDGE' || activeSceneryZone.id === 'WOODEN_WATER_BRIDGE') return false;
             return true;
         }
 
@@ -11465,7 +12053,7 @@ function initGame() {
             if (activeCountryId === 'SENEGAL' && currentDay < 7) return false;
             if (activeCountryId !== 'SENEGAL' && activeCityIndex < 1) return false;
             if (!activeSceneryZone) return false;
-            if (activeSceneryZone.id === 'ABIDJAN_NEW_BRIDGE' || isCoveredCanopyForestZone(activeSceneryZone.id)) return false;
+            if (activeSceneryZone.id === 'ABIDJAN_NEW_BRIDGE' || activeSceneryZone.id === 'WOODEN_WATER_BRIDGE' || isCoveredCanopyForestZone(activeSceneryZone.id)) return false;
             return true;
         }
 
@@ -12294,9 +12882,74 @@ function initGame() {
                     grpDownQuayOut.add(qFisher, qBoat);
                 }
 
-                centerSceneMount.add(grpDownMangroveCenter, grpDownTunnelCenter, grpDownQuayCenter);
-                outerMount.add(grpUpMountainOut, grpUpSavannaOut, grpDownMangroveOut, grpUpCityOut, grpUpOceanOut, grpDownTunnelOut, grpDownQuayOut);
-                innerMount.add(grpUpMountainIn, grpUpSavannaIn, grpDownMangroveIn, grpUpCityIn, grpUpOceanIn, grpDownTunnelIn, grpDownQuayIn);
+                // THÈME G : RACCOURCI RUELLE HISTORIQUE VÉTUSTE & ARBUSTES FLEURIS EN HAUTEUR (inspiré Gorée / Saint-Louis, Photo)
+                const grpOldAlleyOut = new THREE.Group();
+                const grpOldAlleyIn = new THREE.Group();
+                const grpOldAlleyOverhead = new THREE.Group();
+
+                // Murs de maisons anciennes vétustes (enduit jaune ocre, terre cuite patinée & pierre ancienne) des deux côtés de la ruelle
+                const alleyWallMatOut = (s % 3 === 0) ? getSharedVoxelWallMat(0xfde68a) : ((s % 3 === 1) ? matSudanoAdobe : matThiesCream);
+                const alleyWallMatIn = (s % 2 === 0) ? getSharedVoxelWallMat(0xfcd34d) : matCornicheWall;
+
+                const houseWallOut = new THREE.Mesh(new THREE.BoxGeometry(3.2, 5.4 + (s % 2) * 1.4, segDepth), alleyWallMatOut);
+                houseWallOut.position.set(1.65, 2.7 + (s % 2) * 0.7, 0);
+                // Corniche / tuiles anciennes patinées en sommet de mur
+                const roofTileOut = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.34, segDepth), matThiesBrick);
+                roofTileOut.position.set(1.55, 5.52 + (s % 2) * 1.4, 0);
+
+                // Volets persiennes en bois bleu-turquoise et blanc cassé + jardinières en terre cuite au pied du mur
+                const shutterMat = (s % 2 === 0) ? matTeal : matWhite;
+                const shutter1 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.45, 0.85), shutterMat);
+                shutter1.position.set(0.02, 2.15, -1.6);
+                const shutter2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.45, 0.85), shutterMat);
+                shutter2.position.set(0.02, 2.15, 1.6);
+
+                // Balcon en bois bleu-vert en surplomb avec corbeaux (1 segment sur 2)
+                if (s % 2 === 0) {
+                    const balcDeck = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.22, segDepth * 0.88), matTeal);
+                    balcDeck.position.set(-0.42, 4.35, 0);
+                    const balcRail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.92, segDepth * 0.88), matTeal);
+                    balcRail.position.set(-0.92, 4.88, 0);
+                    grpOldAlleyOut.add(balcDeck, balcRail);
+                }
+
+                // Pots en terre cuite & arbustes verts au pied des façades
+                const potOut = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.44, 8), matThiesBrick);
+                potOut.position.set(-0.34, 0.22, 0.2);
+                const shrubOut = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.15, 0.85), matForestLush);
+                shrubOut.position.set(-0.34, 0.88, 0.2);
+                grpOldAlleyOut.add(houseWallOut, roofTileOut, shutter1, shutter2, potOut, shrubOut);
+
+                // Côté intérieur (masquant la route principale) : façade jaune ocre vétuste + fenêtres à volets + soubassement pierre
+                const houseWallIn = new THREE.Mesh(new THREE.BoxGeometry(2.4, 6.2, segDepth), alleyWallMatIn);
+                houseWallIn.position.set(1.25, 2.9, 0);
+                const roofTileIn = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.34, segDepth), matThiesBrick);
+                roofTileIn.position.set(1.20, 6.08, 0);
+                const shutterIn = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.4, 0.82), matWhite);
+                shutterIn.position.set(0.02, 2.1, 0);
+                const potIn = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.22, 0.42, 8), matThiesBrick);
+                potIn.position.set(-0.32, 0.21, -1.3);
+                const shrubIn = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.05, 0.82), matFoliage);
+                shrubIn.position.set(-0.32, 0.82, -1.3);
+                grpOldAlleyIn.add(houseWallIn, roofTileIn, shutterIn, potIn, shrubIn);
+
+                // Grands arbres & arbustes fleuris (bougainvilliers magenta/pourpres & feuillage) s'étendant EN HAUTEUR au-dessus de la ruelle !
+                if (s % 2 === 1) {
+                    const highBranch = new THREE.Mesh(new THREE.BoxGeometry(fullDeckW + 0.6, 0.36, 0.42), matTrunk);
+                    highBranch.position.set(0, 6.45, 0);
+                    highBranch.rotation.z = 0.08;
+                    const highFoliage = new THREE.Mesh(new THREE.BoxGeometry(fullDeckW * 0.86, 1.25, 3.8), matForestLush);
+                    highFoliage.position.set(0, 7.15, 0);
+                    const bougainvilleaBloom1 = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.95, 2.8), matPurple);
+                    bougainvilleaBloom1.position.set(-1.35, 6.15, -0.4);
+                    const bougainvilleaBloom2 = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.82, 2.2), matFlamboyantRed);
+                    bougainvilleaBloom2.position.set(1.15, 6.35, 0.5);
+                    grpOldAlleyOverhead.add(highBranch, highFoliage, bougainvilleaBloom1, bougainvilleaBloom2);
+                }
+
+                centerSceneMount.add(grpDownMangroveCenter, grpDownTunnelCenter, grpDownQuayCenter, grpOldAlleyOverhead);
+                outerMount.add(grpUpMountainOut, grpUpSavannaOut, grpDownMangroveOut, grpUpCityOut, grpUpOceanOut, grpDownTunnelOut, grpDownQuayOut, grpOldAlleyOut);
+                innerMount.add(grpUpMountainIn, grpUpSavannaIn, grpDownMangroveIn, grpUpCityIn, grpUpOceanIn, grpDownTunnelIn, grpDownQuayIn, grpOldAlleyIn);
 
                 seg.userData = {
                     slotZ: 18 - s * SPLIT_SEG_LEN,
@@ -12334,7 +12987,10 @@ function initGame() {
                     grpTunnelPortal: grpTunnelPortal,
                     grpDownQuayCenter: grpDownQuayCenter,
                     grpDownQuayOut: grpDownQuayOut,
-                    grpDownQuayIn: grpDownQuayIn
+                    grpDownQuayIn: grpDownQuayIn,
+                    grpOldAlleyOut: grpOldAlleyOut,
+                    grpOldAlleyIn: grpOldAlleyIn,
+                    grpOldAlleyOverhead: grpOldAlleyOverhead
                 };
 
                 // Fige toutes les sous-hiérarchies statiques pour une fluidité maximale sur mobile !
@@ -12350,7 +13006,7 @@ function initGame() {
             const u = seg.userData;
             const sideSign = splitTrackState.sideSign;
             const themeId = splitTrackState.theme;
-            const isRuralSurface = (themeId === 'UP_MOUNTAIN' || themeId === 'UP_SAVANNA' || themeId === 'DOWN_MANGROVE');
+            const isRuralSurface = (themeId === 'UP_MOUNTAIN' || themeId === 'UP_SAVANNA' || themeId === 'DOWN_MANGROVE' || themeId === 'DOWN_OLD_ALLEY');
             const isUp = (splitTrackState.dir > 0);
 
             // Largeur progressive exacte : 3.42m (1 voie) à l'entrée -> 6.84m (2 voies) sur la section détachée !
@@ -12408,6 +13064,7 @@ function initGame() {
             const isOcn = showPano && (themeId === 'UP_OCEAN_CLIFF');
             const isTun = showPano && (themeId === 'DOWN_TUNNEL');
             const isQuy = showPano && (themeId === 'DOWN_QUAY');
+            const isAly = showPano && (themeId === 'DOWN_OLD_ALLEY');
 
             u.grpUpMountainOut.visible = isMtn; u.grpUpMountainIn.visible = isMtn;
             u.grpUpSavannaOut.visible = isSav;  u.grpUpSavannaIn.visible = isSav;
@@ -12424,6 +13081,9 @@ function initGame() {
             u.grpDownTunnelIn.visible = isTun;
             u.grpTunnelPortal.visible = isTun && isPortalZone && !hideRoofNearCam;
             u.grpDownQuayCenter.visible = isQuy; u.grpDownQuayOut.visible = isQuy; u.grpDownQuayIn.visible = isQuy;
+            if (u.grpOldAlleyOut) u.grpOldAlleyOut.visible = isAly;
+            if (u.grpOldAlleyIn) u.grpOldAlleyIn.visible = isAly;
+            if (u.grpOldAlleyOverhead) u.grpOldAlleyOverhead.visible = isAly && !hideRoofNearCam;
         }
 
         function pickScenicThemeForSplit(isRural, dirSign) {
@@ -12445,12 +13105,20 @@ function initGame() {
                     : { id: 'UP_MOUNTAIN', label: '⛰️ RACCOURCI MONTAGNE • PANORAMA VALLÉE & FORÊT' };
             }
             if (isRural) {
-                return { id: 'DOWN_MANGROVE', label: '🌊 RACCOURCI MANGROVE • FORÊT INONDÉE & PÊCHEURS' };
+                return (Math.random() < 0.50)
+                    ? { id: 'DOWN_OLD_ALLEY', label: '🏘️ RACCOURCI RUELLE HISTORIQUE • MAISONS ANCIENNES & BOUGAINVILLIERS' }
+                    : { id: 'DOWN_MANGROVE', label: '🌊 RACCOURCI MANGROVE • FORÊT INONDÉE & PÊCHEURS' };
             }
             if (hasWaterContext) {
-                return { id: 'DOWN_QUAY', label: '⚓ RACCOURCI BAS-PORT • QUAI DES PÊCHEURS & LAGUNE' };
+                return (Math.random() < 0.50)
+                    ? { id: 'DOWN_OLD_ALLEY', label: '🏘️ RACCOURCI RUELLE HISTORIQUE • MAISONS ANCIENNES & BOUGAINVILLIERS' }
+                    : { id: 'DOWN_QUAY', label: '⚓ RACCOURCI BAS-PORT • QUAI DES PÊCHEURS & LAGUNE' };
             }
-            return (Math.random() < 0.65)
+            const rPick = Math.random();
+            if (rPick < 0.42) {
+                return { id: 'DOWN_OLD_ALLEY', label: '🏘️ RACCOURCI RUELLE HISTORIQUE • MAISONS ANCIENNES & BOUGAINVILLIERS' };
+            }
+            return (rPick < 0.78)
                 ? { id: 'DOWN_TUNNEL', label: '🚇 RACCOURCI SOUTERRAIN • TUNNEL EXPRESS 2 VOIES' }
                 : { id: 'DOWN_QUAY', label: '⚓ RACCOURCI BAS-PORT • QUAI DES PÊCHEURS' };
         }
@@ -12477,7 +13145,7 @@ function initGame() {
         function canSpawnSplitElevation() {
             if (screenMode !== 'playing') return false;
             if (activeCountryId === 'SENEGAL' && currentDay < 2) return false;
-            if (!activeSceneryZone || activeSceneryZone.id === 'ABIDJAN_NEW_BRIDGE') return false;
+            if (!activeSceneryZone || activeSceneryZone.id === 'ABIDJAN_NEW_BRIDGE' || activeSceneryZone.id === 'WOODEN_WATER_BRIDGE') return false;
             if (tunnelActive || inCarrefourPhase || isTurning || isTrafficJamActive) return false;
             if (carrefourTimer > (getEffectiveCarrefourPreClear() - 12)) return false;
             return true;
@@ -12992,6 +13660,9 @@ function initGame() {
             if (zid === 'RURAL_WIDE_PLAINS') return 'savanna';
             if (zoneObj.showOcean) return 'ocean';
             if (isCoveredCanopyForestZone(zid)) return 'forest';
+            if (zid === 'DJILOR_BOUGAINVILLEA_LODGE' || zid === 'DJILOR_AERODROME_POUT' || zid === 'DJILOR_VILLAGE_HIGH_STREET') {
+                return 'savanna';
+            }
             if (zoneObj.showMamelles || zid === 'THIES_PLATEAU_FALAISE' || zid === 'CAMPAGNE_DIRT' || zid === 'DJILOR_RURAL' || zid === 'RURAL_LOCAL_MARKET' || zid === 'TOUBA_RURAL_OUTSKIRTS') {
                 return 'mountains';
             }
@@ -13022,7 +13693,7 @@ function initGame() {
         function switchSceneryZone(zoneObj, immediate = false, showBadge = true, customBadgeLabel = null) {
             activeSceneryZone = zoneObj;
             scenerySwitchTimer = 0;
-            nextSceneryInterval = 15 + Math.random() * 9;
+            nextSceneryInterval = 11.5 + Math.random() * 4.5;
 
             const locCtx = getLocationContextForDay(currentDay, activeCountryId);
             const hudFlagEl = document.getElementById('hud-city-flag');
@@ -13039,7 +13710,7 @@ function initGame() {
                 }
             }
 
-            const isRuralLake = (zoneObj.id === 'RURAL_SCENIC_LAKES');
+            const isRuralLake = (zoneObj.id === 'RURAL_SCENIC_LAKES' || zoneObj.id === 'DJILOR_SINE_SALOUM_JETTY' || zoneObj.id === 'WOODEN_WATER_BRIDGE');
             if (goreeIslandGroup) {
                 goreeIslandGroup.visible = (!isRuralLake && activeCountryId === 'SENEGAL' && currentDay >= 11);
             }
@@ -14065,10 +14736,11 @@ function initGame() {
         const CARREFOUR_ZONE_EXIT_Z = -8;
 
         function getEffectiveCarrefourInterval() {
-            const baseSec = getActiveRoadProfile().carrefourSec || CARREFOUR_INTERVAL;
-            // Réduit de ~38% la longueur totale des zones avec arbres couvrants au-dessus de la route (~23s au lieu de 38s) !
+            const rawSec = getActiveRoadProfile().carrefourSec || CARREFOUR_INTERVAL;
+            // Raccourcit nettement chaque bloc de décor (~22-25s au lieu de 38s, et ~16s en sous-bois dense) pour un rythme varié et sans monotonie
+            const baseSec = Math.max(21, Math.round(rawSec * 0.62));
             if (activeSceneryZone && isCoveredCanopyForestZone(activeSceneryZone.id) && activeSceneryZone.id !== 'RURAL_FOREST_STREAMS') {
-                return Math.max(22, Math.round(baseSec * 0.62));
+                return Math.max(15, Math.round(baseSec * 0.72));
             }
             return baseSec;
         }
@@ -17034,7 +17706,7 @@ function initGame() {
             resetSparseRailCrossingState(true);
             resetSplitElevationState(true);
             const titlePreviewZone = (activeCountryId === 'SENEGAL' && maxDayReached < 7)
-                ? (SCENERY_ZONES.find(z => z.id === 'RURAL_WOODED_FOREST') || SCENERY_ZONES[0])
+                ? (SCENERY_ZONES.find(z => z.id === 'DJILOR_BOUGAINVILLEA_LODGE') || SCENERY_ZONES[0])
                 : pickRandomSceneryZone(false);
             switchSceneryZone(titlePreviewZone, true, false);
             for (let i = 0; i < roadSlices.length; i++) {
@@ -17693,7 +18365,7 @@ function initGame() {
             ambientLight.intensity = isRaining ? 0.35 : 0.45;
             hemiLight.intensity = isRaining ? 0.80 : 1.05;
             matAsphalt.color.setHex(isRaining ? 0x1e293b : 0x333333);
-            matOcean.color.setHex(isRaining ? 0x1e3a8a : 0x0284c7);
+            matOcean.color.setHex(isRaining ? 0x1e3a8a : 0x0ea5e9);
 
             updatePassengersHUD();
             document.getElementById('target').innerText = targetScore;
@@ -21535,6 +22207,20 @@ function initGame() {
 
             updateCelestialSky(ratio, rainMix, now, delta, moveZ, camera.position.x, camera.position.y);
             updateRainParticles(delta, moveZ, camera.position.x, camera.position.y);
+
+            // Relais de décor à mi-parcours entre deux carrefours pour garder des séquences courtes et dynamiques
+            if (!inCarrefourPhase && !isTurning && !(activeCountryId === 'SENEGAL' && currentDay === 4)) {
+                scenerySwitchTimer += delta;
+                const activeCarrefourInt = getEffectiveCarrefourInterval();
+                if (scenerySwitchTimer >= nextSceneryInterval && carrefourTimer < (activeCarrefourInt - 9.5)) {
+                    const relayZone = pickCoherentNextZone(activeSceneryZone);
+                    if (relayZone && relayZone.id !== activeSceneryZone.id) {
+                        switchSceneryZone(relayZone, false, true);
+                    } else {
+                        scenerySwitchTimer = 0;
+                    }
+                }
+            }
 
             // Gestion du Carrefour en T strict
             carrefourTimer += delta;
