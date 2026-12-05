@@ -6102,21 +6102,21 @@ function initGame() {
             }
         });
 
-        // 10) Esplanade mosaïque colorée (terracotta, ivoire & turquoise) au pied des gratte-ciels — zéro gris !
+        // 10) Esplanade architecturale sobre en travertin beige, calcaire chaud & ardoise douce au pied des gratte-ciels
         const matVoxelPlazaMosaic = (() => {
             const tex = createVoxelBlockTexture(16, 16, 4, 4, true, (ctx) => {
-                ctx.fillStyle = '#fde68a';
+                ctx.fillStyle = '#dfd8cc';
                 ctx.fillRect(0, 0, 16, 16);
-                ctx.fillStyle = '#fdba74';
+                ctx.fillStyle = '#cfc5b6';
                 ctx.fillRect(0, 0, 8, 8);
                 ctx.fillRect(8, 8, 8, 8);
-                ctx.fillStyle = '#ea580c';
+                ctx.fillStyle = '#9c8b76';
                 ctx.fillRect(3, 3, 2, 2);
                 ctx.fillRect(11, 11, 2, 2);
-                ctx.fillStyle = '#0ea5e9';
+                ctx.fillStyle = '#64748b';
                 ctx.fillRect(11, 3, 2, 2);
                 ctx.fillRect(3, 11, 2, 2);
-                ctx.fillStyle = 'rgba(120, 53, 15, 0.28)';
+                ctx.fillStyle = 'rgba(71, 63, 54, 0.24)';
                 ctx.fillRect(0, 0, 16, 1);
                 ctx.fillRect(0, 8, 16, 1);
                 ctx.fillRect(0, 0, 1, 16);
@@ -7233,17 +7233,44 @@ function initGame() {
             return COUNTRY_ROAD_PROFILES[activeCountryId] || COUNTRY_ROAD_PROFILES.SENEGAL;
         }
 
+        let tunnelActive = false;
+        let playerInsideTunnel = false;
+        let tunnelLeadZ = -280;
+        let splitTrackActiveFlag = false;
+
+        // Enveloppe localisée rare (~1 à 2 fois par journée de 2 min, pendant ~5-6s) créant un léger effet "roller coaster"
+        // (montées/descentes plus franches ~8.5°-10° combinées à un enchaînement de virages en S dynamiques)
+        function getRollerCoasterBurst(u, safeZ) {
+            if (!activeSceneryZone || activeSceneryZone.id === 'ABIDJAN_NEW_BRIDGE') return 0;
+            // Désactivé en douceur si un tunnel ou une bifurcation de raccourci est actif pour préserver leurs géométries
+            if (tunnelActive || splitTrackActiveFlag) {
+                return 0;
+            }
+            const w = 0.5 + 0.5 * Math.sin(u * 0.00285 - 1.35 + activeCityIndex * 0.9);
+            if (w <= 0.62) return 0; // 0 exact sur ~86% du parcours (zéro calcul inutile hors séquence rare !)
+            let burst = Math.pow(w, 20) * (0.88 + 0.12 * Math.cos(u * 0.0013 + 0.4));
+            if (inCarrefourPhase && carrefourObj) {
+                const distToCross = Math.abs(safeZ - carrefourObj.position.z);
+                burst *= Math.min(1, Math.max(0, (distToCross - 32) / 90));
+            }
+            return burst;
+        }
+
         function getRoadCurveX(zPos) {
             const safeZ = Number.isFinite(zPos) ? zPos : 0;
             const u = roadDistance - safeZ;
             const rp = getActiveRoadProfile();
-            // Modulation lente d'enveloppe apériodique : alterne naturellement lignes droites dégagées et grands enchaînements sinueux !
-            const modEnv = 0.72 + 0.38 * Math.sin(u * 0.0023 + activeCityIndex * 1.7);
+            const rcBurst = getRollerCoasterBurst(u, safeZ);
+            // Modulation lente d'enveloppe apériodique + surplus rare de sinuosité en S lors des séquences roller coaster !
+            const modEnv = (0.72 + 0.38 * Math.sin(u * 0.0023 + activeCityIndex * 1.7)) * (1 + 0.26 * rcBurst);
             let curve = (
                 Math.sin(u * rp.cFreq1) * rp.cAmp1 +
                 Math.cos(u * rp.cFreq2 + 0.8) * rp.cAmp2 +
                 Math.sin(u * rp.cFreq3 + 1.9) * rp.cAmp3
             ) * modEnv;
+            if (rcBurst > 0) {
+                curve += rcBurst * (Math.sin(u * 0.0255 + 1.1) * 4.25 + Math.cos(u * 0.0145 - 0.5) * 1.75);
+            }
             if (inCarrefourPhase && carrefourObj) {
                 const distToCross = Math.abs(safeZ - carrefourObj.position.z);
                 const flatten = Math.min(1, Math.max(0, (distToCross - 22) / 72));
@@ -7256,8 +7283,6 @@ function initGame() {
             const safeZ = Number.isFinite(zPos) ? zPos : 0;
             const u = roadDistance - safeZ;
             const rp = getActiveRoadProfile();
-            // Superposition de 3 harmoniques incommensurables (grandes collines + côtes/descentes régulières + vallonnements souples)
-            // Pente maximale bornée à ~5.5° pour ressentir pleinement le relief tout en gardant 100% de visibilité sur les obstacles au loin !
             const zoneId = (typeof activeSceneryZone !== 'undefined' && activeSceneryZone) ? activeSceneryZone.id : '';
             const zoneReliefScale = (zoneId === 'ABIDJAN_NEW_BRIDGE')
                 ? 0.42
@@ -7268,6 +7293,11 @@ function initGame() {
                 Math.cos(u * rp.eFreq2 + 0.7) * rp.eAmp2 +
                 Math.sin(u * (rp.eFreq3 || 0.023) + 1.8) * (rp.eAmp3 || 0.9)
             ) * reliefEnv;
+            // Séquence rare "roller coaster" : creux et crêtes plus prononcés (~9.5°-10.5°) dynamisant la route !
+            const rcBurst = getRollerCoasterBurst(u, safeZ);
+            if (rcBurst > 0) {
+                elev += rcBurst * (Math.sin(u * 0.0295 + 0.4) * 3.95 + Math.cos(u * 0.0175 - 0.6) * 1.85);
+            }
             if (inCarrefourPhase && carrefourObj) {
                 const distToCross = Math.abs(safeZ - carrefourObj.position.z);
                 const flatten = Math.min(1, Math.max(0, (distToCross - 24) / 85));
@@ -8481,25 +8511,31 @@ function initGame() {
         }
 
         // =========================================================================
-        // GRATTE-CIELS AFRICAINS COLORÉS & VARIÉS EN 7 ARCHITECTURES VOXEL (ZÉRO GRIS !)
+        // GRATTE-CIELS AFRICAINS AUX TONS ARCHITECTURAUX SOBRES & 7 FORMES VOXEL
         // =========================================================================
+        const matSoberBronze    = getSharedVoxelWallMat(0x9a7b56);
+        const matSoberChampagne = getSharedVoxelWallMat(0xcbbba0);
+        const matSoberSlate     = getSharedVoxelWallMat(0x3e5266);
+        const matSoberCopper    = getSharedVoxelWallMat(0x8c5e47);
+        const matSoberSage      = getSharedVoxelWallMat(0x4f685f);
+
         const SKYSCRAPER_COLOR_PALETTES = [
-            // 0: Terracotta Solaire & Or (esprit Villaggio Accra / BCEAO)
-            { wall: 0xea580c, sec: 0xfde047, pod: 0x9a3412, glassBase: '#0284c7', glassHi: '#bae6fd', mullion: '#facc15', crown: matGoldRim },
-            // 1: Turquoise Lagune & Corail (esprit Plateau Abidjan / Corniche Dakar)
-            { wall: 0x0891b2, sec: 0xfb923c, pod: 0x155e75, glassBase: '#0d9488', glassHi: '#99f6e4', mullion: '#fef08a', crown: matOrange },
-            // 2: Émeraude Tropicale & Champagne Doré
-            { wall: 0x059669, sec: 0xfef08a, pod: 0x065f46, glassBase: '#047857', glassHi: '#a7f3d0', mullion: '#fde68a', crown: matEmissiveYellow },
-            // 3: Saphir Royal & Or Éclatant
-            { wall: 0x2563eb, sec: 0xfacc15, pod: 0x1e40af, glassBase: '#1d4ed8', glassHi: '#bfdbfe', mullion: '#fde047', crown: matGoldRim },
-            // 4: Ambre Mangue & Rubis
-            { wall: 0xd97706, sec: 0xef4444, pod: 0x92400e, glassBase: '#b45309', glassHi: '#fef08a', mullion: '#fffbeb', crown: matBrightRed },
-            // 5: Corail Hibiscus & Turquoise
-            { wall: 0xe11d48, sec: 0x38bdf8, pod: 0x9f1239, glassBase: '#0369a1', glassHi: '#e0f2fe', mullion: '#fecdd3', crown: matEmissiveYellow },
-            // 6: Indigo Améthyste & Néon Cyan
-            { wall: 0x7c3aed, sec: 0x22d3ee, pod: 0x4c1d95, glassBase: '#4338ca', glassHi: '#c7d2fe', mullion: '#67e8f9', crown: matEmissiveBlue },
-            // 7: Sable d'Or & Vert Palmeraie
-            { wall: 0xf59e0b, sec: 0x16a34a, pod: 0xb45309, glassBase: '#0f766e', glassHi: '#5eead4', mullion: '#fef3c7', crown: matEmissiveGreen }
+            // 0: Travertin Chaud & Bronze Doré (esprit BCEAO / tours d'affaires sobres)
+            { wall: 0xd6c7b2, sec: 0xb08d6a, pod: 0x78614a, glassBase: '#2b4c65', glassHi: '#6b93ad', mullion: '#cbb698', crown: matSoberBronze },
+            // 1: Bleu Ardoise & Pierre Calcaire Crème
+            { wall: 0x4b6075, sec: 0xdad2c4, pod: 0x314050, glassBase: '#1e3a52', glassHi: '#5b82a1', mullion: '#cbd5e1', crown: matSoberChampagne },
+            // 2: Sable Sahélien & Terre de Sienne Douce
+            { wall: 0xc8ad8d, sec: 0x9c6e4e, pod: 0x6b4831, glassBase: '#2c4a52', glassHi: '#688f96', mullion: '#dfd1bd', crown: matSoberCopper },
+            // 3: Ivoire Calcaire & Champagne Sablé
+            { wall: 0xe4ded2, sec: 0xb8a68a, pod: 0x6b6257, glassBase: '#33536b', glassHi: '#789cb5', mullion: '#d8d0c2', crown: matSoberBronze },
+            // 4: Vert Sauge Minéral & Pierre Blonde
+            { wall: 0x5c756c, sec: 0xd5ccb9, pod: 0x3b4f48, glassBase: '#244543', glassHi: '#5f8783', mullion: '#c9d1cb', crown: matSoberSage },
+            // 5: Cuivre Patiné Doux & Grès Clair
+            { wall: 0xa4775c, sec: 0xd8c8b4, pod: 0x5c4030, glassBase: '#2b4356', glassHi: '#67859c', mullion: '#d6c2ad', crown: matSoberCopper },
+            // 6: Taupe Moka & Verre Bleu Nuit
+            { wall: 0x8c7d70, sec: 0xcfc5b9, pod: 0x4d433b, glassBase: '#1f364d', glassHi: '#567694', mullion: '#bfb5a8', crown: matSoberSlate },
+            // 7: Bleu Pétrole Sobre & Calcaire Clair
+            { wall: 0x3f606b, sec: 0xd7d2c8, pod: 0x273e46, glassBase: '#1d3c47', glassHi: '#58818f', mullion: '#c4cfd4', crown: matSoberChampagne }
         ];
 
         const __skyscraperCurtainCache = new Map();
@@ -8510,12 +8546,12 @@ function initGame() {
             const tex = createVoxelBlockTexture(32, 64, 1, 1, false, (ctx, w, h) => {
                 ctx.fillStyle = '#0f172a';
                 ctx.fillRect(0, 0, w, h);
-                // Mosaïque pixel-art de fenêtres d'immeubles éclairées la nuit façon ville Minecraft
+                // Mosaïque sobre et élégante de bureaux éclairés la nuit (blanc chaud & ambre doux)
                 for (let fy = 2; fy < h - 2; fy += 4) {
                     for (let fx = 2; fx < w - 2; fx += 4) {
                         const r = vHash(fx, fy, 211);
-                        if (r > 0.38) {
-                            ctx.fillStyle = r > 0.82 ? '#ffffff' : (r > 0.60 ? '#fde047' : '#fb923c');
+                        if (r > 0.44) {
+                            ctx.fillStyle = r > 0.82 ? '#f8fafc' : (r > 0.62 ? '#fef3c7' : '#fde68a');
                         } else {
                             ctx.fillStyle = '#1e293b';
                         }
@@ -8525,9 +8561,9 @@ function initGame() {
             });
             __sharedSkyscraperNightMat = new THREE.MeshLambertMaterial({
                 map: tex,
-                emissive: 0xfacc15,
+                emissive: 0xfef08a,
                 emissiveMap: tex,
-                emissiveIntensity: 0.88
+                emissiveIntensity: 0.65
             });
             __sharedSkyscraperNightMat.__protectedShared = true;
             return __sharedSkyscraperNightMat;
@@ -9987,9 +10023,7 @@ function initGame() {
         const TUNNEL_TOTAL_SPAN = (TUNNEL_SEG_COUNT - 1) * TUNNEL_SEG_SPACING;
         let sparseTunnelGroup = null;
         const sparseTunnelSegments = [];
-        let tunnelActive = false;
-        let playerInsideTunnel = false;
-        let tunnelLeadZ = -280;
+        // (`tunnelActive`, `playerInsideTunnel` et `tunnelLeadZ` déclarés en amont de `getRollerCoasterBurst` pour zéro TDZ à l'initialisation !)
         // Rythme très épars : 1er tunnel après ~38-56s de parcours, puis espacé de 72-108s !
         let tunnelCooldownTimer = 38 + Math.random() * 18;
 
@@ -10642,27 +10676,27 @@ function initGame() {
                 citySprawlIn.position.set(42.0, -9.0, 0);
                 grpUpCityIn.add(cGuardIn, cRailIn, citySprawlIn);
 
-                const skyCols = [0xfef08a, 0x38bdf8, 0xfb7185, 0xfdba74, 0x34d399, 0xc4b5fd];
+                const skyCols = [0xe4ded2, 0xd6c7b2, 0xc8b59e, 0xb6c4cf, 0xc5cfc8, 0xccb8a3];
                 if (s % 2 === 0) {
-                    // 1er plan urbain (x ~ 10m)
+                    // 1er plan urbain sobre (x ~ 10m)
                     const bldgOut = (s % 4 === 0)
                         ? createModernAfricanSkyscraper(s * 2, -1, false)
                         : createPolishedCubicBuilding(
                             5.2, 6.2 + (s % 3) * 2.2, 5.2,
-                            skyCols[s % skyCols.length], matOrange, 1, false
+                            skyCols[s % skyCols.length], matSoberBronze, 1, false
                         );
                     bldgOut.position.set(10.2, -8.8, 0);
                     const palmOut = createPolishedCubicPalm(4.2);
                     palmOut.position.set(4.6, -8.8, 1.5);
 
-                    // 2e plan de quartiers étendus (x ~ 25m)
+                    // 2e plan de quartiers étendus sobres (x ~ 25m)
                     const midBlockOut = createPolishedCubicBuilding(
                         6.4, 7.5 + ((s + 1) % 4) * 2.4, 5.6,
-                        skyCols[(s + 3) % skyCols.length], matEmissiveBlue, 1, false
+                        skyCols[(s + 3) % skyCols.length], matSoberSlate, 1, false
                     );
                     midBlockOut.position.set(25.5, -8.8, -0.8);
 
-                    // 3e plan de skyline lointaine colorée (x ~ 46m)
+                    // 3e plan de skyline lointaine sobre (x ~ 46m)
                     const farTowerOut = createModernAfricanSkyscraper(s * 3 + 1, -1, false);
                     farTowerOut.scale.set(0.92, 0.95, 0.92);
                     farTowerOut.position.set(46.0 + (s % 3) * 4.5, -8.8, 0.8);
@@ -10672,13 +10706,13 @@ function initGame() {
                         ? createModernAfricanSkyscraper(s * 2 + 3, 1, false)
                         : createPolishedCubicBuilding(
                             4.8, 5.8 + ((s + 1) % 3) * 2.0, 5.0,
-                            skyCols[(s + 2) % skyCols.length], matBrightRed, 1, false
+                            skyCols[(s + 2) % skyCols.length], matSoberCopper, 1, false
                         );
                     bldgIn.position.set(10.0, -8.8, -0.6);
 
                     const midBlockIn = createPolishedCubicBuilding(
                         6.0, 8.2 + (s % 3) * 2.2, 5.4,
-                        skyCols[(s + 4) % skyCols.length], matGoldRim, 1, false
+                        skyCols[(s + 4) % skyCols.length], matSoberChampagne, 1, false
                     );
                     midBlockIn.position.set(26.0, -8.8, 1.0);
 
@@ -10974,7 +11008,7 @@ function initGame() {
             if (splitTrackState.committed) {
                 currentLane = splitTrackState.entryLaneIdx;
             }
-            splitTrackState.active = false;
+            splitTrackState.active = false; splitTrackActiveFlag = false;
             splitTrackState.committed = false;
             splitTrackState.leadZ = -235;
             splitTrackState.cooldown = shortInitial ? (20.4 + Math.random() * 11.1) : (48.1 + Math.random() * 24.1);
@@ -11013,7 +11047,7 @@ function initGame() {
             splitTrackState.lastDir = dirSign;
             const th = pickScenicThemeForSplit(isRural, dirSign);
 
-            splitTrackState.active = true;
+            splitTrackState.active = true; splitTrackActiveFlag = true;
             splitTrackState.sideSign = sideSign;
             splitTrackState.entryLaneIdx = entryLaneIdx;
             splitTrackState.dir = dirSign;
@@ -15186,7 +15220,8 @@ function initGame() {
             matTruckTarp, matHiVisVest, matLeatherBrown, matBrassGold, matBurlapSack,
             matRiceSackWhite, matRopeTie, matCrateWood, matRoosterBody, matRoosterWing,
             matRoosterTail, matRoosterComb, matGoatCream, matGoatPatch, matGoatHorn,
-            matMangoFruit, matOrangeFruit, matAppleFruit, matBananaFruit
+            matMangoFruit, matOrangeFruit, matAppleFruit, matBananaFruit,
+            matSoberBronze, matSoberChampagne, matSoberSlate, matSoberCopper, matSoberSage
         ]);
 
         function isProtectedMaterial(mat) {
@@ -15243,6 +15278,12 @@ function initGame() {
             } catch (e) {}
         }
 
+                // Voile de fondu ultra-léger pour lisser imperceptiblement la sortie de virage vers la nouvelle route
+        const turnFadeOverlayEl = document.createElement('div');
+        turnFadeOverlayEl.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity 0.22s ease-out;background:radial-gradient(circle, rgba(254,243,199,0.18) 0%, rgba(15,23,42,0.42) 100%);';
+        document.body.appendChild(turnFadeOverlayEl);
+        let turnFadeTriggered = false;
+
         function clearDynamicEntities() {
             while (obstacles.length > 0) {
                 const o = obstacles.pop();
@@ -15267,7 +15308,7 @@ function initGame() {
             for (let fi = 0; fi < MAX_FX_PARTICLES; fi++) fxPool[fi].active = false;
             fxInstancedMesh.count = 0;
             }
-            if (typeof turnFadeOverlayEl !== 'undefined' && turnFadeOverlayEl) turnFadeOverlayEl.style.opacity = '0';
+            if (turnFadeOverlayEl) turnFadeOverlayEl.style.opacity = '0';
             if (carrefourObj) {
                 scene.remove(carrefourObj);
                 disposeObject3D(carrefourObj);
@@ -16328,11 +16369,7 @@ function initGame() {
             clients.push(cGroup);
         }
 
-        // Voile de fondu ultra-léger pour lisser imperceptiblement la sortie de virage vers la nouvelle route
-        const turnFadeOverlayEl = document.createElement('div');
-        turnFadeOverlayEl.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity 0.22s ease-out;background:radial-gradient(circle, rgba(254,243,199,0.18) 0%, rgba(15,23,42,0.42) 100%);';
-        document.body.appendChild(turnFadeOverlayEl);
-        let turnFadeTriggered = false;
+// (`turnFadeOverlayEl` et `turnFadeTriggered` initialisés en amont de `clearDynamicEntities`)
 
         function triggerCarrefour() {
             if (isTrafficJamActive) {
@@ -19271,16 +19308,16 @@ function initGame() {
                 const detLookY = mainLookY + getDetourElevationAtZ(CAM_LOOK_Z);
                 const lookAheadY = mainLookY * (1 - detourCamBlend) + detLookY * detourCamBlend;
 
-                // Compensation douce au sommet des côtes : relève légèrement la caméra quand la route redescend devant soi pour garder une lisibilité parfaite à longue distance !
+                // Compensation douce au sommet des côtes & crêtes roller coaster : relève légèrement la caméra quand la route plonge devant soi !
                 const crestDrop = Math.max(0, baseGroundY - farMainY);
-                const crestSightLift = (!playerInSubTunnelLane && !playerInMangroveWater) ? Math.min(1.15, crestDrop * 0.24) : 0;
+                const crestSightLift = (!playerInSubTunnelLane && !playerInMangroveWater) ? Math.min(1.72, crestDrop * 0.28) : 0;
 
-                const targetCamFollowX = refCenter0 * (0.65 + 0.35 * detourCamBlend) + (carRapide.position.x - refCenter0) * 0.52;
+                const targetCamFollowX = refCenter0 * (0.70 + 0.30 * detourCamBlend) + (carRapide.position.x - refCenter0) * 0.54;
                 const inMangroveUnderCanopy = Boolean(playerInMangroveWater && splitTrackState.theme === 'DOWN_MANGROVE');
                 const camHeightAdjust = playerInSubTunnelLane ? -1.85 : (inMangroveUnderCanopy ? -1.25 : ((playerTrackElevOffset > 1.0 ? 0.65 : 0) + crestSightLift));
-                camera.position.x += (targetCamFollowX - camera.position.x) * 7.2 * delta;
+                camera.position.x += (targetCamFollowX - camera.position.x) * 8.2 * delta;
                 camera.position.x += shakeX;
-                camera.position.y += ((groundY + CAM_POS_Y + camHeightAdjust) - camera.position.y) * 8.4 * delta;
+                camera.position.y += ((groundY + CAM_POS_Y + camHeightAdjust) - camera.position.y) * 9.2 * delta;
                 camera.position.y += shakeY;
                 camera.position.z = CAM_POS_Z;
                 camera.lookAt(refCenterLook * (0.62 + 0.38 * detourCamBlend) + (carRapide.position.x - refCenter0) * 0.24, lookAheadY + CAM_LOOK_Y, CAM_LOOK_Z);
