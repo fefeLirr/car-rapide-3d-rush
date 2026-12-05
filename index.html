@@ -7305,12 +7305,16 @@ function initGame() {
                 voxelMassif.add(b);
             });
 
-            // Cascade d'eau vive voxel tombant le long des terrasses rocheuses
-            const mtnWaterfall = new THREE.Mesh(new THREE.BoxGeometry(3.2, 18.5, 1.6), matOcean);
-            mtnWaterfall.position.set(16.5, 11.2, 12.5);
-            const mtnWaterfallFoam = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.4, 3.2), matSeaFoam);
+            // Cascade rare sur massif volcanique (uniquement hors Sénégal, à partir de la Côte d'Ivoire !)
+            const mtnWaterfallGroup = new THREE.Group();
+            mtnWaterfallGroup.visible = false;
+            const mtnWaterfall = new THREE.Mesh(new THREE.BoxGeometry(2.6, 17.5, 1.5), matOcean);
+            mtnWaterfall.position.set(16.5, 11.0, 12.5);
+            const mtnWaterfallFoam = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.3, 3.0), matSeaFoam);
             mtnWaterfallFoam.position.set(16.5, 2.2, 13.5);
-            voxelMassif.add(mtnWaterfall, mtnWaterfallFoam);
+            mtnWaterfallGroup.add(mtnWaterfall, mtnWaterfallFoam);
+            mamellesHorizonGroup.userData.mtnWaterfallGroup = mtnWaterfallGroup;
+            voxelMassif.add(mtnWaterfallGroup);
 
             const lighthouseGroup = new THREE.Group();
             mamellesLighthouseGroup = lighthouseGroup;
@@ -7354,7 +7358,7 @@ function initGame() {
             mtCamMist.position.set(10, 33.5, -5);
             mountCameroonGroup.add(mtCamMist);
 
-            freezeStaticSubtree(voxelMassif);
+            freezeStaticSubtree(voxelMassif, new Set([mtnWaterfallGroup]));
             freezeStaticSubtree(mountCameroonGroup);
             mamellesHorizonGroup.add(voxelMassif, lighthouseGroup, mountCameroonGroup);
         } catch (e) {}
@@ -9169,6 +9173,311 @@ function initGame() {
             return pg;
         }
 
+        // =========================================================================
+        // BIOMES LATÉRAUX ÉTAGÉS AU LOIN STYLE MINECRAFT VOXEL (v24)
+        // Comble entièrement les côtés lointains (X = ±22m jusqu'à ±145m) sans perte de FPS :
+        // - Zones Rurales : terrasses cubiques Minecraft, hautes herbes, savanes d'acacias/baobabs,
+        //   rivières sinueuses à berges sablonneuses, falaises à chutes d'eau & hameaux au loin !
+        // - Zones Urbaines : quartiers résidentiels étagés, maisons colorées à toits-terrasses,
+        //   châteaux d'eau, terrains de foot de quartier, minarets/tours & arbres d'îlots !
+        // =========================================================================
+        function createMinecraftDistantSavannaTree(variant = 0) {
+            const g = new THREE.Group();
+            const isBaobab = (variant % 3 === 0);
+            const tH = isBaobab ? (4.6 + (variant % 2) * 1.4) : (5.2 + (variant % 3) * 1.2);
+            const trunkW = isBaobab ? 1.55 : 0.82;
+            const trunk = new THREE.Mesh(new THREE.BoxGeometry(trunkW, tH, trunkW), matTrunk);
+            trunk.position.y = tH * 0.5;
+            g.add(trunk);
+
+            if (isBaobab) {
+                const c1 = new THREE.Mesh(new THREE.BoxGeometry(6.2, 2.0, 5.8), matForestDeep);
+                c1.position.y = tH + 0.7;
+                const c2 = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.5, 4.2), matForestLush);
+                c2.position.set(0.5, tH + 2.1, -0.3);
+                g.add(c1, c2);
+            } else {
+                // Vrai Acacia de savane façon Minecraft (tronc + couronne plate étagée large)
+                const branch = new THREE.Mesh(new THREE.BoxGeometry(0.65, 1.8, 0.65), matTrunk);
+                branch.position.set(0.9, tH + 0.3, 0);
+                branch.rotation.z = -0.45;
+                const flat1 = new THREE.Mesh(new THREE.BoxGeometry(7.4, 1.15, 6.8), (variant % 2 === 0) ? matForestLush : matFoliage);
+                flat1.position.set(0.6, tH + 1.05, 0);
+                const flat2 = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.95, 4.4), matElephantGrass);
+                flat2.position.set(1.1, tH + 1.95, 0.2);
+                g.add(branch, flat1, flat2);
+            }
+            return g;
+        }
+
+        function createMinecraftDistantHouse(idx, sideSign) {
+            const g = new THREE.Group();
+            const w = 5.4 + (idx % 3) * 1.3;
+            const h = 3.6 + ((idx * 3) % 4) * 1.65;
+            const d = 5.8 + ((idx * 2) % 3) * 1.2;
+            const wallHex = buildingPalette[(idx * 3 + (sideSign > 0 ? 2 : 0)) % buildingPalette.length];
+            const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), getSharedVoxelWallMat(wallHex));
+            body.position.y = h * 0.5;
+
+            // Corniche / parapet de toit-terrasse façon architecture ouest-africaine en blocs Minecraft
+            const roofTrim = new THREE.Mesh(
+                new THREE.BoxGeometry(w + 0.36, 0.44, d + 0.36),
+                (idx % 3 === 0) ? matThiesBrick : ((idx % 3 === 1) ? matWhite : matSudanoAdobe)
+            );
+            roofTrim.position.y = h + 0.22;
+
+            // Fenêtres pixel-art illuminées la nuit sur la façade orientée vers la route
+            const winFaceX = -sideSign * (w * 0.5 + 0.05);
+            const winBand = new THREE.Mesh(new THREE.BoxGeometry(0.08, Math.min(1.3, h * 0.36), d * 0.62), matWindow);
+            winBand.position.set(winFaceX, h * 0.58, 0);
+            winBand.userData = { dayMat: matWindow, nightMat: matWindowNightVoxel };
+            windowMeshes.push(winBand);
+
+            g.add(body, roofTrim, winBand);
+
+            // Détail sur le toit 1 maison sur 2 : citerne d'eau bleue/noire ou petit étage en retrait
+            if (idx % 2 === 0) {
+                const penthouse = new THREE.Mesh(new THREE.BoxGeometry(w * 0.52, 1.8, d * 0.52), matThiesCream);
+                penthouse.position.set(0.3, h + 1.1, -0.2);
+                g.add(penthouse);
+            } else {
+                const waterTank = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 1.35, 8), matPoliceBlue);
+                waterTank.position.set(-0.6, h + 1.1, 0.5);
+                g.add(waterTank);
+            }
+            return g;
+        }
+
+        // Indique si les rares chutes d'eau peuvent apparaître (jamais au Sénégal : uniquement à partir de la Côte d'Ivoire et de manière très rare !)
+        function canShowRareForeignWaterfall(seedNum = 0) {
+            if (activeCountryId === 'SENEGAL') return false;
+            // À partir de la Côte d'Ivoire (et pays suivants), mais très rare (~1 zone éligible sur 4)
+            return ((currentDay + activeCityIndex * 3 + seedNum) % 4 === 1);
+        }
+
+        function createMinecraftRuralHouse(variant = 0, sideSign = 1) {
+            // Maison rurale / concession villageoise style Minecraft (murs en terre ocre/crème, toit chaume ou tôle brique, cour)
+            const g = new THREE.Group();
+            const isRect = (variant % 2 === 0);
+            if (isRect) {
+                const w = 4.6 + (variant % 3) * 0.9;
+                const h = 3.1 + (variant % 2) * 0.7;
+                const d = 5.0 + ((variant + 1) % 2) * 1.1;
+                const wallMat = (variant % 3 === 0) ? matHutWall : ((variant % 3 === 1) ? matSudanoAdobe : matThiesCream);
+                const walls = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
+                walls.position.y = h * 0.5;
+                // Toit étagé en chaume ou terre cuite façon Minecraft
+                const roof1 = new THREE.Mesh(
+                    new THREE.BoxGeometry(w + 0.9, 0.65, d + 0.9),
+                    (variant % 2 === 0) ? matThatchRoof : matThiesBrick
+                );
+                roof1.position.y = h + 0.32;
+                const roof2 = new THREE.Mesh(
+                    new THREE.BoxGeometry(w * 0.66, 0.60, d * 0.66),
+                    (variant % 2 === 0) ? matThatchRoof : matThiesBrick
+                );
+                roof2.position.y = h + 0.92;
+                const door = new THREE.Mesh(new THREE.BoxGeometry(0.10, 1.75, 1.05), matTrunk);
+                door.position.set(-sideSign * (w * 0.5 + 0.04), 0.88, 0);
+                g.add(walls, roof1, roof2, door);
+            } else {
+                const hut = createHutMesh(variant % 3 === 0);
+                hut.scale.set(1.22, 1.22, 1.22);
+                g.add(hut);
+            }
+            return g;
+        }
+
+        function buildMinecraftRuralFarFlanks(rowIdx) {
+            const root = new THREE.Group();
+            root.visible = false;
+            const rareWaterfallNodes = [];
+
+            // 1. Sol étendu jusqu'à ±155m + collines cubiques douces façon Minecraft couvertes d'arbres, hautes herbes & maisons rurales !
+            [-1, 1].forEach((sideSign, sIdx) => {
+                const isGold = ((rowIdx + sIdx) % 2 === 0);
+                const farBase = new THREE.Mesh(
+                    new THREE.BoxGeometry(140, 0.6, 22.8),
+                    isGold ? matSavannaGold : matSavannaGrass
+                );
+                farBase.position.set(sideSign * 88.0, -0.28, 0);
+
+                // Coteau niveau 1 (X = 34m..148m)
+                const tier1H = 1.6 + ((rowIdx + sIdx * 2) % 3) * 0.85;
+                const tier1 = new THREE.Mesh(
+                    new THREE.BoxGeometry(98, tier1H, 22.6),
+                    ((rowIdx + sIdx) % 3 === 0) ? matForestMeadow : (isGold ? matSavannaGrass : matSavannaGold)
+                );
+                tier1.position.set(sideSign * (84.0 + (rowIdx % 2) * 3.0), tier1H * 0.5 - 0.15, 0);
+
+                // Coteau boisé niveau 2 au loin (X = 60m..146m)
+                const tier2H = 3.0 + ((rowIdx * 3 + sIdx) % 4) * 1.25;
+                const hillSlope = new THREE.Mesh(
+                    new THREE.BoxGeometry(70, tier2H, 22.5),
+                    ((rowIdx + sIdx) % 2 === 0) ? matMamellesOchre : matSudanoAdobe
+                );
+                hillSlope.position.set(sideSign * (96.0 + ((rowIdx * 2) % 3) * 2.5), tier1H + tier2H * 0.5 - 0.2, 0);
+
+                const hillGrassCap = new THREE.Mesh(
+                    new THREE.BoxGeometry(70.4, 0.95, 22.6),
+                    matMamellesHill
+                );
+                hillGrassCap.position.set(hillSlope.position.x, tier1H + tier2H + 0.25, 0);
+
+                root.add(farBase, tier1, hillSlope, hillGrassCap);
+
+                // Petit cours d'eau discret en prairie seulement sur la moitié des segments pour laisser la part belle aux herbes & bosquets !
+                if ((rowIdx + sIdx) % 2 === 0) {
+                    const riverCenter = sideSign * (27.5 + Math.sin((rowIdx + sIdx * 3) * 0.85) * 3.0);
+                    const sandBank = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.20, 22.8), matHutWall);
+                    sandBank.position.set(riverCenter, 0.04, 0);
+                    const riverWater = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.24, 22.9), matFordWater);
+                    riverWater.position.set(riverCenter, 0.09, 0);
+                    root.add(sandBank, riverWater);
+                }
+
+                // 2. ABONDANCE DE HAUTES HERBES MINECRAFT (7 grands massifs étagés par côté entre X = 19m et X = 64m !)
+                for (let g = 0; g < 7; g++) {
+                    const gx = sideSign * (19.5 + g * 6.4 + ((rowIdx + g * 2) % 3) * 1.3);
+                    const gz = ((g * 5 + rowIdx * 3 + sIdx * 7) % 18) - 9.0;
+                    const gBaseY = (Math.abs(gx) > 61.0) ? (tier1H + tier2H + 0.2) : ((Math.abs(gx) > 35.5) ? (tier1H - 0.1) : 0.0);
+                    const gh = 1.65 + ((rowIdx + g) % 3) * 0.52;
+                    const grassMat = ((rowIdx + g + sIdx) % 3 === 0)
+                        ? matSavannaGold
+                        : (((rowIdx + g) % 2 === 0) ? matElephantGrass : matSavannaGrass);
+
+                    const tuftA = new THREE.Mesh(new THREE.BoxGeometry(2.05, gh, 1.55), grassMat);
+                    tuftA.position.set(gx, gBaseY + gh * 0.5, gz);
+                    const tuftB = new THREE.Mesh(new THREE.BoxGeometry(1.45, gh * 0.86, 2.05), (g % 2 === 0) ? matSavannaGrass : matForestMeadow);
+                    tuftB.position.set(gx + sideSign * 0.65, gBaseY + gh * 0.43, gz + 0.42);
+                    const plume = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.40, 0.88), matElephantPlume);
+                    plume.position.set(gx, gBaseY + gh + 0.18, gz);
+                    root.add(tuftA, tuftB, plume);
+                }
+
+                // 3. BOSQUETS D'ARBRES AU LOIN (3 à 4 acacias, baobabs et grands arbres feuillus cubiques par côté sur chaque segment !)
+                const treeNear = createMinecraftDistantSavannaTree(rowIdx + sIdx);
+                treeNear.position.set(sideSign * (23.2 + (rowIdx % 3) * 2.2), 0, (sIdx === 0 ? -5.8 : 5.6));
+                const treeMidA = createMinecraftDistantSavannaTree(rowIdx * 2 + sIdx + 1);
+                treeMidA.position.set(sideSign * (39.0 + ((rowIdx + sIdx) % 4) * 3.4), tier1H - 0.15, (sIdx === 0 ? 4.4 : -4.6));
+                const treeFar = createMinecraftDistantSavannaTree(rowIdx * 3 + sIdx + 2);
+                treeFar.scale.set(1.24, 1.24, 1.24);
+                treeFar.position.set(sideSign * (66.5 + (rowIdx % 3) * 5.0), tier1H + tier2H + 0.38, (sIdx === 0 ? -3.8 : 4.0));
+                root.add(treeNear, treeMidA, treeFar);
+
+                if ((rowIdx + sIdx) % 2 === 0) {
+                    const lushTree = createPolishedCubicTree(4.6, 4.0, matForestDeep, matForestLush, false);
+                    lushTree.position.set(sideSign * (51.5 + (rowIdx % 2) * 3.5), tier1H - 0.12, (sIdx === 0 ? -2.0 : 2.5));
+                    root.add(lushTree);
+                }
+
+                // 4. MAISONS RURALES & CONCESSIONS AU LOIN (fréquentes : sur 2 segments sur 3, nichées entre les arbres et les herbes !)
+                if ((rowIdx + sIdx) % 3 !== 2) {
+                    const houseX = sideSign * (44.0 + ((rowIdx * 2 + sIdx) % 3) * 3.6);
+                    const rHouse1 = createMinecraftRuralHouse(rowIdx + sIdx, sideSign);
+                    rHouse1.position.set(houseX, tier1H - 0.1, -3.8);
+                    const rHouse2 = createMinecraftRuralHouse(rowIdx * 2 + sIdx + 1, sideSign);
+                    rHouse2.position.set(houseX + sideSign * 6.2, tier1H - 0.1, 3.6);
+                    root.add(rHouse1, rHouse2);
+                }
+
+                // 5. CHUTE D'EAU TRÈS RARE & UNIQUEMENT À PARTIR DE LA CÔTE D'IVOIRE (1 seul segment sur les 12 ET 1 seul côté !)
+                if (rowIdx === 7 && sIdx === 0) {
+                    const rareFallGrp = new THREE.Group();
+                    rareFallGrp.visible = false;
+                    const mesaX = sideSign * 72.0;
+                    const mesaBaseY = tier1H + tier2H;
+                    const mesaH = 15.5;
+
+                    const highCliff = new THREE.Mesh(new THREE.BoxGeometry(17.0, mesaH, 13.5), matBasalt);
+                    highCliff.position.set(mesaX, mesaBaseY + mesaH * 0.5, 0);
+                    const highCliffTop = new THREE.Mesh(new THREE.BoxGeometry(17.8, 1.8, 14.2), matForestDeep);
+                    highCliffTop.position.set(mesaX, mesaBaseY + mesaH + 0.8, 0);
+
+                    const fallFaceX = mesaX - sideSign * 8.6;
+                    const waterfallCol = new THREE.Mesh(new THREE.BoxGeometry(1.4, mesaH + tier2H + 0.6, 3.8), matFordWater);
+                    waterfallCol.position.set(fallFaceX, tier1H + (mesaH + tier2H) * 0.5, 0);
+                    const waterfallSplash = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.2, 5.8), matSeaFoam);
+                    waterfallSplash.position.set(fallFaceX - sideSign * 1.3, tier1H + 0.55, 0);
+
+                    rareFallGrp.add(highCliff, highCliffTop, waterfallCol, waterfallSplash);
+                    root.add(rareFallGrp);
+                    rareWaterfallNodes.push(rareFallGrp);
+                }
+            });
+
+            root.userData.rareWaterfallNodes = rareWaterfallNodes;
+            return root;
+        }
+
+        function buildMinecraftUrbanFarFlanks(rowIdx, sideOnlyRight = false) {
+            const root = new THREE.Group();
+            root.visible = false;
+
+            const sides = sideOnlyRight ? [1] : [-1, 1];
+            sides.forEach((sideSign, sIdx) => {
+                // 1. Dalle urbaine + bande de verdure & coteau résidentiel étagé jusqu'à 145m
+                const urbanGround = new THREE.Mesh(new THREE.BoxGeometry(126, 0.5, 22.8), matSlabRoad);
+                urbanGround.position.set(sideSign * 81.0, -0.22, 0);
+
+                const upperTerraceH = 2.6 + ((rowIdx + sIdx) % 3) * 1.3;
+                const upperTerrace = new THREE.Mesh(new THREE.BoxGeometry(84, upperTerraceH, 22.6), matCornicheWall);
+                upperTerrace.position.set(sideSign * 95.0, upperTerraceH * 0.5 - 0.1, 0);
+                const greenParkStrip = new THREE.Mesh(new THREE.BoxGeometry(84.4, 0.38, 22.6), matForestMeadow);
+                greenParkStrip.position.set(sideSign * 95.0, upperTerraceH + 0.14, 0);
+                root.add(urbanGround, upperTerrace, greenParkStrip);
+
+                // 2. DENSITÉ ACCRUE DE MAISONS & ARBRES URBAINS (3 maisons au 2e rideau X = 24m..44m + 2 arbres de cour & jardinets d'herbes !)
+                const h1 = createMinecraftDistantHouse(rowIdx * 2 + sIdx, sideSign);
+                h1.position.set(sideSign * (24.4 + (rowIdx % 2) * 2.0), 0, -5.4);
+                const h2 = createMinecraftDistantHouse(rowIdx * 3 + sIdx + 2, sideSign);
+                h2.position.set(sideSign * (33.2 + ((rowIdx + 1) % 2) * 2.2), 0, 5.2);
+                const h3 = createMinecraftDistantHouse(rowIdx * 5 + sIdx + 3, sideSign);
+                h3.position.set(sideSign * (43.5 + (rowIdx % 2) * 2.4), 0, (sIdx === 0 ? -1.8 : 1.8));
+
+                const yardTree1 = createPolishedCubicTree(3.8, 3.4, matForestLush, matFoliage, false);
+                yardTree1.position.set(sideSign * 28.6, 0, 1.4);
+                const yardTree2 = createPolishedCubicTree(4.2, 3.6, matForestDeep, matForestLush, false);
+                yardTree2.position.set(sideSign * 38.8, 0, -4.6);
+
+                // Touffes d'herbes de jardin / friches vertes urbaines style Minecraft entre les îlots
+                const urbGrass = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.15, 2.2), matElephantGrass);
+                urbGrass.position.set(sideSign * 49.2, 0.55, (sIdx === 0 ? 5.5 : -5.5));
+                root.add(h1, h2, h3, yardTree1, yardTree2, urbGrass);
+
+                // 3. Coteau résidentiel supérieur (X = 56m..78m) : maisons étagées + arbres sur la colline !
+                const hillHouseA = createMinecraftDistantHouse(rowIdx + sIdx * 5 + 1, sideSign);
+                hillHouseA.scale.set(1.15, 1.18, 1.15);
+                hillHouseA.position.set(sideSign * 57.5, upperTerraceH + 0.15, 4.6);
+                const hillHouseB = createMinecraftDistantHouse(rowIdx * 4 + sIdx + 4, sideSign);
+                hillHouseB.scale.set(1.12, 1.14, 1.12);
+                hillHouseB.position.set(sideSign * 67.5, upperTerraceH + 0.15, -4.2);
+                const hillTree = createMinecraftDistantSavannaTree(rowIdx + sIdx + 1);
+                hillTree.position.set(sideSign * 62.0, upperTerraceH + 0.15, 0.2);
+                root.add(hillHouseA, hillHouseB, hillTree);
+
+                if ((rowIdx + sIdx) % 6 === 0) {
+                    // Rare château d'eau de quartier au loin
+                    const wtGroup = new THREE.Group();
+                    const wtStem = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.8, 13.0, 8), matWhite);
+                    wtStem.position.y = 6.5;
+                    const wtTank = new THREE.Mesh(new THREE.CylinderGeometry(4.0, 3.0, 4.4, 10), matWhite);
+                    wtTank.position.y = 14.2;
+                    const wtStripe = new THREE.Mesh(new THREE.CylinderGeometry(4.08, 4.08, 1.0, 10), (rowIdx % 2 === 0) ? matBridgeRail : matOrange);
+                    wtStripe.position.y = 14.6;
+                    wtGroup.add(wtStem, wtTank, wtStripe);
+                    wtGroup.position.set(sideSign * 77.5, upperTerraceH + 0.15, 0);
+                    root.add(wtGroup);
+                } else {
+                    const hillPalm = createPolishedCubicPalm(5.4);
+                    hillPalm.position.set(sideSign * 75.5, upperTerraceH + 0.15, (sIdx === 0 ? -3.5 : 3.5));
+                    root.add(hillPalm);
+                }
+            });
+
+            return root;
+        }
+
         for (let i = 0; i < NUM_PROPS; i++) {
             const row = new THREE.Group();
 
@@ -10220,14 +10529,23 @@ function initGame() {
                 }
             });
 
+            // Nouveaux décors latéraux profonds style Minecraft (zéro vide sur les côtés au loin !)
+            const ruralFarFlanksGroup = buildMinecraftRuralFarFlanks(i);
+            const urbanFarFlanksBothGroup = buildMinecraftUrbanFarFlanks(i, false);
+            const urbanFarFlanksRightOnlyGroup = buildMinecraftUrbanFarFlanks(i, true);
+
             row.add(
                 cornicheGroup, urbanLeftGroup, sahelLeftGroup, vdnLeftGroup,
                 toubaBothSidesGroup, thiesRailBothSidesGroup, thiesGardensBothSidesGroup,
                 thiesBothSidesGroup, alleysBothSidesGroup, cityRightGroup, ruralBothSidesGroup,
                 widePlainsBothSidesGroup, woodedForestBothSidesGroup, forestTallGrassBothSidesGroup, forestFordBothSidesGroup, bambooFlamboyantBothSidesGroup, forestStreamBothSidesGroup, ruralMarketBothSidesGroup, scenicLakeBothSidesGroup,
-                abjBridgeBothSidesGroup, skyscrapersBothSidesGroup, dakarBeachBothSidesGroup
+                abjBridgeBothSidesGroup, skyscrapersBothSidesGroup, dakarBeachBothSidesGroup,
+                ruralFarFlanksGroup, urbanFarFlanksBothGroup, urbanFarFlanksRightOnlyGroup
             );
             row.userData = {
+                ruralFarFlanksGroup: ruralFarFlanksGroup,
+                urbanFarFlanksBothGroup: urbanFarFlanksBothGroup,
+                urbanFarFlanksRightOnlyGroup: urbanFarFlanksRightOnlyGroup,
                 cornicheGroup: cornicheGroup,
                 urbanLeftGroup: urbanLeftGroup,
                 sahelLeftGroup: sahelLeftGroup,
@@ -10257,7 +10575,7 @@ function initGame() {
                 rowIndex: i
             };
 
-            freezeStaticSubtree(row);
+            freezeStaticSubtree(row, new Set(ruralFarFlanksGroup.userData.rareWaterfallNodes || []));
             row.position.z = 12 - i * PROP_STEP;
             row.position.x = getRoadCurveX(row.position.z);
             row.position.y = getRoadElevationY(row.position.z);
@@ -10332,6 +10650,34 @@ function initGame() {
             }
             if (row.userData.dakarBeachBothSidesGroup) {
                 row.userData.dakarBeachBothSidesGroup.visible = isDakarBeach;
+            }
+
+            // Activation cohérente des arrière-plans latéraux Minecraft au loin :
+            // - Zones rurales (plaines, forêts, villages, marchés ruraux, falaises, ruisseaux) -> savanes étagées, rivières, hautes herbes & chutes d'eau !
+            // - Zones côtières à mer à gauche (Corniche, Plage Dakar, Lagune Abidjan) -> quartiers urbains étagés uniquement à droite (préserve l'océan à gauche !)
+            // - Pont lagunaire (eau des 2 côtés) ou Lac rural -> masqué pour laisser briller l'eau
+            // - Toutes les autres zones urbaines (Centre-ville, Ruelles, Gratte-ciels, VDN, Touba, Thiès, Dalles) -> quartiers résidentiels étagés des deux côtés !
+            const isLeftSeaZone = (zoneId === 'CORNICHE' || zoneId === 'ABIDJAN_LAGUNE' || isDakarBeach);
+            const isRuralFlankZone = (
+                isWidePlains || isAnyCoveredForest || isForestStreams || isRuralMarket ||
+                isRuralVillage || isPlateauFalaise || zoneId === 'MAMELLES'
+            );
+            if (row.userData.ruralFarFlanksGroup) {
+                const showRuralFlank = isRuralFlankZone && !isScenicLakes && !isAbjBridge;
+                row.userData.ruralFarFlanksGroup.visible = showRuralFlank;
+                const wfNodes = row.userData.ruralFarFlanksGroup.userData.rareWaterfallNodes;
+                if (wfNodes && wfNodes.length) {
+                    const allowRareFall = showRuralFlank && canShowRareForeignWaterfall(rIdx);
+                    for (let wi = 0; wi < wfNodes.length; wi++) {
+                        wfNodes[wi].visible = allowRareFall;
+                    }
+                }
+            }
+            if (row.userData.urbanFarFlanksRightOnlyGroup) {
+                row.userData.urbanFarFlanksRightOnlyGroup.visible = isLeftSeaZone;
+            }
+            if (row.userData.urbanFarFlanksBothGroup) {
+                row.userData.urbanFarFlanksBothGroup.visible = (!isRuralFlankZone && !isLeftSeaZone && !isScenicLakes && !isAbjBridge);
             }
 
             if (row.userData.countryStreetDecorByCountry) {
@@ -11934,13 +12280,15 @@ function initGame() {
             mountains: new THREE.Group(),
             forest:    new THREE.Group(),
             city:      new THREE.Group(),
-            ocean:     new THREE.Group()
+            ocean:     new THREE.Group(),
+            savanna:   new THREE.Group()
         };
         voxelFarHorizonGroup.add(
             horizonBackdropModes.mountains,
             horizonBackdropModes.forest,
             horizonBackdropModes.city,
-            horizonBackdropModes.ocean
+            horizonBackdropModes.ocean,
+            horizonBackdropModes.savanna
         );
 
         try {
@@ -11959,12 +12307,29 @@ function initGame() {
                     blk.position.set(bx, lv * 5.0 + h * 0.5, bz);
                     horizonBackdropModes.mountains.add(blk);
                 }
-                if (absM === 2 || absM === 5) {
-                    const wFall = new THREE.Mesh(new THREE.BoxGeometry(2.8, levels * 4.7, 1.4), matFordWater);
+                // Couronne les collines lointaines d'arbres Minecraft et de petites maisons de crête !
+                if (absM >= 1 && absM % 2 === 1) {
+                    const topY = levels * 5.0 + 1.2;
+                    const mTreeTr = new THREE.Mesh(new THREE.BoxGeometry(1.5, 5.2, 1.5), matTrunk);
+                    mTreeTr.position.set(bx - 3.2, topY + 2.6, bz + 1.0);
+                    const mTreeCr = new THREE.Mesh(new THREE.BoxGeometry(8.6, 2.4, 7.6), matForestLush);
+                    mTreeCr.position.set(bx - 3.2, topY + 5.8, bz + 1.0);
+                    const mHouse = new THREE.Mesh(new THREE.BoxGeometry(5.2, 3.6, 4.8), matHutWall);
+                    mHouse.position.set(bx + 4.4, topY + 1.8, bz + 1.5);
+                    const mRoof = new THREE.Mesh(new THREE.BoxGeometry(6.0, 1.1, 5.6), matThatchRoof);
+                    mRoof.position.set(bx + 4.4, topY + 4.1, bz + 1.5);
+                    horizonBackdropModes.mountains.add(mTreeTr, mTreeCr, mHouse, mRoof);
+                }
+                if (m === -4) {
+                    const rareHzFall = new THREE.Group();
+                    rareHzFall.visible = false;
+                    const wFall = new THREE.Mesh(new THREE.BoxGeometry(2.4, levels * 4.7, 1.4), matFordWater);
                     wFall.position.set(bx, levels * 2.35, bz + 7.5);
-                    const wPool = new THREE.Mesh(new THREE.BoxGeometry(6.5, 1.0, 3.6), matSeaFoam);
+                    const wPool = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.9, 3.2), matSeaFoam);
                     wPool.position.set(bx, 0.8, bz + 8.4);
-                    horizonBackdropModes.mountains.add(wFall, wPool);
+                    rareHzFall.add(wFall, wPool);
+                    horizonBackdropModes.mountains.add(rareHzFall);
+                    voxelFarHorizonGroup.userData.rareMountainFall = rareHzFall;
                 }
             }
 
@@ -12025,19 +12390,56 @@ function initGame() {
                 }
             });
 
+            // E) Horizon Savane Africaine façon Minecraft (kopjes rocheux dorés, grands acacias silhouettes, rivière brillante & chute d'eau lointaine !)
+            for (let s = -7; s <= 7; s++) {
+                const absS = Math.abs(s);
+                const sx = s * 22;
+                const sz = (absS === 0) ? -16 : (-5 - (absS % 3) * 4);
+                const kopjeH = (absS <= 1 ? 2.6 : 4.2) + ((absS * 3) % 4) * 2.2;
+                const kopje = new THREE.Mesh(
+                    new THREE.BoxGeometry(24, kopjeH, 14),
+                    (s % 2 === 0) ? matSavannaGold : matMamellesOchre
+                );
+                kopje.position.set(sx, kopjeH * 0.5, sz);
+                const grassCrown = new THREE.Mesh(new THREE.BoxGeometry(19, 1.3, 11), matSavannaGrass);
+                grassCrown.position.set(sx, kopjeH + 0.5, sz);
+                horizonBackdropModes.savanna.add(kopje, grassCrown);
+
+                if (absS >= 1 && absS % 2 === 1) {
+                    const acTr = new THREE.Mesh(new THREE.BoxGeometry(1.6, 6.2, 1.6), matTrunk);
+                    acTr.position.set(sx, kopjeH + 3.6, sz + 1);
+                    const acTop = new THREE.Mesh(new THREE.BoxGeometry(11.5, 1.8, 9.0), matForestLush);
+                    acTop.position.set(sx + 1.0, kopjeH + 7.1, sz + 1);
+                    horizonBackdropModes.savanna.add(acTr, acTop);
+                }
+                if (absS >= 2 && absS % 2 === 0) {
+                    // Grands baobabs, touffes géantes d'herbes dorées & cases de savane à l'horizon (zéro cascade permanente !)
+                    const baoTr = new THREE.Mesh(new THREE.BoxGeometry(2.4, 5.8, 2.4), matTrunk);
+                    baoTr.position.set(sx - 3.5, kopjeH + 3.2, sz);
+                    const baoCr = new THREE.Mesh(new THREE.BoxGeometry(9.6, 2.8, 8.2), matForestDeep);
+                    baoCr.position.set(sx - 3.5, kopjeH + 6.8, sz);
+                    const savHouse = new THREE.Mesh(new THREE.BoxGeometry(5.0, 3.4, 4.8), matHutWall);
+                    savHouse.position.set(sx + 4.5, kopjeH + 2.0, sz + 1.2);
+                    const savRoof = new THREE.Mesh(new THREE.BoxGeometry(5.8, 1.2, 5.6), matThatchRoof);
+                    savRoof.position.set(sx + 4.5, kopjeH + 4.2, sz + 1.2);
+                    horizonBackdropModes.savanna.add(baoTr, baoCr, savHouse, savRoof);
+                }
+            }
+
             freezeStaticSubtree(voxelFarHorizonGroup, new Set([
                 horizonBackdropModes.mountains,
                 horizonBackdropModes.forest,
                 horizonBackdropModes.city,
-                horizonBackdropModes.ocean
-            ]));
+                horizonBackdropModes.ocean,
+                horizonBackdropModes.savanna,
+                voxelFarHorizonGroup.userData.rareMountainFall
+            ].filter(Boolean)));
         } catch (e) {}
 
         function getFarHorizonKindForZone(zoneObj) {
             if (!zoneObj) return 'mountains';
             const zid = zoneObj.id;
-            // Seule la grande savane ouverte conserve volontairement son horizon plat infini !
-            if (zid === 'RURAL_WIDE_PLAINS') return 'savanna_flat';
+            if (zid === 'RURAL_WIDE_PLAINS') return 'savanna';
             if (zoneObj.showOcean) return 'ocean';
             if (isCoveredCanopyForestZone(zid)) return 'forest';
             if (zoneObj.showMamelles || zid === 'THIES_PLATEAU_FALAISE' || zid === 'CAMPAGNE_DIRT' || zid === 'DJILOR_RURAL' || zid === 'RURAL_LOCAL_MARKET' || zid === 'TOUBA_RURAL_OUTSKIRTS') {
@@ -12048,14 +12450,6 @@ function initGame() {
 
         function syncFarHorizonForZone(zoneObj, immediate = false) {
             const kind = getFarHorizonKindForZone(zoneObj);
-            if (kind === 'savanna_flat') {
-                farHorizonTargetY = -36.0;
-                if (immediate) {
-                    voxelFarHorizonGroup.position.y = -36.0;
-                    voxelFarHorizonGroup.visible = false;
-                }
-                return;
-            }
             voxelFarHorizonGroup.visible = true;
             farHorizonTargetY = -1.8;
             if (immediate) {
@@ -12065,6 +12459,14 @@ function initGame() {
             horizonBackdropModes.forest.visible = (kind === 'forest');
             horizonBackdropModes.city.visible = (kind === 'city');
             horizonBackdropModes.mountains.visible = (kind === 'mountains');
+            horizonBackdropModes.savanna.visible = (kind === 'savanna');
+            const allowRareForeignFall = canShowRareForeignWaterfall(2);
+            if (voxelFarHorizonGroup.userData && voxelFarHorizonGroup.userData.rareMountainFall) {
+                voxelFarHorizonGroup.userData.rareMountainFall.visible = (kind === 'mountains' && allowRareForeignFall);
+            }
+            if (mamellesHorizonGroup && mamellesHorizonGroup.userData && mamellesHorizonGroup.userData.mtnWaterfallGroup) {
+                mamellesHorizonGroup.userData.mtnWaterfallGroup.visible = allowRareForeignFall;
+            }
         }
 
         function switchSceneryZone(zoneObj, immediate = false, showBadge = true, customBadgeLabel = null) {
