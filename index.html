@@ -1902,6 +1902,9 @@
         </div>
 
         <button id="btn-hero-start" class="btn-hero-start">🚀 DÉBUTER</button>
+        <button id="btn-hero-cloud-load" class="btn-reset-career-link" style="border-color: #38bdf8; color: #7dd3fc;">
+            ☁️ Récupérer ma partie par nom
+        </button>
         <button id="btn-title-badges" class="btn-badges-link" style="display: none;">🏅 BADGES</button>
         <button id="btn-hero-new-career" class="btn-reset-career-link" style="display: none;">↻ Nouvelle partie (Réinitialiser)</button>
     </div>
@@ -5047,6 +5050,7 @@ function initGame() {
                 try { window.name = 'CR3D_SAVE:' + jsonStr; } catch (e) {}
                 writeCookieSave(payload);
                 writeCareerToIndexedDB(jsonStr);
+                pushCareerToCloudDebounced();
             } catch (e) {}
         }
 
@@ -5056,6 +5060,108 @@ function initGame() {
             try { window.name = ''; } catch (e) {}
             try { document.cookie = `${STORAGE_COOKIE_NAME}=; Max-Age=0; path=/; SameSite=Lax`; } catch (e) {}
             writeCareerToIndexedDB('');
+        }
+
+        // =========================================================================
+        // SYNCHRONISATION CLOUDFLARE PAR NOM (EN PLUS DU STOCKAGE LOCAL)
+        // =========================================================================
+        const CLOUD_CAREER_API = 'https://carrapide-leaderboard-api.jorelfokoua.workers.dev';
+        let cloudSaveTimer = null;
+
+        function pushCareerToCloudDebounced() {
+            if (!driverName || !hasCompletedOnboarding) return;
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+            if (cloudSaveTimer) {
+                clearTimeout(cloudSaveTimer);
+                cloudSaveTimer = null;
+            }
+            cloudSaveTimer = setTimeout(async () => {
+                cloudSaveTimer = null;
+                try {
+                    const payload = buildCareerPayload();
+                    await fetch(`${CLOUD_CAREER_API}/api/career/save`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            driverName: driverName,
+                            payload: payload
+                        })
+                    });
+                } catch (e) {
+                    // Silencieux hors-ligne : les sauvegardes locales restent actives
+                }
+            }, 2000);
+        }
+
+        function applyLoadedCareerData(cloudPayload, fallbackName = '') {
+            driverName = cloudPayload.driverName || fallbackName || 'Moussa';
+            hasCompletedOnboarding = true;
+            currentDay = cloudPayload.currentDay || 1;
+            fuel = typeof cloudPayload.fuel === 'number' ? cloudPayload.fuel : 100;
+            dayStartFuel = typeof cloudPayload.dayStartFuel === 'number' ? cloudPayload.dayStartFuel : fuel;
+            savings = cloudPayload.savings || 0;
+            bitakolas = typeof cloudPayload.bitakolas === 'number' ? cloudPayload.bitakolas : 5;
+            africaMapUnlocked = !!cloudPayload.africaMapUnlocked;
+            unlockedCountries = Array.isArray(cloudPayload.unlockedCountries) && cloudPayload.unlockedCountries.length
+                ? cloudPayload.unlockedCountries.slice()
+                : ['SENEGAL'];
+            activeCountryId = cloudPayload.activeCountryId || 'SENEGAL';
+            if (cloudPayload.countryStats) {
+                countryStats = mergeSavedCountryStats(cloudPayload.countryStats);
+            }
+            motorboyPaid = !!cloudPayload.motorboyPaid;
+            if (cloudPayload.upgrades) {
+                ['wheels', 'brakes', 'boost', 'comfort'].forEach((uk) => {
+                    upgrades[uk] = Math.max(0, Math.min(MAX_UPGRADE_LEVEL, Number(cloudPayload.upgrades[uk]) || 0));
+                });
+            }
+            if (Array.isArray(cloudPayload.ownedPaints) && cloudPayload.ownedPaints.length) {
+                ownedPaints = cloudPayload.ownedPaints.slice();
+            }
+            if (cloudPayload.activePaintId && PAINT_LIVERIES.some((p) => p.id === cloudPayload.activePaintId)) {
+                activePaintId = cloudPayload.activePaintId;
+            }
+            if (Array.isArray(cloudPayload.ownedVehicles) && cloudPayload.ownedVehicles.length) {
+                ownedVehicles = cloudPayload.ownedVehicles.slice();
+            }
+            if (cloudPayload.activeVehicleId) {
+                activeVehicleId = cloudPayload.activeVehicleId;
+            }
+            applyMapProgressFromSave(cloudPayload);
+        }
+
+        async function fetchCareerFromCloudByName(nameToLoad) {
+            const clean = String(nameToLoad || '').trim();
+            if (clean.length < 2) {
+                return { ok: false, message: 'Entrez au moins 2 caractères pour le nom.' };
+            }
+            try {
+                const res = await fetch(`${CLOUD_CAREER_API}/api/career/load`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ driverName: clean })
+                });
+                const data = await res.json();
+                if (!res.ok || !data || !data.ok) {
+                    return { ok: false, message: (data && data.message) || 'Erreur lors de la récupération.' };
+                }
+                if (!data.found || !data.payload) {
+                    return { ok: false, message: `Aucune sauvegarde trouvée pour "${clean}".` };
+                }
+
+                const cloudPayload = data.payload;
+                const rawJson = JSON.stringify(cloudPayload);
+                try { localStorage.setItem(STORAGE_KEY, rawJson); } catch (e) {}
+                try { localStorage.setItem(STORAGE_BACKUP_KEY, rawJson); } catch (e) {}
+                try { window.name = 'CR3D_SAVE:' + rawJson; } catch (e) {}
+                writeCookieSave(cloudPayload);
+                writeCareerToIndexedDB(rawJson);
+                applyLoadedCareerData(cloudPayload, clean);
+
+                return { ok: true, payload: cloudPayload };
+            } catch (e) {
+                return { ok: false, message: 'Connexion impossible au serveur.' };
+            }
         }
 
         // =========================================================================
@@ -17147,6 +17253,32 @@ function initGame() {
                 openOnboardingFlow();
             }
         });
+
+        const btnHeroCloudLoad = document.getElementById('btn-hero-cloud-load');
+        if (btnHeroCloudLoad) {
+            btnHeroCloudLoad.addEventListener('click', async () => {
+                ensureAudio();
+                const typed = prompt('Entrez votre nom de chauffeur pour récupérer votre progression :', driverName || '');
+                if (!typed) return;
+                btnHeroCloudLoad.disabled = true;
+                const origTxt = btnHeroCloudLoad.innerText;
+                btnHeroCloudLoad.innerText = '⏳ Recherche sur le serveur...';
+                try {
+                    const res = await fetchCareerFromCloudByName(typed);
+                    if (!res.ok) {
+                        alert(res.message);
+                        return;
+                    }
+                    if (typeof showTitleScreen === 'function') {
+                        showTitleScreen();
+                    }
+                    alert(`Progression de "${driverName}" récupérée (Jour ${currentDay}) !`);
+                } finally {
+                    btnHeroCloudLoad.disabled = false;
+                    btnHeroCloudLoad.innerText = origTxt;
+                }
+            });
+        }
 
         document.getElementById('btn-hero-new-career').addEventListener('click', () => {
             ensureAudio();
