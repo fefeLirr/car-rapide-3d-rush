@@ -21836,16 +21836,18 @@ function initGame() {
                     }
 
                     // =================================================================
-                    // COLLISIONS DIRECTIONNELLES SPÉCIFIQUES AVEC LE CAR RIVAL IA :
-                    // 1) Rival DERRIÈRE le joueur -> nous pousse violemment vers l'avant !
-                    // 2) Rival CÔTE À CÔTE -> nous pousse / tasse vers une autre voie !
-                    // 3) Joueur touche l'arrière du Rival (Rival devant) -> ACCIDENT !
+                    // COLLISIONS DIRECTIONNELLES PRÉCISES AVEC LE CAR RIVAL IA :
+                    // 1) Rival DERRIÈRE le joueur (signedZ > 1.35) -> pousse le joueur devant (pas de Game Over)
+                    // 2) Contact LATÉRAL / CÔTE À CÔTE -> tassement latéral sans Game Over
+                    // 3) GAME OVER UNIQUEMENT quand le DEVANT du joueur touche le DERRIÈRE du rival
+                    //    (signedZ < -3.05 : le pare-chocs avant du joueur percute l'arrière du rival devant lui, avec chevauchement franc dx < 1.38)
                     // =================================================================
                     if (obs.userData.type === 'rival_car' && !obs.userData.leaving && dy < 1.65) {
-                        const hitHalfZ = obs.userData.length / 2 + 1.92;
-                        const hitHalfX = obs.userData.width / 2 + 0.96;
+                        const hitHalfZ = obs.userData.length / 2 + 1.85;
+                        const hitHalfX = obs.userData.width / 2 + 0.92;
                         if (dz < hitHalfZ && dx < hitHalfX) {
-                            const signedZ = obs.position.z - carRapide.position.z; // >0 : rival derrière nous ; <0 : rival devant nous
+                            const signedZ = obs.position.z - carRapide.position.z; // >0 : rival derrière ; <0 : rival devant
+                            const isFrontToRearImpact = (signedZ < -3.05 && dx < 1.38);
 
                             if (signedZ > 1.35) {
                                 // CAS 1 : LE RIVAL COGNE DE DERRIÈRE -> POUSSE LE JOUEUR DEVANT ET NE CAUSE JAMAIS DE GAME OVER
@@ -21853,10 +21855,8 @@ function initGame() {
                                     obs.userData.rearBumpCooldown = 1.15;
                                     rivalRearShoveBoost = Math.min(1.45, 0.88 + (obs.userData.aggr || 0.2) * 0.45);
                                     cameraShakeTime = 0.24;
-                                    // Recule le rival derrière le joueur pour qu'il mette du temps à rattraper si le joueur accélère
                                     obs.position.z = carRapide.position.z + hitHalfZ + 2.8;
                                     obs.userData.speed = Math.max(0.26, (currentSpeed / Math.max(0.1, GLOBAL_SPEED_BOOST)) * 0.62);
-                                    // Change parfois de voie après le tamponnement pour tenter de déborder sur le côté !
                                     if (Math.random() < 0.65) {
                                         const altLanes = lanes.filter((_, idx) => idx !== currentLane);
                                         if (altLanes.length) obs.userData.targetRivalLane = altLanes[Math.floor(Math.random() * altLanes.length)];
@@ -21867,34 +21867,37 @@ function initGame() {
                                     showFloatingGain('💥 POUSSÉ PAR LE RIVAL ! +VITESSE !', '#fde047');
                                 }
                                 continue;
-                            } else if (signedZ >= -1.55 && dx >= 0.72) {
-                                // CAS 2 : CÔTE À CÔTE -> LE RIVAL NOUS TASSE ET NOUS POUSSE VERS UNE AUTRE VOIE !
+                            } else if (!isFrontToRearImpact) {
+                                // CAS 2 : CONTACT LATÉRAL / FLANC -> LE RIVAL NOUS TASSE VERS UNE AUTRE VOIE (JAMAIS DE GAME OVER)
                                 const pushDir = (carRapide.position.x >= obs.position.x) ? 1 : -1;
                                 if (rivalSidePushLockTimer <= 0 && !(splitTrackState.active && splitTrackState.committed)) {
-                                    rivalSidePushLockTimer = 0.75;
+                                    rivalSidePushLockTimer = 0.70;
                                     let pushedLane = currentLane + pushDir;
-                                    // Si le joueur est déjà sur la voie du bord, le choc le rabat ou le secoue violemment pendant que le rival s'écarte d'un cran
                                     if (pushedLane < 0 || pushedLane > 2 || !canSwitchToSplitLane(currentLane, pushedLane)) {
                                         rivalLateralBumpVel = pushDir * 6.5;
-                                        obs.userData.lane -= pushDir * 1.35;
+                                        obs.userData.lane -= pushDir * 1.45;
                                         obs.userData.targetRivalLane = lanes[Math.max(0, Math.min(2, currentLane - pushDir))];
                                     } else {
                                         currentLane = pushedLane;
                                         rivalLateralBumpVel = pushDir * 9.5;
-                                        // Le rival prend fièrement la voie qu'il vient de nous disputer !
                                         obs.userData.lane = lanes[pushedLane - pushDir] || obs.userData.lane;
                                         obs.userData.targetRivalLane = obs.userData.lane;
                                     }
                                     obs.position.x = getRoadCurveX(obs.position.z) + obs.userData.lane;
-                                    cameraShakeTime = 0.26;
+                                    cameraShakeTime = 0.24;
                                     sfxPothole();
                                     sfxTrafficHorn();
                                     spawnCelebrationSparks((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.9, carRapide.position.z, 0xf97316);
                                     showFloatingGain('💢 TASSÉ PAR LE RIVAL !', '#fb923c');
+                                } else {
+                                    // Sépare proprement les deux carrosseries latéralement si le verrou anti-spam est actif
+                                    const sepDir = (obs.position.x >= carRapide.position.x) ? 1 : -1;
+                                    obs.userData.lane += sepDir * 0.35;
+                                    obs.position.x = getRoadCurveX(obs.position.z) + obs.userData.lane;
                                 }
                                 continue;
                             } else {
-                                // CAS 3 : LE RIVAL EST DEVANT (signedZ < -1.55 ou impact plein arrière du rival) -> ACCIDENT SI NON PROTÉGÉ !
+                                // CAS 3 : LE DEVANT DU JOUEUR PERCUTE LE DERRIÈRE DU RIVAL -> GAME OVER SI NON PROTÉGÉ !
                                 if (bitakolaShieldTime > 0 || toupapsTime > 0) {
                                     continue;
                                 } else if (grisGrisCharges > 0) {
