@@ -4394,7 +4394,7 @@ function initGame() {
                         subtitle: 'Premières Routes Asphaltées, Rail & Jardins',
                         hudLabel: '🇸🇳 THIÈS',
                         toastLabel: '🛣️ THIÈS • ASPHALTE, RAIL & JARDINS (J7-10)',
-                        preferredZones: ['THIES_GARDENS', 'THIES_RAIL_CROSSING', 'RURAL_BAMBOO_FLAMBOYANT', 'THIES_CITY', 'RURAL_FOREST_FORD', 'DAKAR_ALLEYS', 'THIES_PLATEAU_FALAISE']
+                        preferredZones: ['THIES_GARDENS', 'RURAL_BAMBOO_FLAMBOYANT', 'THIES_CITY', 'RURAL_FOREST_FORD', 'DAKAR_ALLEYS', 'THIES_PLATEAU_FALAISE']
                     };
                 } else {
                     // Dakar (J11+) : ruelles animées, corniche océanique, collines des Mamelles, Plateau, VDN, rail périurbain & pavés
@@ -6576,7 +6576,6 @@ function initGame() {
             { id: 'TOUBA_PAVED_PALMS', label: '🌴 ALLÉES PAVÉES & PALMERAIES', surface: 'slabs', minDay: 4, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'TOUBA_CITY', label: '🕌 GRANDE MOSQUÉE & BOULEVARDS', surface: 'asphalt', minDay: 7, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'THIES_GARDENS', label: '🌿 ROUTE ASPHALTÉE • JARDINS & PROMENADE', surface: 'asphalt', minDay: 7, showOcean: false, showMamelles: false, showBridges: false },
-            { id: 'THIES_RAIL_CROSSING', label: '🚂 VOIES FERRÉES & PASSAGE À NIVEAU', surface: 'rail_thies', minDay: 7, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'THIES_CITY', label: '🏛️ GARE HISTORIQUE & AVENUES PAVÉES', surface: 'slabs', minDay: 7, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'THIES_PLATEAU_FALAISE', label: '⛰️ PLATEAU ESCARPÉ & PISTE OCRE', surface: 'dirt', minDay: 7, showOcean: false, showMamelles: true, showBridges: false },
             { id: 'DAKAR_ALLEYS', label: '🏘️ RUELLES POPULAIRES • MARCHÉS & FRESQUES', surface: 'slabs', minDay: 7, showOcean: false, showMamelles: false, showBridges: false },
@@ -6651,9 +6650,8 @@ function initGame() {
             TOUBA_ESPLANADE:       ['TOUBA_PAVED_PALMS', 'TOUBA_CITY', 'VILLAGE_SLABS', 'RURAL_WOODED_FOREST'],
             TOUBA_PAVED_PALMS:     ['TOUBA_ESPLANADE', 'VILLAGE_SLABS', 'RURAL_WIDE_PLAINS', 'THIES_GARDENS'],
             TOUBA_CITY:            ['TOUBA_ESPLANADE', 'URBAN', 'DAKAR_ALLEYS', 'VILLAGE_SLABS'],
-            THIES_GARDENS:         ['THIES_CITY', 'THIES_RAIL_CROSSING', 'DAKAR_ALLEYS', 'URBAN', 'VDN'],
-            THIES_RAIL_CROSSING:   ['THIES_CITY', 'THIES_GARDENS', 'DAKAR_ALLEYS', 'URBAN'],
-            THIES_CITY:            ['THIES_GARDENS', 'THIES_RAIL_CROSSING', 'VILLAGE_SLABS', 'DAKAR_ALLEYS'],
+            THIES_GARDENS:         ['THIES_CITY', 'DAKAR_ALLEYS', 'URBAN', 'VDN'],
+            THIES_CITY:            ['THIES_GARDENS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS'],
             THIES_PLATEAU_FALAISE: ['RURAL_WOODED_FOREST', 'MAMELLES', 'THIES_GARDENS', 'CAMPAGNE_DIRT'],
             DAKAR_BEACH:           ['CORNICHE', 'SKYSCRAPER_CBD', 'MAMELLES', 'DAKAR_ALLEYS', 'URBAN'],
             SKYSCRAPER_CBD:        ['ABIDJAN_NEW_BRIDGE', 'ABIDJAN_LAGUNE', 'VDN', 'DAKAR_BEACH', 'CORNICHE', 'URBAN'],
@@ -7237,6 +7235,8 @@ function initGame() {
         let playerInsideTunnel = false;
         let tunnelLeadZ = -280;
         let splitTrackActiveFlag = false;
+        let railCrossingActive = false;
+        let railCrossingZ = -280;
 
         // Enveloppe localisée rare (~1 à 2 fois par journée de 2 min, pendant ~5-6s) créant un léger effet "roller coaster"
         // (montées/descentes plus franches ~8.5°-10° combinées à un enchaînement de virages en S dynamiques)
@@ -7383,17 +7383,7 @@ function initGame() {
                 slice.userData.slabJoints.visible = true;
                 slice.userData.dirtDetails.visible = false;
                 if (slice.userData.railCrossingGroup) slice.userData.railCrossingGroup.visible = false;
-            } else if (surfaceType === 'rail_thies') {
-                slice.userData.roadMesh.material = matAsphalt;
-                const curbMat = (idx % 2 === 0) ? matEmissiveYellow : matRailIron;
-                slice.userData.curbL.material = curbMat;
-                slice.userData.curbR.material = curbMat;
-                slice.userData.sideL.material = matDirtRut;
-                slice.userData.sideR.material = matDirtRut;
-                slice.userData.dashes.visible = (idx % 5 !== 2);
-                slice.userData.slabJoints.visible = false;
-                slice.userData.dirtDetails.visible = false;
-                if (slice.userData.railCrossingGroup) slice.userData.railCrossingGroup.visible = true;
+
             } else if (surfaceType === 'bridge_abj') {
                 slice.userData.roadMesh.material = matAsphalt;
                 const mod3 = idx % 3;
@@ -7689,23 +7679,7 @@ function initGame() {
             }
             slice.add(petalCarpetGroup);
 
-            // Passage à niveau ferroviaire (traverses en bois + doubles rails acier traversant la chaussée à Thiès)
-            const railCrossingGroup = new THREE.Group();
-            railCrossingGroup.visible = false;
-            if (i % 5 === 2) {
-                for (let sx = -5.4; sx <= 5.4; sx += 0.9) {
-                    const sleeper = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.04, 2.3), matTrunk);
-                    sleeper.position.set(sx, 0.025, 0);
-                    railCrossingGroup.add(sleeper);
-                }
-                const steelRail1 = new THREE.Mesh(new THREE.BoxGeometry(12.2, 0.07, 0.14), matChrome);
-                steelRail1.position.set(0, 0.05, -0.68);
-                const steelRail2 = new THREE.Mesh(new THREE.BoxGeometry(12.2, 0.07, 0.14), matChrome);
-                steelRail2.position.set(0, 0.05, 0.68);
-                railCrossingGroup.rotation.y = (i % 10 === 2) ? 0.16 : -0.16;
-                railCrossingGroup.add(steelRail1, steelRail2);
-            }
-            slice.add(railCrossingGroup);
+            const railCrossingGroup = null;
 
             slice.userData = {
                 sliceIndex: i,
@@ -10213,6 +10187,223 @@ function initGame() {
         }
 
         // =========================================================================
+        // PASSAGE À NIVEAU HORIZONTAL UNIQUE & ÉPARS (UNE SEULE VOIE QUI TRAVERSE !)
+        // Traverse perpendiculairement la route principale de gauche à droite (-165m..+165m),
+        // 100 % lisible, avec platelage bois encastré, croix de Saint-André & feux clignotants !
+        // =========================================================================
+        let sparseRailCrossingGroup = null;
+        let railCrossingCooldown = 26 + Math.random() * 14;
+        let railCrossingJoltDone = false;
+        let railSignalLights = [];
+
+        function canSpawnSparseRailCrossing() {
+            if (screenMode !== 'playing') return false;
+            if (tunnelActive || splitTrackState.active || splitTrackState.committed || Math.abs(playerTrackElevOffset) > 0.15) return false;
+            if (inCarrefourPhase || isTurning || isTrafficJamActive) return false;
+            if (carrefourTimer > (getEffectiveCarrefourPreClear() - 10)) return false;
+            // Dès Thiès (Jour 7+) au Sénégal, et dès l'étape régionale (ville 2+) dans les autres pays — jamais sur pont lagunaire ni en forêt dense !
+            if (activeCountryId === 'SENEGAL' && currentDay < 7) return false;
+            if (activeCountryId !== 'SENEGAL' && activeCityIndex < 1) return false;
+            if (!activeSceneryZone) return false;
+            if (activeSceneryZone.id === 'ABIDJAN_NEW_BRIDGE' || isCoveredCanopyForestZone(activeSceneryZone.id)) return false;
+            return true;
+        }
+
+        function initSparseRailCrossing() {
+            if (sparseRailCrossingGroup) return;
+            sparseRailCrossingGroup = new THREE.Group();
+            sparseRailCrossingGroup.visible = false;
+            railSignalLights = [];
+
+            // 1) Long remblai de ballast & voie ferrée unique traversant horizontalement tout le paysage de -170m à +170m
+            [-91.5, 91.5].forEach(sideCenterX => {
+                const ballast = new THREE.Mesh(new THREE.BoxGeometry(170, 0.24, 3.8), matDirtRut);
+                ballast.position.set(sideCenterX, 0.10, 0);
+                sparseRailCrossingGroup.add(ballast);
+            });
+            for (let tx = -156; tx <= 156; tx += 2.2) {
+                if (Math.abs(tx) < 6.4) continue; // La chaussée centrale a son propre platelage lisse et lisible !
+                const sleeper = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.10, 2.65), matTrunk);
+                sleeper.position.set(tx, 0.22, 0);
+                sparseRailCrossingGroup.add(sleeper);
+            }
+
+            // 2) Platelage routier encastré très net sur la chaussée (-6.1m à +6.1m) + bandes d'alerte blanches avant/après
+            const crossingDeck = new THREE.Mesh(new THREE.BoxGeometry(12.2, 0.06, 2.55), matSlabRoad);
+            crossingDeck.position.set(0, 0.032, 0);
+            const woodPlankCenter = new THREE.Mesh(new THREE.BoxGeometry(12.0, 0.068, 1.12), matTrunk);
+            woodPlankCenter.position.set(0, 0.036, 0);
+            const warnLineFront = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 0.28), matWhite);
+            warnLineFront.rotation.x = -Math.PI / 2;
+            warnLineFront.position.set(0, 0.038, 2.05);
+            const warnLineBack = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 0.28), matWhite);
+            warnLineBack.rotation.x = -Math.PI / 2;
+            warnLineBack.position.set(0, 0.038, -2.05);
+            sparseRailCrossingGroup.add(crossingDeck, woodPlankCenter, warnLineFront, warnLineBack);
+
+            // 3) Les 2 rails continus en acier brillant coupant horizontalement la route en UNE seule fois !
+            const railNorth = new THREE.Mesh(new THREE.BoxGeometry(340, 0.11, 0.16), matChrome);
+            railNorth.position.set(0, 0.27, -0.72);
+            const railSouth = new THREE.Mesh(new THREE.BoxGeometry(340, 0.11, 0.16), matChrome);
+            railSouth.position.set(0, 0.27, 0.72);
+            // Sur la chaussée, les rails affleurent proprement à y = 0.08m pour une lisibilité parfaite
+            const roadRail1 = new THREE.Mesh(new THREE.BoxGeometry(12.4, 0.08, 0.18), matChrome);
+            roadRail1.position.set(0, 0.075, -0.72);
+            const roadRail2 = new THREE.Mesh(new THREE.BoxGeometry(12.4, 0.08, 0.18), matChrome);
+            roadRail2.position.set(0, 0.075, 0.72);
+            railNorth.visible = false; railSouth.visible = false;
+            // Segments latéraux des rails hors chaussée (-170..-6.2 et +6.2..+170) pour un raccord au ras du bitume
+            [-88.1, 88.1].forEach(rx => {
+                const sideR1 = new THREE.Mesh(new THREE.BoxGeometry(163.8, 0.12, 0.16), matChrome);
+                sideR1.position.set(rx, 0.28, -0.72);
+                const sideR2 = new THREE.Mesh(new THREE.BoxGeometry(163.8, 0.12, 0.16), matChrome);
+                sideR2.position.set(rx, 0.28, 0.72);
+                sparseRailCrossingGroup.add(sideR1, sideR2);
+            });
+            sparseRailCrossingGroup.add(roadRail1, roadRail2);
+
+            // 4) Signalisation latérale claire (Croix de Saint-André rouge/blanche, feux clignotants & barrières levées) hors chaussée !
+            [-7.6, 7.6].forEach((sx, idx) => {
+                const sz = (idx === 0) ? 2.4 : -2.4;
+                const post = new THREE.Mesh(new THREE.BoxGeometry(0.24, 4.3, 0.24), matWhite);
+                post.position.set(sx, 2.15, sz);
+                const postRedBand = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.85, 0.26), matBrightRed);
+                postRedBand.position.set(sx, 1.4, sz);
+
+                const crossA = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.24, 0.12), matWhite);
+                crossA.position.set(sx, 3.75, sz + 0.12);
+                crossA.rotation.z = 0.68;
+                const crossATip = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.10, 0.14), matBrightRed);
+                crossATip.position.copy(crossA.position);
+                crossATip.rotation.z = 0.68;
+
+                const crossB = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.24, 0.12), matWhite);
+                crossB.position.set(sx, 3.75, sz + 0.14);
+                crossB.rotation.z = -0.68;
+                const crossBTip = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.10, 0.14), matBrightRed);
+                crossBTip.position.copy(crossB.position);
+                crossBTip.rotation.z = -0.68;
+
+                // Boîtier de feux ferroviaires
+                const lampBox = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.46, 0.26), matBlack);
+                lampBox.position.set(sx, 2.85, sz + 0.12);
+                const lampL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.16), matEmissiveRed);
+                lampL.position.set(sx - 0.22, 2.85, sz + 0.22);
+                const lampR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.16), matEmissiveYellow);
+                lampR.position.set(sx + 0.22, 2.85, sz + 0.22);
+                railSignalLights.push(lampL, lampR);
+
+                // Barrière rouge et blanche ouverte verticalement (voie 100% dégagée !)
+                const gateBase = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.15, 0.48), matRailIron);
+                gateBase.position.set(sx + (idx === 0 ? -0.75 : 0.75), 0.58, sz);
+                const openBoom = new THREE.Mesh(new THREE.BoxGeometry(0.18, 4.4, 0.18), matBrightRed);
+                openBoom.position.set(sx + (idx === 0 ? -0.75 : 0.75), 3.1, sz);
+                openBoom.rotation.z = (idx === 0 ? 0.14 : -0.14);
+                const boomStripe1 = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.75, 0.20), matWhite);
+                boomStripe1.position.set(openBoom.position.x - (idx === 0 ? 0.14 : -0.14), 2.3, sz);
+                const boomStripe2 = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.75, 0.20), matWhite);
+                boomStripe2.position.set(openBoom.position.x - (idx === 0 ? 0.34 : -0.34), 3.7, sz);
+
+                sparseRailCrossingGroup.add(
+                    post, postRedBand, crossA, crossATip, crossB, crossBTip,
+                    lampBox, lampL, lampR, gateBase, openBoom, boomStripe1, boomStripe2
+                );
+            });
+
+            // Petit poste d'aiguillage / maisonnette de garde-barrière sur le côté gauche + wagon stationné au loin à droite
+            const guardHouse = new THREE.Mesh(new THREE.BoxGeometry(3.6, 3.0, 3.2), matThiesCream);
+            guardHouse.position.set(-13.5, 1.5, -4.6);
+            const guardRoof = new THREE.Mesh(new THREE.ConeGeometry(2.9, 1.3, 4), matThiesBrick);
+            guardRoof.position.set(-13.5, 3.65, -4.6);
+            guardRoof.rotation.y = Math.PI / 4;
+
+            const farLocomotive = new THREE.Group();
+            const wBody = new THREE.Mesh(new THREE.BoxGeometry(11.5, 2.5, 2.25), matThiesBrick);
+            wBody.position.y = 1.85;
+            const wStripe = new THREE.Mesh(new THREE.BoxGeometry(11.56, 0.36, 2.30), matEmissiveYellow);
+            wStripe.position.y = 1.75;
+            const wRoof = new THREE.Mesh(new THREE.BoxGeometry(11.7, 0.28, 2.36), matWhite);
+            wRoof.position.y = 3.22;
+            const wChassis = new THREE.Mesh(new THREE.BoxGeometry(11.8, 0.48, 2.15), matRailIron);
+            wChassis.position.y = 0.62;
+            farLocomotive.add(wChassis, wBody, wStripe, wRoof);
+            farLocomotive.position.set(28.0, 0.22, 0);
+
+            sparseRailCrossingGroup.add(guardHouse, guardRoof, farLocomotive);
+            freezeStaticSubtree(sparseRailCrossingGroup, new Set(railSignalLights));
+            scene.add(sparseRailCrossingGroup);
+        }
+
+        function resetSparseRailCrossingState(shortInitialDelay = false) {
+            railCrossingActive = false;
+            railCrossingJoltDone = false;
+            railCrossingZ = -265;
+            railCrossingCooldown = shortInitialDelay
+                ? (22 + Math.random() * 14)
+                : (38 + Math.random() * 24);
+            if (sparseRailCrossingGroup) sparseRailCrossingGroup.visible = false;
+        }
+
+        function updateSparseRailCrossing(delta, moveZ, nowMs) {
+            if (!sparseRailCrossingGroup) initSparseRailCrossing();
+
+            if (!railCrossingActive) {
+                if (!canSpawnSparseRailCrossing()) return;
+                railCrossingCooldown -= delta;
+                if (railCrossingCooldown <= 0) {
+                    railCrossingActive = true;
+                    railCrossingJoltDone = false;
+                    railCrossingZ = -245;
+                    sparseRailCrossingGroup.visible = true;
+                    // Épars dans la journée : 2 à 3 traversées uniques espacées de ~38 à 62s !
+                    railCrossingCooldown = 38 + Math.random() * 24;
+                    if (sectorBadgeEl && screenMode === 'playing') {
+                        sectorBadgeEl.innerText = '🚂 PASSAGE À NIVEAU DEVANT !';
+                        showEphemeralPill(sectorBadgeEl, sectorHideRef, sectorDisplayRef, 2200);
+                    }
+                }
+                return;
+            }
+
+            if (inCarrefourPhase && railCrossingZ < -85) {
+                railCrossingActive = false;
+                sparseRailCrossingGroup.visible = false;
+                roadsideProps.forEach(updateBuildingVisibility);
+                return;
+            }
+
+            railCrossingZ += moveZ;
+            const xCurr = getRoadCurveX(railCrossingZ);
+            const xAhead = getRoadCurveX(railCrossingZ - 4);
+            const yCurr = getRoadElevationY(railCrossingZ);
+            const yAhead = getRoadElevationY(railCrossingZ - 4);
+
+            sparseRailCrossingGroup.position.set(xCurr, yCurr, railCrossingZ);
+            sparseRailCrossingGroup.rotation.order = 'YXZ';
+            sparseRailCrossingGroup.rotation.y = Math.atan2(xCurr - xAhead, 4);
+            sparseRailCrossingGroup.rotation.x = Math.atan2(yAhead - yCurr, 4);
+
+            // Clignotement alternatif réaliste des feux du passage à niveau
+            const blink = Math.floor((nowMs || 0) / 320) % 2 === 0;
+            for (let li = 0; li < railSignalLights.length; li++) {
+                railSignalLights[li].material = ((li % 2 === 0) === blink) ? matEmissiveRed : matDarkRed;
+            }
+
+            // Légère secousse unique ("tac-tac" sur les 2 rails) au passage des roues à z ~ 0
+            if (!railCrossingJoltDone && railCrossingZ >= -1.4 && railCrossingZ <= 2.6) {
+                railCrossingJoltDone = true;
+                potholeBounceTime = Math.max(potholeBounceTime, 0.16);
+                playTone(150, 95, 0.08, 'triangle', 0.065, 0);
+                playTone(145, 90, 0.08, 'triangle', 0.065, 0.09);
+            }
+
+            if (railCrossingZ > 24) {
+                railCrossingActive = false;
+                sparseRailCrossingGroup.visible = false;
+            }
+        }
+
+        // =========================================================================
         // RACCOURCIS & SECTIONS DÉTACHÉES D'ALTITUDE STYLE MARIO KART (DÈS JOUR 2)
         // - Longueur totale : 720 m (~14.5 secondes de vrai parcours alternatif !)
         //   * Rampe d'accès longue (0..165 m, ~3.4s) : séparation progressive avec
@@ -11230,7 +11421,7 @@ function initGame() {
         }
 
         function updateBuildingVisibility(row) {
-            if (isZInsideActiveTunnel(row.position.z, 9.5)) {
+            if (isZInsideActiveTunnel(row.position.z, 9.5) || (railCrossingActive && Math.abs(row.position.z - railCrossingZ) < 7.2)) {
                 row.visible = false;
                 return;
             }
@@ -15387,6 +15578,7 @@ function initGame() {
             uiLayerEl.style.display = 'none';
 
             resetSparseTunnelState(true);
+            resetSparseRailCrossingState(true);
             resetSplitElevationState(true);
             const titlePreviewZone = (activeCountryId === 'SENEGAL' && maxDayReached < 7)
                 ? (SCENERY_ZONES.find(z => z.id === 'RURAL_WOODED_FOREST') || SCENERY_ZONES[0])
@@ -15696,6 +15888,7 @@ function initGame() {
             playTime = getDayDuration(currentDay);
             currentDayDuration = playTime;
             resetSparseTunnelState(true);
+            resetSparseRailCrossingState(true);
             resetSplitElevationState(true);
             const titleZone = pickRandomSceneryZone(false);
             switchSceneryZone(titleZone, true, false);
@@ -15956,6 +16149,7 @@ function initGame() {
             switchSceneryZone(initialZone, true, !(mode === 'fullReset' && currentDay === 1));
 
             resetSparseTunnelState(true);
+            resetSparseRailCrossingState(true);
             resetSplitElevationState(true);
             if (renaissanceMonumentGroup) {
                 renaissanceActive = false;
@@ -16140,6 +16334,275 @@ function initGame() {
             return 2.3;
         }
 
+        // Palette dédiée 100 % COULEURS CLAIRES & LUMINEUSES pour une visibilité maximale de tous ceux qui traversent la route !
+        const CROSSING_LIGHT_OUTFIT_HEX = [
+            0xffffff, // Blanc pur éclatant
+            0xfef08a, // Jaune pastel solaire
+            0xfef3c7, // Crème ivoire lumineux
+            0xbae6fd, // Bleu ciel très clair
+            0x99f6e4, // Menthe / aqua clair
+            0xfbcfe8, // Rose poudré clair
+            0xfed7aa, // Pêche abricot clair
+            0xd9f99d  // Citron vert tendre clair
+        ];
+        const CROSSING_LIGHT_ACCENT_HEX = [
+            0xfde047, // Or clair lumineux
+            0xffffff, // Blanc coton
+            0x7dd3fc, // Azur clair
+            0xf9a8d4, // Rose clair vif
+            0xa7f3d0, // Jade clair
+            0xfdba74  // Corail clair
+        ];
+        const matElderWhiteHair = getSharedLambertColorMat(0xf8fafc);
+        const matLightSandPants = getSharedLambertColorMat(0xe7e5e4);
+        const matSheepWoolLight = getSharedLambertColorMat(0xfafaf9);
+        let crossingArchetypeCursor = 0;
+
+        function createVariedCrossingObstacleMesh() {
+            const obs = new THREE.Group();
+            const startSide = Math.random() > 0.5 ? -1 : 1;
+            const crossDir = -startSide;
+
+            // Alternance équilibrée entre les 5 grandes familles : Femme, Homme, Enfant, Vieux/Vieille, Animal (Mouton blanc, Chèvre crème, Zébu blanc) !
+            const kindIdx = (crossingArchetypeCursor + Math.floor(Math.random() * 2)) % 5;
+            crossingArchetypeCursor = (crossingArchetypeCursor + 1) % 5;
+
+            const lightMainMat = getSharedLambertColorMat(CROSSING_LIGHT_OUTFIT_HEX[Math.floor(Math.random() * CROSSING_LIGHT_OUTFIT_HEX.length)]);
+            const lightAccentMat = getSharedLambertColorMat(CROSSING_LIGHT_ACCENT_HEX[Math.floor(Math.random() * CROSSING_LIGHT_ACCENT_HEX.length)]);
+            const pedSkin = skinPalette[Math.floor(Math.random() * skinPalette.length)];
+
+            let legL = null, legR = null, legBL = null, legBR = null;
+            let crossSpeed = 4.6;
+            let hitWidth = 0.98;
+            let hitLength = 0.98;
+            let crashLabel = 'PIÉTON PERCUTÉ !';
+
+            if (kindIdx === 0) {
+                // 1. FEMME EN GRAND BOUBOU / PAGNE CLAIR LUMINEUX + MOUSSOR CLAIR (& panier clair sur la tête une fois sur deux)
+                legL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.46, 0.24), pedSkin.mat);
+                legL.position.set(-0.15, 0.23, 0);
+                legR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.46, 0.24), pedSkin.mat);
+                legR.position.set(0.15, 0.23, 0);
+
+                const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.82, 0.54), lightMainMat);
+                skirt.position.y = 0.72;
+                const skirtTrim = new THREE.Mesh(new THREE.BoxGeometry(0.80, 0.14, 0.58), lightAccentMat);
+                skirtTrim.position.y = 0.36;
+                const bodice = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.68, 0.50), lightMainMat);
+                bodice.position.y = 1.42;
+                const shawl = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.26, 0.54), lightAccentMat);
+                shawl.position.y = 1.56;
+
+                const head = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.50, 0.50, 0.50),
+                    buildMinecraftHeadMaterials('neutral', pedSkin.hex, '#111827', 'pz')
+                );
+                head.position.y = 2.02;
+                const moussor = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.28, 0.58), lightAccentMat);
+                moussor.position.y = 2.34;
+                obs.add(legL, legR, skirt, skirtTrim, bodice, shawl, head, moussor);
+
+                if (Math.random() < 0.55) {
+                    const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.26, 0.24, 8), matHutWall);
+                    basket.position.y = 2.60;
+                    const clothTop = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.10, 0.46), matWhite);
+                    clothTop.position.y = 2.74;
+                    obs.add(basket, clothTop);
+                }
+                crossSpeed = 4.6 + Math.random() * 1.1;
+            } else if (kindIdx === 1) {
+                // 2. HOMME EN TUNIQUE / KAFTAN CLAIR ÉCLATANT & PANTALON CLAIR + CHÉCHIA BLANCHE
+                legL = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.68, 0.28), matLightSandPants);
+                legL.position.set(-0.17, 0.34, 0);
+                legR = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.68, 0.28), matLightSandPants);
+                legR.position.set(0.17, 0.34, 0);
+
+                const kaftan = new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.05, 0.48), lightMainMat);
+                kaftan.position.y = 1.16;
+                const plastron = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.42, 0.52), lightAccentMat);
+                plastron.position.y = 1.42;
+                const armL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.68, 0.24), lightMainMat);
+                armL.position.set(-0.48, 1.28, 0);
+                const armR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.68, 0.24), lightMainMat);
+                armR.position.set(0.48, 1.28, 0);
+
+                const head = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.52, 0.52, 0.52),
+                    buildMinecraftHeadMaterials('neutral', pedSkin.hex, '#111827', 'pz')
+                );
+                head.position.y = 1.96;
+                const kufiCap = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.20, 0.54), matWhite);
+                kufiCap.position.y = 2.30;
+
+                obs.add(legL, legR, kaftan, plastron, armL, armR, head, kufiCap);
+                crossSpeed = 5.0 + Math.random() * 1.3;
+            } else if (kindIdx === 2) {
+                // 3. ENFANT / ÉCOLIER VIF EN TENUE CLAIRE LUMINEUSE & PETIT SAC CLAIR (plus petit et rapide !)
+                legL = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.46, 0.22), matLightSandPants);
+                legL.position.set(-0.13, 0.23, 0);
+                legR = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.46, 0.22), matLightSandPants);
+                legR.position.set(0.13, 0.23, 0);
+
+                const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.68, 0.38), lightMainMat);
+                shirt.position.y = 0.78;
+                const collar = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.14, 0.40), matWhite);
+                collar.position.y = 1.06;
+                const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.44, 0.22), lightAccentMat);
+                backpack.position.set(0, 0.84, -0.26);
+
+                const head = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.46, 0.46, 0.46),
+                    buildMinecraftHeadMaterials('happy', pedSkin.hex, '#111827', 'pz')
+                );
+                head.position.y = 1.38;
+                const cap = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.16, 0.50), lightAccentMat);
+                cap.position.set(0, 1.66, 0.03);
+
+                obs.add(legL, legR, shirt, collar, backpack, head, cap);
+                crossSpeed = 5.5 + Math.random() * 1.3;
+                hitWidth = 0.88;
+                hitLength = 0.88;
+            } else if (kindIdx === 3) {
+                // 4. VIEUX SAGE / AÎNÉ EN GRAND BOUBOU BLANC-CRÈME IMMACULÉ, BARBE BLANCHE & CANNE DE MARCHE
+                legL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.58, 0.26), matWhite);
+                legL.position.set(-0.16, 0.29, 0);
+                legR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.58, 0.26), matWhite);
+                legR.position.set(0.16, 0.29, 0);
+
+                const boubou = new THREE.Mesh(new THREE.BoxGeometry(0.84, 1.06, 0.54), lightMainMat);
+                boubou.position.y = 1.06;
+                boubou.rotation.x = 0.11; // Légèrement voûté vers l'avant
+                const goldTrim = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.48, 0.57), lightAccentMat);
+                goldTrim.position.set(0, 1.30, 0.04);
+
+                const head = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.50, 0.50, 0.50),
+                    buildMinecraftHeadMaterials('neutral', pedSkin.hex, '#e2e8f0', 'pz')
+                );
+                head.position.set(0, 1.84, 0.10);
+                const beard = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.16), matElderWhiteHair);
+                beard.position.set(0, 1.62, 0.34);
+                const elderHat = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.24, 0.54), matWhite);
+                elderHat.position.set(0, 2.16, 0.10);
+
+                // Canne en bois tenue devant lui pendant la traversée
+                const caneArm = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.56, 0.22), lightMainMat);
+                caneArm.position.set(0.46, 1.24, 0.20);
+                caneArm.rotation.x = -0.45;
+                const walkingCane = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.18, 0.09), matHutWall);
+                walkingCane.position.set(0.48, 0.59, 0.44);
+                walkingCane.rotation.x = 0.10;
+
+                obs.add(legL, legR, boubou, goldTrim, head, beard, elderHat, caneArm, walkingCane);
+                crossSpeed = 3.5 + Math.random() * 0.7; // Marche posée d'un ancien, très lisible !
+            } else {
+                // 5. ANIMAUX CLAIRS TRAVERSANT LA ROUTE (Mouton Ladoum blanc, Chèvre crème/blanche ou Zébu blanc à bosse !)
+                crashLabel = 'ANIMAL PERCUTÉ !';
+                const animalSub = Math.floor(Math.random() * 3);
+                if (animalSub === 0) {
+                    // Mouton Ladoum blanc laineux très visible
+                    legL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.52, 0.16), matWhite);
+                    legL.position.set(-0.18, 0.26, 0.34);
+                    legR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.52, 0.16), matWhite);
+                    legR.position.set(0.18, 0.26, 0.34);
+                    legBL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.52, 0.16), matWhite);
+                    legBL.position.set(-0.18, 0.26, -0.34);
+                    legBR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.52, 0.16), matWhite);
+                    legBR.position.set(0.18, 0.26, -0.34);
+
+                    const woolBody = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.62, 1.12), matSheepWoolLight);
+                    woolBody.position.set(0, 0.76, 0);
+                    const neck = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.44, 0.38), matWhite);
+                    neck.position.set(0, 1.04, 0.48);
+                    const aHead = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.46), matHutWall);
+                    aHead.position.set(0, 1.20, 0.72);
+                    const earL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.10, 0.12), matWhite);
+                    earL.position.set(-0.26, 1.20, 0.64);
+                    const earR = earL.clone();
+                    earR.position.x = 0.26;
+                    obs.add(legL, legR, legBL, legBR, woolBody, neck, aHead, earL, earR);
+                    crossSpeed = 4.3 + Math.random() * 1.1;
+                    hitWidth = 1.12;
+                    hitLength = 0.95;
+                } else if (animalSub === 1) {
+                    // Chèvre sahélienne robe crème & blanche à cornes claires
+                    legL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.48, 0.14), matGoatCream);
+                    legL.position.set(-0.15, 0.24, 0.30);
+                    legR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.48, 0.14), matGoatCream);
+                    legR.position.set(0.15, 0.24, 0.30);
+                    legBL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.48, 0.14), matGoatCream);
+                    legBL.position.set(-0.15, 0.24, -0.30);
+                    legBR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.48, 0.14), matGoatCream);
+                    legBR.position.set(0.15, 0.24, -0.30);
+
+                    const gBody = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.52, 0.98), matGoatCream);
+                    gBody.position.set(0, 0.68, 0);
+                    const gPatch = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.30, 0.38), lightAccentMat);
+                    gPatch.position.set(0, 0.74, 0.05);
+                    const gHead = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.34, 0.42), matWhite);
+                    gHead.position.set(0, 1.08, 0.56);
+                    const hornL = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.28, 5), matHutWall);
+                    hornL.position.set(-0.10, 1.34, 0.48);
+                    hornL.rotation.x = -0.35;
+                    const hornR = hornL.clone();
+                    hornR.position.x = 0.10;
+                    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.22, 0.10), matWhite);
+                    tail.position.set(0, 0.92, -0.50);
+                    obs.add(legL, legR, legBL, legBR, gBody, gPatch, gHead, hornL, hornR, tail);
+                    crossSpeed = 5.1 + Math.random() * 1.3;
+                    hitWidth = 1.05;
+                    hitLength = 0.90;
+                } else {
+                    // Grand Zébu blanc immaculé à bosse & grandes cornes blanches
+                    legL = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.64, 0.20), matZebuWhite);
+                    legL.position.set(-0.22, 0.32, 0.46);
+                    legR = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.64, 0.20), matZebuWhite);
+                    legR.position.set(0.22, 0.32, 0.46);
+                    legBL = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.64, 0.20), matZebuWhite);
+                    legBL.position.set(-0.22, 0.32, -0.46);
+                    legBR = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.64, 0.20), matZebuWhite);
+                    legBR.position.set(0.22, 0.32, -0.46);
+
+                    const zBody = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.78, 1.42), matZebuWhite);
+                    zBody.position.set(0, 0.96, 0);
+                    const zHump = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.36, 0.46), matHutWall);
+                    zHump.position.set(0, 1.48, 0.28);
+                    const zHead = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.50), matZebuWhite);
+                    zHead.position.set(0, 1.18, 0.88);
+                    const zHornL = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.44, 5), matWhite);
+                    zHornL.position.set(-0.26, 1.52, 0.86);
+                    zHornL.rotation.z = 0.35;
+                    const zHornR = zHornL.clone();
+                    zHornR.position.x = 0.26;
+                    zHornR.rotation.z = -0.35;
+                    obs.add(legL, legR, legBL, legBR, zBody, zHump, zHead, zHornL, zHornR);
+                    crossSpeed = 3.7 + Math.random() * 0.8;
+                    hitWidth = 1.38;
+                    hitLength = 1.02;
+                }
+            }
+
+            obs.rotation.y = crossDir > 0 ? Math.PI / 2 : -Math.PI / 2;
+            obs.userData = {
+                type: 'pedestrian',
+                crashLabel: crashLabel,
+                lane: startSide * 7.8,
+                crossDir: crossDir,
+                crossSpeed: crossSpeed,
+                crossing: false,
+                crossed: false,
+                legL: legL,
+                legR: legR,
+                legBL: legBL,
+                legBR: legBR,
+                width: hitWidth,
+                length: hitLength,
+                speed: 0,
+                walkPhase: Math.random() * Math.PI * 2
+            };
+            return obs;
+        }
+
         function spawnObstacle() {
             if (isCarrefourSpawnBlocked() || isTrafficJamActive) return;
             const r = Math.random();
@@ -16192,7 +16655,7 @@ function initGame() {
                     canister: built.canister,
                     floatPhase: Math.random() * Math.PI * 2
                 };
-            } else if (onDirtRoad && r < 0.52) {
+            } else if (onDirtRoad && r < 0.38) {
                 obs = new THREE.Group();
                 const holeOuter = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 0.06, 14), matDirtRut);
                 holeOuter.position.y = 0.03;
@@ -16206,45 +16669,10 @@ function initGame() {
                 obs.userData = { type: 'pothole', lane: lane, width: 2.0, length: 1.8, speed: 0 };
             } else if (canSpawnPolice && r < policeThreshold) {
                 obs = createTwoLanePoliceRoadblockMesh();
-            } else if (r < 0.50 && Math.random() < 0.30) {
-                obs = createRandomRoadVehicle(lane, false); // 30 % des piétons en moins
-            } else if (r < 0.50 && !spawnOnDetour) {
-                obs = new THREE.Group();
-                const startSide = Math.random() > 0.5 ? -1 : 1;
-                const crossDir = -startSide;
-                const pedSkin = skinPalette[Math.floor(Math.random() * skinPalette.length)];
-                const torso = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.72, 1.0, 0.45),
-                    new THREE.MeshLambertMaterial({ color: Math.random() * 0xffffff })
-                );
-                torso.position.y = 1.1;
-                const head = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.52, 0.52, 0.52),
-                    buildMinecraftHeadMaterials('neutral', pedSkin.hex, '#111827', 'pz')
-                );
-                head.position.y = 1.9;
-                const legL = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.62, 0.3), matBlack);
-                legL.position.set(-0.18, 0.31, 0);
-                const legR = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.62, 0.3), matBlack);
-                legR.position.set(0.18, 0.31, 0);
-                obs.add(torso, head, legL, legR);
-                obs.rotation.y = crossDir > 0 ? Math.PI / 2 : -Math.PI / 2;
-                obs.userData = {
-                    type: 'pedestrian',
-                    lane: startSide * 7.8,
-                    crossDir: crossDir,
-                    crossSpeed: 4.8 + Math.random() * 1.4,
-                    crossing: false,
-                    crossed: false,
-                    legL: legL,
-                    legR: legR,
-                    headMesh: head,
-                    skinHex: pedSkin.hex,
-                    width: 0.95,
-                    length: 0.95,
-                    speed: 0,
-                    walkPhase: 0
-                };
+            } else if (r < 0.53 && Math.random() < 0.26) {
+                obs = createRandomRoadVehicle(lane, false);
+            } else if (r < 0.53 && !spawnOnDetour) {
+                obs = createVariedCrossingObstacleMesh();
             } else if (r < 0.62) {
                 obs = new THREE.Group();
                 const holeOuter = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 0.06, 14), matTrunk);
@@ -19089,6 +19517,7 @@ function initGame() {
             const moveZ = currentSpeed * shortcutSpeedBonus * 58 * delta;
             roadDistance += moveZ;
             updateSparseTunnel(delta, moveZ);
+            updateSparseRailCrossing(delta, moveZ, now);
             updateSplitElevationTracks(delta, moveZ);
             updateSoundscape(delta, currentSpeed / Math.max(0.1, baseSpeed), true);
 
@@ -19180,9 +19609,7 @@ function initGame() {
                 } else if (currentSurfaceUnderWheels === 'slabs') {
                     slabBumpPhase += moveZ * (Math.PI / SLICE_LEN);
                     surfaceVibrationY = Math.pow(Math.abs(Math.sin(slabBumpPhase)), 6) * 0.055;
-                } else if (currentSurfaceUnderWheels === 'rail_thies') {
-                    slabBumpPhase += moveZ * (Math.PI / (SLICE_LEN * 5));
-                    surfaceVibrationY = Math.pow(Math.abs(Math.sin(slabBumpPhase)), 14) * 0.085;
+
                 }
             }
 
@@ -19423,10 +19850,13 @@ function initGame() {
                     }
                     if (obs.userData.crossing && !obs.userData.crossed) {
                         obs.userData.lane += obs.userData.crossDir * obs.userData.crossSpeed * delta;
-                        obs.userData.walkPhase += delta * 15;
-                        walkHop = Math.abs(Math.sin(obs.userData.walkPhase)) * 0.22;
-                        obs.userData.legL.rotation.x = Math.sin(obs.userData.walkPhase) * 0.65;
-                        obs.userData.legR.rotation.x = -Math.sin(obs.userData.walkPhase) * 0.65;
+                        obs.userData.walkPhase += delta * (obs.userData.crossSpeed * 2.9);
+                        const swing = Math.sin(obs.userData.walkPhase) * 0.62;
+                        walkHop = Math.abs(Math.sin(obs.userData.walkPhase)) * 0.18;
+                        if (obs.userData.legL) obs.userData.legL.rotation.x = swing;
+                        if (obs.userData.legR) obs.userData.legR.rotation.x = -swing;
+                        if (obs.userData.legBL) obs.userData.legBL.rotation.x = -swing;
+                        if (obs.userData.legBR) obs.userData.legBR.rotation.x = swing;
 
                         if ((obs.userData.crossDir > 0 && obs.userData.lane >= 7.8) ||
                             (obs.userData.crossDir < 0 && obs.userData.lane <= -7.8)) {
@@ -19434,8 +19864,10 @@ function initGame() {
                             obs.userData.crossing = false;
                             obs.userData.crossed = true;
                             walkHop = 0;
-                            obs.userData.legL.rotation.x = 0;
-                            obs.userData.legR.rotation.x = 0;
+                            if (obs.userData.legL) obs.userData.legL.rotation.x = 0;
+                            if (obs.userData.legR) obs.userData.legR.rotation.x = 0;
+                            if (obs.userData.legBL) obs.userData.legBL.rotation.x = 0;
+                            if (obs.userData.legBR) obs.userData.legBR.rotation.x = 0;
                         }
                     }
                 }
@@ -19604,7 +20036,7 @@ function initGame() {
                                 return;
                             }
                         } else if (obs.userData.type === 'pedestrian') {
-                            gameOver('PIÉTON PERCUTÉ !');
+                            gameOver(obs.userData.crashLabel || 'PIÉTON PERCUTÉ !');
                             return;
                         } else {
                             gameOver('ACCIDENT !');
