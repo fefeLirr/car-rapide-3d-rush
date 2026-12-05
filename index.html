@@ -16286,23 +16286,18 @@ function initGame() {
 
         function getRivalAggressionProfile() {
             const effDay = (activeCountryId === 'SENEGAL') ? currentDay : Math.max(currentDay, 11 + activeCityIndex * 2);
-            // Agressivité initiale douce et progressive (0.04 au début -> monte graduellement avec les jours)
-            const aggr = Math.max(0.04, Math.min(0.85, (effDay - 2) / 14));
+            // Agressivité encore réduite : comportement sportif et fair-play (0.02 au début -> plafond doux à 0.38)
+            const aggr = Math.max(0.02, Math.min(0.38, (effDay - 3) / 24));
             const tierLvl = effDay <= 3 ? 1 : (effDay <= 6 ? 2 : (effDay <= 10 ? 3 : 4));
             return {
                 level: tierLvl,
                 aggr: aggr,
-                // Allure calme/modérée de base pour rouler sur une voie voisine et chasser les clients
-                cruiseSpeed: 0.44 + aggr * 0.16,
-                // Vitesse de riposte quand le joueur le rattrape ou le dépasse
-                surgeSpeed: 0.72 + aggr * 0.24,
-                // Réactivité latérale équilibrée (douce au départ, plus nerveuse si provoqué / jours avancés)
-                steerRate: 2.3 + aggr * 3.4,
-                // Large portée de détection des clients sur les bas-côtés
-                clientSeekRange: 72 + aggr * 45,
-                // Apparition espacée pour éviter la pression permanente
-                nextCooldownMin: Math.max(11.0, 24.0 - aggr * 10.0),
-                nextCooldownSpan: Math.max(6.0, 12.0 - aggr * 4.5)
+                cruiseSpeed: 0.45 + aggr * 0.14,
+                surgeSpeed: 0.62 + aggr * 0.16,
+                steerRate: 1.50 + aggr * 2.0,
+                clientSeekRange: 70 + aggr * 28,
+                nextCooldownMin: Math.max(14.0, 26.0 - aggr * 8.0),
+                nextCooldownSpan: Math.max(7.0, 13.0 - aggr * 4.5)
             };
         }
 
@@ -22527,25 +22522,24 @@ function initGame() {
                     let desiredRivalSpeed = obs.userData.baseRivalSpeed || 0.46;
 
                     if (obs.userData.engagedByPlayer && !(splitTrackState.active && splitTrackState.committed)) {
-                        // PHASE 2 (APRÈS RATTRAPAGE OU DÉPASSEMENT) : le rival cherche à cogner / rabattre vers la voie du joueur !
-                        // Si le joueur accélère et prend une large avance (relZToPlayer > 28m), le rival met du temps à le rattraper
+                        // PHASE 2 (RIPOSTE MODÉRÉE) : le rival tente occasionnellement une légère poussée par-derrière ou un tassement doux, sans acharnement
                         const playerBaseRef = (currentSpeed / Math.max(0.1, GLOBAL_SPEED_BOOST));
-                        if (relZToPlayer > 1.0 && relZToPlayer < 26.0) {
+                        const wantBump = ((obs.userData.rearBumpCount || 0) < 2) && (Math.sin(now * 0.0018 + obs.userData.blinkPhase) > 0.20);
+                        if (relZToPlayer > 1.2 && relZToPlayer < 13.5 && wantBump) {
                             desiredRivalLaneX = playerLaneX;
-                            desiredRivalSpeed = Math.max(playerBaseRef + 0.08 + rAggr * 0.10, 0.62 + rAggr * 0.14);
-                        } else if (relZToPlayer >= 26.0) {
-                            // Le joueur l'a nettement distancé : le rival ne rattrape que lentement
+                            desiredRivalSpeed = Math.max(playerBaseRef + 0.04 + rAggr * 0.06, 0.56 + rAggr * 0.09);
+                        } else if (relZToPlayer >= 13.5) {
                             desiredRivalLaneX = sideBySideLaneX;
-                            desiredRivalSpeed = Math.min(0.68, playerBaseRef * 0.72 + 0.14);
-                        } else if (absZPlayer < 5.5) {
-                            desiredRivalLaneX = playerLaneX;
-                            desiredRivalSpeed = playerBaseRef * (0.97 + rAggr * 0.08);
+                            desiredRivalSpeed = Math.min(0.60, playerBaseRef * 0.68 + 0.12);
+                        } else if (absZPlayer < 4.5 && wantBump) {
+                            desiredRivalLaneX = sideBySideLaneX;
+                            desiredRivalSpeed = playerBaseRef * (0.94 + rAggr * 0.05);
                         } else if (huntedClient && obs.position.z < -8.0 && relZToPlayer < -14.0) {
                             desiredRivalLaneX = (huntedClient.userData.side < 0 ? -1 : 1) * (laneWidth + 1.15);
-                            desiredRivalSpeed = (obs.userData.baseRivalSpeed || 0.46) * (1.05 + rAggr * 0.15);
+                            desiredRivalSpeed = (obs.userData.baseRivalSpeed || 0.46) * (1.02 + rAggr * 0.10);
                         } else {
                             desiredRivalLaneX = sideBySideLaneX;
-                            desiredRivalSpeed = Math.max(0.42, playerBaseRef * 0.88);
+                            desiredRivalSpeed = Math.max(0.42, playerBaseRef * 0.86);
                         }
                     } else {
                         // PHASE 1 (ARRIVÉE & CHASSE AUX CLIENTS) : reste sur une voie à côté du joueur et vise principalement les clients
@@ -22632,18 +22626,20 @@ function initGame() {
                             const signedZ = obs.position.z - carRapide.position.z; // >0 : rival derrière ; <0 : rival devant
                             const isFrontToRearImpact = (signedZ < -3.05 && dx < 1.38);
 
-                            if (signedZ > 1.35) {
-                                // CAS 1 : LE RIVAL COGNE DE DERRIÈRE -> POUSSE LE JOUEUR DEVANT ET NE CAUSE JAMAIS DE GAME OVER
+                            if (signedZ > 0.35) {
+                                // CAS 1 : LE RIVAL COGNE DE DERRIÈRE -> POUSSE TOUJOURS LE JOUEUR DEVANT (0 GAME OVER PEU IMPORTE LE NOMBRE DE CHOCS)
+                                obs.userData.rearBumpCount = (obs.userData.rearBumpCount || 0) + 1;
+                                rivalRearShoveBoost = Math.min(1.35, 0.82 + (obs.userData.aggr || 0.1) * 0.40);
+                                obs.position.z = carRapide.position.z + hitHalfZ + 3.2;
+                                obs.userData.speed = Math.max(0.24, (currentSpeed / Math.max(0.1, GLOBAL_SPEED_BOOST)) * 0.58);
+                                // Après 2 petits coups par-derrière, le rival se décale gentiment sur une autre voie
+                                if ((obs.userData.rearBumpCount || 0) >= 2 || Math.random() < 0.70) {
+                                    const altLanes = lanes.filter((_, idx) => idx !== currentLane);
+                                    if (altLanes.length) obs.userData.targetRivalLane = altLanes[Math.floor(Math.random() * altLanes.length)];
+                                }
                                 if ((obs.userData.rearBumpCooldown || 0) <= 0) {
-                                    obs.userData.rearBumpCooldown = 1.15;
-                                    rivalRearShoveBoost = Math.min(1.45, 0.88 + (obs.userData.aggr || 0.2) * 0.45);
-                                    cameraShakeTime = 0.24;
-                                    obs.position.z = carRapide.position.z + hitHalfZ + 2.8;
-                                    obs.userData.speed = Math.max(0.26, (currentSpeed / Math.max(0.1, GLOBAL_SPEED_BOOST)) * 0.62);
-                                    if (Math.random() < 0.65) {
-                                        const altLanes = lanes.filter((_, idx) => idx !== currentLane);
-                                        if (altLanes.length) obs.userData.targetRivalLane = altLanes[Math.floor(Math.random() * altLanes.length)];
-                                    }
+                                    obs.userData.rearBumpCooldown = 0.90;
+                                    cameraShakeTime = 0.20;
                                     sfxPothole();
                                     sfxTrafficHorn();
                                     spawnBoostExhaustSparks(carRapide.position.x, carRapide.position.y + 0.5, carRapide.position.z + 2.2);
@@ -22702,7 +22698,7 @@ function initGame() {
                         }
                     }
 
-                    if (dy < 1.65 && dz < (obs.userData.length / 2 + 1.9) && dx < (obs.userData.width / 2 + 0.88)) {
+                    if (obs.userData.type !== 'rival_car' && dy < 1.65 && dz < (obs.userData.length / 2 + 1.9) && dx < (obs.userData.width / 2 + 0.88)) {
                         if (obs.userData.type === 'station') {
                             if (fuel < 99 && score > 0) {
                                 const missingRatio = (100 - fuel) / 100;
