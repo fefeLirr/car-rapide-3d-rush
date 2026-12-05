@@ -1575,33 +1575,39 @@
             flex-wrap: nowrap;
         }
         #fever-hud {
-            display: inline-flex;
+            display: none;
             align-items: center;
+            justify-content: center;
             gap: 4px;
             padding: 2px 8px;
             border-radius: 999px;
-            background: rgba(15, 23, 42, 0.78);
+            background: rgba(15, 23, 42, 0.84);
             border: 2px solid #f59e0b;
             box-shadow: 1.5px 1.5px 0 #000;
-            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s, border-color 0.18s, box-shadow 0.18s;
+            pointer-events: none;
         }
-        #fever-hud.fever-pop {
-            animation: feverCounterPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+        #fever-hud.fever-pickup-show {
+            display: inline-flex;
+            animation: feverCounterFlash 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
-        @keyframes feverCounterPop {
-            0% { transform: scale(0.84) rotate(-4deg); }
-            55% { transform: scale(1.24) rotate(3deg); }
-            100% { transform: scale(1) rotate(0deg); }
+        @keyframes feverCounterFlash {
+            0%   { opacity: 0; transform: scale(0.6) translateY(4px); }
+            22%  { opacity: 1; transform: scale(1.24) translateY(-2px); }
+            45%  { opacity: 1; transform: scale(1.0) translateY(0); }
+            78%  { opacity: 1; transform: scale(1.0) translateY(0); }
+            100% { opacity: 0; transform: scale(0.85) translateY(-6px); }
         }
         #fever-hud.fever-active {
-            background: linear-gradient(90deg, #ea580c, #f97316, #facc15);
+            display: inline-flex;
+            padding: 2px 6px;
+            background: linear-gradient(135deg, #ea580c, #f97316, #facc15);
             border-color: #ffffff;
             box-shadow: 0 0 14px rgba(249, 115, 22, 0.95), 1.5px 1.5px 0 #000;
             animation: feverActivePulse 0.42s ease-in-out infinite alternate;
         }
         @keyframes feverActivePulse {
-            from { transform: scale(1.0) rotate(-1.5deg); }
-            to { transform: scale(1.12) rotate(1.5deg); }
+            from { transform: scale(1.0) rotate(-3deg); }
+            to { transform: scale(1.18) rotate(3deg); }
         }
         #combo-pill {
             font-family: 'Luckiest Guy', cursive;
@@ -1612,7 +1618,7 @@
             white-space: nowrap;
         }
         #fever-hud.fever-active #combo-pill {
-            color: #ffffff;
+            display: none;
         }
         #contracts-hud {
             background: rgba(15, 23, 42, 0.74);
@@ -3546,25 +3552,37 @@ function initGame() {
             playTone(1046.50, 1046.50, 0.32, 'sine', 0.08, 0.31, sfxBus);
         }
 
-        function updateFeverHUD(force = false) {
+        let feverPickupPopTimer = null;
+
+        function flashFeverPickupCounter() {
             const hud = document.getElementById('fever-hud');
             const pill = document.getElementById('combo-pill');
-            if (!hud || !pill) return;
+            if (!hud || !pill || feverActiveTime > 0) return;
             const chargePct = Math.round(Math.max(0, Math.min(100, feverCharge)));
-            const remSec = Math.ceil(feverActiveTime);
-            const label = feverActiveTime > 0
-                ? `×2 • ${remSec}s`
-                : (pickupComboCount > 1 ? `×${pickupComboCount} • ${chargePct}%` : `${chargePct}%`);
-            const sig = `${feverActiveTime > 0 ? 1 : 0}|${label}`;
+            pill.innerText = pickupComboCount > 1 ? `×${pickupComboCount} • ${chargePct}%` : `${chargePct}%`;
+            hud.classList.remove('fever-active', 'fever-pickup-show');
+            void hud.offsetWidth;
+            hud.classList.add('fever-pickup-show');
+            if (feverPickupPopTimer) clearTimeout(feverPickupPopTimer);
+            feverPickupPopTimer = setTimeout(() => {
+                hud.classList.remove('fever-pickup-show');
+                feverPickupPopTimer = null;
+            }, 950);
+        }
+
+        function updateFeverHUD(force = false) {
+            const hud = document.getElementById('fever-hud');
+            if (!hud) return;
+            const isActive = feverActiveTime > 0;
+            const sig = isActive ? '1' : '0';
             if (!force && sig === lastFeverHudSig) return;
-            const prevSig = lastFeverHudSig;
             lastFeverHudSig = sig;
-            pill.innerText = label;
-            hud.classList.toggle('fever-active', feverActiveTime > 0);
-            if (prevSig && prevSig !== sig) {
-                hud.classList.remove('fever-pop');
-                void hud.offsetWidth;
-                hud.classList.add('fever-pop');
+            if (isActive) {
+                if (feverPickupPopTimer) { clearTimeout(feverPickupPopTimer); feverPickupPopTimer = null; }
+                hud.classList.remove('fever-pickup-show');
+                hud.classList.add('fever-active');
+            } else {
+                hud.classList.remove('fever-active');
             }
         }
 
@@ -3620,6 +3638,10 @@ function initGame() {
             if (vipEl) vipEl.style.display = 'none';
             const drEl = document.getElementById('draft-pill');
             if (drEl) drEl.style.display = 'none';
+            if (feverPickupPopTimer) { clearTimeout(feverPickupPopTimer); feverPickupPopTimer = null; }
+            const fHudEl = document.getElementById('fever-hud');
+            if (fHudEl) fHudEl.classList.remove('fever-pickup-show', 'fever-active');
+            lastFeverHudSig = '';
             updateFeverHUD(true);
             initDailyContractsForDay(dayNum || 1);
         }
@@ -22183,6 +22205,7 @@ function initGame() {
                                 pickupComboCount = Math.min(12, pickupComboCount + 1);
                                 pickupComboResetTimer = 7.5;
                                 addFeverProgress(sRole === 'griot' ? 36 : 18);
+                                flashFeverPickupCounter();
                                 progressDailyContract('pickups', seatsTaken);
 
                                 setTimeout(() => {
