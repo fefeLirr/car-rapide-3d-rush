@@ -1559,6 +1559,117 @@
         /* =========================================================
            ÉLÉMENTS DE GAMEPLAY (BONUS) + BOUTIQUE
            ========================================================= */
+        /* =========================================================
+           NOUVEAUTÉS DYNAMIQUES v22 : FEVER, CONTRATS, VIP & RIVAL
+           ========================================================= */
+        #fever-hud {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 2px;
+        }
+        .fever-bar-bg {
+            width: 78px;
+            height: 9px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 2px solid #fde047;
+            border-radius: 999px;
+            overflow: hidden;
+            box-shadow: 1.5px 1.5px 0 #000;
+        }
+        #fever-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #f59e0b, #ef4444, #fde047);
+            transition: width 0.12s ease-out;
+        }
+        #fever-hud.fever-active .fever-bar-bg {
+            border-color: #ffffff;
+            box-shadow: 0 0 12px rgba(250, 204, 21, 0.95), 1.5px 1.5px 0 #000;
+            animation: pulseFuel 0.2s infinite alternate;
+        }
+        #combo-pill {
+            font-family: 'Luckiest Guy', cursive;
+            font-size: 0.72rem;
+            color: #fde047;
+            text-shadow: 1.5px 1.5px 0 #000;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+        }
+        #contracts-hud {
+            background: rgba(15, 23, 42, 0.74);
+            border: 1.8px solid rgba(56, 189, 248, 0.88);
+            border-radius: 11px;
+            padding: 4px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            max-width: 172px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+        }
+        .contract-hdr {
+            font-size: 0.56rem;
+            font-weight: 800;
+            color: #fde047;
+            letter-spacing: 0.5px;
+            text-align: right;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+            padding-bottom: 1px;
+            margin-bottom: 1px;
+        }
+        .contract-row {
+            font-size: 0.61rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        .contract-row b {
+            color: #38bdf8;
+            font-weight: 800;
+        }
+        .contract-row.done {
+            color: #4ade80;
+            text-decoration: line-through;
+            opacity: 0.92;
+        }
+        .contract-row.done b {
+            color: #4ade80;
+        }
+        #vip-rush-pill {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            background: linear-gradient(90deg, #f59e0b, #fde047);
+            border: 2px solid #ffffff;
+            border-radius: 999px;
+            padding: 3px 12px;
+            font-family: 'Luckiest Guy', cursive;
+            font-size: 0.80rem;
+            color: #111827;
+            box-shadow: 0 3px 0 #000, 0 0 14px rgba(250, 204, 21, 0.75);
+            white-space: nowrap;
+        }
+        #draft-pill {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            background: rgba(2, 132, 199, 0.90);
+            border: 2px solid #bae6fd;
+            border-radius: 999px;
+            padding: 2px 11px;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: 0.72rem;
+            color: #ffffff;
+            text-shadow: 1px 1px 0 #000;
+            box-shadow: 0 3px 0 #000;
+            white-space: nowrap;
+        }
         .hud-right-col {
             display: flex;
             flex-direction: column;
@@ -2122,6 +2233,8 @@
     <div id="weather-hud">
         <span>🌧️ PLUIE : +10 F/CLIENT • CHAUSSÉE GLISSANTE</span>
     </div>
+    <div id="vip-rush-pill">⚡ CLIENT VIP PRESSÉ : <span id="vip-rush-sec">12.0</span>s</div>
+    <div id="draft-pill">💨 ASPIRATION...</div>
 </div>
 
 <!-- Bannière de Changement de Météo -->
@@ -2178,6 +2291,13 @@
                 <div class="bar-bg"><div id="fuel-fill" class="bar-fill"></div></div>
             </div>
 
+            <!-- Jauge Combo & Chauffeur Chaud (Teranga Fever) -->
+            <div id="fever-hud">
+                <span style="font-size: 0.92rem; filter: drop-shadow(1.5px 1.5px 0 #000);">🔥</span>
+                <div class="fever-bar-bg"><div id="fever-fill"></div></div>
+                <span id="combo-pill">×1</span>
+            </div>
+
             <!-- Badge de ligne HUD en couleur pleine (Jour 3+) -->
             <div id="hud-compact-dest">
                 <span id="hud-compact-label">🚐 SANDAGA</span>
@@ -2193,6 +2313,7 @@
                     <span>⏸</span><span>PAUSE</span>
                 </button>
             </div>
+            <div id="contracts-hud"></div>
             <div id="boost-hud"></div>
             <div id="booster-bar"></div>
         </div>
@@ -2332,6 +2453,7 @@
             </div>
         </div>
 
+        <div id="sum-contracts" style="display: none; margin-bottom: 10px; text-align: left; background: rgba(15, 23, 42, 0.88); border: 2px solid #38bdf8; border-radius: 14px; padding: 8px 10px;"></div>
         <div id="sum-badges" style="display: none; margin-bottom: 12px; text-align: left; background: rgba(15, 23, 42, 0.85); border: 2px solid #facc15; border-radius: 14px; padding: 8px 10px;"></div>
 
         <div style="display: grid; grid-template-columns: 1fr 1.25fr; gap: 9px; align-items: stretch;">
@@ -3176,14 +3298,253 @@ function initGame() {
             }, 2200);
         }
 
+        // =========================================================================
+        // DYNAMIQUE ARCADE v22 : TERANGA FEVER, COMBO MUSICAL, VIP, ASPIRATION,
+        // CARS RAPIDES RIVAUX & MICRO-CONTRATS QUOTIDIENS (ZÉRO TDZ !)
+        // =========================================================================
+        let feverCharge = 0;            // 0..100
+        let feverActiveTime = 0;        // >0 pendant le mode Chauffeur Chaud (8.5s)
+        const FEVER_DURATION = 8.5;
+        let pickupComboCount = 0;       // clients consécutifs sans erreur
+        let pickupComboResetTimer = 0;  // fenêtre de maintien de la gamme musicale
+        let lastFeverHudSig = '';
+
+        // Aspiration (Drafting) & Duel Rival IA
+        let draftAccumTime = 0;
+        let draftBoostTime = 0;
+        let draftTargetCooldown = 0;
+        let rivalSpawnCooldown = 14;
+
+        // Passagers spéciaux rares à bord (VIP Pressé, Mama Bagages, Griot Musicien)
+        let vipRushActive = false;
+        let vipRushTimer = 0;
+        let vipRushBaseReward = 90;
+        let mamaAboardCount = 0;
+        let griotTipBonusActive = false;
+        let dynamicRollExtra = 0;
+        let dynamicLuggageSwayPhase = 0;
+
+        // 3 Micro-Contrats Quotidiens renouvelés à chaque journée
+        let dailyContracts = [];
+        let dailyContractsAllDone = false;
+        let lastContractsHudSig = '';
+
+        const CONTRACT_TEMPLATES = [
+            { id: 'near_miss', icon: '😅', label: 'Frôler {g} véhicules', goals: [3, 4, 5], reward: 150 },
+            { id: 'pickups',   icon: '🙋', label: 'Embarquer {g} clients', goals: [6, 8, 10], reward: 150 },
+            { id: 'draft',     icon: '💨', label: 'Aspiration turbo ×{g}', goals: [1, 2, 2], reward: 160 },
+            { id: 'fever',     icon: '🔥', label: 'Mode Chauffeur Chaud ×{g}', goals: [1, 1, 2], reward: 180 },
+            { id: 'rival',     icon: '🚐', label: 'Doubler {g} Car Rival', goals: [1, 2, 2], reward: 175 },
+            { id: 'full_drop', icon: '🎯', label: 'Déposer {g}+ clients d’un coup', goals: [4, 5, 6], reward: 165, singleCheck: true },
+            { id: 'shortcut',  icon: '⛰️', label: 'Prendre {g} raccourci', goals: [1, 1, 1], reward: 170, minDay: 2 }
+        ];
+
+        function initDailyContractsForDay(dayNum) {
+            const tierIdx = dayNum <= 3 ? 0 : (dayNum <= 8 ? 1 : 2);
+            const pool = CONTRACT_TEMPLATES.filter(t => !t.minDay || dayNum >= t.minDay);
+            // Mélange déterministe + variété aléatoire sans doublon
+            const shuffled = pool.slice().sort(() => Math.random() - 0.5);
+            dailyContracts = shuffled.slice(0, 3).map(tpl => {
+                let goalVal = tpl.goals[tierIdx];
+                if (tpl.id === 'full_drop' && typeof getMaxPassengers === 'function') {
+                    goalVal = Math.min(goalVal, getMaxPassengers());
+                }
+                return {
+                    id: tpl.id,
+                    icon: tpl.icon,
+                    text: tpl.label.replace('{g}', goalVal),
+                    goal: goalVal,
+                    progress: 0,
+                    done: false,
+                    singleCheck: Boolean(tpl.singleCheck),
+                    reward: tpl.reward
+                };
+            });
+            dailyContractsAllDone = false;
+            lastContractsHudSig = '';
+            renderContractsHUD(true);
+        }
+
+        function renderContractsHUD(force = false) {
+            const el = document.getElementById('contracts-hud');
+            if (!el) return;
+            if (!dailyContracts.length) {
+                el.style.display = 'none';
+                return;
+            }
+            const sig = dailyContracts.map(c => `${c.id}:${c.progress}/${c.goal}:${c.done ? 1 : 0}`).join('|');
+            if (!force && sig === lastContractsHudSig) return;
+            lastContractsHudSig = sig;
+            el.style.display = 'flex';
+            const doneCount = dailyContracts.filter(c => c.done).length;
+            el.innerHTML = `<div class="contract-hdr">🎯 DÉFIS DU JOUR (${doneCount}/3)</div>` +
+                dailyContracts.map(c => {
+                    const statusTxt = c.done ? '✔' : (c.singleCheck ? `0/${c.goal}` : `${Math.min(c.progress, c.goal)}/${c.goal}`);
+                    return `<div class="contract-row ${c.done ? 'done' : ''}"><span>${c.icon} ${c.text}</span><b>${statusTxt}</b></div>`;
+                }).join('');
+        }
+
+        function progressDailyContract(contractId, amount = 1, isSingleBatchValue = false) {
+            if (!dailyContracts.length || screenMode !== 'playing') return;
+            let changed = false;
+            for (let i = 0; i < dailyContracts.length; i++) {
+                const c = dailyContracts[i];
+                if (c.done || c.id !== contractId) continue;
+                if (c.singleCheck || isSingleBatchValue) {
+                    if (amount >= c.goal) {
+                        c.progress = c.goal;
+                        c.done = true;
+                    }
+                } else {
+                    c.progress = Math.min(c.goal, c.progress + amount);
+                    if (c.progress >= c.goal) c.done = true;
+                }
+                changed = true;
+                if (c.done) {
+                    score += c.reward;
+                    if (typeof updateScoreHUD === 'function') updateScoreHUD();
+                    try { sfxTurnSuccess(); } catch (e) {}
+                    showFloatingGain(`🎯 DÉFI VALIDÉ +${c.reward} F !`, '#38bdf8');
+                }
+            }
+            if (changed) {
+                renderContractsHUD(true);
+                if (!dailyContractsAllDone && dailyContracts.every(c => c.done)) {
+                    dailyContractsAllDone = true;
+                    score += 300;
+                    bitakolas += 1;
+                    if (typeof updateScoreHUD === 'function') updateScoreHUD();
+                    try { saveCareerToStorage(); sfxBitakolaRevive(); } catch (e) {}
+                    setTimeout(() => {
+                        showFloatingGain('🏆 3/3 DÉFIS : +300 F & +1 🌰 BITAKOLA !', '#4ade80');
+                    }, 420);
+                }
+            }
+        }
+
+        function renderSummaryContracts() {
+            const el = document.getElementById('sum-contracts');
+            if (!el) return;
+            if (!dailyContracts.length) { el.style.display = 'none'; return; }
+            const doneCount = dailyContracts.filter(c => c.done).length;
+            el.style.display = 'block';
+            el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;font-size:0.72rem;font-weight:800;color:#38bdf8;margin-bottom:4px;">
+                <span>🎯 MICRO-CONTRATS DU JOUR (${doneCount}/3)</span>
+                <span style="color:${dailyContractsAllDone ? '#4ade80' : '#fde047'};">${dailyContractsAllDone ? '🏆 BONUS +300F & +1 🌰 !' : '+150F / défi'}</span>
+            </div>` + dailyContracts.map(c =>
+                `<div style="font-size:0.74rem;font-weight:700;color:${c.done ? '#4ade80' : '#cbd5e1'};display:flex;justify-content:space-between;padding:1px 0;">
+                    <span>${c.done ? '✅' : '⬜'} ${c.icon} ${c.text}</span>
+                    <span>${c.done ? '+' + c.reward + ' F' : `${c.progress}/${c.goal}`}</span>
+                </div>`
+            ).join('');
+        }
+
+        // Gamme pentatonique ascendante jouée à chaque client consécutif (effet "pièces Mario" au balafon/kora)
+        const COMBO_SCALE_RATIOS = [1.0, 1.122, 1.260, 1.335, 1.498, 1.682, 1.888, 2.0];
+        function sfxComboPickup(comboIdx) {
+            const r = COMBO_SCALE_RATIOS[Math.min(COMBO_SCALE_RATIOS.length - 1, Math.max(0, comboIdx))];
+            playTone(587.33 * r, 587.33 * r, 0.08, 'triangle', 0.088, 0);
+            playTone(880.00 * r, 880.00 * r, 0.14, 'triangle', 0.092, 0.065);
+        }
+
+        function updateFeverHUD(force = false) {
+            const hud = document.getElementById('fever-hud');
+            const fill = document.getElementById('fever-fill');
+            const pill = document.getElementById('combo-pill');
+            if (!hud || !fill || !pill) return;
+            const pct = feverActiveTime > 0 ? Math.round((feverActiveTime / FEVER_DURATION) * 100) : Math.round(feverCharge);
+            const label = feverActiveTime > 0 ? '🔥 ×2 CHAUD !' : (pickupComboCount > 1 ? `×${pickupComboCount}` : '×1');
+            const sig = `${feverActiveTime > 0 ? 1 : 0}|${pct}|${label}`;
+            if (!force && sig === lastFeverHudSig) return;
+            lastFeverHudSig = sig;
+            fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+            pill.innerText = label;
+            pill.style.color = feverActiveTime > 0 ? '#4ade80' : '#fde047';
+            hud.classList.toggle('fever-active', feverActiveTime > 0);
+        }
+
+        function addFeverProgress(amount) {
+            if (feverActiveTime > 0) return;
+            feverCharge = Math.min(100, feverCharge + amount);
+            if (feverCharge >= 100) {
+                feverCharge = 100;
+                feverActiveTime = FEVER_DURATION;
+                progressDailyContract('fever', 1);
+                try {
+                    sfxBitakolaRevive();
+                    sfxMotorboyCall(true);
+                    if (typeof triggerRandomMotorboyCelebration === 'function') triggerRandomMotorboyCelebration(FEVER_DURATION);
+                    if (typeof spawnCelebrationSparks === 'function' && carRapide) {
+                        spawnCelebrationSparks(carRapide.position.x, carRapide.position.y + 1.3, carRapide.position.z, 0xfde047);
+                        spawnCelebrationSparks(carRapide.position.x, carRapide.position.y + 1.8, carRapide.position.z, 0xef4444);
+                    }
+                } catch (e) {}
+                showFloatingGain('🔥 CHAUFFEUR CHAUD : GAINS ×2 & BOOST !', '#fde047');
+            }
+            updateFeverHUD(false);
+        }
+
+        function breakFeverCombo() {
+            pickupComboCount = 0;
+            pickupComboResetTimer = 0;
+            if (feverActiveTime <= 0) {
+                feverCharge = Math.max(0, feverCharge - 42);
+            }
+            updateFeverHUD(false);
+        }
+
+        function resetDynamicArcadeSystems(dayNum) {
+            feverCharge = 0;
+            feverActiveTime = 0;
+            pickupComboCount = 0;
+            pickupComboResetTimer = 0;
+            draftAccumTime = 0;
+            draftBoostTime = 0;
+            draftTargetCooldown = 0;
+            rivalSpawnCooldown = 11 + Math.random() * 7;
+            vipRushActive = false;
+            vipRushTimer = 0;
+            mamaAboardCount = 0;
+            griotTipBonusActive = false;
+            dynamicRollExtra = 0;
+            const vipEl = document.getElementById('vip-rush-pill');
+            if (vipEl) vipEl.style.display = 'none';
+            const drEl = document.getElementById('draft-pill');
+            if (drEl) drEl.style.display = 'none';
+            updateFeverHUD(true);
+            initDailyContractsForDay(dayNum || 1);
+        }
+
+        function completeVipRushChallenge(contextLabel = 'ARRÊT ATTEINT') {
+            if (!vipRushActive) return;
+            vipRushActive = false;
+            vipRushTimer = 0;
+            const vipEl = document.getElementById('vip-rush-pill');
+            if (vipEl) vipEl.style.display = 'none';
+            const vipBonus = (vipRushBaseReward * 3) + 120;
+            score += vipBonus;
+            if (typeof updateScoreHUD === 'function') updateScoreHUD();
+            if (typeof applyTimeBonus === 'function') {
+                applyTimeBonus(4, `⚡ VIP À L’HEURE (${contextLabel}) ! +${vipBonus}F & +4s`);
+            } else {
+                showFloatingGain(`⚡ VIP À L’HEURE ! +${vipBonus} FCFA`, '#fde047');
+            }
+            addFeverProgress(30);
+        }
+
         function registerNearMiss() {
             dayBadge.near++;
             trackBadge('nearMisses');
             setBadgeMax('bestDayNear', dayBadge.near);
+            addFeverProgress(24);
+            progressDailyContract('near_miss', 1);
             const now = performance.now();
-            if (now - lastNearMissFloatAt > 1800) {
+            if (now - lastNearMissFloatAt > 1600) {
                 lastNearMissFloatAt = now;
-                showFloatingGain('😅 ESQUIVE DE JUSTESSE !', '#fde047');
+                score += 15;
+                if (typeof updateScoreHUD === 'function') updateScoreHUD();
+                playTone(680, 920, 0.09, 'sine', 0.065, 0);
+                showFloatingGain('😅 FRÔLEMENT +15 F • 🔥FEVER !', '#fde047');
             }
         }
 
@@ -3358,6 +3719,7 @@ function initGame() {
             seenBoostersV2 = false;
             bitakolaRefillAt = 0;
             resetBoostersForDay();
+            resetDynamicArcadeSystems(currentDay);
         }
 
         function applyBoostersFromSave(saved) {
@@ -3714,6 +4076,7 @@ function initGame() {
         function getActiveBonusVisualInfo() {
             // Priorité visuelle claire selon le bonus actif + couleur dédiée
             if (toupapsTime > 0)    return { hex: 0xfacc15, rem: toupapsTime, timed: true };
+            if (feverActiveTime > 0)return { hex: 0xf97316, rem: feverActiveTime, timed: true };
             if (bakchichTime > 0)   return { hex: 0x4ade80, rem: bakchichTime, timed: true };
             if (terangaTime > 0)    return { hex: 0x38bdf8, rem: terangaTime, timed: true };
             if (bissapTime > 0)     return { hex: 0xf472b6, rem: bissapTime, timed: true };
@@ -5427,7 +5790,8 @@ function initGame() {
                 musicNextTime = now + 0.04;
             }
             const theme = COUNTRY_MUSIC_THEMES[activeCountryId] || COUNTRY_MUSIC_THEMES.SENEGAL;
-            const stepDur = (60 / theme.bpm) / 2;
+            const feverTempoMult = (isPlayingActive && feverActiveTime > 0) ? 1.16 : 1.0;
+            const stepDur = (60 / (theme.bpm * feverTempoMult)) / 2;
             if (musicNextTime < now - 0.2) musicNextTime = now + 0.05;
 
             const musicVolMult = isPlayingActive ? 1.0 : 0.55;
@@ -11385,6 +11749,8 @@ function initGame() {
             if (inDetachedPanorama && !splitTrackState.rewarded) {
                 splitTrackState.rewarded = true;
                 score += 100;
+                addFeverProgress(28);
+                progressDailyContract('shortcut', 1);
                 updateScoreHUD();
                 sfxPickup();
                 const bonusMsg = splitTrackState.dir > 0 ? '🌄 PANORAMA DÉVOILÉ +100 F !' : '🌊 SECTION SECRÈTE +100 F !';
@@ -12657,8 +13023,10 @@ function initGame() {
         function getClientPickupFare(includeRainBonus = true) {
             const baseAndComfort = 25 + upgrades.comfort * 5;
             const rainBonus = (includeRainBonus && isRaining) ? 10 : 0;
-            const fare = baseAndComfort + rainBonus;
-            return (includeRainBonus && bakchichTime > 0) ? fare * 2 : fare; // BAKCHICH : gains ×2
+            let fare = baseAndComfort + rainBonus;
+            if (includeRainBonus && bakchichTime > 0) fare *= 2;   // BAKCHICH : ×2
+            if (includeRainBonus && feverActiveTime > 0) fare *= 2; // CHAUFFEUR CHAUD (FEVER) : ×2
+            return fare;
         }
         function getTotalAvailableFunds() {
             return score + savings;
@@ -14313,7 +14681,80 @@ function initGame() {
             return group;
         }
 
+        function createRivalCarRapideMesh(lane) {
+            const group = new THREE.Group();
+            // Livrée rivale flamboyante (rouge rubis, toit ivoire, bandes jaune d'or & galerie chargée)
+            const bodyLow = new THREE.Mesh(new THREE.BoxGeometry(2.14, 1.06, 4.75), matBrightRed);
+            bodyLow.position.set(0, 0.96, 0.10);
+            const bodyTop = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.98, 4.15), matWhite);
+            bodyTop.position.set(0, 1.96, 0.32);
+            const hood = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.82, 0.92), matBrightRed);
+            hood.position.set(0, 1.32, -1.96);
+
+            const goldBandL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.24, 4.72), matEmissiveYellow);
+            goldBandL.position.set(-1.08, 1.44, 0.10);
+            const goldBandR = goldBandL.clone();
+            goldBandR.position.x = 1.08;
+
+            const winF = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.50, 0.08), matWindow);
+            winF.position.set(0, 1.98, -1.76);
+            const winSideL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.46, 3.25), matDarkGlass);
+            winSideL.position.set(-1.03, 2.00, 0.35);
+            const winSideR = winSideL.clone();
+            winSideR.position.x = 1.03;
+
+            const roofRack = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.20, 3.55), matGoldRim);
+            roofRack.position.set(0, 2.55, 0.35);
+            const bag1 = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.42, 0.85), matBurlapSack);
+            bag1.position.set(-0.38, 2.84, 0.15);
+            const bag2 = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.38, 0.78), matBlue);
+            bag2.position.set(0.40, 2.82, 0.85);
+
+            // Enseigne lumineuse "RIVAL EXPRESS" sur le fronton avant et arrière
+            const rivalSign = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.28, 0.24), matEmissiveRed);
+            rivalSign.position.set(0, 2.66, -1.52);
+            const rivalRearSign = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.26, 0.16), matEmissiveYellow);
+            rivalRearSign.position.set(0, 2.48, 2.42);
+
+            const tailL = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.24, 0.10), matEmissiveRed);
+            tailL.position.set(-0.70, 0.92, 2.48);
+            const tailR = tailL.clone();
+            tailR.position.x = 0.70;
+
+            [[-1.04, 0.44, -1.55], [1.04, 0.44, -1.55], [-1.04, 0.44, 1.48], [1.04, 0.44, 1.48]].forEach(p => {
+                const w = buildDetailedWheel(0.44, 0.32, matGoldRim);
+                w.position.set(p[0], p[1], p[2]);
+                group.add(w);
+            });
+
+            group.add(
+                bodyLow, bodyTop, hood, goldBandL, goldBandR,
+                winF, winSideL, winSideR, roofRack, bag1, bag2,
+                rivalSign, rivalRearSign, tailL, tailR
+            );
+
+            group.userData = {
+                type: 'rival_car',
+                lane: lane,
+                width: 2.16,
+                length: 4.85,
+                // Roule plus vite que les voitures civiles mais légèrement moins vite que le joueur, créant un vrai duel !
+                speed: 0.44 + Math.random() * 0.08,
+                inJam: false,
+                overtaken: false,
+                stealCooldown: 0,
+                tailL: tailL,
+                tailR: tailR,
+                blinkPhase: Math.random() * Math.PI * 2
+            };
+            return group;
+        }
+
         function createRandomRoadVehicle(lane, inJam = false) {
+            if (!inJam && rivalSpawnCooldown <= 0 && currentDay >= 2 && Math.random() < 0.38) {
+                rivalSpawnCooldown = 19 + Math.random() * 12;
+                return createRivalCarRapideMesh(lane);
+            }
             const pick = Math.random();
             if (pick < 0.24) return createDakarTaxiMesh(lane, inJam);
             if (pick < 0.56) return createCivilianCarMesh(lane, inJam);
@@ -14836,10 +15277,13 @@ function initGame() {
             }
         }
 
-        function updateRoofCargoAnimations(now, delta) {
+        function updateRoofCargoAnimations(now, delta, lateralVel = 0) {
+            dynamicLuggageSwayPhase += delta * (5.5 + passengers * 0.45);
+            const loadSwayZ = Math.max(-0.14, Math.min(0.14, -lateralVel * 0.012)) + Math.sin(dynamicLuggageSwayPhase) * (0.012 + passengers * 0.004);
             for (let i = 0; i < luggageMeshes.length; i++) {
                 const item = luggageMeshes[i];
                 if (!item || !item.userData) continue;
+                item.rotation.z = loadSwayZ * (1 + (i % 3) * 0.18);
                 if (item.userData.animalType === 'rooster' && item.userData.headPivot) {
                     item.userData.animPhase += delta * 6.5;
                     item.userData.headPivot.rotation.x = Math.sin(item.userData.animPhase) * 0.24;
@@ -16758,8 +17202,53 @@ function initGame() {
                 const bbl = bubbleSpritesByDest[clientDest.id].clone();
                 bbl.position.set(0, charData.bubbleHeight, 0);
                 cGroup.add(charData.group, bbl);
+
+                // Passagers spéciaux rares (dès le Jour 2 sur la bonne destination : VIP Pressé ⚡, Mama Bagages 🧺, Griot 🪘)
+                let specialRole = null;
+                let specialHalo = null;
+                const isMatchingLine = !isLineSystemActive() || (clientDest.id === activeDestination.id);
+                if (currentDay >= 2 && isMatchingLine && Math.random() < 0.28) {
+                    const sr = Math.random();
+                    if (sr < 0.36 && !vipRushActive) {
+                        specialRole = 'vip_rush';
+                        // Couronne dorée lumineuse au sol + mallette dorée
+                        specialHalo = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.08, 8, 20), matGoldRim);
+                        specialHalo.rotation.x = Math.PI / 2;
+                        specialHalo.position.y = 0.11;
+                        const briefcase = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.32, 0.14), matEmissiveYellow);
+                        briefcase.position.set(side * 0.56, 0.95, 0.16);
+                        cGroup.add(specialHalo, briefcase);
+                    } else if (sr < 0.70) {
+                        specialRole = 'mama_luggage';
+                        // Grande bassine colorée chargée sur la tête + gros sac de marché à ses pieds
+                        specialHalo = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.07, 8, 20), matOrange);
+                        specialHalo.rotation.x = Math.PI / 2;
+                        specialHalo.position.y = 0.10;
+                        const headBasin = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.30, 0.26, 10), matEmissiveYellow);
+                        headBasin.position.set(0, charData.bubbleHeight - 0.72, 0);
+                        const footSack = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.52, 0.42), matBurlapSack);
+                        footSack.position.set(side * 0.62, 0.28, 0.22);
+                        cGroup.add(specialHalo, headBasin, footSack);
+                    } else {
+                        specialRole = 'griot';
+                        // Tambour tama/djembé en bandoulière + anneau émeraude festif
+                        specialHalo = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.07, 8, 20), matEmissiveGreen);
+                        specialHalo.rotation.x = Math.PI / 2;
+                        specialHalo.position.y = 0.10;
+                        const djembe = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.13, 0.48, 8), matTrunk);
+                        djembe.rotation.z = 0.45;
+                        djembe.position.set(-side * 0.36, 1.08, 0.28);
+                        const drumSkin = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.06, 8), matWhite);
+                        drumSkin.rotation.z = 0.45;
+                        drumSkin.position.set(-side * 0.46, 1.28, 0.28);
+                        cGroup.add(specialHalo, djembe, drumSkin);
+                    }
+                }
+
                 cGroup.userData = {
                     type: 'pickup',
+                    specialRole: specialRole,
+                    specialHalo: specialHalo,
                     clientCategory: charData.clientCategory || 'man',
                     destId: clientDest.id,
                     laneOffset: side * (laneWidth + 1.75),
@@ -17232,13 +17721,16 @@ function initGame() {
 
             if (dir !== carrefourDirection) {
                 sfxMotorboyTurn(false);
+                breakFeverCombo();
                 const penalty = Math.floor(Math.random() * 9) + 4;
                 applyTimePenalty(penalty, `⚠️ MAUVAISE ROUTE ! -${penalty}s`, false);
             } else {
                 sfxMotorboyTurn(true);
                 triggerRandomMotorboyCelebration(2.2);
+                addFeverProgress(22);
                 const bonus = Math.floor(Math.random() * 9) + 4;
                 applyTimeBonus(bonus, `✅ RACCOURCI ! +${bonus}s`);
+                if (vipRushActive) completeVipRushChallenge('CARREFOUR');
             }
         }
 
@@ -18686,6 +19178,7 @@ function initGame() {
         });
 
         function openDaySummaryModal() {
+            renderSummaryContracts();
             renderSummaryBadges();
             const elapsedSec = Math.max(1, Math.round(activePlaySeconds));
             const clientsPerMin = clientsCarriedCount / (Math.max(15, elapsedSec) / 60);
@@ -19454,11 +19947,50 @@ function initGame() {
             const intraDayMult = getIntraDaySpeedMultiplier();
             // Vitesse du véhicule identique au Jour 1 sur TOUTES les journées et pendant toute la journée.
             // Seule la gestion des obstacles (cadence, densité, vitesse des autres véhicules via intraDayMult) évolue.
+            // --- Mise à jour Jauge Fever, Fenêtre Combo, Défi VIP Pressé & Cooldown Rival ---
+            if (rivalSpawnCooldown > 0) rivalSpawnCooldown = Math.max(0, rivalSpawnCooldown - delta);
+            if (draftTargetCooldown > 0) draftTargetCooldown = Math.max(0, draftTargetCooldown - delta);
+            if (draftBoostTime > 0) draftBoostTime = Math.max(0, draftBoostTime - delta);
+
+            if (pickupComboResetTimer > 0) {
+                pickupComboResetTimer = Math.max(0, pickupComboResetTimer - delta);
+                if (pickupComboResetTimer === 0) pickupComboCount = 0;
+            }
+            if (feverActiveTime > 0) {
+                feverActiveTime = Math.max(0, feverActiveTime - delta);
+                if (feverActiveTime === 0) {
+                    feverCharge = 0;
+                    showFloatingGain('🔥 MODE CHAUFFEUR CHAUD TERMINÉ', '#cbd5e1');
+                }
+            } else if (feverCharge > 0 && !inCarrefourPhase) {
+                feverCharge = Math.max(0, feverCharge - delta * 3.6); // Décroissance douce qui pousse à l'action !
+            }
+            updateFeverHUD(false);
+
+            if (vipRushActive) {
+                vipRushTimer = Math.max(0, vipRushTimer - delta);
+                const vipEl = document.getElementById('vip-rush-pill');
+                const vipSecEl = document.getElementById('vip-rush-sec');
+                if (vipEl) vipEl.style.display = 'inline-flex';
+                if (vipSecEl) vipSecEl.innerText = vipRushTimer.toFixed(1);
+                if (vipRushTimer <= 0) {
+                    vipRushActive = false;
+                    if (vipEl) vipEl.style.display = 'none';
+                    showFloatingGain('⏱️ DÉLAI VIP ÉCOULÉ (TARIF NORMAL)', '#fdba74');
+                }
+            }
+
             let currentSpeed = baseSpeed + (activeVeh.speedBonus * GLOBAL_SPEED_BOOST);
+            if (feverActiveTime > 0) currentSpeed *= 1.18; // Survitesse gratuite en mode Chauffeur Chaud !
+            if (draftBoostTime > 0)  currentSpeed *= 1.24; // Boost gratuit d'aspiration !
+
+            // Légère inertie de poids si une Mama avec gros bagages est à bord
+            const mamaWeightHandling = mamaAboardCount > 0 ? Math.max(0.84, 1 - mamaAboardCount * 0.07) : 1.0;
 
             const accelSpeedMult = 1.85 + Math.min(MAX_UPGRADE_LEVEL, upgrades.boost) * 0.055;
             const accelFuelBurn = Math.max(3.2, 7.8 - Math.min(MAX_UPGRADE_LEVEL, upgrades.boost) * 0.45);
             const brakeSpeedMult = Math.max(0.18, 0.52 - Math.min(MAX_UPGRADE_LEVEL, upgrades.brakes) * 0.034);
+            const freeSpeedVisual = (feverActiveTime > 0 || draftBoostTime > 0);
 
             if (isAccelerating && fuel > 0) {
                 currentSpeed *= accelSpeedMult;
@@ -19473,7 +20005,8 @@ function initGame() {
                 accelFlameOuterL.scale.z = pulseScale;
                 accelFlameOuterR.scale.z = pulseScale;
                 if (Math.random() < 0.65) spawnBoostExhaustSparks(carRapide.position.x, carRapide.position.y, carRapide.position.z);
-                camera.fov += ((72 + Math.min(MAX_UPGRADE_LEVEL, upgrades.boost) * 0.85) - camera.fov) * 10 * delta;
+                const targetBoostFov = 72 + Math.min(MAX_UPGRADE_LEVEL, upgrades.boost) * 0.85 + (feverActiveTime > 0 ? 3.0 : 0);
+                camera.fov += (targetBoostFov - camera.fov) * 10 * delta;
                 if (Math.abs(camera.fov - lastFovApplied) > 0.04) {
                     lastFovApplied = camera.fov;
                     camera.updateProjectionMatrix();
@@ -19484,14 +20017,18 @@ function initGame() {
             } else {
                 fuel = Math.max(0, fuel - (10 / 60) * delta);
                 if (lastAccelClass) { lastAccelClass = false; hudFuelFillEl.classList.remove('accelerating'); }
-                if (lastSpeedLinesClass) { lastSpeedLinesClass = false; speedLinesEl.classList.remove('active'); }
-                accelFlameOuterL.visible = false;
-                accelFlameOuterR.visible = false;
-                accelFlameCoreL.visible = false;
-                accelFlameCoreR.visible = false;
-                if (Math.abs(camera.fov - BASE_FOV) > 0.02) {
-                    camera.fov += (BASE_FOV - camera.fov) * 8 * delta;
-                    if (Math.abs(camera.fov - BASE_FOV) <= 0.02) camera.fov = BASE_FOV;
+                if (freeSpeedVisual !== lastSpeedLinesClass) {
+                    lastSpeedLinesClass = freeSpeedVisual;
+                    speedLinesEl.classList.toggle('active', freeSpeedVisual);
+                }
+                accelFlameOuterL.visible = freeSpeedVisual;
+                accelFlameOuterR.visible = freeSpeedVisual;
+                accelFlameCoreL.visible = (draftBoostTime > 0);
+                accelFlameCoreR.visible = (draftBoostTime > 0);
+                const idleTargetFov = BASE_FOV + (draftBoostTime > 0 ? 6.5 : (feverActiveTime > 0 ? 4.8 : 0));
+                if (Math.abs(camera.fov - idleTargetFov) > 0.02) {
+                    camera.fov += (idleTargetFov - camera.fov) * 8 * delta;
+                    if (Math.abs(camera.fov - idleTargetFov) <= 0.02) camera.fov = idleTargetFov;
                     if (Math.abs(camera.fov - lastFovApplied) > 0.04 || camera.fov === BASE_FOV) {
                         lastFovApplied = camera.fov;
                         camera.updateProjectionMatrix();
@@ -19708,18 +20245,25 @@ function initGame() {
                 const prevX = carRapide.position.x;
                 const baseResponse = 12 + Math.min(MAX_UPGRADE_LEVEL, upgrades.wheels) * 1.45;
                 const wetResponseFactor = rainMix > 0.05 ? (isAccelerating ? 0.68 : 0.85) : 1.0;
-                const laneChangeResponse = baseResponse * wetResponseFactor;
+                const laneChangeResponse = baseResponse * wetResponseFactor * mamaWeightHandling;
 
                 carRapide.position.x += (desiredX - carRapide.position.x) * laneChangeResponse * delta;
                 carRapide.position.y = groundY + bounceOffset;
                 carRapide.position.z += (0 - carRapide.position.z) * 8 * delta;
 
+                // Game Feel : roulis expressif amplifié quand le Car Rapide est plein à craquer avec bagages sur le toit !
+                const loadRatio = passengers / Math.max(1, getMaxPassengers());
+                const loadRollMult = 1.0 + loadRatio * 0.68 + (mamaAboardCount > 0 ? 0.18 : 0);
+                const targetRoll = (prevX - carRapide.position.x) * 0.11 * loadRollMult + rainRollWobble;
+                dynamicRollExtra += (targetRoll - dynamicRollExtra) * Math.min(1, delta * 14);
+
                 carRapide.rotation.order = 'YXZ';
                 carRapide.rotation.y = (prevX - carRapide.position.x) * 0.28 + rainRollWobble * 0.65;
-                carRapide.rotation.z = (prevX - carRapide.position.x) * 0.11 + rainRollWobble;
+                carRapide.rotation.z = dynamicRollExtra;
                 carRapide.rotation.x += (slopePitch - carRapide.rotation.x) * 10 * delta;
 
                 const lateralVel = delta > 0 ? (carRapide.position.x - prevX) / delta : 0;
+                carRapide.userData.lastLateralVel = lateralVel;
                 updateCarMotorboyAnimation(now, delta, lateralVel);
 
                 const mainRefX0 = getRoadCurveX(0);
@@ -19750,7 +20294,7 @@ function initGame() {
                 camera.lookAt(refCenterLook * (0.62 + 0.38 * detourCamBlend) + (carRapide.position.x - refCenter0) * 0.24, lookAheadY + CAM_LOOK_Y, CAM_LOOK_Z);
             }
 
-            updateRoofCargoAnimations(now, delta);
+            updateRoofCargoAnimations(now, delta, carRapide.userData.lastLateralVel || 0);
 
             oceanHorizonGroup.position.x = camera.position.x * 0.15;
             mamellesHorizonGroup.position.x = -46 + camera.position.x * 0.18;
@@ -19817,6 +20361,7 @@ function initGame() {
                 spawnClient();
             }
 
+            let isDraftingAnyVehicle = false;
             for (let i = obstacles.length - 1; i >= 0; i--) {
                 const obs = obstacles[i];
                 const obsSpeedScale = currentDay >= 4 ? (1 + (intraDayMult - 1) * 0.45) : 1;
@@ -20023,6 +20568,7 @@ function initGame() {
                             break;
                         } else if (obs.userData.type === 'pothole') {
                             sfxPothole();
+                            breakFeverCombo();
                             potholeBounceTime = 0.45;
                             dayBadge.potholes++;
                             trackBadge('potholes');
@@ -20045,10 +20591,88 @@ function initGame() {
                     }
                 }
 
+                // --- DUEL CAR RAPIDE RIVAL IA : tente de chiper les clients sur son côté & récompense quand on le double ! ---
+                if (obs.userData.type === 'rival_car' && !obs.userData.leaving) {
+                    // Clignotement vif des feux du rival
+                    if (obs.userData.tailL && obs.userData.tailR) {
+                        const rBlink = Math.sin(now * 0.02 + obs.userData.blinkPhase) > 0;
+                        obs.userData.tailL.material = rBlink ? matEmissiveYellow : matEmissiveRed;
+                        obs.userData.tailR.material = rBlink ? matEmissiveRed : matEmissiveYellow;
+                    }
+                    // Si le rival arrive devant le joueur (z entre -65 et -6) à hauteur d'un client du même côté, il le chipe !
+                    if (obs.position.z > -62 && obs.position.z < -5) {
+                        for (let ci = clients.length - 1; ci >= 0; ci--) {
+                            const cl = clients[ci];
+                            if (cl.userData.type !== 'pickup' || cl.userData.missed) continue;
+                            const sameSide = (obs.userData.lane < -1 && cl.userData.side < 0) || (obs.userData.lane > 1 && cl.userData.side > 0);
+                            if (sameSide && Math.abs(cl.position.z - obs.position.z) < 2.5) {
+                                spawnPotholeDust(cl.position.x, cl.position.y + 0.4, cl.position.z, false);
+                                scene.remove(cl);
+                                disposeObject3D(cl);
+                                clients.splice(ci, 1);
+                                sfxTrafficHorn();
+                                showFloatingGain('😤 CLIENT CHIPÉ PAR LE RIVAL ! DOUBLE-LE !', '#fb923c');
+                                break;
+                            }
+                        }
+                    }
+                    // Récompense d'adrénaline dès que le joueur double le Car Rapide Rival !
+                    if (!obs.userData.overtaken && obs.position.z > carRapide.position.z + 3.2) {
+                        obs.userData.overtaken = true;
+                        score += 75;
+                        updateScoreHUD();
+                        addFeverProgress(34);
+                        progressDailyContract('rival', 1);
+                        sfxCarRapideHorn();
+                        triggerRandomMotorboyCelebration(2.0);
+                        showFloatingGain('🚐💨 RIVAL DOUBLÉ ! +75 F & 🔥FEVER !', '#4ade80');
+                    }
+                }
+
+                // --- DÉTECTION ASPIRATION (DRAFTING) derrière un véhicule roulant sur la même voie ---
+                if (!isTurning && !inCarrefourPhase && draftBoostTime <= 0 && draftTargetCooldown <= 0 &&
+                    obs.userData.speed > 0.05 && obs.position.z < -5.2 && obs.position.z > -18.5 &&
+                    Math.abs(carRapide.position.x - obs.position.x) < 1.18 &&
+                    Math.abs(carRapide.position.y - obs.position.y) < 1.6) {
+                    isDraftingAnyVehicle = true;
+                }
+
                 if (obs.userData.nbMinDx !== undefined && !obs.userData.nbDone && obs.position.z > carRapide.position.z + obs.userData.length / 2 + 1.9) {
                     obs.userData.nbDone = true;
                     const nbLim = obs.userData.width / 2 + 0.88;
                     if (obs.userData.nbMinDx >= nbLim && obs.userData.nbMinDx < nbLim + 0.9) registerNearMiss();
+                }
+            }
+
+            // Mise à jour de l'accumulateur d'aspiration (0.80s dans le sillage = Boost Turbo gratuit de 2.2s !)
+            const draftPillEl = document.getElementById('draft-pill');
+            if (isDraftingAnyVehicle) {
+                draftAccumTime += delta;
+                if (draftPillEl) {
+                    draftPillEl.style.display = 'inline-flex';
+                    draftPillEl.innerText = `💨 ASPIRATION ${Math.min(100, Math.round((draftAccumTime / 0.80) * 100))}%`;
+                }
+                if (draftAccumTime >= 0.80) {
+                    draftAccumTime = 0;
+                    draftBoostTime = 2.2;
+                    draftTargetCooldown = 3.2;
+                    score += 30;
+                    updateScoreHUD();
+                    addFeverProgress(26);
+                    progressDailyContract('draft', 1);
+                    sfxAccelerate();
+                    spawnBoostExhaustSparks(carRapide.position.x, carRapide.position.y, carRapide.position.z);
+                    showFloatingGain('💨 BOOST ASPIRATION GRATUIT +30 F !', '#38bdf8');
+                }
+            } else {
+                draftAccumTime = Math.max(0, draftAccumTime - delta * 2.2);
+                if (draftPillEl) {
+                    if (draftBoostTime > 0) {
+                        draftPillEl.style.display = 'inline-flex';
+                        draftPillEl.innerText = `💨 TURBO ASPIRATION ${draftBoostTime.toFixed(1)}s`;
+                    } else {
+                        draftPillEl.style.display = 'none';
+                    }
                 }
             }
 
@@ -20138,11 +20762,14 @@ function initGame() {
                         const magnetReach = (terangaTime > 0 && (c.userData.type === 'dropoff' || !isLineSystemActive() || c.userData.destId === activeDestination.id)) ? 11 : 0;
                         if (c.userData.type === 'pickup' && dx < Math.max(3.9, magnetReach) && passengers < maxPax) {
                             const isWrongDest = isLineSystemActive() && c.userData.destId !== activeDestination.id;
-                            passengers++;
-                            clientsCarriedCount++;
+                            const sRole = c.userData.specialRole || null;
+                            const seatsTaken = (!isWrongDest && sRole === 'mama_luggage') ? Math.min(2, maxPax - passengers) : 1;
+                            passengers += seatsTaken;
+                            clientsCarriedCount += seatsTaken;
                             onBadgeClientPickup(isWrongDest, passengers >= maxPax);
-                            score += pickupFare;
+                            score += pickupFare * seatsTaken;
                             addRoofLuggage();
+                            if (sRole === 'mama_luggage') addRoofLuggage(); // Gros colis supplémentaires sur la galerie !
                             updatePassengersHUD();
                             updateScoreHUD();
                             scene.remove(c);
@@ -20150,6 +20777,7 @@ function initGame() {
                             clients.splice(i, 1);
 
                             if (isWrongDest) {
+                                breakFeverCombo();
                                 applyTimePenalty(5, '⚠️ MAUVAISE DESTINATION ! -5s', true);
                                 if (playTime <= 0) {
                                     endDay();
@@ -20157,20 +20785,54 @@ function initGame() {
                                     return;
                                 }
                             } else {
-                                sfxPickup();
+                                // Gamme musicale ascendante + montée de jauge Fever + progression contrat !
+                                sfxComboPickup(pickupComboCount);
+                                pickupComboCount = Math.min(12, pickupComboCount + 1);
+                                pickupComboResetTimer = 7.5;
+                                addFeverProgress(sRole === 'griot' ? 36 : 18);
+                                progressDailyContract('pickups', seatsTaken);
+
                                 setTimeout(() => {
                                     sfxClientVoice(c.userData.clientCategory || 'man');
                                 }, 95);
                                 triggerRandomMotorboyCelebration(2.5);
-                                const label = isRaining ? `+${pickupFare} FCFA (🌧️+10F)` : `+${pickupFare} FCFA`;
+
+                                if (sRole === 'vip_rush') {
+                                    vipRushActive = true;
+                                    vipRushTimer = 12.5;
+                                    vipRushBaseReward = pickupFare;
+                                    showFloatingGain('⚡ CLIENT VIP PRESSÉ : ARRÊT EN 12s = JACKPOT ×3 !', '#fde047');
+                                } else if (sRole === 'mama_luggage') {
+                                    mamaAboardCount++;
+                                    showFloatingGain(`🧺 MAMA DU MARCHÉ (${seatsTaken} PL.) : +160F À L’ARRÊT !`, '#fb923c');
+                                } else if (sRole === 'griot') {
+                                    griotTipBonusActive = true;
+                                    playTone(523.25, 783.99, 0.18, 'triangle', 0.09, 0.05);
+                                    showFloatingGain('🪘 GRIOT À BORD : AMBIANCE +40% SUR LA DÉPOSE !', '#4ade80');
+                                } else {
+                                    const comboTag = pickupComboCount >= 3 ? ` • 🔥×${pickupComboCount}` : '';
+                                    const label = isRaining ? `+${pickupFare} FCFA (🌧️+10F)${comboTag}` : `+${pickupFare} FCFA${comboTag}`;
+                                    showFloatingGain(label, feverActiveTime > 0 ? '#4ade80' : (isRaining ? '#7dd3fc' : '#fde047'));
+                                }
                                 spawnCelebrationSparks(carRapide.position.x, carRapide.position.y + 0.5, carRapide.position.z, isRaining ? 0x7dd3fc : 0xfde047);
-                                showFloatingGain(label, isRaining ? '#7dd3fc' : '#fde047');
                             }
                         } else if (c.userData.type === 'dropoff' && dx < Math.max(3.8, magnetReach) && passengers > 0) {
+                            const droppedPax = passengers;
                             const dropoffRate = 100 + upgrades.comfort * 10;
-                            const bonus = passengers * dropoffRate;
-                            clientsDroppedCount += passengers;
-                            onBadgeDropoff(passengers);
+                            let bonus = droppedPax * dropoffRate;
+                            if (mamaAboardCount > 0) bonus += mamaAboardCount * 160;
+                            if (griotTipBonusActive) bonus = Math.round(bonus * 1.40);
+                            if (feverActiveTime > 0) bonus = Math.round(bonus * 1.35);
+
+                            const hadGriot = griotTipBonusActive;
+                            const hadMama = mamaAboardCount > 0;
+                            mamaAboardCount = 0;
+                            griotTipBonusActive = false;
+
+                            clientsDroppedCount += droppedPax;
+                            onBadgeDropoff(droppedPax);
+                            progressDailyContract('full_drop', droppedPax, true);
+                            addFeverProgress(26);
                             score += bonus;
                             passengers = 0;
                             clearRoofLuggage();
@@ -20181,7 +20843,11 @@ function initGame() {
                             sfxCarRapideHorn();
                             triggerRandomMotorboyCelebration(2.5);
                             spawnCelebrationSparks(carRapide.position.x, carRapide.position.y + 0.6, carRapide.position.z, 0x4ade80);
-                            showFloatingGain('+' + bonus + ' FCFA !', '#4ade80');
+
+                            const extraTag = hadGriot ? ' (🪘GRIOT +40%)' : (hadMama ? ' (🧺MAMA +160F)' : '');
+                            showFloatingGain(`+${bonus} FCFA${extraTag} !`, '#4ade80');
+                            if (vipRushActive) completeVipRushChallenge('ARRÊT');
+
                             scene.remove(c);
                             disposeObject3D(c);
                             clients.splice(i, 1);
