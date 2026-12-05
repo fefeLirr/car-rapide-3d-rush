@@ -21498,14 +21498,31 @@ function initGame() {
                 const crestDrop = Math.max(0, baseGroundY - farMainY);
                 const crestSightLift = (!playerInSubTunnelLane && !playerInMangroveWater) ? Math.min(1.72, crestDrop * 0.28) : 0;
 
+                // Recul dynamique de la caméra quand le Car Rival est derrière le joueur pour le garder bien visible
+                let rivalBehindCamExtraZ = 0;
+                let rivalBehindCamExtraY = 0;
+                for (let ri = 0; ri < obstacles.length; ri++) {
+                    const rObs = obstacles[ri];
+                    if (rObs && rObs.userData && rObs.userData.type === 'rival_car' && !rObs.userData.leaving && !rObs.userData.departing) {
+                        const zBehind = rObs.position.z - carRapide.position.z;
+                        if (zBehind > 1.2 && zBehind < 24.5) {
+                            // Plus le rival recule derrière nous (jusqu'à +24m), plus la caméra prend du recul (+4.2m à +11.2m en Z)
+                            const depthRatio = Math.max(0, Math.min(1, (zBehind - 1.2) / 14.5));
+                            rivalBehindCamExtraZ = Math.max(rivalBehindCamExtraZ, 4.4 + depthRatio * 7.2);
+                            rivalBehindCamExtraY = Math.max(rivalBehindCamExtraY, 0.85 + depthRatio * 1.15);
+                        }
+                    }
+                }
+
                 const targetCamFollowX = refCenter0 * (0.70 + 0.30 * detourCamBlend) + (carRapide.position.x - refCenter0) * 0.54;
                 const inMangroveUnderCanopy = Boolean(playerInMangroveWater && splitTrackState.theme === 'DOWN_MANGROVE');
-                const camHeightAdjust = playerInSubTunnelLane ? -1.85 : (inMangroveUnderCanopy ? -1.25 : ((playerTrackElevOffset > 1.0 ? 0.65 : 0) + crestSightLift));
+                const camHeightAdjust = playerInSubTunnelLane ? -1.85 : (inMangroveUnderCanopy ? -1.25 : ((playerTrackElevOffset > 1.0 ? 0.65 : 0) + crestSightLift + rivalBehindCamExtraY));
+                const targetCamZ = CAM_POS_Z + rivalBehindCamExtraZ;
                 camera.position.x += (targetCamFollowX - camera.position.x) * 8.2 * delta;
                 camera.position.x += shakeX;
                 camera.position.y += ((groundY + CAM_POS_Y + camHeightAdjust) - camera.position.y) * 9.2 * delta;
                 camera.position.y += shakeY;
-                camera.position.z = CAM_POS_Z;
+                camera.position.z += (targetCamZ - camera.position.z) * 5.2 * delta;
                 camera.lookAt(refCenterLook * (0.62 + 0.38 * detourCamBlend) + (carRapide.position.x - refCenter0) * 0.24, lookAheadY + CAM_LOOK_Y, CAM_LOOK_Z);
             }
 
