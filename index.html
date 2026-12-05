@@ -13715,7 +13715,7 @@ function initGame() {
             splitTrackState.active = false; splitTrackActiveFlag = false;
             splitTrackState.committed = false;
             splitTrackState.leadZ = -235;
-            splitTrackState.cooldown = shortInitial ? (20.4 + Math.random() * 11.1) : (48.1 + Math.random() * 24.1);
+            splitTrackState.cooldown = shortInitial ? (17.7 + Math.random() * 9.7) : (41.8 + Math.random() * 21.0);
             playerTrackElevOffset = 0;
             playerVerticalVel = 0;
             detourCamBlend = 0;
@@ -13804,7 +13804,7 @@ function initGame() {
                 splitTrackState.cooldown -= delta;
                 if (splitTrackState.cooldown <= 0) {
                     spawnSparseSplitElevation();
-                    splitTrackState.cooldown = 48.1 + Math.random() * 24.1;
+                    splitTrackState.cooldown = 41.8 + Math.random() * 21.0;
                 }
                 return;
             }
@@ -15397,7 +15397,7 @@ function initGame() {
 
         let currentLane = 1;
         // Vitesse initiale réduite de 15% (0.95 * 0.85 = 0.8075) pour un démarrage plus progressif et maîtrisé
-        const GLOBAL_SPEED_BOOST = 1.49875; // Vitesse globale augmentée de +9 % (1.375 -> 1.49875)
+        const GLOBAL_SPEED_BOOST = 1.6036625; // Vitesse globale augmentée de +7 % (1.49875 -> 1.6036625)
         let baseSpeed = 0.8075 * GLOBAL_SPEED_BOOST;
         let isBraking = false;
         let isAccelerating = false;
