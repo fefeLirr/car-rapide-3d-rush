@@ -4716,9 +4716,9 @@ function initGame() {
                 if (dayNum <= 3) {
                     // Djilor (J1-3) : 100 % route en terre battue ! J1 = plaines, forêts ombragées, lacs & villages ; J2-3 ajoutent les marchés locaux ruraux (Louma) !
                     const djilorByDay = {
-                        1: ['RURAL_WOODED_FOREST', 'RURAL_FOREST_TALL_GRASS', 'RURAL_FOREST_FORD', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_WIDE_PLAINS', 'DJILOR_RURAL'],
-                        2: ['RURAL_FOREST_TALL_GRASS', 'RURAL_FOREST_FORD', 'RURAL_LOCAL_MARKET', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_SCENIC_LAKES', 'DJILOR_RURAL'],
-                        3: ['RURAL_FOREST_FORD', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_TALL_GRASS', 'RURAL_WOODED_FOREST', 'RURAL_LOCAL_MARKET', 'RURAL_SCENIC_LAKES']
+                        1: ['RURAL_WOODED_FOREST', 'RURAL_WIDE_PLAINS', 'RURAL_FOREST_TALL_GRASS', 'DJILOR_RURAL', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_FORD'],
+                        2: ['RURAL_FOREST_TALL_GRASS', 'RURAL_LOCAL_MARKET', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_SCENIC_LAKES', 'DJILOR_RURAL', 'RURAL_FOREST_FORD'],
+                        3: ['RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_TALL_GRASS', 'RURAL_WOODED_FOREST', 'RURAL_LOCAL_MARKET', 'RURAL_SCENIC_LAKES', 'RURAL_FOREST_FORD']
                     };
                     return {
                         countryId: 'SENEGAL',
@@ -7126,9 +7126,9 @@ function initGame() {
             RURAL_WIDE_PLAINS:       ['RURAL_FOREST_TALL_GRASS', 'RURAL_WOODED_FOREST', 'RURAL_FOREST_FORD', 'DJILOR_RURAL', 'RURAL_SCENIC_LAKES'],
             RURAL_WOODED_FOREST:     ['RURAL_FOREST_FORD', 'RURAL_FOREST_TALL_GRASS', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_STREAMS', 'RURAL_SCENIC_LAKES', 'DJILOR_RURAL'],
             RURAL_FOREST_TALL_GRASS: ['RURAL_FOREST_FORD', 'RURAL_WOODED_FOREST', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_WIDE_PLAINS', 'DJILOR_RURAL'],
-            RURAL_FOREST_FORD:       ['RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_TALL_GRASS', 'RURAL_WOODED_FOREST', 'RURAL_SCENIC_LAKES', 'RURAL_FOREST_STREAMS'],
+            RURAL_FOREST_FORD:       ['RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_TALL_GRASS', 'RURAL_WOODED_FOREST', 'RURAL_SCENIC_LAKES', 'RURAL_WIDE_PLAINS'],
             RURAL_BAMBOO_FLAMBOYANT: ['RURAL_WOODED_FOREST', 'RURAL_FOREST_FORD', 'RURAL_FOREST_TALL_GRASS', 'DJILOR_RURAL', 'THIES_GARDENS'],
-            RURAL_FOREST_STREAMS:    ['RURAL_FOREST_FORD', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET'],
+            RURAL_FOREST_STREAMS:    ['RURAL_BAMBOO_FLAMBOYANT', 'RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET', 'RURAL_WIDE_PLAINS'],
             RURAL_SCENIC_LAKES:    ['RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_WIDE_PLAINS', 'ABIDJAN_LAGUNE'],
             DJILOR_RURAL:          ['RURAL_LOCAL_MARKET', 'RURAL_WOODED_FOREST', 'RURAL_WIDE_PLAINS', 'VILLAGE_SLABS'],
             RURAL_LOCAL_MARKET:    ['DJILOR_RURAL', 'RURAL_WOODED_FOREST', 'RURAL_WIDE_PLAINS', 'VILLAGE_SLABS'],
@@ -8393,38 +8393,55 @@ function initGame() {
             if (roadGrassInst) tallGrassRoadGroup.add(roadGrassInst);
             slice.add(tallGrassRoadGroup);
 
-            // Variété 2 sur la route : RUISSEAU / GUÉ D'EAU VIVE TRAVERSANT LA PISTE (toutes les 10 tranches, sur 3 tranches = ~12m de large !)
+            // Variété 2 sur la route : COURS D'EAU / GUÉ COURT ET ESPACÉ (max 2 traversées par cycle de 36 tranches = ~144m, sans répétition systématique)
             const streamFordRoadGroup = new THREE.Group();
             streamFordRoadGroup.visible = false;
-            const fordMod = i % 10;
-            const isFordSlice = (fordMod === 2 || fordMod === 3 || fordMod === 4);
-            const isFordCoreWater = (fordMod === 3 || fordMod === 4);
+            const fordCyclePos = i % 36;
+            // Traversée #1 à fordCyclePos = 5..6 ; Traversée #2 à fordCyclePos = 22..23 (maximum 2 cours d'eau espacés)
+            const isStream1Core = (fordCyclePos === 6);
+            const isStream1Edge = (fordCyclePos === 5);
+            const isStream2Core = (fordCyclePos === 23);
+            const isStream2Edge = (fordCyclePos === 22);
+            const isFordSlice = (isStream1Core || isStream1Edge || isStream2Core || isStream2Edge);
+            const isFordCoreWater = (isStream1Core || isStream2Core);
             if (isFordSlice) {
-                const wetSand = new THREE.Mesh(new THREE.PlaneGeometry(16.4, SLICE_LEN + 0.42), matHutWall);
+                const isSecondStream = (isStream2Core || isStream2Edge);
+                const isCore = isFordCoreWater;
+                const sandLen = isCore ? (SLICE_LEN * 0.92) : (SLICE_LEN * 0.52);
+                const wetSand = new THREE.Mesh(new THREE.PlaneGeometry(15.8, sandLen), matHutWall);
                 wetSand.rotation.x = -Math.PI / 2;
-                wetSand.position.set(0, 0.036, 0);
+                wetSand.position.set(0, 0.036, isSecondStream ? 0.22 : -0.18);
                 streamFordRoadGroup.add(wetSand);
 
-                const waterW = 16.8;
-                const waterLen = (fordMod === 3) ? (SLICE_LEN + 0.46) : (SLICE_LEN * 0.82);
+                const waterW = 16.2;
+                // Cours d'eau compact (~4.2m de long sur la tranche principale, ~2.2m sur la bordure) pour éviter un passage interminable
+                const waterLen = isCore ? (SLICE_LEN * 1.05) : (SLICE_LEN * 0.54);
+                const waterZ = isCore
+                    ? (isSecondStream ? 0.30 : -0.25)
+                    : (isSecondStream ? -0.85 : 0.85);
                 const waterSheet = new THREE.Mesh(new THREE.PlaneGeometry(waterW, waterLen), matFordWater);
                 waterSheet.rotation.x = -Math.PI / 2;
-                waterSheet.position.set(0, 0.052, fordMod === 2 ? -0.35 : (fordMod === 4 ? 0.35 : 0));
+                waterSheet.position.set(0, 0.052, waterZ);
                 streamFordRoadGroup.add(waterSheet);
 
-                // Filets d'écume blanche du courant qui traverse la route de gauche à droite + galets ronds sur les bords
-                const foamRipple1 = new THREE.Mesh(new THREE.PlaneGeometry(15.6, 0.38), matSeaFoam);
+                // Variation légère d'écume et de galets entre le 1er et le 2e ruisseau pour casser la répétition
+                const foamRipple1 = new THREE.Mesh(new THREE.PlaneGeometry(15.0, 0.30), matSeaFoam);
                 foamRipple1.rotation.x = -Math.PI / 2;
-                foamRipple1.position.set(0, 0.062, -0.75);
-                const foamRipple2 = new THREE.Mesh(new THREE.PlaneGeometry(15.2, 0.28), matSeaFoam);
-                foamRipple2.rotation.x = -Math.PI / 2;
-                foamRipple2.position.set(0, 0.062, 0.85);
-                streamFordRoadGroup.add(foamRipple1, foamRipple2);
+                foamRipple1.position.set(0, 0.062, waterZ + (isSecondStream ? -0.45 : 0.45));
+                streamFordRoadGroup.add(foamRipple1);
 
-                [-6.1, -5.5, 5.5, 6.1].forEach((rx, rIdx) => {
-                    const riverStone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.36, 0), (rIdx % 2 === 0) ? matStoneCurb : matBasalt);
-                    riverStone.scale.set(1.2, 0.55, 1.0);
-                    riverStone.position.set(rx, 0.22, (rIdx % 2 === 0 ? -0.9 : 0.9));
+                if (isCore) {
+                    const foamRipple2 = new THREE.Mesh(new THREE.PlaneGeometry(14.6, 0.24), matSeaFoam);
+                    foamRipple2.rotation.x = -Math.PI / 2;
+                    foamRipple2.position.set(0, 0.062, waterZ + (isSecondStream ? 0.65 : -0.65));
+                    streamFordRoadGroup.add(foamRipple2);
+                }
+
+                const stoneOff = isSecondStream ? 0.55 : -0.55;
+                [-5.9, 5.9].forEach((rx, rIdx) => {
+                    const riverStone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32, 0), ((rIdx + (isSecondStream ? 1 : 0)) % 2 === 0) ? matStoneCurb : matBasalt);
+                    riverStone.scale.set(1.15, 0.52, 0.95);
+                    riverStone.position.set(rx, 0.20, stoneOff * (rIdx === 0 ? 1 : -1));
                     streamFordRoadGroup.add(riverStone);
                 });
             }
