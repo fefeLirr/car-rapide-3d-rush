@@ -3391,6 +3391,8 @@ function initGame() {
         let rivalRearShoveBoost = 0;     // Poussée vers l'avant quand le rival nous tamponne par-derrière
         let rivalLateralBumpVel = 0;     // Secousse latérale lors d'un coup de volant côte à côte
         let rivalSidePushLockTimer = 0;  // Cooldown anti-spam entre deux coups d'épaule latéraux
+        let playerLateralShoveTimer = 0; // Fenêtre active de coup d'épaule latéral déclenché par le joueur
+        let playerLateralShoveDir = 0;   // Direction (-1 gauche, +1 droite) de la bousculade du joueur
 
         // Passagers spéciaux rares à bord (VIP Pressé, Mama Bagages, Griot Musicien)
         let vipRushActive = false;
@@ -3649,6 +3651,8 @@ function initGame() {
             rivalRearShoveBoost = 0;
             rivalLateralBumpVel = 0;
             rivalSidePushLockTimer = 0;
+            playerLateralShoveTimer = 0;
+            playerLateralShoveDir = 0;
             vipRushActive = false;
             vipRushTimer = 0;
             mamaAboardCount = 0;
@@ -4020,16 +4024,47 @@ function initGame() {
             const b = BOOSTERS[id];
             const g = new THREE.Group();
 
-            // Halo lumineux doré flottant derrière la pièce pour une visibilité éclatante de loin
+            // Double aura lumineuse pulsante autour du bonus (aura externe colorée + cœur solaire doré)
+            const outerAuraSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+                map: sharedGoldHaloTex,
+                color: new THREE.Color(b.color),
+                transparent: true,
+                opacity: 0.72,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false,
+                toneMapped: false
+            }));
+            outerAuraSprite.scale.set(4.15, 4.15, 1);
+            outerAuraSprite.position.y = 1.42;
+            g.add(outerAuraSprite);
+
             const haloSprite = new THREE.Sprite(new THREE.SpriteMaterial({
                 map: sharedGoldHaloTex,
                 transparent: true,
-                opacity: 0.85,
-                depthWrite: false
+                opacity: 0.95,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false,
+                toneMapped: false
             }));
-            haloSprite.scale.set(2.85, 2.85, 1);
+            haloSprite.scale.set(2.95, 2.95, 1);
             haloSprite.position.y = 1.42;
             g.add(haloSprite);
+
+            // Colonne d'aura lumineuse verticale douce enveloppant la pièce
+            const auraColumn = new THREE.Mesh(
+                new THREE.CylinderGeometry(1.18, 1.38, 2.65, 20, 1, true),
+                new THREE.MeshBasicMaterial({
+                    color: new THREE.Color(b.color),
+                    transparent: true,
+                    opacity: 0.20,
+                    side: THREE.DoubleSide,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false,
+                    toneMapped: false
+                })
+            );
+            auraColumn.position.y = 1.38;
+            g.add(auraColumn);
 
             // Vraie pièce dorée 3D en relief qui tourne sur elle-même
             const coinPivot = new THREE.Group();
@@ -4093,6 +4128,8 @@ function initGame() {
                 phase: Math.random() * 6.28,
                 coinPivot: coinPivot,
                 haloSprite: haloSprite,
+                outerAuraSprite: outerAuraSprite,
+                auraColumn: auraColumn,
                 ring: ring,
                 innerRing: innerRing
             };
@@ -4180,8 +4217,17 @@ function initGame() {
                 }
                 if (p.userData.haloSprite) {
                     p.userData.haloSprite.position.y = bobY;
-                    const hScale = 2.75 + Math.sin(now * 0.006 + p.userData.phase) * 0.28;
+                    const hScale = 2.95 + Math.sin(now * 0.006 + p.userData.phase) * 0.32;
                     p.userData.haloSprite.scale.set(hScale, hScale, 1);
+                }
+                if (p.userData.outerAuraSprite) {
+                    p.userData.outerAuraSprite.position.y = bobY;
+                    const oScale = 4.10 + Math.cos(now * 0.0045 + p.userData.phase) * 0.48;
+                    p.userData.outerAuraSprite.scale.set(oScale, oScale, 1);
+                }
+                if (p.userData.auraColumn) {
+                    p.userData.auraColumn.rotation.y -= delta * 1.4;
+                    p.userData.auraColumn.material.opacity = 0.16 + Math.sin(now * 0.0055 + p.userData.phase) * 0.07;
                 }
                 p.userData.ring.rotation.z += delta * 2.6;
                 if (p.userData.innerRing) p.userData.innerRing.rotation.z -= delta * 3.2;
@@ -4255,9 +4301,10 @@ function initGame() {
             trackBadge(b.stat);
             try { (id === 'TOUPAPS' || id === 'GRIS_GRIS') ? sfxBitakolaRevive() : sfxPickup(); } catch (e) {}
 
-            // Gerbe immédiate de particules dorées & colorées autour du car à la prise du bonus !
+            // Rayons de lumière émanant autour du Car Rapide + gerbe de particules dorées à la prise du bonus !
             try {
                 const cHex = parseInt(b.color.replace('#', ''), 16) || 0xfacc15;
+                triggerBonusLightRays(cHex);
                 if (typeof spawnCelebrationSparks === 'function' && carRapide) {
                     spawnCelebrationSparks(carRapide.position.x, carRapide.position.y + 1.1, carRapide.position.z, 0xfde047);
                     spawnCelebrationSparks(carRapide.position.x, carRapide.position.y + 1.6, carRapide.position.z, cHex);
@@ -4282,6 +4329,51 @@ function initGame() {
             boosterInv[id]--;
             saveCareerToStorage();
             activateBooster(id);
+        }
+
+        let bonusLightRaysGroup = null;
+        let bonusLightRaysTimer = 0;
+        const BONUS_LIGHT_RAYS_DUR = 1.05;
+
+        function triggerBonusLightRays(colorHex = 0xfacc15) {
+            if (!carRapide) return;
+            if (!bonusLightRaysGroup) {
+                bonusLightRaysGroup = new THREE.Group();
+                bonusLightRaysGroup.userData.noShadow = true;
+                const rayCount = 14;
+                for (let r = 0; r < rayCount; r++) {
+                    const isGold = (r % 2 === 0);
+                    const rayMat = new THREE.MeshBasicMaterial({
+                        color: isGold ? 0xfef08a : colorHex,
+                        transparent: true,
+                        opacity: 0.85,
+                        side: THREE.DoubleSide,
+                        blending: THREE.AdditiveBlending,
+                        depthWrite: false,
+                        toneMapped: false
+                    });
+                    // Faisceau lumineux effilé émanant vers l'extérieur
+                    const rayGeo = new THREE.PlaneGeometry(0.38, 4.4);
+                    rayGeo.translate(0, 2.2, 0);
+                    const rayMesh = new THREE.Mesh(rayGeo, rayMat);
+                    const yaw = (r / rayCount) * Math.PI * 2;
+                    const tilt = 0.42 + (r % 3) * 0.24;
+                    rayMesh.rotation.set(Math.cos(yaw) * tilt, yaw, Math.sin(yaw) * tilt);
+                    rayMesh.userData = { isGold: isGold, baseYaw: yaw, baseTilt: tilt };
+                    bonusLightRaysGroup.add(rayMesh);
+                }
+                scene.add(bonusLightRaysGroup);
+            }
+            bonusLightRaysGroup.children.forEach((ray) => {
+                if (ray.material) {
+                    ray.material.color.setHex(ray.userData.isGold ? 0xfef08a : colorHex);
+                    ray.material.opacity = 0.90;
+                }
+            });
+            bonusLightRaysGroup.position.set(carRapide.position.x, carRapide.position.y + 1.15, carRapide.position.z);
+            bonusLightRaysGroup.scale.set(0.35, 0.35, 0.35);
+            bonusLightRaysGroup.visible = true;
+            bonusLightRaysTimer = BONUS_LIGHT_RAYS_DUR;
         }
 
         function ensureBoostAura() {
@@ -4384,6 +4476,23 @@ function initGame() {
                 if (boostAura) boostAura.visible = false;
             if (boostSwirlMesh) boostSwirlMesh.visible = false;
                 if (boostSwirlMesh) boostSwirlMesh.visible = false;
+            }
+            if (bonusLightRaysGroup && bonusLightRaysGroup.visible) {
+                bonusLightRaysTimer = Math.max(0, bonusLightRaysTimer - delta);
+                const prog = 1.0 - (bonusLightRaysTimer / BONUS_LIGHT_RAYS_DUR);
+                if (carRapide) {
+                    bonusLightRaysGroup.position.set(carRapide.position.x, carRapide.position.y + 1.15, carRapide.position.z);
+                }
+                const expand = 0.45 + prog * 1.65;
+                bonusLightRaysGroup.scale.set(expand, expand * 1.15, expand);
+                bonusLightRaysGroup.rotation.y += delta * 2.4;
+                const alpha = Math.max(0, (1.0 - prog) * 0.92);
+                bonusLightRaysGroup.children.forEach((ray) => {
+                    if (ray.material) ray.material.opacity = alpha;
+                });
+                if (bonusLightRaysTimer <= 0) {
+                    bonusLightRaysGroup.visible = false;
+                }
             }
             updateBoostHud(false);
             syncBoosterBar(false);
@@ -15005,6 +15114,8 @@ function initGame() {
                     return;
                 }
                 currentLane = nextLane;
+                playerLateralShoveTimer = 0.42;
+                playerLateralShoveDir = dir;
                 sfxLaneChange();
             }
         }
@@ -22035,6 +22146,7 @@ function initGame() {
             // --- Mise à jour Jauge Fever, Fenêtre Combo, Défi VIP Pressé & Cooldown Rival ---
             if (rivalSpawnCooldown > 0) rivalSpawnCooldown = Math.max(0, rivalSpawnCooldown - delta);
             if (rivalSidePushLockTimer > 0) rivalSidePushLockTimer = Math.max(0, rivalSidePushLockTimer - delta);
+            if (playerLateralShoveTimer > 0) playerLateralShoveTimer = Math.max(0, playerLateralShoveTimer - delta);
             if (rivalRearShoveBoost > 0) rivalRearShoveBoost = Math.max(0, rivalRearShoveBoost - delta * 1.65);
             if (Math.abs(rivalLateralBumpVel) > 0.01) {
                 rivalLateralBumpVel *= Math.pow(0.04, delta);
@@ -22717,6 +22829,8 @@ function initGame() {
                     if (obs.userData.rearBumpCooldown > 0) obs.userData.rearBumpCooldown = Math.max(0, obs.userData.rearBumpCooldown - delta);
                     if (obs.userData.sideSwipeTimer > 0) obs.userData.sideSwipeTimer = Math.max(0, obs.userData.sideSwipeTimer - delta);
                     if ((obs.userData.ramCooldown || 0) > 0) obs.userData.ramCooldown = Math.max(0, obs.userData.ramCooldown - delta);
+                    if ((obs.userData.rivalActiveSideShove || 0) > 0) obs.userData.rivalActiveSideShove = Math.max(0, obs.userData.rivalActiveSideShove - delta);
+                    if ((obs.userData.rivalStaggerTimer || 0) > 0) obs.userData.rivalStaggerTimer = Math.max(0, obs.userData.rivalStaggerTimer - delta);
 
                     // Clignotement des feux arrière quand le joueur l'a rattrapé ou dépassé
                     if (obs.userData.tailL && obs.userData.tailR) {
@@ -22780,9 +22894,11 @@ function initGame() {
                         } else if (relZToPlayer > 1.2 && relZToPlayer < 12.0 && wantBump) {
                             desiredRivalLaneX = playerLaneX;
                             desiredRivalSpeed = Math.max(playerBaseRef + 0.05 + rAggr * 0.06, 0.58 + rAggr * 0.09);
-                        } else if (absZPlayer < 4.5 && wantBump) {
-                            desiredRivalLaneX = sideBySideLaneX;
-                            desiredRivalSpeed = playerBaseRef * (0.96 + rAggr * 0.05);
+                        } else if (absZPlayer < 4.5 && wantBump && (obs.userData.rivalStaggerTimer || 0) <= 0) {
+                            // Le Rival amorce un coup d'épaule latéral vers la voie du joueur (prioritaire sur la bousculade du joueur !)
+                            desiredRivalLaneX = playerLaneX;
+                            desiredRivalSpeed = playerBaseRef * (0.98 + rAggr * 0.05);
+                            obs.userData.rivalActiveSideShove = 0.55;
                         } else if (relZToPlayer < -52.0) {
                             // S'il a pris trop d'avance devant le joueur, il lève légèrement le pied pour rester dans le duel
                             desiredRivalLaneX = sideBySideLaneX;
@@ -22900,19 +23016,45 @@ function initGame() {
                                 }
                                 continue;
                             } else if (!isFrontToRearImpact) {
-                                // CAS 2 : CONTACT LATÉRAL / FLANC -> LE RIVAL NOUS TASSE VERS UNE AUTRE VOIE (JAMAIS DE GAME OVER)
-                                const pushDir = (carRapide.position.x >= obs.position.x) ? 1 : -1;
-                                if (rivalSidePushLockTimer <= 0 && !(splitTrackState.active && splitTrackState.committed)) {
+                                // CAS 2 : CONTACT LATÉRAL / FLANC (PRIORITÉ AU RIVAL S'IL BOUSCULE, SINON LE JOUEUR PEUT BOUSCULER LE RIVAL !)
+                                const pushPlayerDir = (carRapide.position.x >= obs.position.x) ? 1 : -1;
+                                const pushRivalDir = -pushPlayerDir;
+                                const rivalHasPriority = ((obs.userData.rivalActiveSideShove || 0) > 0) || (Math.abs(rivalLatVel || 0) > 1.35 && ((rivalLatVel > 0 ? 1 : -1) === pushPlayerDir));
+                                const playerCanShove = !rivalHasPriority && (playerLateralShoveTimer > 0) && (playerLateralShoveDir === pushRivalDir);
+
+                                if (playerCanShove && rivalSidePushLockTimer <= 0 && !(splitTrackState.active && splitTrackState.committed)) {
+                                    // Le joueur bouscule latéralement le Rival !
+                                    rivalSidePushLockTimer = 0.65;
+                                    playerLateralShoveTimer = 0;
+                                    const rivalNewX = Math.max(-laneWidth - 1.35, Math.min(laneWidth + 1.35, (obs.userData.lane || 0) + pushRivalDir * (laneWidth * 0.95)));
+                                    obs.userData.lane = rivalNewX;
+                                    obs.userData.targetRivalLane = rivalNewX;
+                                    obs.userData.rivalStaggerTimer = 1.15;
+                                    obs.userData.engagedByPlayer = true;
+                                    obs.position.x = getRoadCurveX(obs.position.z) + obs.userData.lane;
+                                    obs.rotation.z = -pushRivalDir * 0.16;
+                                    rivalLateralBumpVel = pushPlayerDir * 3.8;
+                                    score += 35;
+                                    updateScoreHUD();
+                                    addFeverProgress(16);
+                                    cameraShakeTime = 0.22;
+                                    sfxPothole();
+                                    sfxCarRapideHorn();
+                                    spawnCelebrationSparks((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.95, carRapide.position.z, 0x4ade80);
+                                    showFloatingGain('💪 RIVAL BOUSCULÉ ! +35 F', '#4ade80');
+                                } else if (rivalSidePushLockTimer <= 0 && !(splitTrackState.active && splitTrackState.committed)) {
+                                    // Priorité au Rival : il tasse le joueur vers une autre voie
                                     rivalSidePushLockTimer = 0.70;
-                                    let pushedLane = currentLane + pushDir;
+                                    obs.userData.rivalActiveSideShove = 0;
+                                    let pushedLane = currentLane + pushPlayerDir;
                                     if (pushedLane < 0 || pushedLane > 2 || !canSwitchToSplitLane(currentLane, pushedLane)) {
-                                        rivalLateralBumpVel = pushDir * 6.5;
-                                        obs.userData.lane -= pushDir * 1.45;
-                                        obs.userData.targetRivalLane = lanes[Math.max(0, Math.min(2, currentLane - pushDir))];
+                                        rivalLateralBumpVel = pushPlayerDir * 6.5;
+                                        obs.userData.lane -= pushPlayerDir * 1.45;
+                                        obs.userData.targetRivalLane = lanes[Math.max(0, Math.min(2, currentLane - pushPlayerDir))];
                                     } else {
                                         currentLane = pushedLane;
-                                        rivalLateralBumpVel = pushDir * 9.5;
-                                        obs.userData.lane = lanes[pushedLane - pushDir] || obs.userData.lane;
+                                        rivalLateralBumpVel = pushPlayerDir * 9.5;
+                                        obs.userData.lane = lanes[pushedLane - pushPlayerDir] || obs.userData.lane;
                                         obs.userData.targetRivalLane = obs.userData.lane;
                                     }
                                     obs.position.x = getRoadCurveX(obs.position.z) + obs.userData.lane;
