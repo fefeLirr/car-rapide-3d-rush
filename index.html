@@ -15718,7 +15718,7 @@ function initGame() {
             const effRivalDay = (activeCountryId === 'SENEGAL') ? currentDay : Math.max(currentDay, 11);
             const rProf = getRivalAggressionProfile();
             const spawnProb = 0.34 + rProf.aggr * 0.28;
-            if (effRivalDay >= 4 && !inJam && rivalSpawnCooldown <= 0 && !hasActiveRivalOnRoad() && Math.random() < spawnProb) {
+            if (effRivalDay >= 5 && !inJam && rivalSpawnCooldown <= 0 && !hasActiveRivalOnRoad() && Math.random() < spawnProb) {
                 rivalSpawnCooldown = rProf.nextCooldownMin + Math.random() * rProf.nextCooldownSpan;
                 return createRivalCarRapideMesh(lane, false);
             }
@@ -17692,30 +17692,30 @@ function initGame() {
                 }
                 saveCareerToStorage();
                 if (day3Cards.length > 0) openTutorialCards(day3Cards);
-            } else if (currentDay === 4 && (!seenRivalTuto || !seenLinesTuto)) {
+            } else if (currentDay === 4 && !seenLinesTuto) {
+                seenLinesTuto = true;
+                saveCareerToStorage();
+                openTutorialCards([{
+                    badge: 'NOUVEAU • JOUR 4 (LIGNES)',
+                    icon: '🚐🎨',
+                    title: 'LIGNES COULEURS !',
+                    text: 'À partir du Jour 4, regardez la pastille de LIGNE et ne ramassez que les clients ayant la MÊME pastille colorée sous leurs pieds (-5s de détour sinon) ! Dans chaque nouveau pays, ce système s’active dès le niveau 3.'
+                }]);
+            } else if (currentDay === 5 && (!seenRivalTuto || !seenRainTuto)) {
                 if (!seenRivalTuto) {
                     seenRivalTuto = true;
                     saveCareerToStorage();
                     openMbayeDay4RivalModal();
-                } else if (!seenLinesTuto) {
-                    seenLinesTuto = true;
+                } else if (!seenRainTuto) {
+                    seenRainTuto = true;
                     saveCareerToStorage();
                     openTutorialCards([{
-                        badge: 'NOUVEAU • JOUR 4 (LIGNES)',
-                        icon: '🚐🎨',
-                        title: 'LIGNES COULEURS !',
-                        text: 'À partir du Jour 4, regardez la pastille de LIGNE et ne ramassez que les clients ayant la MÊME pastille colorée sous leurs pieds (-5s de détour sinon) ! Dans chaque nouveau pays, ce système s’active dès le niveau 3.'
+                        badge: 'NOUVEAUTÉS • JOUR 5 (TOUBA)',
+                        icon: '🌧️⚡',
+                        title: 'PLUIE & CADENCE PROGRESSIVE !',
+                        text: 'À partir du Jour 5, des averses (+10 FCFA/client, route glissante) peuvent survenir et la vitesse ainsi que le trafic s’intensifient progressivement au fil de la journée !'
                     }]);
                 }
-            } else if (currentDay === 5 && !seenRainTuto) {
-                seenRainTuto = true;
-                saveCareerToStorage();
-                openTutorialCards([{
-                    badge: 'NOUVEAUTÉS • JOUR 5 (TOUBA)',
-                    icon: '🌧️⚡',
-                    title: 'PLUIE & CADENCE PROGRESSIVE !',
-                    text: 'À partir du Jour 5, des averses (+10 FCFA/client, route glissante) peuvent survenir et la vitesse ainsi que le trafic s’intensifient progressivement au fil de la journée !'
-                }]);
             } else if (currentDay === 8 && !seenRuralTuto) {
                 seenRuralTuto = true;
                 saveCareerToStorage();
@@ -20298,14 +20298,14 @@ function initGame() {
         document.getElementById('btn-mbaye-day4-rival-ok').addEventListener('click', () => {
             sfxPickup();
             mbayeDay4RivalOverlay.style.display = 'none';
-            if (currentDay === 4 && !seenLinesTuto) {
-                seenLinesTuto = true;
+            if (currentDay === 5 && !seenRainTuto) {
+                seenRainTuto = true;
                 saveCareerToStorage();
                 openTutorialCards([{
-                    badge: 'NOUVEAU • JOUR 4 (LIGNES)',
-                    icon: '🚐🎨',
-                    title: 'LIGNES COULEURS !',
-                    text: 'À partir du Jour 4, regardez la pastille de LIGNE et ne ramassez que les clients ayant la MÊME pastille colorée sous leurs pieds (-5s de détour sinon) ! Dans chaque nouveau pays, ce système s’active dès le niveau 3.'
+                    badge: 'NOUVEAUTÉS • JOUR 5 (TOUBA)',
+                    icon: '🌧️⚡',
+                    title: 'PLUIE & CADENCE PROGRESSIVE !',
+                    text: 'À partir du Jour 5, des averses (+10 FCFA/client, route glissante) peuvent survenir et la vitesse ainsi que le trafic s’intensifient progressivement au fil de la journée !'
                 }]);
             } else {
                 isPaused = false;
