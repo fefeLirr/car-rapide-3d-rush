@@ -53,7 +53,6 @@
             height: 100% !important;
             display: block;
             z-index: 1;
-            filter: saturate(0.85);
         }
         #speed-lines {
             position: fixed;
@@ -1830,6 +1829,110 @@
             color: #e2e8f0; font-size: 0.85rem; line-height: 1.4;
         }
         #ad-sim-count { font-family: 'Luckiest Guy', cursive; font-size: 2.4rem; color: #fde047; line-height: 1; margin-top: 6px; }
+
+        /* =========================================================
+           GAMEPLAY DRIFT VIRAGES HYPER SERRÉS (JAUGE D'ÉQUILIBRE)
+           ========================================================= */
+        #hairpin-drift-hud {
+            display: none;
+            position: fixed;
+            top: 23%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(350px, 90vw);
+            background: rgba(9, 14, 26, 0.88);
+            border: 3px solid #facc15;
+            border-radius: 18px;
+            padding: 10px 14px 12px 14px;
+            box-shadow: 0 6px 0 #000, 0 0 24px rgba(250, 204, 21, 0.55);
+            z-index: 27;
+            pointer-events: none;
+            text-align: center;
+        }
+        #hairpin-drift-title {
+            font-family: 'Luckiest Guy', cursive;
+            font-size: 1.02rem;
+            letter-spacing: 0.7px;
+            color: #fde047;
+            text-shadow: 1.5px 1.5px 0 #000;
+            margin-bottom: 3px;
+        }
+        #hairpin-drift-sub {
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: 0.74rem;
+            color: #38bdf8;
+            margin-bottom: 8px;
+        }
+        .hairpin-gauge-track {
+            position: relative;
+            width: 100%;
+            height: 22px;
+            background: linear-gradient(90deg, #ef4444 0%, #f97316 24%, #22c55e 33%, #4ade80 67%, #f97316 76%, #ef4444 100%);
+            border: 2.5px solid #ffffff;
+            border-radius: 999px;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.65), 0 3px 0 #000;
+            overflow: visible;
+        }
+        .hairpin-safe-zone {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 32%;
+            width: 36%;
+            border-left: 2.5px dashed #ffffff;
+            border-right: 2.5px dashed #ffffff;
+            background: rgba(255, 255, 255, 0.16);
+            pointer-events: none;
+        }
+        #hairpin-needle {
+            position: absolute;
+            top: -5px;
+            left: 50%;
+            width: 12px;
+            height: 28px;
+            transform: translateX(-50%);
+            background: #ffffff;
+            border: 2.5px solid #090d16;
+            border-radius: 6px;
+            box-shadow: 0 0 12px #ffffff, 0 2px 0 #000;
+            transition: background-color 0.1s;
+        }
+        .hairpin-edge-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.64rem;
+            font-weight: 800;
+            color: #fca5a5;
+            margin-top: 5px;
+            text-shadow: 1px 1px 0 #000;
+        }
+        #hairpin-counter-btn {
+            display: none;
+            position: fixed;
+            bottom: 13%;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 28;
+            pointer-events: auto;
+            background: linear-gradient(180deg, #facc15 0%, #ea580c 100%);
+            border: 3.5px solid #ffffff;
+            border-radius: 999px;
+            padding: 13px 26px;
+            font-family: 'Titan One', 'Luckiest Guy', cursive;
+            font-size: 1.15rem;
+            letter-spacing: 0.8px;
+            color: #090d16;
+            box-shadow: 0 6px 0 #000, 0 0 22px rgba(250, 204, 21, 0.75);
+            cursor: pointer;
+            touch-action: manipulation;
+            white-space: nowrap;
+            animation: pulseTurnBtn 0.45s ease-in-out infinite alternate;
+        }
+        #hairpin-counter-btn:active {
+            transform: translateX(-50%) scale(0.93);
+            background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+        }
     </style>
 
 </head>
@@ -2407,6 +2510,23 @@
         </svg>
     </button>
 </div>
+
+
+<!-- HUD Drift Virage Hyper Serré -->
+<div id="hairpin-drift-hud">
+    <div id="hairpin-drift-title">🔥 VIRAGE HYPER SERRÉ !</div>
+    <div id="hairpin-drift-sub">APPUYEZ EN CONTINU À OPPOSÉ POUR ÉQUILIBRER</div>
+    <div class="hairpin-gauge-track">
+        <div class="hairpin-safe-zone"></div>
+        <div id="hairpin-needle"></div>
+    </div>
+    <div class="hairpin-edge-labels">
+        <span id="hairpin-left-warn">💥 CHUTE VIRAGE</span>
+        <span style="color:#86efac;">⚖️ ZONE ÉQUILIBRE (+500 F)</span>
+        <span id="hairpin-right-warn">💥 CHUTE OPPOSÉE</span>
+    </div>
+</div>
+<button id="hairpin-counter-btn" type="button">⬅️ MAINTENIR CONTRE-BRAQUAGE</button>
 
 <div id="alert-msg">TOURNEZ !</div>
 <div id="penalty-banner">⚠️ NID-DE-POULE ! -3s</div>
@@ -6455,6 +6575,7 @@ function initGame() {
             g.addColorStop(1.00, '#' + _skyColH.getHexString());
             skyGradCtx.fillStyle = g;
             skyGradCtx.fillRect(0, 0, 2, 128);
+
             skyGradientTexture.needsUpdate = true;
 
             scene.background = skyGradientTexture;
@@ -6565,6 +6686,8 @@ function initGame() {
         dirLight.target = dirLightTarget;
         scene.add(dirLight);
 
+        function applyPainterlyInkOutline() {}
+
         function enableShadowCast(obj3d) {
             if (!obj3d) return obj3d;
             obj3d.traverse((node) => {
@@ -6637,6 +6760,7 @@ function initGame() {
                 const puff = new THREE.Mesh(sharedCloudGeo, l.bright ? matCloudBright : matCloudShade);
                 puff.position.set(l.x, l.y, l.z);
                 puff.scale.set(l.sx, l.sy, l.sz);
+                if (!l.bright) applyPainterlyInkOutline(puff, 1.035);
                 cloud.add(puff);
             }
             cloud.scale.set(scaleFactor, scaleFactor, scaleFactor);
@@ -6826,11 +6950,11 @@ function initGame() {
             const ctx = c.getContext('2d');
             ctx.imageSmoothingEnabled = false;
             paintFn(ctx, w, h);
+
             const tex = new THREE.CanvasTexture(c);
             tex.wrapS = THREE.RepeatWrapping;
             tex.wrapT = THREE.RepeatWrapping;
             tex.repeat.set(rx, ry);
-            // NearestFilter en grossissement = pixels ciselés façon Minecraft sans aucun flou !
             tex.magFilter = THREE.NearestFilter;
             tex.minFilter = smoothMinFilter ? THREE.LinearMipMapLinearFilter : THREE.NearestFilter;
             tex.generateMipmaps = Boolean(smoothMinFilter);
@@ -8273,6 +8397,268 @@ function initGame() {
             return burst;
         }
 
+
+        // =========================================================================
+        // VIRAGES HYPER SERRÉS & DRIFT ÉQUILIBRÉ (+500 FCFA, APPARAÎT DE FAÇON ÉPARSE)
+        // =========================================================================
+        const hairpinHudEl = document.getElementById('hairpin-drift-hud');
+        const hairpinTitleEl = document.getElementById('hairpin-drift-title');
+        const hairpinSubEl = document.getElementById('hairpin-drift-sub');
+        const hairpinNeedleEl = document.getElementById('hairpin-needle');
+        const hairpinLeftWarnEl = document.getElementById('hairpin-left-warn');
+        const hairpinRightWarnEl = document.getElementById('hairpin-right-warn');
+        const hairpinCounterBtnEl = document.getElementById('hairpin-counter-btn');
+
+        const HAIRPIN_LEAD_IN = 68.0;     // Distance d'approche avant l'entrée dans l'épingle (m)
+        const HAIRPIN_DRIFT_LEN = 235.0;  // Longueur de la courbe serrée (m) (~4.2s de drift intense)
+        const HAIRPIN_EXIT_LEN = 58.0;    // Sortie progressive vers la ligne droite (m)
+        const HAIRPIN_TOTAL_LEN = HAIRPIN_LEAD_IN + HAIRPIN_DRIFT_LEN + HAIRPIN_EXIT_LEN;
+
+        const hairpinState = {
+            active: false,
+            drifting: false,
+            turnDir: 1,           // -1 = virage serré à GAUCHE (voiture penche à droite -> contre-braquer à GAUCHE/DROITE opposé)
+            startU: 0,
+            gauge: 0.50,          // 0.0 = chute dans le virage | 0.50 = équilibre parfait | 1.0 = chute à l'opposé
+            counterHoldDir: 0,    // -1 gauche, +1 droite maintenu par le joueur
+            cooldown: 26 + Math.random() * 14,
+            countToday: 0,
+            smokeTimer: 0,
+            warningShown: false
+        };
+
+        function setHairpinCounterHold(dir) {
+            hairpinState.counterHoldDir = dir;
+        }
+
+        if (hairpinCounterBtnEl) {
+            const startHold = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                ensureAudio();
+                if (hairpinState.active) {
+                    hairpinState.counterHoldDir = -hairpinState.turnDir;
+                }
+            };
+            const endHold = (e) => {
+                if (e) { e.preventDefault(); e.stopPropagation(); }
+                hairpinState.counterHoldDir = 0;
+            };
+            hairpinCounterBtnEl.addEventListener('touchstart', startHold, { passive: false });
+            hairpinCounterBtnEl.addEventListener('touchend', endHold, { passive: false });
+            hairpinCounterBtnEl.addEventListener('touchcancel', endHold, { passive: false });
+            hairpinCounterBtnEl.addEventListener('mousedown', startHold);
+            hairpinCounterBtnEl.addEventListener('mouseup', endHold);
+            hairpinCounterBtnEl.addEventListener('mouseleave', endHold);
+        }
+
+        function resetHairpinState(resetCooldown = true) {
+            hairpinState.active = false;
+            hairpinState.drifting = false;
+            hairpinState.gauge = 0.50;
+            hairpinState.counterHoldDir = 0;
+            hairpinState.smokeTimer = 0;
+            hairpinState.warningShown = false;
+            if (resetCooldown) {
+                hairpinState.cooldown = 24 + Math.random() * 14;
+                hairpinState.countToday = 0;
+            }
+            if (hairpinHudEl) hairpinHudEl.style.display = 'none';
+            if (hairpinCounterBtnEl) hairpinCounterBtnEl.style.display = 'none';
+        }
+
+        function canSpawnHairpinTurn() {
+            if (screenMode !== 'playing' || isGameOver || isPaused) return false;
+            if (hairpinState.active || hairpinState.countToday >= 2) return false;
+            if (inCarrefourPhase || isTurning || tunnelActive || splitTrackActiveFlag || isTrafficJamActive || railCrossingActive) return false;
+            if (carrefourTimer > (getEffectiveCarrefourPreClear() - 14)) return false;
+            if (playTime < 14) return false;
+            return true;
+        }
+
+        function triggerHairpinTurn() {
+            const dir = Math.random() < 0.5 ? -1 : 1; // -1 = épingle à gauche, +1 = épingle à droite
+            const oppDir = -dir;
+            hairpinState.active = true;
+            hairpinState.drifting = false;
+            hairpinState.turnDir = dir;
+            hairpinState.startU = roadDistance + 215; // Démarre loin devant (dans la brume d'horizon) pour zéro pop-in !
+            hairpinState.gauge = 0.48;
+            hairpinState.counterHoldDir = 0;
+            hairpinState.smokeTimer = 0;
+            hairpinState.warningShown = false;
+            hairpinState.countToday++;
+            hairpinState.cooldown = 36 + Math.random() * 18;
+
+            // Dégage les obstacles/clients sur l'emprise du virage hyper serré pour laisser place au pilotage pur
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const o = obstacles[i];
+                if (o && o.userData && o.userData.type === 'rival_car') continue;
+                if (o.position.z < -70) {
+                    scene.remove(o);
+                    disposeObject3D(o);
+                    obstacles.splice(i, 1);
+                }
+            }
+            for (let i = clients.length - 1; i >= 0; i--) {
+                if (clients[i].position.z < -70) {
+                    scene.remove(clients[i]);
+                    disposeObject3D(clients[i]);
+                    clients.splice(i, 1);
+                }
+            }
+
+            if (hairpinTitleEl) {
+                hairpinTitleEl.innerText = dir === -1
+                    ? '🔥 VIRAGE HYPER SERRÉ À GAUCHE !'
+                    : '🔥 VIRAGE HYPER SERRÉ À DROITE !';
+            }
+            if (hairpinSubEl) {
+                hairpinSubEl.innerText = oppDir === -1
+                    ? '⬅️ APPUYEZ EN CONTINU À GAUCHE (COTÉ OPPOSÉ) !'
+                    : '➡️ APPUYEZ EN CONTINU À DROITE (COTÉ OPPOSÉ) !';
+            }
+            if (hairpinLeftWarnEl && hairpinRightWarnEl) {
+                hairpinLeftWarnEl.innerText = dir === -1 ? '💥 TOMBE À GAUCHE' : '💥 TOMBE À DROITE';
+                hairpinRightWarnEl.innerText = oppDir === -1 ? '💥 TOMBE À GAUCHE' : '💥 TOMBE À DROITE';
+            }
+            if (hairpinCounterBtnEl) {
+                hairpinCounterBtnEl.innerText = oppDir === -1
+                    ? '⬅️ MAINTENIR À GAUCHE'
+                    : 'MAINTENIR À DROITE ➡️';
+            }
+
+            if (sectorBadgeEl && screenMode === 'playing') {
+                sectorBadgeEl.innerText = dir === -1
+                    ? '⚠️ ÉPINGLE SERRÉE À GAUCHE DEVANT !'
+                    : '⚠️ ÉPINGLE SERRÉE À DROITE DEVANT !';
+                showEphemeralPill(sectorBadgeEl, sectorHideRef, sectorDisplayRef, 2400);
+            }
+        }
+
+        function getHairpinCurveOffsetX(u) {
+            if (!hairpinState.active) return 0;
+            const local = u - hairpinState.startU;
+            if (local <= 0 || local >= HAIRPIN_TOTAL_LEN) return 0;
+            let env = 0;
+            if (local < HAIRPIN_LEAD_IN) {
+                const p = local / HAIRPIN_LEAD_IN;
+                env = p * p * (3 - 2 * p);
+            } else if (local <= HAIRPIN_LEAD_IN + HAIRPIN_DRIFT_LEN) {
+                env = 1.0;
+            } else {
+                const p = 1.0 - (local - HAIRPIN_LEAD_IN - HAIRPIN_DRIFT_LEN) / HAIRPIN_EXIT_LEN;
+                env = p * p * (3 - 2 * p);
+            }
+            // Courbe hyper serrée prononcée qui s'enroule franchement dans le sens du virage
+            const arcPhase = Math.max(0, local - HAIRPIN_LEAD_IN * 0.45);
+            const sweep = Math.sin(arcPhase * 0.021) * 26.5 + (1 - Math.cos(Math.min(Math.PI, arcPhase * 0.014))) * 14.0;
+            return hairpinState.turnDir * env * sweep;
+        }
+
+        function updateHairpinDrift(delta, now) {
+            if (!hairpinState.active) {
+                if (canSpawnHairpinTurn()) {
+                    hairpinState.cooldown -= delta;
+                    if (hairpinState.cooldown <= 0) {
+                        triggerHairpinTurn();
+                    }
+                }
+                return;
+            }
+
+            const local = roadDistance - hairpinState.startU;
+
+            // Approche : afficher l'alerte et préparer le joueur juste avant l'entrée en épingle
+            if (local < HAIRPIN_LEAD_IN) {
+                if (local > HAIRPIN_LEAD_IN * 0.35 && !hairpinState.warningShown) {
+                    hairpinState.warningShown = true;
+                    if (hairpinHudEl) hairpinHudEl.style.display = 'block';
+                    if (hairpinCounterBtnEl) hairpinCounterBtnEl.style.display = 'inline-block';
+                    if (hairpinNeedleEl) hairpinNeedleEl.style.left = '50%';
+                    sfxCarRapideHorn();
+                }
+                return;
+            }
+
+            // Phase active de Drift dans le virage hyper serré
+            if (local <= HAIRPIN_LEAD_IN + HAIRPIN_DRIFT_LEN) {
+                if (!hairpinState.drifting) {
+                    hairpinState.drifting = true;
+                    if (hairpinHudEl) hairpinHudEl.style.display = 'block';
+                    if (hairpinCounterBtnEl) hairpinCounterBtnEl.style.display = 'inline-block';
+                    sfxMotorboyCall(true);
+                }
+
+                const oppDir = -hairpinState.turnDir;
+                const isCounterHolding = (hairpinState.counterHoldDir === oppDir);
+
+                // La force centrifuge tire la jauge vers 0 (tomber dans le virage).
+                // Appuyer continuellement du côté opposé remplit la jauge vers 1 (si trop remplie -> tombe à l'opposé !).
+                const centrifugeDrain = 0.44;
+                const counterFillRate = 0.96;
+                if (isCounterHolding) {
+                    hairpinState.gauge += (counterFillRate - centrifugeDrain) * delta;
+                } else {
+                    hairpinState.gauge -= centrifugeDrain * delta;
+                }
+
+                // Fumée de pneus en drift + crissement léger
+                hairpinState.smokeTimer += delta;
+                if (hairpinState.smokeTimer >= 0.06 && carRapide) {
+                    hairpinState.smokeTimer = 0;
+                    spawnDirtWheelTrail(carRapide.position.x - hairpinState.turnDir * 0.9, carRapide.position.y, carRapide.position.z + 1.2);
+                    spawnDirtWheelTrail(carRapide.position.x - hairpinState.turnDir * 0.9, carRapide.position.y, carRapide.position.z - 1.2);
+                }
+
+                const pct = Math.max(0, Math.min(100, hairpinState.gauge * 100));
+                if (hairpinNeedleEl) {
+                    hairpinNeedleEl.style.left = pct.toFixed(1) + '%';
+                    const inSafe = (hairpinState.gauge >= 0.30 && hairpinState.gauge <= 0.70);
+                    hairpinNeedleEl.style.backgroundColor = inSafe ? '#4ade80' : '#fde047';
+                }
+
+                // Vérification de chute (trop bas -> tombe dans le virage ; trop haut -> tombe à l'opposé)
+                if (hairpinState.gauge <= 0.0) {
+                    const fallDir = hairpinState.turnDir;
+                    resetHairpinState(false);
+                    if (carRapide) carRapide.rotation.z = -fallDir * 0.75;
+                    triggerGameOver('💥 SORTIE DANS LE VIRAGE SERRÉ !');
+                    return;
+                }
+                if (hairpinState.gauge >= 1.0) {
+                    const fallOppDir = -hairpinState.turnDir;
+                    resetHairpinState(false);
+                    if (carRapide) carRapide.rotation.z = -fallOppDir * 0.75;
+                    triggerGameOver('💥 TROP CONTRE-BRAQUÉ : SORTIE À L’OPPOSÉ !');
+                    return;
+                }
+                return;
+            }
+
+            // Virage hyper serré réussi ! Récompense +500 FCFA !
+            if (hairpinState.drifting) {
+                hairpinState.drifting = false;
+                if (hairpinHudEl) hairpinHudEl.style.display = 'none';
+                if (hairpinCounterBtnEl) hairpinCounterBtnEl.style.display = 'none';
+
+                score += 500;
+                updateScoreHUD();
+                addFeverProgress(32);
+                sfxDropoff();
+                sfxMotorboyTurn(true);
+                triggerRandomMotorboyCelebration(2.4);
+                if (carRapide) {
+                    spawnCelebrationSparks(carRapide.position.x, carRapide.position.y + 1.2, carRapide.position.z, 0xfacc15);
+                }
+                showFloatingGain('🔥 DRIFT PARFAIT ! +500 FCFA !', '#4ade80');
+            }
+
+            if (local >= HAIRPIN_TOTAL_LEN) {
+                resetHairpinState(false);
+            }
+        }
+
         function getRoadCurveX(zPos) {
             const safeZ = Number.isFinite(zPos) ? zPos : 0;
             const u = roadDistance - safeZ;
@@ -8288,6 +8674,7 @@ function initGame() {
             if (rcBurst > 0) {
                 curve += rcBurst * (Math.sin(u * 0.0255 + 1.1) * 4.25 + Math.cos(u * 0.0145 - 0.5) * 1.75);
             }
+            curve += getHairpinCurveOffsetX(u);
             if (inCarrefourPhase && carrefourObj) {
                 const distToCross = Math.abs(safeZ - carrefourObj.position.z);
                 const flatten = Math.min(1, Math.max(0, (distToCross - 22) / 72));
@@ -8811,7 +9198,7 @@ function initGame() {
 
             if (inCarrefourPhase && carrefourObj) {
                 const junctionZ = carrefourObj.position.z;
-                const beyondDeadEnd = z < (junctionZ - 11);
+                const beyondDeadEnd = (junctionZ > -220) && (z < (junctionZ - 9.5));
                 slice.visible = !beyondDeadEnd;
 
                 if (!beyondDeadEnd) {
@@ -13731,7 +14118,7 @@ function initGame() {
             if (screenMode !== 'playing') return false;
             if (activeCountryId === 'SENEGAL' && currentDay < 2) return false;
             if (!activeSceneryZone || activeSceneryZone.id === 'ABIDJAN_NEW_BRIDGE' || activeSceneryZone.id === 'WOODEN_WATER_BRIDGE') return false;
-            if (tunnelActive || inCarrefourPhase || isTurning || isTrafficJamActive) return false;
+            if (tunnelActive || inCarrefourPhase || isTurning || isTrafficJamActive || hairpinState.active) return false;
             if (carrefourTimer > (getEffectiveCarrefourPreClear() - 12)) return false;
             return true;
         }
@@ -13963,7 +14350,9 @@ function initGame() {
             }
             if (inCarrefourPhase && carrefourObj) {
                 const junctionZ = carrefourObj.position.z;
-                row.visible = (row.position.z > junctionZ + 10.2);
+                // Ne masque que lorsque le carrefour est proche de la zone visible et uniquement les rangées traversant la chaussée transversale
+                const crossesJunction = (junctionZ > -225) && (row.position.z <= junctionZ + 9.5 && row.position.z >= junctionZ - 26.0);
+                row.visible = !crossesJunction;
             } else {
                 row.visible = true;
             }
@@ -14336,16 +14725,7 @@ function initGame() {
             } else {
                 if (zoneObj.showOcean) oceanHorizonGroup.visible = true;
                 if (zoneObj.showMamelles) mamellesHorizonGroup.visible = true;
-                roadsideProps.forEach(row => {
-                    if (row.position.z < -70) {
-                        applyZoneStyleToRow(row, zoneObj.id);
-                    }
-                });
-                roadSlices.forEach(slice => {
-                    if (slice.position.z < -85) {
-                        applySurfaceStyleToSlice(slice, zoneObj.surface);
-                    }
-                });
+                // Aucune modification brusque des rangées déjà à l'écran : chaque rangée et tranche de route se transforme naturellement lorsqu'elle est recyclée à -240m dans la brume d'horizon !
             }
 
             if ((zoneObj.id === 'MAMELLES' || zoneObj.id === 'CORNICHE' || zoneObj.id === 'DAKAR_BEACH') && canShowDakarMonument() && !renaissanceActive && Math.random() < 0.72) {
@@ -15836,6 +16216,7 @@ function initGame() {
 
         carRapide.add(accelFlameOuterL, accelFlameOuterR, accelFlameCoreL, accelFlameCoreR);
         carRapide.position.set(getRoadCurveX(0), getRoadElevationY(0), 0);
+        enableShadowCast(carRapide, true);
         scene.add(carRapide);
 
         // =========================================================================
@@ -18322,6 +18703,7 @@ function initGame() {
             resetSparseTunnelState(true);
             resetSparseRailCrossingState(true);
             resetSplitElevationState(true);
+            resetHairpinState(true);
             const titlePreviewZone = (activeCountryId === 'SENEGAL' && maxDayReached < 7)
                 ? (SCENERY_ZONES.find(z => z.id === 'DJILOR_BOUGAINVILLEA_LODGE') || SCENERY_ZONES[0])
                 : pickRandomSceneryZone(false);
@@ -19857,8 +20239,8 @@ function initGame() {
                     carrefourObj.add(gran, stallShade, stallBase);
                 });
 
-                // Décors le long des deux branches latérales pour accompagner la caméra pendant tout le virage
-                for (let bx = -72; bx <= 72; bx += 18) {
+                // Décors étendus le long des deux branches latérales (-162m à +162m) pour un horizon 100% continu tout au long du virage à 90°
+                for (let bx = -162; bx <= 162; bx += 18) {
                     if (Math.abs(bx) < 16) continue;
                     const treeBack = createPolishedCubicTree(3.8 + (Math.abs(bx) % 3) * 0.5, 3.4, matForestLush, matFoliage, true);
                     treeBack.position.set(bx, 0.2, -14.5);
@@ -19879,7 +20261,7 @@ function initGame() {
             } else {
                 // Carrefour urbain / pavé vivant : immeubles d'angle à corniches & balcons, kiosques, palmiers, lampadaires & massifs fleuris
                 const cornerColors = [0xfef3c7, 0xfde047, 0x38bdf8, 0xfb7185, 0xfed7aa, 0x34d399];
-                for (let cx = -60; cx <= 60; cx += 15) {
+                for (let cx = -150; cx <= 150; cx += 15) {
                     const bH = 6.2 + (Math.abs(cx) % 3) * 2.1;
                     const accent = (Math.abs(cx) % 2 === 0) ? matBrightRed : matBlue;
                     const bldg = createPolishedCubicBuilding(
@@ -19948,37 +20330,44 @@ function initGame() {
                 const nextId = pendingCarrefourNextZone.id;
                 const dirS = carrefourDirection;
                 if (isCoveredCanopyForestZone(nextId) || nextId === 'THIES_GARDENS') {
-                    for (let tx = 18; tx <= 54; tx += 12) {
+                    for (let tx = 18; tx <= 144; tx += 14) {
                         const previewTree = createPolishedCubicTree(4.6, 3.8, matForestDeep, matForestLush, true);
                         previewTree.position.set(dirS * tx, 0.15, -13.2);
-                        carrefourObj.add(previewTree);
+                        const previewTreeIn = createPolishedCubicTree(4.2, 3.4, matForestLush, matFoliage, true);
+                        previewTreeIn.position.set(dirS * (tx + 7), 0.15, 13.5);
+                        carrefourObj.add(previewTree, previewTreeIn);
                     }
                 } else if (nextId === 'RURAL_LOCAL_MARKET' || nextId === 'DAKAR_ALLEYS') {
-                    for (let sx = 18; sx <= 46; sx += 14) {
+                    for (let sx = 18; sx <= 136; sx += 16) {
                         const previewStall = createAfricanWaxMarketStall(sx);
                         previewStall.position.set(dirS * sx, 0.15, -11.4);
                         carrefourObj.add(previewStall);
                     }
                 } else if (nextId === 'TOUBA_ESPLANADE' || nextId === 'TOUBA_PAVED_PALMS' || nextId === 'TOUBA_CITY') {
                     const previewMosque = createToubaMosqueLandmark(false);
-                    previewMosque.position.set(dirS * 34, 0.15, -18.5);
+                    previewMosque.position.set(dirS * 58, 0.15, -18.5);
                     carrefourObj.add(previewMosque);
+                    for (let px = 22; px <= 142; px += 20) {
+                        const pPalm = createPolishedCubicPalm(4.8);
+                        pPalm.position.set(dirS * px, 0.15, -11.2);
+                        carrefourObj.add(pPalm);
+                    }
                 } else if (nextId === 'CORNICHE' || nextId === 'ABIDJAN_LAGUNE' || nextId === 'DAKAR_BEACH') {
-                    for (let px = 18; px <= 50; px += 16) {
+                    for (let px = 18; px <= 146; px += 16) {
                         const previewPalm = createPolishedCubicPalm(4.8);
                         previewPalm.position.set(dirS * px, 0.15, -11.0);
                         carrefourObj.add(previewPalm);
                     }
                 } else if (nextId === 'SKYSCRAPER_CBD' || nextId === 'VDN' || nextId === 'URBAN') {
-                    const previewSky1 = createModernAfricanSkyscraper(1, 1, false);
-                    previewSky1.position.set(dirS * 26, 0.15, -18.0);
-                    const previewSky2 = createModernAfricanSkyscraper(3, -1, false);
-                    previewSky2.position.set(dirS * 44, 0.15, -19.5);
-                    const previewSkyIn = createModernAfricanSkyscraper(5, 1, false);
-                    previewSkyIn.position.set(dirS * 35, 0.15, 17.5);
-                    carrefourObj.add(previewSky1, previewSky2, previewSkyIn);
+                    for (let bx = 26; bx <= 134; bx += 22) {
+                        const previewSkyOut = createModernAfricanSkyscraper((bx / 22) | 0, 1, false);
+                        previewSkyOut.position.set(dirS * bx, 0.15, -18.5);
+                        const previewSkyIn = createModernAfricanSkyscraper(((bx / 22) | 0) + 2, -1, false);
+                        previewSkyIn.position.set(dirS * (bx + 11), 0.15, 17.5);
+                        carrefourObj.add(previewSkyOut, previewSkyIn);
+                    }
                 } else if (nextId === 'MAMELLES' || nextId === 'THIES_PLATEAU_FALAISE' || nextId === 'CAMPAGNE_DIRT') {
-                    for (let mx = 22; mx <= 68; mx += 15) {
+                    for (let mx = 22; mx <= 142; mx += 16) {
                         const rockTerrace = new THREE.Mesh(new THREE.BoxGeometry(10, 4.8 + (mx % 3) * 1.8, 7), matMamellesOchre);
                         rockTerrace.position.set(dirS * mx, 2.4, -17.5);
                         const greenCap = new THREE.Mesh(new THREE.BoxGeometry(7.5, 2.2, 5.5), matMamellesHill);
@@ -19986,8 +20375,7 @@ function initGame() {
                         carrefourObj.add(rockTerrace, greenCap);
                     }
                 } else if (nextId === 'WOODEN_WATER_BRIDGE' || nextId === 'DJILOR_SINE_SALOUM_JETTY' || nextId === 'RURAL_SCENIC_LAKES') {
-                    // Garde-corps en bois & pilotis annonçant la traversée du bolong / lac dans la branche du virage
-                    for (let wx = 18; wx <= 74; wx += 14) {
+                    for (let wx = 18; wx <= 144; wx += 14) {
                         const postOut = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.5, 0.42), matTrunk);
                         postOut.position.set(dirS * wx, 0.75, -7.8);
                         const postIn = postOut.clone();
@@ -19997,21 +20385,22 @@ function initGame() {
                         carrefourObj.add(postOut, postIn, reedPatch);
                     }
                 } else if (nextId === 'DJILOR_BOUGAINVILLEA_LODGE' || nextId === 'DJILOR_VILLAGE_HIGH_STREET' || nextId === 'DJILOR_AERODROME_POUT' || nextId === 'DJILOR_RURAL') {
-                    for (let dx = 20; dx <= 68; dx += 16) {
-                        const djHut = createHutMesh(dx % 32 === 0);
+                    for (let dx = 20; dx <= 142; dx += 18) {
+                        const djHut = createHutMesh(dx % 36 === 0);
                         djHut.position.set(dirS * dx, 0.15, -15.5);
                         const djTree = createPolishedCubicTree(4.0, 3.5, matForestLush, matFoliage, true);
-                        djTree.position.set(dirS * (dx + 8), 0.15, 14.5);
+                        djTree.position.set(dirS * (dx + 9), 0.15, 14.5);
                         carrefourObj.add(djHut, djTree);
                     }
                 } else if (nextId === 'ABIDJAN_NEW_BRIDGE') {
-                    // Pylônes blancs-orange-vert du pont à haubans dès l'entrée dans l'avenue du virage
-                    [-7.8, 7.8].forEach(pz => {
-                        const pPylon = new THREE.Mesh(new THREE.BoxGeometry(1.6, 20.0, 1.6), matWhite);
-                        pPylon.position.set(dirS * 38, 10.0, pz);
-                        const pBand = new THREE.Mesh(new THREE.BoxGeometry(1.72, 1.4, 1.72), matOrange);
-                        pBand.position.set(dirS * 38, 16.5, pz);
-                        carrefourObj.add(pPylon, pBand);
+                    [44, 112].forEach(bx => {
+                        [-7.8, 7.8].forEach(pz => {
+                            const pPylon = new THREE.Mesh(new THREE.BoxGeometry(1.6, 20.0, 1.6), matWhite);
+                            pPylon.position.set(dirS * bx, 10.0, pz);
+                            const pBand = new THREE.Mesh(new THREE.BoxGeometry(1.72, 1.4, 1.72), matOrange);
+                            pBand.position.set(dirS * bx, 16.5, pz);
+                            carrefourObj.add(pPylon, pBand);
+                        });
                     });
                 }
             }
@@ -20020,7 +20409,7 @@ function initGame() {
             freezeStaticSubtree(carrefourObj, new Set(arrowPivots));
 
             carrefourObj.userData = { greenZone: greenZone, arrowPivots: arrowPivots };
-            carrefourObj.position.set(0, 0, -210);
+            carrefourObj.position.set(0, 0, -258);
             scene.add(carrefourObj);
 
             purgeEntitiesInCarrefourZone();
@@ -20101,7 +20490,13 @@ function initGame() {
             if (splitTrackState.active) resetSplitElevationState(false);
             const nextZone = pendingCarrefourNextZone || pickCoherentNextZone(activeSceneryZone);
             pendingCarrefourNextZone = null;
-            switchSceneryZone(nextZone, true, true);
+            // Si le basculement n'a pas encore eu lieu pendant le virage, on l'applique sur les rangées ;
+            // sinon elles sont déjà prêtes et on laisse l'océan/collines poursuivre leur glissement fluide !
+            if (!turnFadeTriggered) {
+                roadsideProps.forEach(row => applyZoneStyleToRow(row, nextZone.id));
+                roadSlices.forEach(slice => applySurfaceStyleToSlice(slice, nextZone.surface));
+            }
+            switchSceneryZone(nextZone, false, true);
 
             roadsideProps.forEach(row => { row.visible = true; });
             overheadBridges.forEach(b => updateOverheadBridgeVisibility(b));
@@ -20118,6 +20513,14 @@ function initGame() {
                 }
             }
             while (clients.length > 0) scene.remove(clients.pop());
+
+            // Aligne progressivement les rangées de décor et tranches de route avec la courbe de la nouvelle avenue sans téléportation brusque
+            roadSlices.forEach(alignRoadSlice);
+            roadsideProps.forEach(row => {
+                row.position.x = getRoadCurveX(row.position.z);
+                row.position.y = getRoadElevationY(row.position.z);
+                updateBuildingVisibility(row);
+            });
 
             currentLane = 1;
             const resetX = getRoadCurveX(0) + lanes[1];
@@ -20140,13 +20543,14 @@ function initGame() {
                 rv.rotation.set(0, 0, 0);
                 obstacles.push(rv);
             });
-            // Aligne la caméra exactement sur la même formule que la boucle principale pour éviter tout saut d'angle !
-            camera.position.set(resetX * 0.45, resetY + CAM_POS_Y, CAM_POS_Z);
-            camera.lookAt(getRoadCurveX(CAM_LOOK_Z) * 0.45, getRoadElevationY(CAM_LOOK_Z) + CAM_LOOK_Y, CAM_LOOK_Z);
+            // Aligne la caméra exactement sur la même formule que la boucle principale (refCenter0 * 0.70 + (carX - refCenter0) * 0.54) !
+            const mainRef0 = getRoadCurveX(0);
+            const mainLook0 = getRoadCurveX(CAM_LOOK_Z);
+            const lookY0 = getRoadElevationY(CAM_LOOK_Z);
+            camera.position.set(mainRef0 * 0.70 + (resetX - mainRef0) * 0.54, resetY + CAM_POS_Y, CAM_POS_Z);
+            camera.lookAt(mainLook0 * 0.62 + (resetX - mainRef0) * 0.24, lookY0 + CAM_LOOK_Y, CAM_LOOK_Z);
 
-            setTimeout(() => {
-                turnFadeOverlayEl.style.opacity = '0';
-            }, 90);
+            turnFadeOverlayEl.style.opacity = '0';
         }
 
         function executeTurn(dir) {
@@ -22039,6 +22443,12 @@ function initGame() {
 
             clearInputStates();
 
+            if (hairpinState.active) {
+                const touchSide = clientX < (window.innerWidth * 0.5) ? -1 : 1;
+                setHairpinCounterHold(touchSide);
+                isHoldAction = true;
+                return;
+            }
             if (isInRearBrakeZone(clientY)) {
                 setBrakeActive(true);
                 accelHoldTimeout = setTimeout(() => {
@@ -22058,6 +22468,11 @@ function initGame() {
 
         function onGestureMove(clientX, clientY) {
             if (!gestureActive || screenMode !== 'playing' || isGameOver || isPaused) return;
+            if (hairpinState.active) {
+                const touchSide = clientX < (window.innerWidth * 0.5) ? -1 : 1;
+                setHairpinCounterHold(touchSide);
+                return;
+            }
 
             const totalDist = Math.hypot(clientX - gestureStartX, clientY - gestureStartY);
             if (totalDist >= 16 && accelHoldTimeout !== null) cancelPendingAccelTimer();
@@ -22087,6 +22502,7 @@ function initGame() {
                 spawnTapRipple(clientX, clientY);
             }
 
+            setHairpinCounterHold(0);
             resetGestureTracking();
             clearInputStates();
         }
@@ -22164,12 +22580,21 @@ function initGame() {
             if (screenMode !== 'playing' || isGameOver || isPaused) return;
             if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') setBrakeActive(true);
             else if (e.key === ' ' || e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); setAccelerateActive(true); }
-            else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A' || e.key === 'q' || e.key === 'Q') changeLane(-1);
-            else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') changeLane(1);
+            else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A' || e.key === 'q' || e.key === 'Q') {
+                if (hairpinState.active) setHairpinCounterHold(-1);
+                else changeLane(-1);
+            }
+            else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                if (hairpinState.active) setHairpinCounterHold(1);
+                else changeLane(1);
+            }
         });
         window.addEventListener('keyup', (e) => {
             if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') setBrakeActive(false);
             if (e.key === ' ' || e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') setAccelerateActive(false);
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A' || e.key === 'q' || e.key === 'Q' || e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                setHairpinCounterHold(0);
+            }
         });
 
         // =========================================================================
@@ -22651,6 +23076,7 @@ function initGame() {
             updateSparseTunnel(delta, moveZ);
             updateSparseRailCrossing(delta, moveZ, now);
             updateSplitElevationTracks(delta, moveZ);
+            updateHairpinDrift(delta, now);
             updateSoundscape(delta, currentSpeed / Math.max(0.1, baseSpeed), true);
 
             for (let wi = 0; wi < wheelMeshes.length; wi++) {
@@ -22779,48 +23205,56 @@ function initGame() {
             }
 
             if (isTurning && carrefourObj) {
-                turnProgress += delta * 1.12;
+                turnProgress += delta * 0.96;
                 const t = Math.min(1, turnProgress);
-                // Courbe quintique ultra-fluide (entrée progressive, milieu dynamique, sortie parfaitement alignée)
+                // Courbe quintique C2 ultra-fluide (vitesse angulaire nulle au départ ET à l'arrivée)
                 const smooth = t * t * t * (t * (t * 6 - 15) + 10);
                 const arcAngle = smooth * (Math.PI / 2);
 
-                // Trajectoire courbe de Bézier quadratique vers le centre de l'avenue transversale
+                // Trajectoire courbe de Bézier cubique tangente à l'axe d'entrée (+Z -> 0) puis tangente à l'avenue transversale (X)
                 const jZ = carrefourObj.position.z;
-                const endX = turnStartX + turnAnimDir * 42;
+                const endX = turnStartX + turnAnimDir * 48;
                 const endZ = jZ;
-                const ctrlX = turnStartX + turnAnimDir * 3.8;
-                const ctrlZ = jZ + 1.8;
+                const p0x = turnStartX, p0z = turnStartZ;
+                const p1x = turnStartX, p1z = turnStartZ + (jZ - turnStartZ) * 0.62;
+                const p2x = turnStartX + turnAnimDir * 16.0, p2z = jZ;
+                const p3x = endX, p3z = endZ;
                 const invT = 1 - smooth;
+                const invT2 = invT * invT;
+                const invT3 = invT2 * invT;
+                const s2 = smooth * smooth;
+                const s3 = s2 * smooth;
 
-                const groundY = carrefourObj.position.y * smooth + turnStartY * invT;
-                carRapide.position.x = invT * invT * turnStartX + 2 * invT * smooth * ctrlX + smooth * smooth * endX;
+                const targetEndY = getRoadElevationY(0);
+                const blendedEndY = carrefourObj.position.y * (1 - smooth * 0.5) + targetEndY * (smooth * 0.5);
+                const groundY = blendedEndY * smooth + turnStartY * invT;
+                carRapide.position.x = invT3 * p0x + 3 * invT2 * smooth * p1x + 3 * invT * s2 * p2x + s3 * p3x;
                 carRapide.position.y = groundY + bounceOffset;
-                carRapide.position.z = invT * invT * turnStartZ + 2 * invT * smooth * ctrlZ + smooth * smooth * endZ;
+                carRapide.position.z = invT3 * p0z + 3 * invT2 * smooth * p1z + 3 * invT * s2 * p2z + s3 * p3z;
 
                 carRapide.rotation.order = 'YXZ';
                 carRapide.rotation.y = -turnAnimDir * arcAngle;
-                // Léger roulis naturel de carrosserie qui s'annule complètement en fin de courbe
-                carRapide.rotation.z = turnAnimDir * Math.sin(t * Math.PI) * 0.075;
+                carRapide.rotation.z = turnAnimDir * Math.sin(t * Math.PI) * 0.068;
                 carRapide.rotation.x *= invT;
 
-                // Caméra cinématique fluide qui accompagne exactement la rotation jusqu'à 90° sans à-coup final
-                const camYaw = -turnAnimDir * smooth * (Math.PI / 2);
-                const targetCamX = carRapide.position.x + Math.sin(camYaw) * CAM_POS_Z + shakeX;
-                const targetCamY = groundY + CAM_POS_Y + shakeY;
-                const targetCamZ = carRapide.position.z + Math.cos(camYaw) * CAM_POS_Z;
-                const camLerp = Math.min(1, delta * 15);
-                camera.position.x += (targetCamX - camera.position.x) * camLerp;
-                camera.position.y += (targetCamY - camera.position.y) * camLerp;
-                camera.position.z += (targetCamZ - camera.position.z) * camLerp;
+                // Caméra rigoureusement verrouillée sur le repère tournant du véhicule avec convergence douce vers la visée de sortie
+                const camYaw = -turnAnimDir * arcAngle;
+                const sinYaw = Math.sin(camYaw);
+                const cosYaw = Math.cos(camYaw);
+                const exitLookY = getRoadElevationY(CAM_LOOK_Z) * smooth + groundY * invT;
+                camera.position.set(
+                    carRapide.position.x + sinYaw * CAM_POS_Z + shakeX,
+                    groundY + CAM_POS_Y + shakeY,
+                    carRapide.position.z + cosYaw * CAM_POS_Z
+                );
                 camera.lookAt(
-                    carRapide.position.x - Math.sin(camYaw) * 20,
-                    groundY + CAM_LOOK_Y,
-                    carRapide.position.z - Math.cos(camYaw) * 20
+                    carRapide.position.x - sinYaw * Math.abs(CAM_LOOK_Z),
+                    exitLookY + CAM_LOOK_Y,
+                    carRapide.position.z - cosYaw * Math.abs(CAM_LOOK_Z)
                 );
 
-                // Pré-aligne doucement l'horizon (océan / collines / bâtiments lointains) de la zone suivante dès 35% du virage
-                if (t >= 0.35 && pendingCarrefourNextZone) {
+                // Pré-aligne doucement l'horizon (océan / collines / bâtiments lointains) de la zone suivante dès 20% du virage
+                if (t >= 0.20 && pendingCarrefourNextZone) {
                     const isNextLake = (pendingCarrefourNextZone.id === 'RURAL_SCENIC_LAKES');
                     if (pendingCarrefourNextZone.showOcean) oceanHorizonGroup.visible = true;
                     if (pendingCarrefourNextZone.showMamelles) mamellesHorizonGroup.visible = true;
@@ -22828,10 +23262,17 @@ function initGame() {
                     mamellesTargetY = pendingCarrefourNextZone.showMamelles ? -2.1 : -44.0;
                     syncFarHorizonForZone(pendingCarrefourNextZone, false);
                 }
-                // Voile lumineux ultra-léger (0.20) uniquement sur les derniers 10% pour masquer le changement d'axe sans flash sombre
-                if (t >= 0.90 && !turnFadeTriggered) {
+                // Dès 54% du virage, la caméra regarde uniquement l'avenue transversale du carrefour :
+                // on convertit discrètement TOUTES les rangées (proches et lointaines) et tranches de la nouvelle avenue en arrière-plan pour qu'aucun décor ne change au moment où le virage se termine !
+                if (t >= 0.54 && !turnFadeTriggered && pendingCarrefourNextZone) {
                     turnFadeTriggered = true;
-                    turnFadeOverlayEl.style.opacity = '0.20';
+                    const nextZObj = pendingCarrefourNextZone;
+                    roadsideProps.forEach(row => {
+                        applyZoneStyleToRow(row, nextZObj.id);
+                    });
+                    roadSlices.forEach(slice => {
+                        applySurfaceStyleToSlice(slice, nextZObj.surface);
+                    });
                 }
 
                 // Le Rival actif tourne en même temps que le joueur dans le carrefour !
@@ -22886,9 +23327,11 @@ function initGame() {
                 const targetRoll = (prevX - carRapide.position.x) * 0.11 * loadRollMult + rainRollWobble;
                 dynamicRollExtra += (targetRoll - dynamicRollExtra) * Math.min(1, delta * 14);
 
+                const driftTiltOffset = hairpinState.drifting ? ((hairpinState.gauge - 0.5) * 0.62) : 0;
+                const driftYawOffset = hairpinState.drifting ? (-hairpinState.turnDir * 0.34 + (hairpinState.gauge - 0.5) * 0.28) : 0;
                 carRapide.rotation.order = 'YXZ';
-                carRapide.rotation.y = (prevX - carRapide.position.x) * 0.28 + rainRollWobble * 0.65;
-                carRapide.rotation.z = dynamicRollExtra;
+                carRapide.rotation.y = (prevX - carRapide.position.x) * 0.28 + rainRollWobble * 0.65 + driftYawOffset;
+                carRapide.rotation.z = dynamicRollExtra - driftTiltOffset;
                 carRapide.rotation.x += (slopePitch - carRapide.rotation.x) * 10 * delta;
 
                 const lateralVel = delta > 0 ? (carRapide.position.x - prevX) / delta : 0;
@@ -22967,7 +23410,7 @@ function initGame() {
             // Gestion du Carrefour en T strict
             carrefourTimer += delta;
             const activeCarrefourInterval = getEffectiveCarrefourInterval();
-            if (carrefourTimer > activeCarrefourInterval && !inCarrefourPhase) {
+            if (carrefourTimer > activeCarrefourInterval && !inCarrefourPhase && !hairpinState.active) {
                 triggerCarrefour();
                 carrefourTimer = 0;
             }
@@ -23010,13 +23453,13 @@ function initGame() {
 
             obsSpawnTimer += delta;
             if (routeLibreTime > 0) obsSpawnTimer = 0;   // ROUTE LIBRE : aucun nouvel obstacle, pas de rafale à la fin
-            if (!isCarrefourSpawnBlocked() && !isTrafficJamActive && obsSpawnTimer > getObstacleInterval()) {
+            if (!isCarrefourSpawnBlocked() && !isTrafficJamActive && !hairpinState.active && obsSpawnTimer > getObstacleInterval()) {
                 obsSpawnTimer = 0;
                 spawnObstacle();
             }
 
             clientSpawnTimer += delta;
-            if (!isCarrefourSpawnBlocked() && clientSpawnTimer > getClientInterval()) {
+            if (!isCarrefourSpawnBlocked() && !hairpinState.active && clientSpawnTimer > getClientInterval()) {
                 clientSpawnTimer = 0;
                 spawnClient();
             }
@@ -23298,7 +23741,10 @@ function initGame() {
                     let desiredRivalLaneX = sideBySideLaneX;
                     let desiredRivalSpeed = obs.userData.baseRivalSpeed || 0.46;
 
-                    const playerBaseRef = (currentSpeed / Math.max(0.1, GLOBAL_SPEED_BOOST));
+                    const playerCruiseRef = ((baseSpeed + activeVeh.speedBonus * GLOBAL_SPEED_BOOST) / Math.max(0.1, GLOBAL_SPEED_BOOST));
+                    const playerActualRef = (currentSpeed / Math.max(0.1, GLOBAL_SPEED_BOOST));
+                    const playerIsAccelerating = Boolean((isAccelerating && fuel > 0) || feverActiveTime > 0 || draftBoostTime > 0);
+                    const rivalBoostCap = (obs.userData.baseRivalSpeed || 0.54) + 0.14 + rAggr * 0.10;
                     const canInterfere = !(splitTrackState.active && splitTrackState.committed);
                     const isSideBySideWithPlayer = (absZPlayer <= 6.5);
                     const isAheadOfPlayer = (relZToPlayer < -6.5);
@@ -23308,16 +23754,22 @@ function initGame() {
                         // Approche du carrefour : le Rival se cale à hauteur du joueur sur la voie voisine pour tourner avec lui
                         desiredRivalLaneX = sideBySideLaneX;
                         if (relZToPlayer > 2.5) {
-                            desiredRivalSpeed = Math.max(playerBaseRef + 0.14, 0.58);
+                            desiredRivalSpeed = Math.max(playerCruiseRef + 0.14, 0.58);
                         } else if (relZToPlayer < -10.0) {
-                            desiredRivalSpeed = Math.max(0.28, playerBaseRef * 0.72);
+                            desiredRivalSpeed = Math.max(0.28, playerCruiseRef * 0.72);
                         } else {
-                            desiredRivalSpeed = playerBaseRef * 1.0;
+                            desiredRivalSpeed = playerCruiseRef * 1.0;
                         }
                     } else if (isSideBySideWithPlayer) {
-                        // CAS A : LE RIVAL EST À NOTRE NIVEAU -> IL RESTE COLLÉ À NOTRE HAUTEUR ET BOUSCULE LATÉRALEMENT !
-                        const matchLevelAdjust = Math.max(-0.10, Math.min(0.12, relZToPlayer * 0.028));
-                        desiredRivalSpeed = Math.max(0.42, playerBaseRef + matchLevelAdjust);
+                        // CAS A : LE RIVAL EST À NOTRE NIVEAU
+                        // En allure normale : il reste collé à notre hauteur et essaie de nous bousculer latéralement.
+                        // Si le joueur accélère : le Rival plafonne à sa vitesse max et se fait dépasser !
+                        if (playerIsAccelerating) {
+                            desiredRivalSpeed = Math.min(rivalBoostCap, Math.max(obs.userData.baseRivalSpeed || 0.52, playerCruiseRef * 1.04));
+                        } else {
+                            const matchLevelAdjust = Math.max(-0.10, Math.min(0.12, relZToPlayer * 0.028));
+                            desiredRivalSpeed = Math.max(0.42, playerCruiseRef + matchLevelAdjust);
+                        }
 
                         const sidePushCycle = Math.sin(now * 0.0040 + obs.userData.blinkPhase);
                         if (canInterfere && (obs.userData.rivalStaggerTimer || 0) <= 0 && rivalSidePushLockTimer <= 0 && sidePushCycle > -0.35) {
@@ -23327,23 +23779,27 @@ function initGame() {
                             desiredRivalLaneX = sideBySideLaneX;
                         }
                     } else if (isAheadOfPlayer) {
-                        // CAS B : LE RIVAL EST DEVANT NOUS -> IL FONCE VERS LES CLIENTS SUR LE TROTTOIR POUR LES RAFLER !
+                        // CAS B : LE RIVAL EST DEVANT NOUS -> IL CHASSE LES CLIENTS SUR LE TROTTOIR !
+                        // Si le joueur accélère derrière lui : le Rival garde son rythme de croisière sans accélérer à l'infini, permettant au joueur de le rattraper !
                         if (huntedClient && obs.position.z < 4.0) {
                             const curbTargetX = (huntedClient.userData.side < 0 ? -1 : 1) * (laneWidth + 1.15);
                             desiredRivalLaneX = curbTargetX;
-                            // Adapte sa vitesse à la distance du client pour le cueillir avant le joueur
-                            const clientPace = bestClientDist > 28 ? (playerBaseRef * (1.03 + rAggr * 0.10)) : (playerBaseRef * 0.94);
-                            desiredRivalSpeed = Math.max(obs.userData.baseRivalSpeed || 0.50, clientPace);
+                            const clientPace = bestClientDist > 28 ? (playerCruiseRef * (1.03 + rAggr * 0.08)) : (playerCruiseRef * 0.94);
+                            desiredRivalSpeed = Math.min(rivalBoostCap, Math.max(obs.userData.baseRivalSpeed || 0.50, clientPace));
                         } else if (relZToPlayer < -48.0) {
                             desiredRivalLaneX = sideBySideLaneX;
-                            desiredRivalSpeed = Math.max(0.34, playerBaseRef * 0.72);
+                            desiredRivalSpeed = Math.max(0.34, playerCruiseRef * 0.72);
                         } else {
                             desiredRivalLaneX = sideBySideLaneX;
-                            desiredRivalSpeed = Math.max(obs.userData.baseRivalSpeed || 0.50, playerBaseRef * 0.98);
+                            desiredRivalSpeed = Math.min(rivalBoostCap, Math.max(obs.userData.baseRivalSpeed || 0.50, playerCruiseRef * 0.98));
                         }
                     } else {
-                        // CAS C : ON EST DEVANT LUI (isBehindPlayer) -> IL ACCÉLÈRE FORT POUR NOUS RATTRAPER ET NOUS BOUSCULER DE DERRIÈRE !
-                        desiredRivalSpeed = Math.max(playerBaseRef + 0.18 + rAggr * 0.10, 0.72 + rAggr * 0.12);
+                        // CAS C : ON EST DEVANT LUI (isBehindPlayer) -> IL ACCÉLÈRE POUR NOUS RATTRAPER ET NOUS BOUSCULER DE DERRIÈRE !
+                        // S'il est en allure normale : il remonte sur nous ; si le joueur maintient l'accélération à fond, le joueur creuse l'écart progressivement.
+                        const chaseTarget = playerIsAccelerating
+                            ? Math.min(playerActualRef * 0.92, Math.max(playerCruiseRef + 0.24 + rAggr * 0.10, 0.86))
+                            : Math.max(playerCruiseRef + 0.20 + rAggr * 0.10, 0.74 + rAggr * 0.12);
+                        desiredRivalSpeed = chaseTarget;
                         if (canInterfere && relZToPlayer < 21.0) {
                             desiredRivalLaneX = playerLaneX;
                         } else {
