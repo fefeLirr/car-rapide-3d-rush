@@ -209,14 +209,18 @@
             left: 50%;
             transform: translateX(-50%);
             font-family: 'Fredoka', sans-serif;
-            font-size: 0.68rem;
+            font-size: clamp(0.56rem, 2.5vw, 0.68rem);
             font-weight: 700;
-            letter-spacing: 0.8px;
+            letter-spacing: 0.5px;
             color: rgba(255, 255, 255, 0.78);
             text-shadow: 1px 1px 0 #000;
             pointer-events: none;
             z-index: 11;
-            white-space: nowrap;
+            max-width: calc(100vw - 20px);
+            text-align: center;
+            white-space: normal;
+            line-height: 1.15;
+            box-sizing: border-box;
         }
         #hint-accelerate { top: 3px; }
         #hint-brake { bottom: 5px; }
@@ -226,24 +230,33 @@
             top: 22px;
             left: 50%;
             transform: translateX(-50%);
+            width: calc(100vw - 24px);
+            max-width: 440px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             z-index: 16;
             pointer-events: none;
+            box-sizing: border-box;
         }
         .ephemeral-pill {
             opacity: 0;
             transform: translateY(-10px) scale(0.9);
             pointer-events: none;
             transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-            border-radius: 999px;
-            white-space: nowrap;
+            border-radius: 18px;
+            max-width: 100%;
+            width: fit-content;
+            box-sizing: border-box;
+            white-space: normal;
+            overflow-wrap: break-word;
+            text-align: center;
+            line-height: 1.2;
             display: none;
             align-items: center;
             justify-content: center;
-            gap: 7px;
+            gap: 6px;
         }
         .ephemeral-pill.visible {
             opacity: 1;
@@ -251,38 +264,38 @@
         }
         #destination-toast {
             background-color: #facc15;
-            border: 3px solid #ffffff;
-            padding: 6px 16px;
+            border: 2.5px solid #ffffff;
+            padding: 5px 14px;
             box-shadow: 0 4px 0 #000, 0 0 18px rgba(0, 0, 0, 0.55);
         }
         #dest-toast-text {
             font-family: 'Luckiest Guy', cursive;
-            font-size: 1.02rem;
-            letter-spacing: 0.9px;
+            font-size: clamp(0.80rem, 3.6vw, 1.02rem);
+            letter-spacing: 0.6px;
             color: #111827;
-            line-height: 1.1;
+            line-height: 1.15;
         }
         #sector-badge {
             background: rgba(15, 23, 42, 0.86);
             border: 2px solid #facc15;
-            padding: 4px 13px;
+            padding: 4px 12px;
             font-family: 'Fredoka', sans-serif;
             font-weight: 700;
-            font-size: 0.74rem;
+            font-size: clamp(0.64rem, 2.9vw, 0.74rem);
             color: #fef08a;
             text-shadow: 1px 1px 0 #000;
-            letter-spacing: 0.35px;
+            letter-spacing: 0.3px;
             box-shadow: 0 3px 0 #000;
         }
         #jam-toast {
             background: linear-gradient(90deg, #dc2626, #ea580c);
             border: 2.5px solid #ffffff;
-            padding: 5px 15px;
+            padding: 5px 13px;
             font-family: 'Luckiest Guy', cursive;
-            font-size: 0.92rem;
+            font-size: clamp(0.74rem, 3.4vw, 0.92rem);
             color: #ffffff;
             text-shadow: 1.5px 1.5px 0 #000;
-            letter-spacing: 0.7px;
+            letter-spacing: 0.5px;
             box-shadow: 0 4px 0 #000, 0 0 16px rgba(239, 68, 68, 0.85);
         }
         #hud-city-pill {
@@ -325,22 +338,28 @@
             display: none;
             background: linear-gradient(90deg, #0284c7, #1e3a8a);
             border: 2px solid #7dd3fc;
-            border-radius: 999px;
-            padding: 3px 11px;
+            border-radius: 16px;
+            padding: 3px 10px;
             align-items: center;
+            justify-content: center;
             gap: 5px;
             font-family: 'Fredoka', sans-serif;
             font-weight: 700;
-            font-size: 0.72rem;
+            font-size: clamp(0.62rem, 2.7vw, 0.72rem);
             color: #e0f2fe;
             text-shadow: 1px 1px 0 #000;
             box-shadow: 0 3px 0 #000;
-            white-space: nowrap;
+            max-width: 100%;
+            width: fit-content;
+            box-sizing: border-box;
+            white-space: normal;
+            text-align: center;
+            line-height: 1.2;
             animation: weatherPulse 1.4s infinite alternate;
         }
         @keyframes weatherPulse {
             from { transform: scale(0.98); }
-            to { transform: scale(1.03); }
+            to { transform: scale(1.02); }
         }
         #weather-banner {
             display: none;
@@ -349,18 +368,24 @@
             left: 50%;
             transform: translate(-50%, -50%);
             background: linear-gradient(180deg, #0284c7 0%, #1e3a8a 100%);
-            border: 3px solid #bae6fd;
+            border: 2.5px solid #bae6fd;
             border-radius: 16px;
-            padding: 7px 18px;
+            padding: 7px 14px;
             font-family: 'Luckiest Guy', cursive;
-            font-size: 1.08rem;
-            letter-spacing: 0.7px;
+            font-size: clamp(0.78rem, 3.6vw, 1.06rem);
+            line-height: 1.2;
+            letter-spacing: 0.5px;
             color: #fde047;
             text-shadow: 2px 2px 0 #000;
             box-shadow: 0 5px 0 #000;
             z-index: 26;
             pointer-events: none;
-            white-space: nowrap;
+            width: fit-content;
+            max-width: calc(100vw - 24px);
+            box-sizing: border-box;
+            text-align: center;
+            white-space: normal;
+            overflow-wrap: break-word;
         }
         .overlay {
             display: none;
@@ -954,18 +979,23 @@
             transform: translate(-50%, -50%);
             font-family: 'Fredoka', sans-serif;
             font-weight: 700;
-            font-size: 1.05rem;
-            background: rgba(15, 23, 42, 0.72);
-            border: 1.5px solid rgba(74, 222, 128, 0.8);
-            border-radius: 999px;
-            padding: 4px 14px;
+            font-size: clamp(0.76rem, 3.4vw, 1.02rem);
+            line-height: 1.22;
+            background: rgba(15, 23, 42, 0.82);
+            border: 1.8px solid rgba(74, 222, 128, 0.88);
+            border-radius: 18px;
+            padding: 5px 13px;
             color: #86efac;
             text-shadow: 1px 1px 0 #000;
             display: none;
             z-index: 20;
             text-align: center;
             pointer-events: none;
-            white-space: nowrap;
+            width: fit-content;
+            max-width: calc(100vw - 24px);
+            box-sizing: border-box;
+            white-space: normal;
+            overflow-wrap: break-word;
         }
         #penalty-banner {
             position: fixed;
@@ -973,53 +1003,64 @@
             left: 50%;
             transform: translate(-50%, -50%);
             background: linear-gradient(180deg, #ef4444 0%, #991b1b 100%);
-            border: 3.5px solid #ffffff;
+            border: 3px solid #ffffff;
             border-radius: 18px;
-            padding: 10px 20px;
+            padding: 8px 14px;
             font-family: 'Luckiest Guy', cursive;
-            font-size: 1.32rem;
-            letter-spacing: 0.7px;
+            font-size: clamp(0.86rem, 4.1vw, 1.26rem);
+            line-height: 1.18;
+            letter-spacing: 0.5px;
             color: #fde047;
-            text-shadow: 2.5px 2.5px 0 #000;
-            box-shadow: 0 6px 0 #000, 0 0 24px rgba(239, 68, 68, 0.85);
+            text-shadow: 2px 2px 0 #000;
+            box-shadow: 0 5px 0 #000, 0 0 22px rgba(239, 68, 68, 0.85);
             display: none;
             z-index: 28;
             text-align: center;
             pointer-events: none;
-            white-space: nowrap;
+            width: fit-content;
+            max-width: calc(100vw - 24px);
+            box-sizing: border-box;
+            white-space: normal;
+            overflow-wrap: break-word;
             animation: bannerShake 0.45s ease-in-out;
         }
         #penalty-banner.bonus-mode {
             background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
             color: #ffffff;
-            box-shadow: 0 6px 0 #000, 0 0 26px rgba(74, 222, 128, 0.9);
+            box-shadow: 0 5px 0 #000, 0 0 24px rgba(74, 222, 128, 0.9);
             animation: none;
         }
         @keyframes bannerShake {
             0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
-            20% { transform: translate(-54%, -50%) rotate(-3deg); }
-            40% { transform: translate(-46%, -50%) rotate(3deg); }
-            60% { transform: translate(-53%, -50%) rotate(-2deg); }
-            80% { transform: translate(-47%, -50%) rotate(2deg); }
+            20% { transform: translate(calc(-50% - 6px), -50%) rotate(-2deg); }
+            40% { transform: translate(calc(-50% + 6px), -50%) rotate(2deg); }
+            60% { transform: translate(calc(-50% - 4px), -50%) rotate(-1.5deg); }
+            80% { transform: translate(calc(-50% + 4px), -50%) rotate(1.5deg); }
         }
         #zone-badge {
             position: fixed;
             bottom: 13%;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(22, 163, 74, 0.82);
+            background: rgba(22, 163, 74, 0.86);
             border: 1.8px solid rgba(255, 255, 255, 0.9);
-            border-radius: 999px;
-            padding: 4px 13px;
+            border-radius: 16px;
+            padding: 4px 12px;
             color: #fff;
             font-family: 'Fredoka', sans-serif;
             font-weight: 700;
-            font-size: 0.80rem;
+            font-size: clamp(0.68rem, 2.9vw, 0.80rem);
+            line-height: 1.2;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
             display: none;
             z-index: 20;
             pointer-events: none;
-            white-space: nowrap;
+            width: fit-content;
+            max-width: calc(100vw - 24px);
+            box-sizing: border-box;
+            text-align: center;
+            white-space: normal;
+            overflow-wrap: break-word;
         }
         .floating-gain {
             position: fixed;
@@ -1027,17 +1068,25 @@
             top: 38%;
             transform: translate(-50%, -50%);
             font-family: 'Luckiest Guy', cursive;
-            font-size: 1.5rem;
+            font-size: clamp(0.88rem, 4.3vw, 1.38rem);
+            line-height: 1.16;
+            letter-spacing: 0.4px;
             color: #fde047;
-            text-shadow: 2px 2px 0 #000;
+            text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
             pointer-events: none;
             z-index: 60;
-            animation: floatUp 0.95s ease-out forwards;
-            white-space: nowrap;
+            width: fit-content;
+            max-width: calc(100vw - 28px);
+            padding: 2px 8px;
+            box-sizing: border-box;
+            text-align: center;
+            white-space: normal;
+            overflow-wrap: break-word;
+            animation: floatUp 0.98s ease-out forwards;
         }
         @keyframes floatUp {
-            0% { opacity: 1; transform: translate(-50%, -30%) scale(0.85); }
-            100% { opacity: 0; transform: translate(-50%, -140%) scale(1.15); }
+            0% { opacity: 1; transform: translate(-50%, -30%) scale(0.88); }
+            100% { opacity: 0; transform: translate(-50%, -135%) scale(1.02); }
         }
         .tap-ripple {
             position: fixed;
@@ -1718,18 +1767,23 @@
         #draft-pill {
             display: none;
             align-items: center;
+            justify-content: center;
             gap: 5px;
             background: rgba(2, 132, 199, 0.90);
             border: 2px solid #bae6fd;
-            border-radius: 999px;
-            padding: 2px 11px;
+            border-radius: 16px;
+            padding: 3px 10px;
             font-family: 'Fredoka', sans-serif;
             font-weight: 700;
-            font-size: 0.72rem;
+            font-size: clamp(0.62rem, 2.7vw, 0.72rem);
             color: #ffffff;
             text-shadow: 1px 1px 0 #000;
             box-shadow: 0 3px 0 #000;
-            white-space: nowrap;
+            max-width: 100%;
+            width: fit-content;
+            box-sizing: border-box;
+            text-align: center;
+            white-space: normal;
         }
         .hud-right-col {
             display: flex;
@@ -2985,7 +3039,7 @@
                 🏦 ÉPARGNER (<span id="dc-save-amount">0</span>F)
             </button>
             <button id="btn-next-day" class="btn-arcade" style="padding: 9px 7px; font-size: 0.92rem; background: #4ade80; color: #052e16;">
-                JOUR <span id="dc-next-day">2</span> (<span id="dc-next-target">2000</span>F) ▶
+                JOUR <span id="dc-next-day">2</span> (<span id="dc-next-target">2500</span>F) ▶
             </button>
         </div>
     </div>
@@ -17364,11 +17418,12 @@ function initGame() {
         const wheelMeshes = [];
         const wheelRimMeshes = [];
 
-        const DAILY_TARGET_MAX = 2200; // objectif maximum requis pour valider une journée
+        const DAILY_TARGET_MAX = 7500; // objectif maximum requis pour valider une journée
         function getDayTarget(day) {
-            // Objectif : 1 500 F au jour 1, +200 F par jour, plafonné à 2 200 F (seuil de validation).
-            // Le gain n'est PAS plafonné : le joueur peut dépasser le seuil pendant la journée.
-            return Math.min(DAILY_TARGET_MAX, 1500 + (Math.max(1, day) - 1) * 200);
+            // Jour 1 : 1 500 F. À partir du Jour 2 : minimum 2 500 F, puis +250 F par jour jusqu'au maximum de 7 500 F.
+            const d = Math.max(1, day | 0);
+            if (d === 1) return 1500;
+            return Math.min(DAILY_TARGET_MAX, 2500 + (d - 2) * 250);
         }
         function cancelPendingAccelTimer() {
             if (accelHoldTimeout !== null) {
@@ -20369,65 +20424,76 @@ function initGame() {
         let rivalScrapeFxAcc = 0;
 
         function spawnRivalContactEffects(x, y, z, intensity = 1.0, dirX = 0) {
-            // 1) Gerbe d'étincelles métalliques incandescentes (jaune/orange/blanc) éjectées au point de friction tôle contre tôle
-            const sparkCount = ecoBatteryMode ? 5 : (isMobileDevice ? 9 : 14);
+            const curSurf = (typeof activeSceneryZone !== 'undefined' && activeSceneryZone) ? activeSceneryZone.surface : 'asphalt';
+            const isRedLat = (activeCountryId === 'COTE_DIVOIRE' || activeCountryId === 'GUINEE');
+            const isSahel = (activeCountryId === 'MALI' || activeCountryId === 'BURKINA');
+
+            // 1) Grosse gerbe d'étincelles métalliques incandescentes (blanc chaud -> jaune or -> orange vif) bien hautes et visibles devant la caméra
+            const sparkCount = ecoBatteryMode ? 9 : (isMobileDevice ? 16 : 24);
             for (let k = 0; k < sparkCount; k++) {
-                const spreadAng = (Math.random() - 0.5) * Math.PI * 1.4;
-                const latBias = dirX * (2.4 + Math.random() * 2.6);
-                const spd = (5.2 + Math.random() * 7.8) * intensity;
+                const spreadAng = (Math.random() - 0.5) * Math.PI * 1.65;
+                const latBias = dirX * (3.2 + Math.random() * 3.8);
+                const spd = (6.0 + Math.random() * 9.5) * intensity;
                 emitBoostFlameParticle(
-                    x + (Math.random() - 0.5) * 0.36,
-                    y + 0.55 + Math.random() * 0.52,
-                    z + (Math.random() - 0.5) * 0.90,
-                    Math.sin(spreadAng) * spd * 0.72 + latBias,
-                    1.35 + Math.random() * 3.4 * intensity,
-                    Math.cos(spreadAng) * spd * 0.55 + 2.8,
-                    0.18 + Math.random() * 0.16,
-                    0.26 + Math.random() * 0.14,
-                    0.03,
+                    x + (Math.random() - 0.5) * 0.55,
+                    y + 0.68 + Math.random() * 0.85,
+                    z + (Math.random() - 0.5) * 1.35,
+                    Math.sin(spreadAng) * spd * 0.82 + latBias,
+                    2.2 + Math.random() * 4.8 * intensity,
+                    Math.cos(spreadAng) * spd * 0.62 + 3.4,
+                    0.26 + Math.random() * 0.22,
+                    (0.46 + Math.random() * 0.28) * Math.min(1.35, Math.max(0.85, intensity)),
+                    0.05,
                     true,
                     false
                 );
             }
 
-            // 2) Nuages vaporeux de poussière et de fumée de frottement soulevés autour du choc
-            const puffCount = ecoBatteryMode ? 2 : (isMobileDevice ? 4 : 6);
-            const onDirt = (typeof activeSceneryZone !== 'undefined' && activeSceneryZone && activeSceneryZone.surface === 'dirt');
-            const dustStart = onDirt ? 0xf59e0b : 0xe2e8f0;
-            const dustEnd = onDirt ? 0xb45309 : 0x64748b;
+            // 2) Gros panaches de poussière chaude sahélienne / latérite + fumée de pneus soulevés par le choc des deux véhicules !
+            const puffCount = ecoBatteryMode ? 4 : (isMobileDevice ? 7 : 10);
+            const dustStart = curSurf === 'dirt'
+                ? (isRedLat ? 0xea580c : (isSahel ? 0xfbbf24 : 0xf59e0b))
+                : 0xfde68a; // Poussière sableuse chaude d'accotement soulevée même sur route goudronnée
+            const dustEnd = curSurf === 'dirt'
+                ? (isRedLat ? 0x9a3412 : 0x92400e)
+                : 0xb45309;
+
             for (let s = 0; s < puffCount; s++) {
+                const isTireSmoke = (curSurf !== 'dirt' && (s % 3 === 0));
+                const sideSpread = (s % 2 === 0 ? 1 : -1) * (0.45 + Math.random() * 0.95);
                 emitSmokePuff(
-                    x + (Math.random() - 0.5) * 0.85,
-                    y + 0.24 + Math.random() * 0.42,
-                    z + (Math.random() - 0.5) * 1.15,
-                    dirX * (1.5 + Math.random() * 1.8) + (Math.random() - 0.5) * 2.4,
-                    0.75 + Math.random() * 1.25,
-                    2.6 + Math.random() * 2.4,
-                    dustStart,
-                    dustEnd,
-                    0.44 + Math.random() * 0.22,
-                    0.36 + Math.random() * 0.16,
-                    (1.18 + Math.random() * 0.52) * Math.min(1.35, intensity),
-                    1.35
+                    x + sideSpread + (Math.random() - 0.5) * 0.55,
+                    y + 0.22 + Math.random() * 0.55,
+                    z + (Math.random() - 0.5) * 1.65,
+                    dirX * (2.2 + Math.random() * 2.6) + sideSpread * 1.8 + (Math.random() - 0.5) * 2.4,
+                    0.95 + Math.random() * 1.75,
+                    3.2 + Math.random() * 3.0,
+                    isTireSmoke ? 0xf1f5f9 : dustStart,
+                    isTireSmoke ? 0x94a3b8 : dustEnd,
+                    0.54 + Math.random() * 0.28,
+                    0.52 + Math.random() * 0.24,
+                    (1.65 + Math.random() * 0.78) * Math.min(1.45, Math.max(0.85, intensity)),
+                    1.55
                 );
             }
 
-            // 3) Éclats et gravillons rebondissant sur la chaussée sous l'impact
-            const debrisCount = ecoBatteryMode ? 3 : (isMobileDevice ? 5 : 8);
+            // 3) Éclats d'étincelles solides (or/orange/blanc) et mottes de poussière qui rebondissent sur la chaussée
+            const debrisCount = ecoBatteryMode ? 5 : (isMobileDevice ? 10 : 14);
             for (let d = 0; d < debrisCount; d++) {
-                const isSparkDot = (d % 2 === 0);
+                const kind = d % 3;
+                const col = kind === 0 ? 0xfef08a : (kind === 1 ? 0xf97316 : (curSurf === 'dirt' ? 0xd97706 : 0xfacc15));
                 emitFxParticle(
-                    x + (Math.random() - 0.5) * 0.65,
-                    y + 0.35 + Math.random() * 0.38,
-                    z + (Math.random() - 0.5) * 0.85,
-                    dirX * 2.2 + (Math.random() - 0.5) * 4.8,
-                    1.8 + Math.random() * 2.8,
-                    1.8 + (Math.random() - 0.5) * 3.4,
-                    isSparkDot ? 0xfde047 : (onDirt ? 0xd97706 : 0x94a3b8),
-                    0.42 + Math.random() * 0.16,
-                    isSparkDot ? 0.44 : 0.62,
-                    0.08,
-                    8.2,
+                    x + (Math.random() - 0.5) * 0.85,
+                    y + 0.42 + Math.random() * 0.65,
+                    z + (Math.random() - 0.5) * 1.25,
+                    dirX * 3.2 + (Math.random() - 0.5) * 6.4,
+                    2.4 + Math.random() * 3.8 * intensity,
+                    2.2 + (Math.random() - 0.5) * 4.2,
+                    col,
+                    0.48 + Math.random() * 0.22,
+                    kind === 2 ? 0.56 : 0.48,
+                    0.06,
+                    8.6,
                     true
                 );
             }
@@ -26767,13 +26833,14 @@ function initGame() {
                                     const altLanes = lanes.filter((_, idx) => idx !== currentLane);
                                     if (altLanes.length) obs.userData.targetRivalLane = altLanes[Math.floor(Math.random() * altLanes.length)];
                                 }
+                                spawnRivalContactEffects((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.22, carRapide.position.z + 2.2, 1.25, 0);
+                                spawnDriftDustPlume(carRapide, (carRapide.position.x >= obs.position.x ? -1 : 1), 0.95);
                                 if ((obs.userData.rearBumpCooldown || 0) <= 0) {
                                     obs.userData.rearBumpCooldown = 0.90;
-                                    cameraShakeTime = 0.20;
+                                    cameraShakeTime = 0.22;
                                     sfxPothole();
                                     sfxTrafficHorn();
                                     spawnBoostExhaustSparks(carRapide.position.x, carRapide.position.y + 0.5, carRapide.position.z + 2.2);
-                                    spawnRivalContactEffects((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.15, carRapide.position.z + 2.2, 1.15, 0);
                                     showFloatingGain('💥 POUSSÉ PAR LE RIVAL ! +VITESSE !', '#fde047');
                                 }
                                 continue;
@@ -26835,7 +26902,9 @@ function initGame() {
                                         sfxMotorboyTurn(true);
                                         triggerRandomMotorboyCelebration(2.4);
                                         spawnCelebrationSparks((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 1.1, carRapide.position.z, 0xfacc15);
-                                        spawnRivalContactEffects((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.15, (carRapide.position.z + obs.position.z) * 0.5, 1.45, pushRivalDir);
+                                        spawnRivalContactEffects((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.22, (carRapide.position.z + obs.position.z) * 0.5, 1.55, pushRivalDir);
+                                        spawnDriftDustPlume(obs, -pushRivalDir, 1.35);
+                                        spawnDriftDustPlume(carRapide, -pushPlayerDir, 1.05);
                                         showFloatingGain('💥 RIVAL ÉLIMINÉ (3/3) ! +150 F !', '#fde047');
                                     } else {
                                         const maxRivalRoadEdge = laneWidth + 1.45;
@@ -26854,8 +26923,10 @@ function initGame() {
                                         cameraShakeTime = 0.26;
                                         sfxPothole();
                                         sfxCarRapideHorn();
-                                        spawnCelebrationSparks((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.95, carRapide.position.z, 0x38bdf8);
-                                        spawnRivalContactEffects((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.12, (carRapide.position.z + obs.position.z) * 0.5, 1.20, pushRivalDir);
+                                        spawnCelebrationSparks((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.95, carRapide.position.z, 0xfde047);
+                                        spawnRivalContactEffects((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.20, (carRapide.position.z + obs.position.z) * 0.5, 1.30, pushRivalDir);
+                                        spawnDriftDustPlume(obs, -pushRivalDir, 1.15);
+                                        spawnDriftDustPlume(carRapide, -pushPlayerDir, 0.95);
                                         showFloatingGain(`💥 RIVAL BOUSCULÉ (${hitsNow}/3) ! +40 F`, '#4ade80');
                                     }
                                 } else if (rivalSidePushLockTimer <= 0 && !(splitTrackState.active && splitTrackState.committed)) {
@@ -26879,7 +26950,9 @@ function initGame() {
                                     sfxPothole();
                                     sfxTrafficHorn();
                                     spawnCelebrationSparks((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.9, carRapide.position.z, 0xf97316);
-                                    spawnRivalContactEffects((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.12, (carRapide.position.z + obs.position.z) * 0.5, 1.15, pushPlayerDir);
+                                    spawnRivalContactEffects((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.20, (carRapide.position.z + obs.position.z) * 0.5, 1.30, pushPlayerDir);
+                                    spawnDriftDustPlume(carRapide, -pushPlayerDir, 1.15);
+                                    spawnDriftDustPlume(obs, pushPlayerDir, 0.90);
                                     showFloatingGain('💢 TASSÉ PAR LE RIVAL !', '#fb923c');
                                 } else {
                                     // MUR SOLIDE CONTINU PENDANT LE VERROU ANTI-SPAM : zéro traversée de carrosserie !
