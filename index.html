@@ -6764,16 +6764,16 @@ function initGame() {
 
         const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || (window.innerWidth <= 900);
         const renderer = new THREE.WebGLRenderer({
-            antialias: true,
+            antialias: !(isMobileDevice && (window.devicePixelRatio || 1) >= 1.5),
             alpha: false,
             stencil: false,
             depth: true,
             precision: 'highp',
-            powerPreference: 'high-performance'
+            powerPreference: isMobileDevice ? 'default' : 'high-performance'
         });
         renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = ecoBatteryMode ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
-        renderer.shadowMap.autoUpdate = true;
+        renderer.shadowMap.type = (ecoBatteryMode || isMobileDevice) ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+        renderer.shadowMap.autoUpdate = !isMobileDevice;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 0.68;
         const hwAnisotropy = (() => {
@@ -6785,7 +6785,7 @@ function initGame() {
             const dpr = window.devicePixelRatio || 1;
             const screenArea = Math.max(320, window.innerWidth || 390) * Math.max(240, window.innerHeight || 844);
             // Équilibre netteté HD / thermique mobile : jusqu'à 2.0x sur écrans standards, 1.80x sur très grands écrans mobiles, 1.25x en mode Éco
-            const mobileCap = screenArea > 420000 ? 1.80 : 2.0;
+            const mobileCap = 1.5;
             const maxRatio = ecoBatteryMode ? 1.25 : (isMobileDevice ? mobileCap : 2.25);
             renderer.setPixelRatio(Math.min(dpr, maxRatio));
             const w = Math.max(320, window.innerWidth || document.documentElement.clientWidth);
@@ -6830,8 +6830,8 @@ function initGame() {
         dirLight.position.set(-36, 24, 18);
         dirLight.castShadow = true;
         function applyShadowQuality() {
-            const res = ecoBatteryMode ? 1024 : (isMobileDevice ? 1536 : 2048);
-            const wantType = ecoBatteryMode ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+            const res = ecoBatteryMode ? 1024 : (isMobileDevice ? 1280 : 2048);
+            const wantType = (ecoBatteryMode || isMobileDevice) ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
             if (dirLight.shadow.mapSize.width !== res || renderer.shadowMap.type !== wantType) {
                 dirLight.shadow.mapSize.set(res, res);
                 renderer.shadowMap.type = wantType;
@@ -6839,7 +6839,7 @@ function initGame() {
                 scene.traverse((n) => { if (n.material) { const ms = Array.isArray(n.material) ? n.material : [n.material]; ms.forEach(m => { m.needsUpdate = true; }); } });
             }
         }
-        dirLight.shadow.mapSize.set(ecoBatteryMode ? 1024 : (isMobileDevice ? 1536 : 2048), ecoBatteryMode ? 1024 : (isMobileDevice ? 1536 : 2048));
+        dirLight.shadow.mapSize.set(ecoBatteryMode ? 1024 : (isMobileDevice ? 1280 : 2048), ecoBatteryMode ? 1024 : (isMobileDevice ? 1280 : 2048));
         dirLight.shadow.radius = 1.15;
         dirLight.shadow.camera.near = 2;
         dirLight.shadow.camera.far = 240;
@@ -8364,7 +8364,7 @@ function initGame() {
                         // 2. Double réseau de caustiques Voronoi entrelacées façon Mario Sunshine
                         vec2 refractOff = fluidN.xz * 0.52;
                         float cWebA = delfinoCausticWeb( pXZ * ( 0.36 * uWaveFreq ) - uFlowVec * ( tFlow * 0.32 ) + refractOff, tFlow * 1.55 );
-                        float cWebB = delfinoCausticWeb( pXZ * ( 0.58 * uWaveFreq ) + vec2( uFlowVec.y, -uFlowVec.x ) * ( tFlow * 0.24 ) - refractOff * 0.7, -tFlow * 1.25 );
+                        ${ isMobileDevice ? 'float cWebB = cWebA * 0.85;' : 'float cWebB = delfinoCausticWeb( pXZ * ( 0.58 * uWaveFreq ) + vec2( uFlowVec.y, -uFlowVec.x ) * ( tFlow * 0.24 ) - refractOff * 0.7, -tFlow * 1.25 );' }
                         float delfinoCaustics = clamp( cWebA * 0.68 + cWebB * 0.52, 0.0, 1.25 );
                         float caustStep = smoothstep( 0.42, 0.62, delfinoCaustics );
                         outgoingLight += mix( uShallowColor, vec3( 1.0, 1.0, 0.96 ), 0.58 ) * ( delfinoCaustics * 0.30 + caustStep * 0.46 ) * ( 0.55 + 0.45 * uClearLight );
@@ -25196,8 +25196,13 @@ function initGame() {
             if (webglContextLost || document.hidden) return;
             // Gouverneur thermique intelligent : 28 FPS dans les menus/pauses, ~42 FPS fluides en course mobile (~30 FPS en mode Éco)
             const isIdleView = (screenMode !== 'playing' || isPaused || isGameOver);
-            const minFrameMs = isIdleView ? 32 : (ecoBatteryMode ? 30.0 : (isMobileDevice ? 17.5 : 15.0));
+            const minFrameMs = isIdleView ? 32 : (ecoBatteryMode ? 30.0 : (isMobileDevice ? 23.0 : 15.0));
             if ((now - lastFrameTime) < minFrameMs) return;
+            if (isMobileDevice) {
+                window.__shadowFrameTick = ((window.__shadowFrameTick || 0) + 1) | 0;
+                renderer.shadowMap.autoUpdate = false;
+                renderer.shadowMap.needsUpdate = (window.__shadowFrameTick % 2 === 1) || screenMode !== 'playing' && window.__shadowFrameTick % 6 === 1;
+            }
             try {
             const rawDelta = (now - lastFrameTime) / 1000;
             lastFrameTime = now;
