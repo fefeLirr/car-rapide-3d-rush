@@ -1667,16 +1667,52 @@
         #vip-rush-pill {
             display: none;
             align-items: center;
-            gap: 5px;
-            background: linear-gradient(90deg, #f59e0b, #fde047);
-            border: 2px solid #ffffff;
-            border-radius: 999px;
-            padding: 3px 12px;
-            font-family: 'Luckiest Guy', cursive;
-            font-size: 0.80rem;
-            color: #111827;
-            box-shadow: 0 3px 0 #000, 0 0 14px rgba(250, 204, 21, 0.75);
-            white-space: nowrap;
+            gap: 7px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 2.5px solid #4ade80;
+            border-radius: 14px;
+            padding: 4px 9px 4px 6px;
+            box-shadow: 0 3px 0 #000, 0 0 12px rgba(74, 222, 128, 0.45);
+            pointer-events: none;
+            transition: border-color 0.25s, box-shadow 0.25s, background-color 0.25s;
+        }
+        #vip-rush-pill.vip-angry {
+            border-color: #ef4444;
+            background: rgba(69, 10, 10, 0.92);
+            box-shadow: 0 3px 0 #000, 0 0 16px rgba(239, 68, 68, 0.85);
+            animation: vipAngryShake 0.35s ease-in-out infinite alternate;
+        }
+        @keyframes vipAngryShake {
+            from { transform: translateX(-1.5px) rotate(-1.5deg); }
+            to { transform: translateX(1.5px) rotate(1.5deg); }
+        }
+        .vip-face-svg {
+            width: 34px;
+            height: 34px;
+            flex-shrink: 0;
+            filter: drop-shadow(0 2px 0 #000);
+        }
+        .vip-info-col {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            line-height: 1.05;
+        }
+        .vip-tag-lbl {
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 800;
+            font-size: 0.60rem;
+            color: #fde047;
+            letter-spacing: 0.4px;
+        }
+        #vip-rush-sec {
+            font-family: 'Titan One', 'Luckiest Guy', cursive;
+            font-size: 0.95rem;
+            color: #4ade80;
+            text-shadow: 1.5px 1.5px 0 #000;
+        }
+        #vip-rush-pill.vip-angry #vip-rush-sec {
+            color: #fca5a5;
         }
         #draft-pill {
             display: none;
@@ -1831,107 +1867,139 @@
         #ad-sim-count { font-family: 'Luckiest Guy', cursive; font-size: 2.4rem; color: #fde047; line-height: 1; margin-top: 6px; }
 
         /* =========================================================
-           GAMEPLAY DRIFT VIRAGES HYPER SERRÉS (JAUGE D'ÉQUILIBRE)
+           GAMEPLAY DRIFT VIRAGE EN U (HUD VERTICAL ÉPURÉ & LISIBLE)
            ========================================================= */
         #hairpin-drift-hud {
             display: none;
             position: fixed;
-            top: 23%;
-            left: 50%;
-            transform: translateX(-50%);
-            width: min(350px, 90vw);
-            background: rgba(9, 14, 26, 0.88);
-            border: 3px solid #facc15;
-            border-radius: 18px;
-            padding: 10px 14px 12px 14px;
-            box-shadow: 0 6px 0 #000, 0 0 24px rgba(250, 204, 21, 0.55);
+            top: 46%;
+            right: 8px;
+            transform: translateY(-50%);
+            width: 66px;
+            background: rgba(9, 14, 26, 0.58);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border: 2px solid rgba(250, 204, 21, 0.85);
+            border-radius: 16px;
+            padding: 6px 5px 7px 5px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
             z-index: 27;
             pointer-events: none;
             text-align: center;
         }
         #hairpin-drift-title {
             font-family: 'Luckiest Guy', cursive;
-            font-size: 1.02rem;
-            letter-spacing: 0.7px;
+            font-size: 0.66rem;
+            line-height: 1.05;
+            letter-spacing: 0.4px;
             color: #fde047;
             text-shadow: 1.5px 1.5px 0 #000;
             margin-bottom: 3px;
         }
-        #hairpin-drift-sub {
+        #hairpin-drift-timer {
+            display: inline-block;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1.5px solid #38bdf8;
+            border-radius: 999px;
+            padding: 1px 6px;
             font-family: 'Fredoka', sans-serif;
-            font-weight: 700;
-            font-size: 0.74rem;
+            font-weight: 800;
+            font-size: 0.68rem;
             color: #38bdf8;
-            margin-bottom: 8px;
+            margin-bottom: 5px;
+        }
+        .hairpin-vert-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
         }
         .hairpin-gauge-track {
             position: relative;
-            width: 100%;
-            height: 22px;
-            background: linear-gradient(90deg, #ef4444 0%, #f97316 24%, #22c55e 33%, #4ade80 67%, #f97316 76%, #ef4444 100%);
-            border: 2.5px solid #ffffff;
+            width: 20px;
+            height: 154px;
+            background: linear-gradient(180deg, #090d16 0%, #1e293b 50%, #090d16 100%);
+            border: 2px solid #ffffff;
             border-radius: 999px;
-            box-shadow: inset 0 2px 6px rgba(0,0,0,0.65), 0 3px 0 #000;
+            box-shadow: inset 0 1px 6px rgba(0,0,0,0.85), 0 2px 0 #000;
             overflow: visible;
         }
         .hairpin-safe-zone {
             position: absolute;
-            top: 0;
-            bottom: 0;
-            left: 32%;
-            width: 36%;
-            border-left: 2.5px dashed #ffffff;
-            border-right: 2.5px dashed #ffffff;
-            background: rgba(255, 255, 255, 0.16);
+            left: 0;
+            right: 0;
+            bottom: 37.5%;
+            height: 25%;
+            border-top: 2px solid #fde047;
+            border-bottom: 2px solid #fde047;
+            border-radius: 4px;
+            background: linear-gradient(0deg, #991b1b 0%, #ef4444 50%, #991b1b 100%);
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.9), inset 0 0 6px rgba(254, 240, 138, 0.35);
             pointer-events: none;
         }
         #hairpin-needle {
             position: absolute;
-            top: -5px;
-            left: 50%;
-            width: 12px;
-            height: 28px;
-            transform: translateX(-50%);
-            background: #ffffff;
-            border: 2.5px solid #090d16;
-            border-radius: 6px;
-            box-shadow: 0 0 12px #ffffff, 0 2px 0 #000;
+            left: -5px;
+            bottom: 50%;
+            width: 24px;
+            height: 10px;
+            transform: translateY(50%);
+            background: #4ade80;
+            border: 2px solid #090d16;
+            border-radius: 5px;
+            box-shadow: 0 0 10px #ffffff, 0 1.5px 0 #000;
             transition: background-color 0.1s;
         }
-        .hairpin-edge-labels {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.64rem;
+        .hairpin-edge-label {
+            font-size: 0.62rem;
             font-weight: 800;
             color: #fca5a5;
-            margin-top: 5px;
+            line-height: 1;
+            text-shadow: 1px 1px 0 #000;
+        }
+        #hairpin-drift-sub {
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: 0.58rem;
+            line-height: 1.05;
+            color: #86efac;
+            margin-top: 4px;
             text-shadow: 1px 1px 0 #000;
         }
         #hairpin-counter-btn {
             display: none;
             position: fixed;
-            bottom: 13%;
+            bottom: 11%;
             left: 50%;
             transform: translateX(-50%);
+            width: 98px;
+            height: 98px;
+            border-radius: 50%;
             z-index: 28;
             pointer-events: auto;
-            background: linear-gradient(180deg, #facc15 0%, #ea580c 100%);
-            border: 3.5px solid #ffffff;
-            border-radius: 999px;
-            padding: 13px 26px;
+            background: radial-gradient(circle at 35% 30%, #f87171 0%, #dc2626 60%, #991b1b 100%);
+            border: 4px solid #ffffff;
+            padding: 0;
             font-family: 'Titan One', 'Luckiest Guy', cursive;
-            font-size: 1.15rem;
-            letter-spacing: 0.8px;
-            color: #090d16;
-            box-shadow: 0 6px 0 #000, 0 0 22px rgba(250, 204, 21, 0.75);
+            font-size: 1.28rem;
+            letter-spacing: 1px;
+            color: #ffffff;
+            text-shadow: 2px 2px 0 #000;
+            box-shadow: 0 7px 0 #000, 0 0 26px rgba(239, 68, 68, 0.85);
             cursor: pointer;
             touch-action: manipulation;
-            white-space: nowrap;
-            animation: pulseTurnBtn 0.45s ease-in-out infinite alternate;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            animation: pulseDriftCircle 0.45s ease-in-out infinite alternate;
+        }
+        @keyframes pulseDriftCircle {
+            from { transform: translateX(-50%) scale(0.97); }
+            to { transform: translateX(-50%) scale(1.05); }
         }
         #hairpin-counter-btn:active {
-            transform: translateX(-50%) scale(0.93);
-            background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+            transform: translateX(-50%) scale(0.89);
+            background: radial-gradient(circle at 35% 30%, #ef4444 0%, #b91c1c 75%, #7f1d1d 100%);
         }
     </style>
 
@@ -2408,7 +2476,6 @@
     <div id="weather-hud">
         <span>🌧️ PLUIE : +10 F/CLIENT • CHAUSSÉE GLISSANTE</span>
     </div>
-    <div id="vip-rush-pill">⚡ CLIENT VIP PRESSÉ : <span id="vip-rush-sec">12.0</span>s</div>
     <div id="draft-pill">💨 ASPIRATION...</div>
 </div>
 
@@ -2487,6 +2554,28 @@
                     <span>⏸</span><span>PAUSE</span>
                 </button>
             </div>
+            <div id="vip-rush-pill" title="Client VIP à bord">
+                <svg id="vip-face-svg" class="vip-face-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="32" cy="32" r="29" fill="#8d5524" stroke="#facc15" stroke-width="3.5"/>
+                    <!-- Lunettes & chapeau VIP -->
+                    <path d="M12 22 C16 10, 48 10, 52 22 Z" fill="#1e293b" stroke="#090d16" stroke-width="2.5"/>
+                    <rect x="13" y="20" width="38" height="4.5" rx="2" fill="#facc15"/>
+                    <!-- Sourcils (animés via JS selon l'humeur) -->
+                    <path id="vip-brow-l" d="M17 27 Q22 24 27 27" fill="none" stroke="#090d16" stroke-width="3" stroke-linecap="round"/>
+                    <path id="vip-brow-r" d="M37 27 Q42 24 47 27" fill="none" stroke="#090d16" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Yeux -->
+                    <circle cx="22" cy="32" r="3.4" fill="#ffffff"/>
+                    <circle cx="42" cy="32" r="3.4" fill="#ffffff"/>
+                    <circle cx="22.5" cy="32" r="1.9" fill="#090d16"/>
+                    <circle cx="42.5" cy="32" r="1.9" fill="#090d16"/>
+                    <!-- Bouche : sourire content par défaut, bouche fâchée quand le temps s'épuise -->
+                    <path id="vip-mouth" d="M21 43 Q32 52 43 43 Z" fill="#ffffff" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round"/>
+                </svg>
+                <div class="vip-info-col">
+                    <span id="vip-mood-label" class="vip-tag-lbl">😄 VIP CONTENT</span>
+                    <span><span id="vip-rush-sec">15.0</span><small style="color:#cbd5e1;font-weight:800;font-size:0.68rem;">s</small></span>
+                </div>
+            </div>
             <div id="contracts-hud"></div>
             <div id="boost-hud"></div>
             <div id="booster-bar"></div>
@@ -2512,21 +2601,21 @@
 </div>
 
 
-<!-- HUD Drift Virage Hyper Serré -->
+<!-- HUD Drift Virage en U (Jauge Verticale Compacte & Lisible) -->
 <div id="hairpin-drift-hud">
-    <div id="hairpin-drift-title">🔥 VIRAGE HYPER SERRÉ !</div>
-    <div id="hairpin-drift-sub">APPUYEZ EN CONTINU À OPPOSÉ POUR ÉQUILIBRER</div>
-    <div class="hairpin-gauge-track">
-        <div class="hairpin-safe-zone"></div>
-        <div id="hairpin-needle"></div>
+    <div id="hairpin-drift-title">VIRAGE U</div>
+    <div id="hairpin-drift-timer">8.0s</div>
+    <div class="hairpin-vert-wrap">
+        <span id="hairpin-top-warn" class="hairpin-edge-label">⚠️ MAX</span>
+        <div class="hairpin-gauge-track">
+            <div id="hairpin-safe-zone" class="hairpin-safe-zone"></div>
+            <div id="hairpin-needle"></div>
+        </div>
+        <span id="hairpin-bot-warn" class="hairpin-edge-label">⚠️ MIN</span>
     </div>
-    <div class="hairpin-edge-labels">
-        <span id="hairpin-left-warn">💥 CHUTE VIRAGE</span>
-        <span style="color:#86efac;">⚖️ ZONE ÉQUILIBRE (+500 F)</span>
-        <span id="hairpin-right-warn">💥 CHUTE OPPOSÉE</span>
-    </div>
+    <div id="hairpin-drift-sub">+500 F</div>
 </div>
-<button id="hairpin-counter-btn" type="button">⬅️ MAINTENIR CONTRE-BRAQUAGE</button>
+<button id="hairpin-counter-btn" type="button">DRIFT</button>
 
 <div id="alert-msg">TOURNEZ !</div>
 <div id="penalty-banner">⚠️ NID-DE-POULE ! -3s</div>
@@ -6720,23 +6809,296 @@ function initGame() {
         const skyCelestialGroup = new THREE.Group();
         scene.add(skyCelestialGroup);
 
-        const matSunCore = new THREE.MeshBasicMaterial({ color: 0xfffbeb, transparent: true, opacity: 1.0, fog: false, toneMapped: false });
-        const matSunInnerHalo = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.36, fog: false, toneMapped: false });
-        const matSunOuterHalo = new THREE.MeshBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.16, fog: false, toneMapped: false });
+        // Disque solaire lui-même fondu dans un dégradé radial ultra-doux (zéro bord dur !)
+        const sunSoftCoreCanvas = document.createElement('canvas');
+        sunSoftCoreCanvas.width = 256;
+        sunSoftCoreCanvas.height = 256;
+        const scCtx = sunSoftCoreCanvas.getContext('2d');
+        const scGrad = scCtx.createRadialGradient(128, 128, 0, 128, 128, 128);
+        scGrad.addColorStop(0.00, 'rgba(255, 255, 250, 1.00)');
+        scGrad.addColorStop(0.24, 'rgba(255, 253, 232, 0.94)');
+        scGrad.addColorStop(0.46, 'rgba(254, 240, 138, 0.56)');
+        scGrad.addColorStop(0.72, 'rgba(251, 191, 36, 0.18)');
+        scGrad.addColorStop(1.00, 'rgba(251, 191, 36, 0.00)');
+        scCtx.fillStyle = scGrad;
+        scCtx.fillRect(0, 0, 256, 256);
+        const texSunSoftCore = new THREE.CanvasTexture(sunSoftCoreCanvas);
+        texSunSoftCore.__protectedShared = true;
+
+        // Halo gaussien ultra-diffus et vaporeux qui baigne tout le ciel sans aucune arête nette
+        const sunBloomCanvas = document.createElement('canvas');
+        sunBloomCanvas.width = 256;
+        sunBloomCanvas.height = 256;
+        const sbCtx = sunBloomCanvas.getContext('2d');
+        const sbGrad = sbCtx.createRadialGradient(128, 128, 0, 128, 128, 128);
+        sbGrad.addColorStop(0.00, 'rgba(255, 252, 230, 0.72)');
+        sbGrad.addColorStop(0.20, 'rgba(254, 240, 138, 0.48)');
+        sbGrad.addColorStop(0.45, 'rgba(251, 191, 36, 0.22)');
+        sbGrad.addColorStop(0.72, 'rgba(249, 115, 22, 0.07)');
+        sbGrad.addColorStop(1.00, 'rgba(249, 115, 22, 0.00)');
+        sbCtx.fillStyle = sbGrad;
+        sbCtx.fillRect(0, 0, 256, 256);
+        const texSunSkyBloom = new THREE.CanvasTexture(sunBloomCanvas);
+        texSunSkyBloom.__protectedShared = true;
+
+        // Nappes de lueurs solaires très floues et cotonneuses (lobes sinusoïdaux larges sans traits durs)
+        function createDiffuseSolarHazeTexture(lobeCount, phaseSeed) {
+            const hc = document.createElement('canvas');
+            hc.width = 192;
+            hc.height = 192;
+            const hCtx = hc.getContext('2d');
+            const img = hCtx.createImageData(192, 192);
+            const data = img.data;
+            const cx = 96, cy = 96, maxR = 95;
+            for (let y = 0; y < 192; y++) {
+                for (let x = 0; x < 192; x++) {
+                    const dx = x - cx;
+                    const dy = y - cy;
+                    const r = Math.hypot(dx, dy) / maxR;
+                    const idx = (y * 192 + x) * 4;
+                    if (r >= 1.0) {
+                        data[idx + 3] = 0;
+                        continue;
+                    }
+                    const ang = Math.atan2(dy, dx);
+                    // Modulation angulaire douce en cosinus (jamais de bord franc de triangle !)
+                    const wave1 = 0.5 + 0.5 * Math.cos(ang * lobeCount + phaseSeed);
+                    const wave2 = 0.5 + 0.5 * Math.cos(ang * (lobeCount - 3) - phaseSeed * 1.7);
+                    const softLobe = 0.42 + 0.58 * (wave1 * 0.65 + wave2 * 0.35);
+                    // Décroissance gaussienne ultra-lisse du centre vers le ciel
+                    const radialFalloff = Math.pow(1.0 - r * r, 2.35);
+                    const alpha = Math.min(1.0, radialFalloff * softLobe * 0.62);
+                    data[idx] = 255;
+                    data[idx + 1] = Math.round(248 - r * 26);
+                    data[idx + 2] = Math.round(215 - r * 75);
+                    data[idx + 3] = Math.round(alpha * 255);
+                }
+            }
+            hCtx.putImageData(img, 0, 0);
+            const tex = new THREE.CanvasTexture(hc);
+            tex.minFilter = THREE.LinearFilter;
+            tex.magFilter = THREE.LinearFilter;
+            tex.__protectedShared = true;
+            return tex;
+        }
+
+        const texSunRaysPrimary = createDiffuseSolarHazeTexture(7, 0.35);
+        const texSunRaysSecondary = createDiffuseSolarHazeTexture(5, 1.42);
+
+        // Textures d'optique photographique pour un joli BOKEH solaire (disque crémeux à anneau doux + hexagone de diaphragme flouté)
+        function createBokehDiscTexture(isHexagon = false) {
+            const bc = document.createElement('canvas');
+            bc.width = 128;
+            bc.height = 128;
+            const bCtx = bc.getContext('2d');
+            const img = bCtx.createImageData(128, 128);
+            const d = img.data;
+            const cx = 64, cy = 64, rad = 58;
+            for (let y = 0; y < 128; y++) {
+                for (let x = 0; x < 128; x++) {
+                    const dx = x - cx;
+                    const dy = y - cy;
+                    let dist;
+                    if (isHexagon) {
+                        const ax = Math.abs(dx);
+                        const ay = Math.abs(dy);
+                        dist = Math.max(ax * 0.866025 + ay * 0.5, ay) / rad;
+                    } else {
+                        dist = Math.hypot(dx, dy) / rad;
+                    }
+                    const idx = (y * 128 + x) * 4;
+                    if (dist >= 1.08) {
+                        d[idx + 3] = 0;
+                        continue;
+                    }
+                    // Profil typique d'un vrai bokeh d'objectif : centre translucide laiteux + léger anneau périphérique nacré + bord flou fondu
+                    const edgeFade = 1.0 - Math.max(0, Math.min(1, (dist - 0.80) / 0.28));
+                    const smoothEdge = edgeFade * edgeFade * (3 - 2 * edgeFade);
+                    const softRim = Math.exp(-Math.pow((dist - 0.78) / 0.14, 2)) * 0.55;
+                    const centerFill = 0.36 * (1.0 - dist * 0.22);
+                    const alpha = Math.max(0, Math.min(1, (centerFill + softRim) * smoothEdge));
+                    d[idx] = 255;
+                    d[idx + 1] = 250;
+                    d[idx + 2] = 235;
+                    d[idx + 3] = Math.round(alpha * 255);
+                }
+            }
+            bCtx.putImageData(img, 0, 0);
+            const tex = new THREE.CanvasTexture(bc);
+            tex.minFilter = THREE.LinearFilter;
+            tex.magFilter = THREE.LinearFilter;
+            tex.__protectedShared = true;
+            return tex;
+        }
+
+        const texBokehCircle = createBokehDiscTexture(false);
+        const texBokehHex = createBokehDiscTexture(true);
+
+        const matSunCore = new THREE.SpriteMaterial({
+            map: texSunSoftCore,
+            color: 0xfffef5,
+            transparent: true,
+            opacity: 0.98,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            fog: false,
+            toneMapped: false
+        });
+        matSunCore.__protectedShared = true;
+
+        const matSunInnerHalo = new THREE.SpriteMaterial({
+            map: texSunSkyBloom,
+            color: 0xfde047,
+            transparent: true,
+            opacity: 0.62,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            fog: false,
+            toneMapped: false
+        });
+        matSunInnerHalo.__protectedShared = true;
+
+        const matSunOuterHalo = new THREE.SpriteMaterial({
+            map: texSunSkyBloom,
+            color: 0xfb923c,
+            transparent: true,
+            opacity: 0.38,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            fog: false,
+            toneMapped: false
+        });
+        matSunOuterHalo.__protectedShared = true;
+
+        const matSunSkyBloom = new THREE.SpriteMaterial({
+            map: texSunSkyBloom,
+            color: 0xfde047,
+            transparent: true,
+            opacity: 0.58,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            fog: false,
+            toneMapped: false
+        });
+        matSunSkyBloom.__protectedShared = true;
+
+        const matSunHorizonGlow = new THREE.SpriteMaterial({
+            map: texSunSkyBloom,
+            color: 0xfb923c,
+            transparent: true,
+            opacity: 0.42,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            fog: false,
+            toneMapped: false
+        });
+        matSunHorizonGlow.__protectedShared = true;
+
+        const matSunRaysA = new THREE.MeshBasicMaterial({
+            map: texSunRaysPrimary,
+            color: 0xfef08a,
+            transparent: true,
+            opacity: 0.52,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+            fog: false,
+            toneMapped: false
+        });
+        matSunRaysA.__protectedShared = true;
+
+        const matSunRaysB = new THREE.MeshBasicMaterial({
+            map: texSunRaysSecondary,
+            color: 0xfdba74,
+            transparent: true,
+            opacity: 0.42,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+            fog: false,
+            toneMapped: false
+        });
+        matSunRaysB.__protectedShared = true;
 
         const sunGroup = new THREE.Group();
         sunGroup.userData.noShadow = true;
-        const sunCoreMesh = new THREE.Mesh(new THREE.SphereGeometry(11.5, 22, 22), matSunCore);
-        const sunInnerHaloMesh = new THREE.Mesh(new THREE.SphereGeometry(17.5, 22, 22), matSunInnerHalo);
-        const sunOuterHaloMesh = new THREE.Mesh(new THREE.SphereGeometry(24.5, 22, 22), matSunOuterHalo);
-        [sunCoreMesh, sunInnerHaloMesh, sunOuterHaloMesh].forEach((m) => {
+
+        // Vastes nappes atmosphériques floues et diffuses qui baignent tout le ciel
+        const sunSkyBloomSprite = new THREE.Sprite(matSunSkyBloom);
+        sunSkyBloomSprite.scale.set(340, 340, 1);
+        sunSkyBloomSprite.position.set(0, 0, -2.2);
+        sunSkyBloomSprite.userData.noShadow = true;
+
+        const sunHorizonGlowSprite = new THREE.Sprite(matSunHorizonGlow);
+        sunHorizonGlowSprite.scale.set(460, 175, 1);
+        sunHorizonGlowSprite.position.set(0, -6, -2.6);
+        sunHorizonGlowSprite.userData.noShadow = true;
+
+        const sunRaysMeshA = new THREE.Mesh(new THREE.PlaneGeometry(320, 320), matSunRaysA);
+        sunRaysMeshA.position.set(0, 0, -1.4);
+        const sunRaysMeshB = new THREE.Mesh(new THREE.PlaneGeometry(250, 250), matSunRaysB);
+        sunRaysMeshB.position.set(0, 0, -1.0);
+
+        const sunOuterHaloMesh = new THREE.Sprite(matSunOuterHalo);
+        sunOuterHaloMesh.scale.set(145, 145, 1);
+        sunOuterHaloMesh.position.set(0, 0, -0.6);
+        sunOuterHaloMesh.userData.noShadow = true;
+
+        const sunInnerHaloMesh = new THREE.Sprite(matSunInnerHalo);
+        sunInnerHaloMesh.scale.set(82, 82, 1);
+        sunInnerHaloMesh.position.set(0, 0, -0.3);
+        sunInnerHaloMesh.userData.noShadow = true;
+
+        const sunCoreMesh = new THREE.Sprite(matSunCore);
+        sunCoreMesh.scale.set(42, 42, 1);
+        sunCoreMesh.userData.noShadow = true;
+
+        [sunRaysMeshA, sunRaysMeshB].forEach((m) => {
             m.castShadow = false;
             m.receiveShadow = false;
             m.userData.noShadow = true;
         });
-        sunGroup.add(sunCoreMesh, sunInnerHaloMesh, sunOuterHaloMesh);
+        sunGroup.add(sunHorizonGlowSprite, sunSkyBloomSprite, sunRaysMeshA, sunRaysMeshB, sunOuterHaloMesh, sunInnerHaloMesh, sunCoreMesh);
         sunGroup.position.set(-36, 74, -275);
         skyCelestialGroup.add(sunGroup);
+
+        // Chapelet de jolis disques & hexagones de BOKEH optique flottants entre le soleil et l'objectif caméra !
+        const sunBokehGroup = new THREE.Group();
+        sunBokehGroup.userData.noShadow = true;
+        const sunBokehNodes = [];
+        const BOKEH_SPECS = [
+            // t = position le long de l'axe Soleil -> Centre écran (0 = près du soleil, >1 = côté opposé de l'image), + petits bokehs flottants aériens
+            { t: 0.22, offX:  6.0, offY:  4.5, size: 18.0, hex: false, tint: 0xfef08a, baseAlpha: 0.28, phase: 0.2 },
+            { t: 0.38, offX: -8.5, offY: -3.0, size: 28.0, hex: true,  tint: 0xfde047, baseAlpha: 0.22, phase: 1.1 },
+            { t: 0.54, offX:  4.0, offY:  7.5, size: 13.5, hex: false, tint: 0xa7f3d0, baseAlpha: 0.24, phase: 2.0 },
+            { t: 0.72, offX: -5.0, offY:  2.5, size: 36.0, hex: true,  tint: 0xfdba74, baseAlpha: 0.19, phase: 2.9 },
+            { t: 0.90, offX:  9.5, offY: -5.5, size: 16.5, hex: false, tint: 0xbae6fd, baseAlpha: 0.23, phase: 3.7 },
+            { t: 1.12, offX: -3.5, offY:  3.0, size: 46.0, hex: true,  tint: 0xfef3c7, baseAlpha: 0.17, phase: 4.5 },
+            { t: 1.30, offX:  5.5, offY: -2.0, size: 22.0, hex: false, tint: 0xf9a8d4, baseAlpha: 0.18, phase: 5.3 },
+            { t: 0.30, offX: 19.0, offY: -9.0, size: 11.5, hex: false, tint: 0xffffff, baseAlpha: 0.26, phase: 1.7 },
+            { t: 0.64, offX:-18.0, offY: 11.0, size: 14.5, hex: false, tint: 0xfde68a, baseAlpha: 0.21, phase: 4.1 }
+        ];
+        for (let bi = 0; bi < BOKEH_SPECS.length; bi++) {
+            const bs = BOKEH_SPECS[bi];
+            const bMat = new THREE.SpriteMaterial({
+                map: bs.hex ? texBokehHex : texBokehCircle,
+                color: bs.tint,
+                transparent: true,
+                opacity: bs.baseAlpha,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false,
+                depthTest: false,
+                fog: false,
+                toneMapped: false
+            });
+            bMat.__protectedShared = true;
+            const bSprite = new THREE.Sprite(bMat);
+            bSprite.renderOrder = 999;
+            bSprite.userData.noShadow = true;
+            sunBokehGroup.add(bSprite);
+            sunBokehNodes.push({ sprite: bSprite, mat: bMat, spec: bs, baseColor: new THREE.Color(bs.tint) });
+        }
+        skyCelestialGroup.add(sunBokehGroup);
 
         const matCloudBright = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x334155, emissiveIntensity: 0.24 });
         const matCloudShade = new THREE.MeshLambertMaterial({ color: 0xe2e8f0, emissive: 0x1e293b, emissiveIntensity: 0.18 });
@@ -6837,18 +7199,80 @@ function initGame() {
                 const sunVisibility = Math.max(0, 1 - cloudCover);
                 sunGroup.visible = (sunVisibility > 0.03);
 
-                if (sunGroup.visible) {
-                    const haloPulse = 1 + Math.sin(now * 0.0024) * 0.042;
-                    sunInnerHaloMesh.scale.set(haloPulse, haloPulse, haloPulse);
-                    const outerPulse = 1 + Math.cos(now * 0.0018) * 0.048;
-                    sunOuterHaloMesh.scale.set(outerPulse, outerPulse, 1);
+                sunBokehGroup.visible = sunGroup.visible && !ecoBatteryMode;
 
-                    matSunCore.opacity = Math.min(1, sunVisibility * 1.15);
-                    matSunInnerHalo.opacity = 0.36 * sunVisibility;
-                    matSunOuterHalo.opacity = 0.16 * sunVisibility;
+                if (sunGroup.visible) {
+                    const innerScale = 82 * (1 + Math.sin(now * 0.0020) * 0.05);
+                    sunInnerHaloMesh.scale.set(innerScale, innerScale, 1);
+                    const outerScale = 148 * (1 + Math.cos(now * 0.0015) * 0.06);
+                    sunOuterHaloMesh.scale.set(outerScale, outerScale, 1);
+                    const coreScale = 42 * (1 + Math.sin(now * 0.0026) * 0.03);
+                    sunCoreMesh.scale.set(coreScale, coreScale, 1);
+
+                    // Dérive ultra-douce des nappes solaires diffuses et vaporeuses
+                    sunRaysMeshA.rotation.z = now * 0.000042;
+                    sunRaysMeshB.rotation.z = -now * 0.000065;
+                    const rayBreathA = 1.0 + Math.sin(now * 0.0013) * 0.08;
+                    const rayBreathB = 1.0 + Math.cos(now * 0.0017) * 0.09;
+                    sunRaysMeshA.scale.set(rayBreathA, rayBreathA, 1);
+                    sunRaysMeshB.scale.set(rayBreathB, rayBreathB, 1);
+
+                    const bloomScale = 345 * (1.0 + Math.sin(now * 0.0011) * 0.06);
+                    sunSkyBloomSprite.scale.set(bloomScale, bloomScale, 1);
+                    const duskSpread = 1.0 + Math.max(0, (0.55 - clampedRatio)) * 0.60;
+                    sunHorizonGlowSprite.scale.set(465 * duskSpread, 178 * (0.95 + 0.16 * duskSpread), 1);
+
+                    matSunCore.opacity = Math.min(0.98, sunVisibility * 1.08);
+                    matSunInnerHalo.opacity = 0.62 * sunVisibility;
+                    matSunOuterHalo.opacity = 0.40 * sunVisibility;
+                    matSunSkyBloom.opacity = (ecoBatteryMode ? 0.44 : 0.66) * sunVisibility;
+                    matSunHorizonGlow.opacity = (ecoBatteryMode ? 0.28 : 0.46) * sunVisibility;
+                    matSunRaysA.opacity = (ecoBatteryMode ? 0.34 : 0.54) * sunVisibility;
+                    matSunRaysB.opacity = (ecoBatteryMode ? 0.26 : 0.44) * sunVisibility;
+
                     matSunCore.color.copy(tempSunCoreColor);
                     matSunInnerHalo.color.copy(tempSunHaloColor);
                     matSunOuterHalo.color.copy(tempSunOuterColor);
+                    matSunSkyBloom.color.copy(tempSunHaloColor);
+                    matSunHorizonGlow.color.copy(tempSunOuterColor);
+                    matSunRaysA.color.copy(tempSunCoreColor).lerp(tempSunHaloColor, 0.55);
+                    matSunRaysB.color.copy(tempSunHaloColor).lerp(tempSunOuterColor, 0.50);
+
+                    // Effet BOKEH photographique fréquent et organique dans l'axe caméra <-> soleil !
+                    if (sunBokehGroup.visible) {
+                        // Vague de scintillement fréquente : le bokeh apparaît très souvent avec des bouffées dorées quand l'angle change ou dans les courbes
+                        const shimmerWave = 0.58 + 0.42 * Math.sin(now * 0.00085 + camX * 0.09);
+                        const bokehPresence = sunVisibility * Math.max(0.28, shimmerWave);
+                        // Projette l'axe soleil -> centre du champ de vision sur un plan proche devant le ciel (Z = -185)
+                        const planeZ = -185;
+                        const sunRelX = sunGroup.position.x - camX;
+                        const sunRelY = sunGroup.position.y - (camY - 2.0);
+                        const projFactor = 0.66;
+                        const anchorSunX = camX + sunRelX * projFactor;
+                        const anchorSunY = camY + sunRelY * projFactor;
+                        const viewCenterX = camX * 0.85;
+                        const viewCenterY = camY + 6.0;
+
+                        for (let bi = 0; bi < sunBokehNodes.length; bi++) {
+                            const bn = sunBokehNodes[bi];
+                            const bs = bn.spec;
+                            const floatX = Math.sin(now * 0.0011 + bs.phase) * 2.8;
+                            const floatY = Math.cos(now * 0.0009 + bs.phase * 1.3) * 2.2;
+                            const bx = anchorSunX + (viewCenterX - anchorSunX) * bs.t + bs.offX + floatX;
+                            const by = anchorSunY + (viewCenterY - anchorSunY) * bs.t + bs.offY + floatY;
+                            bn.sprite.position.set(bx, by, planeZ + bi * 0.15);
+
+                            const pulse = 1.0 + Math.sin(now * 0.0019 + bs.phase) * 0.12;
+                            const s = bs.size * pulse;
+                            bn.sprite.scale.set(s, s, 1);
+                            if (bs.hex) {
+                                bn.mat.rotation = 0.25 + Math.sin(now * 0.0004 + bs.phase) * 0.12;
+                            }
+                            const localTwinkle = 0.65 + 0.35 * Math.sin(now * 0.0023 + bs.phase * 1.9);
+                            bn.mat.opacity = bs.baseAlpha * bokehPresence * localTwinkle;
+                            bn.mat.color.copy(bn.baseColor).lerp(tempSunHaloColor, 0.48);
+                        }
+                    }
                 }
 
                 if (ov > 0.001) {
@@ -8403,157 +8827,281 @@ function initGame() {
         // =========================================================================
         const hairpinHudEl = document.getElementById('hairpin-drift-hud');
         const hairpinTitleEl = document.getElementById('hairpin-drift-title');
+        const hairpinTimerEl = document.getElementById('hairpin-drift-timer');
         const hairpinSubEl = document.getElementById('hairpin-drift-sub');
+        const hairpinSafeZoneEl = document.getElementById('hairpin-safe-zone');
         const hairpinNeedleEl = document.getElementById('hairpin-needle');
-        const hairpinLeftWarnEl = document.getElementById('hairpin-left-warn');
-        const hairpinRightWarnEl = document.getElementById('hairpin-right-warn');
+        const hairpinTopWarnEl = document.getElementById('hairpin-top-warn');
+        const hairpinBotWarnEl = document.getElementById('hairpin-bot-warn');
         const hairpinCounterBtnEl = document.getElementById('hairpin-counter-btn');
 
-        const HAIRPIN_LEAD_IN = 68.0;     // Distance d'approche avant l'entrée dans l'épingle (m)
-        const HAIRPIN_DRIFT_LEN = 235.0;  // Longueur de la courbe serrée (m) (~4.2s de drift intense)
-        const HAIRPIN_EXIT_LEN = 58.0;    // Sortie progressive vers la ligne droite (m)
-        const HAIRPIN_TOTAL_LEN = HAIRPIN_LEAD_IN + HAIRPIN_DRIFT_LEN + HAIRPIN_EXIT_LEN;
+        const HAIRPIN_APPROACH_DIST = 215.0; // 215m d'alerte et d'approche visuelle avant d'entrer dans le U (~3.7s)
+        const HAIRPIN_DRIFT_DUR = 8.0;       // Durée nerveuse et rythmée du virage en U : 8 secondes !
+        const HAIRPIN_EXIT_LEN = 195.0;      // Sortie longue et ultra-fluide vers la route normale (m)
+        const HAIRPIN_ZONE_SPAN = 0.25;      // Zone de stabilité réduite de 50% (25% de la jauge au lieu de 50% !)
+        const HAIRPIN_ZONE_HALF = HAIRPIN_ZONE_SPAN * 0.5; // 0.125
+        const HAIRPIN_SKID_LIMIT = 2.8;      // Hors de la Zone Rouge trop longtemps sur la section de 8s -> dérapage et sortie de route (Game Over)
 
         const hairpinState = {
             active: false,
             drifting: false,
-            turnDir: 1,           // -1 = virage serré à GAUCHE (voiture penche à droite -> contre-braquer à GAUCHE/DROITE opposé)
-            startU: 0,
-            gauge: 0.50,          // 0.0 = chute dans le virage | 0.50 = équilibre parfait | 1.0 = chute à l'opposé
-            counterHoldDir: 0,    // -1 gauche, +1 droite maintenu par le joueur
-            cooldown: 26 + Math.random() * 14,
+            exiting: false,
+            skiddingOffRoad: false,
+            skidOffElapsed: 0,
+            skidDir: 1,
+            turnDir: 1,           // -1 = grand virage en U à GAUCHE, +1 = grand virage en U à DROITE
+            startU: 0,            // Position U exacte où le joueur entre dans le virage en U
+            triggerU: 0,          // Position U au déclenchement de l'alerte (pour fondu d'entrée sans saut)
+            driftElapsed: 0,      // Temps écoulé dans le virage en U (0 -> 8.0s)
+            driftEndU: 0,         // Distance U où la sortie fluide du U démarre
+            gauge: 0.50,          // Position actuelle de l'aiguille du joueur (0..1)
+            gaugeVel: 0,          // Vitesse verticale inertielle fluide de l'aiguille
+            zoneCenter: 0.50,     // Position fixe de la Zone Rouge (25%) pour CE virage en U
+            lastZoneCenter: -1,   // Mémorise la position du précédent U-drift pour changer franchement d'un U à l'autre !
+            outOfRedTime: 0,      // Temps cumulé hors de la Zone Rouge
+            skidLateralOffset: 0, // Déport latéral progressif de dérapage vers le bord / hors de la route
+            envBlend: 0,          // 0 = route/caméra normales, 1 = mode U-turn pur (assure des transitions 100% fluides)
+            driftVisualBlend: 0,  // Fondu doux de l'angle de dérive du Car Rapide
+            counterHoldDir: 0,
+            cooldown: 7.0 + Math.random() * 5.0,
             countToday: 0,
             smokeTimer: 0,
-            warningShown: false
+            screechCooldown: 0,
+            warningShown: false,
+            secondCallShown: false
         };
+
+        function pickFixedZoneForNewHairpin(prevCenter) {
+            // Positionne la Zone Rouge (25%) à un nouvel endroit fixe pour toute la durée de CE U-drift,
+            // bien distinct du U-drift précédent (ex: zone basse, mi-basse, centrale, mi-haute ou haute) !
+            const minC = 0.18;
+            const maxC = 0.82;
+            let candidate = minC + Math.random() * (maxC - minC);
+            if (prevCenter >= 0) {
+                for (let tries = 0; tries < 10; tries++) {
+                    if (Math.abs(candidate - prevCenter) >= 0.22) break;
+                    candidate = minC + Math.random() * (maxC - minC);
+                }
+            }
+            return Math.max(minC, Math.min(maxC, candidate));
+        }
+
+        function syncHairpinSafeZoneVisual() {
+            if (!hairpinSafeZoneEl) return;
+            const zBottomPct = Math.max(2, Math.min(100 - HAIRPIN_ZONE_SPAN * 100 - 2, (hairpinState.zoneCenter - HAIRPIN_ZONE_HALF) * 100));
+            hairpinSafeZoneEl.style.bottom = zBottomPct.toFixed(1) + '%';
+            hairpinSafeZoneEl.style.height = (HAIRPIN_ZONE_SPAN * 100).toFixed(1) + '%';
+        }
+
+        function showHairpinDangerBanner(dir, durationMs = 3500) {
+            if (!penaltyBannerEl) return;
+            penaltyBannerEl.classList.remove('bonus-mode');
+            penaltyBannerEl.innerText = dir === -1
+                ? '⚠️ VIRAGE DANGEREUX EN U À GAUCHE ! PRÉPAREZ-VOUS !'
+                : '⚠️ VIRAGE DANGEREUX EN U À DROITE ! PRÉPAREZ-VOUS !';
+            penaltyBannerEl.style.display = 'block';
+            if (typeof penaltyFlashEl !== 'undefined' && penaltyFlashEl) {
+                penaltyFlashEl.classList.add('active');
+                setTimeout(() => { penaltyFlashEl.classList.remove('active'); }, 320);
+            }
+            if (bannerTimeoutId !== null) clearTimeout(bannerTimeoutId);
+            bannerTimeoutId = setTimeout(() => {
+                penaltyBannerEl.style.display = 'none';
+                bannerTimeoutId = null;
+            }, durationMs);
+        }
 
         function setHairpinCounterHold(dir) {
             hairpinState.counterHoldDir = dir;
         }
 
+        function triggerHairpinDriftTap() {
+            if (!hairpinState.active || hairpinState.exiting || hairpinState.skiddingOffRoad || screenMode !== 'playing' || isGameOver || isPaused) return;
+            ensureAudio();
+            // Impulsion vive permettant de grimper rapidement quand la Zone Rouge (25%) monte dans la jauge !
+            hairpinState.gauge = Math.min(0.97, hairpinState.gauge + 0.076);
+            hairpinState.gaugeVel = Math.max(0.06, Math.min(0.30, hairpinState.gaugeVel + 0.14));
+            playTone(340 + hairpinState.gauge * 220, 460 + hairpinState.gauge * 240, 0.06, 'triangle', 0.055, 0);
+        }
+
         if (hairpinCounterBtnEl) {
-            const startHold = (e) => {
+            const onTapDriftBtn = (e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                ensureAudio();
-                if (hairpinState.active) {
-                    hairpinState.counterHoldDir = -hairpinState.turnDir;
-                }
+                triggerHairpinDriftTap();
             };
-            const endHold = (e) => {
-                if (e) { e.preventDefault(); e.stopPropagation(); }
-                hairpinState.counterHoldDir = 0;
-            };
-            hairpinCounterBtnEl.addEventListener('touchstart', startHold, { passive: false });
-            hairpinCounterBtnEl.addEventListener('touchend', endHold, { passive: false });
-            hairpinCounterBtnEl.addEventListener('touchcancel', endHold, { passive: false });
-            hairpinCounterBtnEl.addEventListener('mousedown', startHold);
-            hairpinCounterBtnEl.addEventListener('mouseup', endHold);
-            hairpinCounterBtnEl.addEventListener('mouseleave', endHold);
+            hairpinCounterBtnEl.addEventListener('touchstart', onTapDriftBtn, { passive: false });
+            hairpinCounterBtnEl.addEventListener('mousedown', onTapDriftBtn);
         }
 
         function resetHairpinState(resetCooldown = true) {
             hairpinState.active = false;
             hairpinState.drifting = false;
+            hairpinState.exiting = false;
+            hairpinState.skiddingOffRoad = false;
+            hairpinState.skidOffElapsed = 0;
+            hairpinState.driftElapsed = 0;
+            hairpinState.driftEndU = 0;
             hairpinState.gauge = 0.50;
+            hairpinState.gaugeVel = 0;
+            hairpinState.outOfRedTime = 0;
+            if (resetCooldown) {
+                hairpinState.zoneCenter = 0.50;
+                hairpinState.lastZoneCenter = -1;
+            }
+            syncHairpinSafeZoneVisual();
+            hairpinState.skidLateralOffset = 0;
+            hairpinState.envBlend = 0;
+            hairpinState.driftVisualBlend = 0;
             hairpinState.counterHoldDir = 0;
             hairpinState.smokeTimer = 0;
+            hairpinState.screechCooldown = 0;
             hairpinState.warningShown = false;
+            hairpinState.secondCallShown = false;
             if (resetCooldown) {
-                hairpinState.cooldown = 24 + Math.random() * 14;
+                hairpinState.cooldown = 7.0 + Math.random() * 5.0;
                 hairpinState.countToday = 0;
             }
             if (hairpinHudEl) hairpinHudEl.style.display = 'none';
             if (hairpinCounterBtnEl) hairpinCounterBtnEl.style.display = 'none';
+            const alertEl = document.getElementById('alert-msg');
+            if (alertEl && !inCarrefourPhase) alertEl.style.display = 'none';
         }
 
         function canSpawnHairpinTurn() {
             if (screenMode !== 'playing' || isGameOver || isPaused) return false;
-            if (hairpinState.active || hairpinState.countToday >= 2) return false;
+            if (hairpinState.active || hairpinState.countToday >= 3) return false;
             if (inCarrefourPhase || isTurning || tunnelActive || splitTrackActiveFlag || isTrafficJamActive || railCrossingActive) return false;
-            if (carrefourTimer > (getEffectiveCarrefourPreClear() - 14)) return false;
-            if (playTime < 14) return false;
+            if (carrefourTimer > (getEffectiveCarrefourPreClear() - 10)) return false;
+            if (playTime < 30) return false;
             return true;
         }
 
-        function triggerHairpinTurn() {
-            const dir = Math.random() < 0.5 ? -1 : 1; // -1 = épingle à gauche, +1 = épingle à droite
-            const oppDir = -dir;
-            hairpinState.active = true;
-            hairpinState.drifting = false;
-            hairpinState.turnDir = dir;
-            hairpinState.startU = roadDistance + 215; // Démarre loin devant (dans la brume d'horizon) pour zéro pop-in !
-            hairpinState.gauge = 0.48;
-            hairpinState.counterHoldDir = 0;
-            hairpinState.smokeTimer = 0;
-            hairpinState.warningShown = false;
-            hairpinState.countToday++;
-            hairpinState.cooldown = 36 + Math.random() * 18;
-
-            // Dégage les obstacles/clients sur l'emprise du virage hyper serré pour laisser place au pilotage pur
+        function clearRoadForHairpinDrift() {
+            // Supprime TOUS les obstacles ET tout Car Rival présent sur la route pendant le drift
             for (let i = obstacles.length - 1; i >= 0; i--) {
                 const o = obstacles[i];
-                if (o && o.userData && o.userData.type === 'rival_car') continue;
-                if (o.position.z < -70) {
-                    scene.remove(o);
-                    disposeObject3D(o);
-                    obstacles.splice(i, 1);
-                }
+                if (!o) continue;
+                scene.remove(o);
+                disposeObject3D(o);
+                obstacles.splice(i, 1);
             }
             for (let i = clients.length - 1; i >= 0; i--) {
-                if (clients[i].position.z < -70) {
-                    scene.remove(clients[i]);
-                    disposeObject3D(clients[i]);
-                    clients.splice(i, 1);
+                const cl = clients[i];
+                if (!cl) continue;
+                scene.remove(cl);
+                disposeObject3D(cl);
+                clients.splice(i, 1);
+            }
+            if (typeof boosterPickups !== 'undefined' && Array.isArray(boosterPickups)) {
+                for (let i = boosterPickups.length - 1; i >= 0; i--) {
+                    scene.remove(boosterPickups[i]);
+                    boosterPickups.splice(i, 1);
                 }
-            }
-
-            if (hairpinTitleEl) {
-                hairpinTitleEl.innerText = dir === -1
-                    ? '🔥 VIRAGE HYPER SERRÉ À GAUCHE !'
-                    : '🔥 VIRAGE HYPER SERRÉ À DROITE !';
-            }
-            if (hairpinSubEl) {
-                hairpinSubEl.innerText = oppDir === -1
-                    ? '⬅️ APPUYEZ EN CONTINU À GAUCHE (COTÉ OPPOSÉ) !'
-                    : '➡️ APPUYEZ EN CONTINU À DROITE (COTÉ OPPOSÉ) !';
-            }
-            if (hairpinLeftWarnEl && hairpinRightWarnEl) {
-                hairpinLeftWarnEl.innerText = dir === -1 ? '💥 TOMBE À GAUCHE' : '💥 TOMBE À DROITE';
-                hairpinRightWarnEl.innerText = oppDir === -1 ? '💥 TOMBE À GAUCHE' : '💥 TOMBE À DROITE';
-            }
-            if (hairpinCounterBtnEl) {
-                hairpinCounterBtnEl.innerText = oppDir === -1
-                    ? '⬅️ MAINTENIR À GAUCHE'
-                    : 'MAINTENIR À DROITE ➡️';
-            }
-
-            if (sectorBadgeEl && screenMode === 'playing') {
-                sectorBadgeEl.innerText = dir === -1
-                    ? '⚠️ ÉPINGLE SERRÉE À GAUCHE DEVANT !'
-                    : '⚠️ ÉPINGLE SERRÉE À DROITE DEVANT !';
-                showEphemeralPill(sectorBadgeEl, sectorHideRef, sectorDisplayRef, 2400);
             }
         }
 
-        function getHairpinCurveOffsetX(u) {
-            if (!hairpinState.active) return 0;
-            const local = u - hairpinState.startU;
-            if (local <= 0 || local >= HAIRPIN_TOTAL_LEN) return 0;
-            let env = 0;
-            if (local < HAIRPIN_LEAD_IN) {
-                const p = local / HAIRPIN_LEAD_IN;
-                env = p * p * (3 - 2 * p);
-            } else if (local <= HAIRPIN_LEAD_IN + HAIRPIN_DRIFT_LEN) {
-                env = 1.0;
-            } else {
-                const p = 1.0 - (local - HAIRPIN_LEAD_IN - HAIRPIN_DRIFT_LEN) / HAIRPIN_EXIT_LEN;
-                env = p * p * (3 - 2 * p);
+        function triggerHairpinTurn() {
+            const dir = Math.random() < 0.5 ? -1 : 1; // -1 = grand virage en U à gauche, +1 = grand virage en U à droite
+            hairpinState.active = true;
+            hairpinState.drifting = false;
+            hairpinState.exiting = false;
+            hairpinState.skiddingOffRoad = false;
+            hairpinState.skidOffElapsed = 0;
+            hairpinState.turnDir = dir;
+            hairpinState.triggerU = roadDistance;
+            // Le tournant en U démarre à 215m devant le joueur : on le voit clairement arriver à l'horizon pendant l'alerte !
+            hairpinState.startU = roadDistance + HAIRPIN_APPROACH_DIST;
+            hairpinState.driftElapsed = 0;
+            hairpinState.driftEndU = hairpinState.startU + 99999;
+            const chosenCenter = pickFixedZoneForNewHairpin(hairpinState.lastZoneCenter);
+            hairpinState.zoneCenter = chosenCenter;
+            hairpinState.lastZoneCenter = chosenCenter;
+            // Démarre l'aiguille dans cette Zone Rouge pour que le joueur voie immédiatement où maintenir son équilibre
+            hairpinState.gauge = chosenCenter;
+            hairpinState.gaugeVel = 0;
+            hairpinState.outOfRedTime = 0;
+            syncHairpinSafeZoneVisual();
+            hairpinState.skidLateralOffset = 0;
+            hairpinState.envBlend = 0;
+            hairpinState.driftVisualBlend = 0;
+            hairpinState.counterHoldDir = 0;
+            hairpinState.smokeTimer = 0;
+            hairpinState.screechCooldown = 0;
+            hairpinState.warningShown = false;
+            hairpinState.secondCallShown = false;
+            hairpinState.countToday++;
+            hairpinState.cooldown = 16 + Math.random() * 8;
+
+            // Nettoie immédiatement la route (0 obstacle, 0 rival) pour la section drift
+            clearRoadForHairpinDrift();
+
+            // ALERTE SONORE & VISUELLE IMMÉDIATE (3.7s avant le début effectif du drift !)
+            sfxMotorboyCall(true);
+            sfxCarRapideHorn();
+            playTone(620, 880, 0.16, 'triangle', 0.09, 0.05);
+            playTone(620, 880, 0.18, 'triangle', 0.09, 0.24);
+            if (typeof triggerRandomMotorboyCelebration === 'function') {
+                triggerRandomMotorboyCelebration(3.0);
             }
-            // Courbe hyper serrée prononcée qui s'enroule franchement dans le sens du virage
-            const arcPhase = Math.max(0, local - HAIRPIN_LEAD_IN * 0.45);
-            const sweep = Math.sin(arcPhase * 0.021) * 26.5 + (1 - Math.cos(Math.min(Math.PI, arcPhase * 0.014))) * 14.0;
-            return hairpinState.turnDir * env * sweep;
+            showHairpinDangerBanner(dir, 3500);
+            showFloatingGain(dir === -1 ? '⚠️ VIRAGE DANGEREUX À GAUCHE !' : '⚠️ VIRAGE DANGEREUX À DROITE !', '#fde047');
+
+            const alertEl = document.getElementById('alert-msg');
+            if (alertEl && screenMode === 'playing') {
+                alertEl.innerText = dir === -1
+                    ? '⚠️ VIRAGE EN U À GAUCHE DANS 215m !'
+                    : '⚠️ VIRAGE EN U À DROITE DANS 215m !';
+                alertEl.style.display = 'block';
+            }
+            if (sectorBadgeEl && screenMode === 'playing') {
+                sectorBadgeEl.innerText = dir === -1
+                    ? '⚠️ RESTEZ DANS LA ZONE ROUGE DU DRIFT !'
+                    : '⚠️ RESTEZ DANS LA ZONE ROUGE DU DRIFT !';
+                showEphemeralPill(sectorBadgeEl, sectorHideRef, sectorDisplayRef, 3400);
+            }
+
+            if (hairpinTitleEl) {
+                hairpinTitleEl.innerText = dir === -1 ? '⬅️ U GAUCHE' : 'U DROITE ➡️';
+            }
+            if (hairpinTimerEl) {
+                hairpinTimerEl.innerText = 'PRÊT';
+            }
+            if (hairpinTopWarnEl && hairpinBotWarnEl) {
+                hairpinTopWarnEl.innerText = 'HORS ZONE';
+                hairpinBotWarnEl.innerText = 'HORS ZONE';
+            }
+            if (hairpinSubEl) {
+                hairpinSubEl.innerText = 'ZONE ROUGE';
+                hairpinSubEl.style.color = '#fca5a5';
+            }
+            if (hairpinCounterBtnEl) {
+                hairpinCounterBtnEl.innerText = 'DRIFT';
+            }
+        }
+
+        function quinticSmooth(x) {
+            const c = Math.max(0, Math.min(1, x));
+            return c * c * c * (c * (c * 6 - 15) + 10);
+        }
+
+        function getHairpinViewCurveOffsetX(safeZ) {
+            if (!hairpinState.active) return 0;
+            const leadCar = roadDistance - hairpinState.startU;
+
+            const effD = (leadCar < 0)
+                ? Math.max(0, leadCar - safeZ)
+                : Math.max(0, -safeZ);
+            if (effD <= 0) return 0;
+
+            let exitScale = 1.0;
+            if (hairpinState.exiting) {
+                const exitProgress = Math.max(0, Math.min(1, (roadDistance - hairpinState.driftEndU) / HAIRPIN_EXIT_LEN));
+                exitScale = 1.0 - quinticSmooth(exitProgress);
+            }
+
+            const uBend = (0.0132 * effD * effD) / (1.0 + effD / 195.0);
+            return hairpinState.turnDir * uBend * exitScale;
         }
 
         function updateHairpinDrift(delta, now) {
@@ -8567,94 +9115,210 @@ function initGame() {
                 return;
             }
 
-            const local = roadDistance - hairpinState.startU;
-
-            // Approche : afficher l'alerte et préparer le joueur juste avant l'entrée en épingle
-            if (local < HAIRPIN_LEAD_IN) {
-                if (local > HAIRPIN_LEAD_IN * 0.35 && !hairpinState.warningShown) {
-                    hairpinState.warningShown = true;
-                    if (hairpinHudEl) hairpinHudEl.style.display = 'block';
-                    if (hairpinCounterBtnEl) hairpinCounterBtnEl.style.display = 'inline-block';
-                    if (hairpinNeedleEl) hairpinNeedleEl.style.left = '50%';
-                    sfxCarRapideHorn();
+            // Séquence dramatique de sortie de route par dérapage après 10s passées hors de la Zone Rouge !
+            if (hairpinState.skiddingOffRoad) {
+                hairpinState.skidOffElapsed += delta;
+                const p = Math.min(1.0, hairpinState.skidOffElapsed / 0.78);
+                // Déporte franchement la voiture hors du bitume sur le bas-côté (jusqu'à ~11m du centre) avec tête-à-queue
+                hairpinState.skidLateralOffset = hairpinState.skidDir * (4.8 + p * 6.8);
+                cameraShakeTime = 0.25;
+                if (carRapide) {
+                    spawnDirtWheelTrail(carRapide.position.x, carRapide.position.y, carRapide.position.z + 1.0);
+                    spawnDirtWheelTrail(carRapide.position.x, carRapide.position.y, carRapide.position.z - 1.0);
+                    carRapide.rotation.y = -hairpinState.skidDir * (0.55 + p * 1.35);
+                    carRapide.rotation.z = -hairpinState.skidDir * (0.28 + p * 0.42);
+                }
+                if (hairpinState.skidOffElapsed >= 0.78) {
+                    const finalDir = hairpinState.skidDir;
+                    resetHairpinState(false);
+                    if (carRapide) {
+                        carRapide.rotation.z = -finalDir * 0.65;
+                    }
+                    triggerGameOver('💥 DÉRAPAGE : SORTIE DE ROUTE !');
                 }
                 return;
             }
 
-            // Phase active de Drift dans le virage hyper serré
-            if (local <= HAIRPIN_LEAD_IN + HAIRPIN_DRIFT_LEN) {
+            // Pendant l'approche et le drift actif, garde la route 100 % dégagée ;
+            // en fin de sortie fluide (>55%), laisse le trafic réapparaître au loin (-195m) pour une reprise naturelle
+            const exitProgNow = hairpinState.exiting
+                ? Math.max(0, Math.min(1, (roadDistance - hairpinState.driftEndU) / HAIRPIN_EXIT_LEN))
+                : 0;
+            if (!hairpinState.exiting && (obstacles.length > 0 || clients.length > 0)) {
+                clearRoadForHairpinDrift();
+            }
+
+            // Calcul continu du fondu envBlend (0 -> 1 en approche, 1 en U-turn, 1 -> 0 en sortie fluide)
+            if (hairpinState.exiting) {
+                hairpinState.envBlend = 1.0 - quinticSmooth(exitProgNow);
+                hairpinState.driftVisualBlend = Math.max(0, hairpinState.driftVisualBlend - delta * 2.2);
+                hairpinState.skidLateralOffset += (0 - hairpinState.skidLateralOffset) * Math.min(1, delta * 6.5);
+            } else {
+                const approachProg = Math.max(0, Math.min(1, (roadDistance - hairpinState.triggerU) / (HAIRPIN_APPROACH_DIST * 0.75)));
+                hairpinState.envBlend = quinticSmooth(approachProg);
+            }
+
+            const leadCar = roadDistance - hairpinState.startU;
+            const alertEl = document.getElementById('alert-msg');
+
+            // Phase de préparation en avance (de -215m jusqu'à 0m avant d'entrer dans le U)
+            if (leadCar < 0) {
+                const distRem = Math.max(5, Math.ceil(-leadCar));
+                if (alertEl && screenMode === 'playing' && !inCarrefourPhase) {
+                    alertEl.innerText = hairpinState.turnDir === -1
+                        ? `⚠️ VIRAGE DANGEREUX EN U À GAUCHE (${distRem}m) !`
+                        : `⚠️ VIRAGE DANGEREUX EN U À DROITE (${distRem}m) !`;
+                    alertEl.style.display = 'block';
+                }
+                if (leadCar > -150 && !hairpinState.warningShown) {
+                    hairpinState.warningShown = true;
+                    if (hairpinHudEl) hairpinHudEl.style.display = 'block';
+                    if (hairpinCounterBtnEl) hairpinCounterBtnEl.style.display = 'flex';
+                    if (hairpinNeedleEl) hairpinNeedleEl.style.bottom = (hairpinState.zoneCenter * 100).toFixed(1) + '%';
+                    if (hairpinTimerEl) hairpinTimerEl.innerText = 'PRÊT';
+                }
+                if (leadCar > -85 && !hairpinState.secondCallShown) {
+                    hairpinState.secondCallShown = true;
+                    sfxMotorboyCall(true);
+                }
+                return;
+            }
+
+            // Phase active de Drift dans le grand virage en U !
+            if (!hairpinState.exiting && hairpinState.driftElapsed < HAIRPIN_DRIFT_DUR) {
                 if (!hairpinState.drifting) {
                     hairpinState.drifting = true;
+                    hairpinState.gauge = hairpinState.zoneCenter;
+                    hairpinState.gaugeVel = 0;
+                    hairpinState.outOfRedTime = 0;
+                    syncHairpinSafeZoneVisual();
+                    if (alertEl && !inCarrefourPhase) alertEl.style.display = 'none';
                     if (hairpinHudEl) hairpinHudEl.style.display = 'block';
-                    if (hairpinCounterBtnEl) hairpinCounterBtnEl.style.display = 'inline-block';
+                    if (hairpinCounterBtnEl) hairpinCounterBtnEl.style.display = 'flex';
                     sfxMotorboyCall(true);
                 }
 
-                const oppDir = -hairpinState.turnDir;
-                const isCounterHolding = (hairpinState.counterHoldDir === oppDir);
-
-                // La force centrifuge tire la jauge vers 0 (tomber dans le virage).
-                // Appuyer continuellement du côté opposé remplit la jauge vers 1 (si trop remplie -> tombe à l'opposé !).
-                const centrifugeDrain = 0.44;
-                const counterFillRate = 0.96;
-                if (isCounterHolding) {
-                    hairpinState.gauge += (counterFillRate - centrifugeDrain) * delta;
-                } else {
-                    hairpinState.gauge -= centrifugeDrain * delta;
+                hairpinState.driftVisualBlend = Math.min(1, hairpinState.driftVisualBlend + delta * 3.0);
+                hairpinState.driftElapsed += delta;
+                const remSec = Math.max(0, HAIRPIN_DRIFT_DUR - hairpinState.driftElapsed);
+                if (hairpinTimerEl) {
+                    hairpinTimerEl.innerText = remSec.toFixed(1) + 's';
                 }
 
-                // Fumée de pneus en drift + crissement léger
+                // La Zone Rouge (25%) reste parfaitement FIXE pendant toute la durée de ce virage en U
+                // (sa hauteur ne change que d'un U-drift au suivant !)
+                const dynRedMin = hairpinState.zoneCenter - HAIRPIN_ZONE_HALF;
+                const dynRedMax = hairpinState.zoneCenter + HAIRPIN_ZONE_HALF;
+
+                // Physique d'équilibre fluide bornée [0.03 .. 0.97] pour doser avec précision le maintien dans cette zone de 25%
+                hairpinState.gaugeVel += (-0.22 - hairpinState.gaugeVel) * Math.min(1, delta * 6.2);
+                hairpinState.gauge = Math.max(0.03, Math.min(0.97, hairpinState.gauge + hairpinState.gaugeVel * delta));
+                if (hairpinState.gauge <= 0.035 && hairpinState.gaugeVel < 0) hairpinState.gaugeVel = 0;
+                if (hairpinState.gauge >= 0.965 && hairpinState.gaugeVel > 0) hairpinState.gaugeVel = 0;
+
+                const inRedZone = (hairpinState.gauge >= dynRedMin && hairpinState.gauge <= dynRedMax);
+
+                if (inRedZone) {
+                    // Dans la Zone Rouge mobile : le drift est maîtrisé, le compteur de dérapage redescend et la voiture revient bien en ligne
+                    hairpinState.outOfRedTime = Math.max(0, hairpinState.outOfRedTime - delta * 1.6);
+                    hairpinState.skidLateralOffset += (0 - hairpinState.skidLateralOffset) * Math.min(1, delta * 5.5);
+                    if (hairpinSubEl) {
+                        hairpinSubEl.innerText = '🔥 DRIFT OK';
+                        hairpinSubEl.style.color = '#86efac';
+                    }
+                    if (alertEl && !inCarrefourPhase) {
+                        alertEl.style.display = 'none';
+                    }
+                } else {
+                    // HORS DE LA ZONE ROUGE MOBILE : le véhicule dérape !
+                    hairpinState.outOfRedTime += delta;
+                    const currentSkidDir = (hairpinState.gauge < dynRedMin) ? -hairpinState.turnDir : hairpinState.turnDir;
+                    hairpinState.skidDir = currentSkidDir;
+                    const skidRatio = Math.min(1.0, hairpinState.outOfRedTime / HAIRPIN_SKID_LIMIT);
+                    const targetSkidOff = currentSkidDir * (1.1 + skidRatio * 3.9);
+                    hairpinState.skidLateralOffset += (targetSkidOff - hairpinState.skidLateralOffset) * Math.min(1, delta * 4.5);
+
+                    const secBeforeOffRoad = Math.max(0, HAIRPIN_SKID_LIMIT - hairpinState.outOfRedTime);
+                    if (hairpinSubEl) {
+                        hairpinSubEl.innerText = `⚠️ ${secBeforeOffRoad.toFixed(1)}s`;
+                        hairpinSubEl.style.color = '#fde047';
+                    }
+                    if (alertEl && screenMode === 'playing' && !inCarrefourPhase) {
+                        alertEl.innerText = `⚠️ HORS ZONE ROUGE ! DÉRAPAGE : ${secBeforeOffRoad.toFixed(1)}s`;
+                        alertEl.style.display = 'block';
+                    }
+                    if (skidRatio > 0.45) {
+                        cameraShakeTime = Math.max(cameraShakeTime, 0.08);
+                    }
+                    hairpinState.screechCooldown -= delta;
+                    if (hairpinState.screechCooldown <= 0) {
+                        hairpinState.screechCooldown = 0.65;
+                        playTone(520, 390, 0.12, 'sawtooth', 0.045, 0);
+                    }
+
+                    // 10 SECONDES HORS DE LA ZONE ROUGE -> LA VOITURE SORT DE LA ROUTE PAR DÉRAPAGE -> GAME OVER !
+                    if (hairpinState.outOfRedTime >= HAIRPIN_SKID_LIMIT) {
+                        hairpinState.skiddingOffRoad = true;
+                        hairpinState.skidOffElapsed = 0;
+                        if (hairpinHudEl) hairpinHudEl.style.display = 'none';
+                        if (hairpinCounterBtnEl) hairpinCounterBtnEl.style.display = 'none';
+                        if (alertEl && !inCarrefourPhase) {
+                            alertEl.innerText = '💥 DÉRAPAGE HORS DE LA ROUTE !';
+                            alertEl.style.display = 'block';
+                        }
+                        sfxCrash();
+                        sfxMotorboyTurn(false);
+                        return;
+                    }
+                }
+
+                // Fumée de pneus en drift (plus dense si hors zone rouge)
                 hairpinState.smokeTimer += delta;
-                if (hairpinState.smokeTimer >= 0.06 && carRapide) {
+                const smokeInterval = inRedZone ? 0.055 : 0.032;
+                if (hairpinState.smokeTimer >= smokeInterval && carRapide) {
                     hairpinState.smokeTimer = 0;
                     spawnDirtWheelTrail(carRapide.position.x - hairpinState.turnDir * 0.9, carRapide.position.y, carRapide.position.z + 1.2);
                     spawnDirtWheelTrail(carRapide.position.x - hairpinState.turnDir * 0.9, carRapide.position.y, carRapide.position.z - 1.2);
                 }
 
-                const pct = Math.max(0, Math.min(100, hairpinState.gauge * 100));
+                const pct = Math.max(3, Math.min(97, hairpinState.gauge * 100));
                 if (hairpinNeedleEl) {
-                    hairpinNeedleEl.style.left = pct.toFixed(1) + '%';
-                    const inSafe = (hairpinState.gauge >= 0.30 && hairpinState.gauge <= 0.70);
-                    hairpinNeedleEl.style.backgroundColor = inSafe ? '#4ade80' : '#fde047';
+                    hairpinNeedleEl.style.bottom = pct.toFixed(1) + '%';
+                    hairpinNeedleEl.style.backgroundColor = inRedZone ? '#ffffff' : '#fde047';
+                    hairpinNeedleEl.style.borderColor = inRedZone ? '#16a34a' : '#ef4444';
                 }
 
-                // Vérification de chute (trop bas -> tombe dans le virage ; trop haut -> tombe à l'opposé)
-                if (hairpinState.gauge <= 0.0) {
-                    const fallDir = hairpinState.turnDir;
-                    resetHairpinState(false);
-                    if (carRapide) carRapide.rotation.z = -fallDir * 0.75;
-                    triggerGameOver('💥 SORTIE DANS LE VIRAGE SERRÉ !');
+                if (hairpinState.driftElapsed >= HAIRPIN_DRIFT_DUR) {
+                    hairpinState.driftEndU = roadDistance;
+                    hairpinState.exiting = true;
+                } else {
                     return;
                 }
-                if (hairpinState.gauge >= 1.0) {
-                    const fallOppDir = -hairpinState.turnDir;
-                    resetHairpinState(false);
-                    if (carRapide) carRapide.rotation.z = -fallOppDir * 0.75;
-                    triggerGameOver('💥 TROP CONTRE-BRAQUÉ : SORTIE À L’OPPOSÉ !');
-                    return;
-                }
-                return;
             }
 
-            // Virage hyper serré réussi ! Récompense +500 FCFA !
+            // U-turn terminé avec succès ! Récompense immédiate +500 FCFA puis retour fluide à la normale !
             if (hairpinState.drifting) {
                 hairpinState.drifting = false;
                 if (hairpinHudEl) hairpinHudEl.style.display = 'none';
                 if (hairpinCounterBtnEl) hairpinCounterBtnEl.style.display = 'none';
+                if (alertEl && !inCarrefourPhase) alertEl.style.display = 'none';
 
                 score += 500;
                 updateScoreHUD();
-                addFeverProgress(32);
+                addFeverProgress(35);
                 sfxDropoff();
                 sfxMotorboyTurn(true);
                 triggerRandomMotorboyCelebration(2.4);
                 if (carRapide) {
                     spawnCelebrationSparks(carRapide.position.x, carRapide.position.y + 1.2, carRapide.position.z, 0xfacc15);
                 }
-                showFloatingGain('🔥 DRIFT PARFAIT ! +500 FCFA !', '#4ade80');
+                showFloatingGain('🔄 VIRAGE EN U RÉUSSI ! +500 FCFA !', '#4ade80');
+                // Évite qu'un carrefour ou un obstacle brutal n'apparaisse pile sur le joueur à la sortie
+                obsSpawnTimer = -0.4;
+                clientSpawnTimer = -0.2;
             }
 
-            if (local >= HAIRPIN_TOTAL_LEN) {
+            if (roadDistance >= hairpinState.driftEndU + HAIRPIN_EXIT_LEN) {
                 resetHairpinState(false);
             }
         }
@@ -8664,17 +9328,23 @@ function initGame() {
             const u = roadDistance - safeZ;
             const rp = getActiveRoadProfile();
             const rcBurst = getRollerCoasterBurst(u, safeZ);
-            // Modulation lente d'enveloppe apériodique + surplus rare de sinuosité en S lors des séquences roller coaster !
-            const modEnv = (0.72 + 0.38 * Math.sin(u * 0.0023 + activeCityIndex * 1.7)) * (1 + 0.26 * rcBurst);
-            let curve = (
-                Math.sin(u * rp.cFreq1) * rp.cAmp1 +
-                Math.cos(u * rp.cFreq2 + 0.8) * rp.cAmp2 +
-                Math.sin(u * rp.cFreq3 + 1.9) * rp.cAmp3
-            ) * modEnv;
-            if (rcBurst > 0) {
-                curve += rcBurst * (Math.sin(u * 0.0255 + 1.1) * 4.25 + Math.cos(u * 0.0145 - 0.5) * 1.75);
+            // Interpolation fluide (1 - envBlend) : la sinusoïde normale s'estompe sans saut à l'approche du U
+            // (0.0 pendant tout le U-turn pour un U 100 % pur), puis revient tout en douceur à la fin du U-turn !
+            const normalWeight = hairpinState.active ? Math.max(0, 1.0 - hairpinState.envBlend) : 1.0;
+            let curve = 0;
+            if (normalWeight > 0.0005) {
+                const modEnv = (0.72 + 0.38 * Math.sin(u * 0.0023 + activeCityIndex * 1.7)) * (1 + 0.26 * rcBurst);
+                curve = (
+                    Math.sin(u * rp.cFreq1) * rp.cAmp1 +
+                    Math.cos(u * rp.cFreq2 + 0.8) * rp.cAmp2 +
+                    Math.sin(u * rp.cFreq3 + 1.9) * rp.cAmp3
+                ) * modEnv;
+                if (rcBurst > 0) {
+                    curve += rcBurst * (Math.sin(u * 0.0255 + 1.1) * 4.25 + Math.cos(u * 0.0145 - 0.5) * 1.75);
+                }
+                curve *= normalWeight;
             }
-            curve += getHairpinCurveOffsetX(u);
+            curve += getHairpinViewCurveOffsetX(safeZ);
             if (inCarrefourPhase && carrefourObj) {
                 const distToCross = Math.abs(safeZ - carrefourObj.position.z);
                 const flatten = Math.min(1, Math.max(0, (distToCross - 22) / 72));
@@ -9178,16 +9848,20 @@ function initGame() {
 
         function alignRoadSlice(slice) {
             const z = slice.position.z;
-            const xCurr = getRoadCurveX(z);
-            const xAhead = getRoadCurveX(z - SLICE_LEN);
+            const halfL = SLICE_LEN * 0.5;
+            const xBack = getRoadCurveX(z + halfL);
+            const xFront = getRoadCurveX(z - halfL);
+            const dxSeg = xBack - xFront;
             const yCurr = getRoadElevationY(z);
             const yAhead = getRoadElevationY(z - SLICE_LEN);
 
-            slice.position.x = xCurr;
+            slice.position.x = (xBack + xFront) * 0.5;
             slice.position.y = yCurr;
             slice.rotation.order = 'YXZ';
-            slice.rotation.y = Math.atan2(xCurr - xAhead, SLICE_LEN);
+            slice.rotation.y = Math.atan2(dxSeg, SLICE_LEN);
             slice.rotation.x = Math.atan2(yAhead - yCurr, SLICE_LEN);
+            const segHypot = Math.hypot(dxSeg, SLICE_LEN);
+            slice.scale.set(1, 1, segHypot / SLICE_LEN);
 
             // Si le joueur est engagé dans la section détachée panoramique à 2 voies (loin de la route principale),
             // on masque le tronçon central inactif au milieu du détour pour dégager à 100 % le panorama de vallée / mangrove / belvédère !
@@ -15843,6 +16517,9 @@ function initGame() {
                 return;
             }
             const nextLane = Math.max(0, Math.min(2, currentLane + dir));
+            // Enregistre toujours l'intention de coup d'épaule latéral du joueur (même en bord de piste pour cogner un rival accolé !)
+            playerLateralShoveTimer = 0.62;
+            playerLateralShoveDir = dir;
             if (nextLane !== currentLane) {
                 if (!canSwitchToSplitLane(currentLane, nextLane)) {
                     cameraShakeTime = 0.14;
@@ -15855,8 +16532,6 @@ function initGame() {
                     return;
                 }
                 currentLane = nextLane;
-                playerLateralShoveTimer = 0.42;
-                playerLateralShoveDir = dir;
                 sfxLaneChange();
             }
         }
@@ -17324,15 +17999,19 @@ function initGame() {
 
         function createRivalCarRapideMesh(lane, fromBehind = false) {
             const group = new THREE.Group();
-            // Livrée rivale flamboyante (rouge rubis, toit ivoire, bandes jaune d'or & galerie chargée)
-            const bodyLow = new THREE.Mesh(new THREE.BoxGeometry(2.14, 1.06, 4.75), matBrightRed);
+            // Livrée rivale BLEU SOMBRE / BLEU NUIT PROFOND (carrosserie bleu nuit 0x0a1938, pavillon bleu marine sombre 0x152c5e & liserés cyan/or)
+            const matRivalDarkHull = getSharedLambertColorMat(0x0a1938);
+            const matRivalNavyTop = getSharedLambertColorMat(0x152c5e);
+            const matRivalSteelAccent = getSharedLambertColorMat(0x1e40af);
+
+            const bodyLow = new THREE.Mesh(new THREE.BoxGeometry(2.14, 1.06, 4.75), matRivalDarkHull);
             bodyLow.position.set(0, 0.96, 0.10);
-            const bodyTop = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.98, 4.15), matWhite);
+            const bodyTop = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.98, 4.15), matRivalNavyTop);
             bodyTop.position.set(0, 1.96, 0.32);
-            const hood = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.82, 0.92), matBrightRed);
+            const hood = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.82, 0.92), matRivalDarkHull);
             hood.position.set(0, 1.32, -1.96);
 
-            const goldBandL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.24, 4.72), matEmissiveYellow);
+            const goldBandL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.24, 4.72), matRivalSteelAccent);
             goldBandL.position.set(-1.08, 1.44, 0.10);
             const goldBandR = goldBandL.clone();
             goldBandR.position.x = 1.08;
@@ -17344,17 +18023,17 @@ function initGame() {
             const winSideR = winSideL.clone();
             winSideR.position.x = 1.03;
 
-            const roofRack = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.20, 3.55), matGoldRim);
+            const roofRack = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.20, 3.55), matRivalDarkHull);
             roofRack.position.set(0, 2.55, 0.35);
             const bag1 = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.42, 0.85), matBurlapSack);
             bag1.position.set(-0.38, 2.84, 0.15);
-            const bag2 = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.38, 0.78), matBlue);
+            const bag2 = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.38, 0.78), matRivalSteelAccent);
             bag2.position.set(0.40, 2.82, 0.85);
 
-            // Enseigne lumineuse "RIVAL EXPRESS" sur le fronton avant et arrière
-            const rivalSign = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.28, 0.24), matEmissiveRed);
+            // Enseigne lumineuse bleue/or sur le fronton avant et arrière
+            const rivalSign = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.28, 0.24), matEmissiveBlue);
             rivalSign.position.set(0, 2.66, -1.52);
-            const rivalRearSign = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.26, 0.16), matEmissiveYellow);
+            const rivalRearSign = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.26, 0.16), matEmissiveBlue);
             rivalRearSign.position.set(0, 2.48, 2.42);
 
             const tailL = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.24, 0.10), matEmissiveRed);
@@ -17425,7 +18104,7 @@ function initGame() {
             const effRivalDay = (activeCountryId === 'SENEGAL') ? currentDay : Math.max(currentDay, 11);
             const rProf = getRivalAggressionProfile();
             const spawnProb = 0.22 + rProf.aggr * 0.18;
-            if (effRivalDay >= 5 && !inJam && rivalSpawnCooldown <= 0 && !hasActiveRivalOnRoad() && Math.random() < spawnProb) {
+            if (effRivalDay >= 5 && !inJam && !hairpinState.active && rivalSpawnCooldown <= 0 && !hasActiveRivalOnRoad() && Math.random() < spawnProb) {
                 rivalSpawnCooldown = rProf.nextCooldownMin + Math.random() * rProf.nextCooldownSpan;
                 return enableShadowCast(createRivalCarRapideMesh(lane, false));
             }
@@ -20517,8 +21196,12 @@ function initGame() {
             // Aligne progressivement les rangées de décor et tranches de route avec la courbe de la nouvelle avenue sans téléportation brusque
             roadSlices.forEach(alignRoadSlice);
             roadsideProps.forEach(row => {
-                row.position.x = getRoadCurveX(row.position.z);
-                row.position.y = getRoadElevationY(row.position.z);
+                const rz = row.position.z;
+                row.position.x = getRoadCurveX(rz);
+                row.position.y = getRoadElevationY(rz);
+                row.rotation.y = hairpinState.active
+                    ? Math.atan2(getRoadCurveX(rz + 2.0) - getRoadCurveX(rz - 2.0), 4.0)
+                    : 0;
                 updateBuildingVisibility(row);
             });
 
@@ -22343,8 +23026,12 @@ function initGame() {
                 }
             }
 
+            resetHairpinState(false);
             bitakolaShieldTime = 3.2;
             carRapide.visible = true;
+            carRapide.position.x = getRoadCurveX(0) + lanes[currentLane];
+            carRapide.position.z = 0;
+            carRapide.rotation.set(0, 0, 0);
             cameraShakeTime = 0;
 
             sfxBitakolaRevive();
@@ -22443,9 +23130,9 @@ function initGame() {
 
             clearInputStates();
 
-            if (hairpinState.active) {
-                const touchSide = clientX < (window.innerWidth * 0.5) ? -1 : 1;
-                setHairpinCounterHold(touchSide);
+            if (hairpinState.drifting) {
+                triggerHairpinDriftTap();
+                spawnTapRipple(clientX, clientY);
                 isHoldAction = true;
                 return;
             }
@@ -22468,11 +23155,7 @@ function initGame() {
 
         function onGestureMove(clientX, clientY) {
             if (!gestureActive || screenMode !== 'playing' || isGameOver || isPaused) return;
-            if (hairpinState.active) {
-                const touchSide = clientX < (window.innerWidth * 0.5) ? -1 : 1;
-                setHairpinCounterHold(touchSide);
-                return;
-            }
+            if (hairpinState.drifting) return;
 
             const totalDist = Math.hypot(clientX - gestureStartX, clientY - gestureStartY);
             if (totalDist >= 16 && accelHoldTimeout !== null) cancelPendingAccelTimer();
@@ -22581,11 +23264,11 @@ function initGame() {
             if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') setBrakeActive(true);
             else if (e.key === ' ' || e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); setAccelerateActive(true); }
             else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A' || e.key === 'q' || e.key === 'Q') {
-                if (hairpinState.active) setHairpinCounterHold(-1);
+                if (hairpinState.active) triggerHairpinDriftTap();
                 else changeLane(-1);
             }
             else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-                if (hairpinState.active) setHairpinCounterHold(1);
+                if (hairpinState.active) triggerHairpinDriftTap();
                 else changeLane(1);
             }
         });
@@ -22956,7 +23639,7 @@ function initGame() {
             // Vitesse du véhicule identique au Jour 1 sur TOUTES les journées et pendant toute la journée.
             // Seule la gestion des obstacles (cadence, densité, vitesse des autres véhicules via intraDayMult) évolue.
             // --- Mise à jour Jauge Fever, Fenêtre Combo, Défi VIP Pressé & Cooldown Rival ---
-            if (rivalSpawnCooldown > 0) rivalSpawnCooldown = Math.max(0, rivalSpawnCooldown - delta);
+            if (rivalSpawnCooldown > 0 && !hairpinState.active) rivalSpawnCooldown = Math.max(0, rivalSpawnCooldown - delta);
             if (rivalSidePushLockTimer > 0) rivalSidePushLockTimer = Math.max(0, rivalSidePushLockTimer - delta);
             if (playerLateralShoveTimer > 0) playerLateralShoveTimer = Math.max(0, playerLateralShoveTimer - delta);
             if (rivalRearShoveBoost > 0) rivalRearShoveBoost = Math.max(0, rivalRearShoveBoost - delta * 1.65);
@@ -22989,12 +23672,40 @@ function initGame() {
                 vipRushTimer = Math.max(0, vipRushTimer - delta);
                 const vipEl = document.getElementById('vip-rush-pill');
                 const vipSecEl = document.getElementById('vip-rush-sec');
-                if (vipEl) vipEl.style.display = 'inline-flex';
+                const vipMoodEl = document.getElementById('vip-mood-label');
+                const vipMouthEl = document.getElementById('vip-mouth');
+                const vipBrowLEl = document.getElementById('vip-brow-l');
+                const vipBrowREl = document.getElementById('vip-brow-r');
+                const isAngry = (vipRushTimer <= 4.5);
+                if (vipEl) {
+                    vipEl.style.display = 'inline-flex';
+                    vipEl.classList.toggle('vip-angry', isAngry);
+                }
                 if (vipSecEl) vipSecEl.innerText = vipRushTimer.toFixed(1);
+                if (vipMoodEl) vipMoodEl.innerText = isAngry ? '😡 VIP FÂCHÉ !' : '😄 VIP CONTENT';
+                if (vipMouthEl) {
+                    vipMouthEl.setAttribute('d', isAngry
+                        ? 'M21 48 Q32 39 43 48 Z'
+                        : 'M21 43 Q32 52 43 43 Z');
+                    vipMouthEl.setAttribute('fill', isAngry ? '#ef4444' : '#ffffff');
+                }
+                if (vipBrowLEl && vipBrowREl) {
+                    vipBrowLEl.setAttribute('d', isAngry ? 'M17 25 L27 29' : 'M17 27 Q22 24 27 27');
+                    vipBrowREl.setAttribute('d', isAngry ? 'M47 25 L37 29' : 'M37 27 Q42 24 47 27');
+                }
                 if (vipRushTimer <= 0) {
                     vipRushActive = false;
-                    if (vipEl) vipEl.style.display = 'none';
-                    showFloatingGain('⏱️ DÉLAI VIP ÉCOULÉ (TARIF NORMAL)', '#fdba74');
+                    if (vipEl) {
+                        vipEl.classList.add('vip-angry');
+                        setTimeout(() => {
+                            if (!vipRushActive && vipEl) {
+                                vipEl.style.display = 'none';
+                                vipEl.classList.remove('vip-angry');
+                            }
+                        }, 1300);
+                    }
+                    sfxPenalty();
+                    showFloatingGain('😡 VIP FÂCHÉ : DÉLAI EXPIRÉ !', '#ef4444');
                 }
             }
 
@@ -23303,9 +24014,10 @@ function initGame() {
 
                 if (t >= 1) finishCarrefourCleanup();
             } else {
+                const hairpinSkidX = hairpinState.active ? hairpinState.skidLateralOffset : 0;
                 const desiredX = ((splitTrackState.active && splitTrackState.committed)
                     ? getDetourSubLaneWorldX(0, splitTrackState.subLane)
-                    : (getRoadCurveX(0) + lanes[currentLane])) + rainSwayOffset;
+                    : (getRoadCurveX(0) + lanes[currentLane])) + rainSwayOffset + hairpinSkidX;
                 const baseGroundY = getRoadElevationY(0);
                 const groundY = baseGroundY + playerTrackElevOffset;
                 const aheadSplitOff = getSplitLaneTargetOffset(currentLane, -4);
@@ -23327,11 +24039,17 @@ function initGame() {
                 const targetRoll = (prevX - carRapide.position.x) * 0.11 * loadRollMult + rainRollWobble;
                 dynamicRollExtra += (targetRoll - dynamicRollExtra) * Math.min(1, delta * 14);
 
-                const driftTiltOffset = hairpinState.drifting ? ((hairpinState.gauge - 0.5) * 0.62) : 0;
-                const driftYawOffset = hairpinState.drifting ? (-hairpinState.turnDir * 0.34 + (hairpinState.gauge - 0.5) * 0.28) : 0;
+                const dBlend = hairpinState.active ? hairpinState.driftVisualBlend : 0;
+                const skidWobble = (hairpinState.drifting && hairpinState.outOfRedTime > 0.2)
+                    ? Math.sin(now * 0.018) * Math.min(0.22, hairpinState.outOfRedTime * 0.025)
+                    : 0;
+                const driftTiltOffset = dBlend * ((hairpinState.gauge - 0.5) * 0.52 + skidWobble * 0.5);
+                const driftYawOffset = dBlend * (-hairpinState.turnDir * 0.32 + (hairpinState.gauge - 0.5) * 0.26 + skidWobble);
                 carRapide.rotation.order = 'YXZ';
-                carRapide.rotation.y = (prevX - carRapide.position.x) * 0.28 + rainRollWobble * 0.65 + driftYawOffset;
-                carRapide.rotation.z = dynamicRollExtra - driftTiltOffset;
+                if (!hairpinState.skiddingOffRoad) {
+                    carRapide.rotation.y = (prevX - carRapide.position.x) * 0.28 + rainRollWobble * 0.65 + driftYawOffset;
+                    carRapide.rotation.z = dynamicRollExtra - driftTiltOffset;
+                }
                 carRapide.rotation.x += (slopePitch - carRapide.rotation.x) * 10 * delta;
 
                 const lateralVel = delta > 0 ? (carRapide.position.x - prevX) / delta : 0;
@@ -23371,16 +24089,32 @@ function initGame() {
                     }
                 }
 
-                const targetCamFollowX = refCenter0 * (0.70 + 0.30 * detourCamBlend) + (carRapide.position.x - refCenter0) * 0.54;
+                const hBlend = hairpinState.active ? hairpinState.envBlend : 0;
+                const nearCurveLookX = hBlend > 0.001 ? getRoadCurveX(-22) : refCenterLook;
+                const farCurveLookX = hBlend > 0.001 ? getRoadCurveX(-46) : refCenterLook;
+                const hairpinOuterCamShift = (-hairpinState.turnDir * (1.8 + 2.0 * hairpinState.driftVisualBlend)) * hBlend;
+                const normalFollowX = refCenter0 * (0.70 + 0.30 * detourCamBlend) + (carRapide.position.x - refCenter0) * 0.54;
+                const hairpinFollowX = refCenter0 + (carRapide.position.x - refCenter0) * 0.52 + hairpinOuterCamShift;
+                const targetCamFollowX = normalFollowX * (1 - hBlend) + hairpinFollowX * hBlend;
+
                 const inMangroveUnderCanopy = Boolean(playerInMangroveWater && splitTrackState.theme === 'DOWN_MANGROVE');
-                const camHeightAdjust = playerInSubTunnelLane ? -1.85 : (inMangroveUnderCanopy ? -1.25 : ((playerTrackElevOffset > 1.0 ? 0.65 : 0) + crestSightLift + rivalBehindCamExtraY));
-                const targetCamZ = CAM_POS_Z + rivalBehindCamExtraZ;
-                camera.position.x += (targetCamFollowX - camera.position.x) * 8.2 * delta;
+                const normalHeightAdj = playerInSubTunnelLane ? -1.85 : (inMangroveUnderCanopy ? -1.25 : ((playerTrackElevOffset > 1.0 ? 0.65 : 0) + crestSightLift + rivalBehindCamExtraY));
+                const hairpinHeightAdj = 2.5 + crestSightLift;
+                const camHeightAdjust = normalHeightAdj * (1 - hBlend) + hairpinHeightAdj * hBlend;
+
+                const targetCamZ = CAM_POS_Z + 3.0 * hBlend + rivalBehindCamExtraZ;
+                camera.position.x += (targetCamFollowX - camera.position.x) * 10.0 * delta;
                 camera.position.x += shakeX;
-                camera.position.y += ((groundY + CAM_POS_Y + camHeightAdjust) - camera.position.y) * 9.2 * delta;
+                camera.position.y += ((groundY + CAM_POS_Y + camHeightAdjust) - camera.position.y) * 8.5 * delta;
                 camera.position.y += shakeY;
-                camera.position.z += (targetCamZ - camera.position.z) * 5.2 * delta;
-                camera.lookAt(refCenterLook * (0.62 + 0.38 * detourCamBlend) + (carRapide.position.x - refCenter0) * 0.24, lookAheadY + CAM_LOOK_Y, CAM_LOOK_Z);
+                camera.position.z += (targetCamZ - camera.position.z) * 5.0 * delta;
+
+                const normalLookX = refCenterLook * (0.62 + 0.38 * detourCamBlend) + (carRapide.position.x - refCenter0) * 0.24;
+                const hairpinLookX = nearCurveLookX * 0.62 + farCurveLookX * 0.38 + (carRapide.position.x - refCenter0) * 0.20;
+                const finalLookX = normalLookX * (1 - hBlend) + hairpinLookX * hBlend;
+                const finalLookY = lookAheadY + CAM_LOOK_Y - 0.45 * hBlend;
+                const finalLookZ = CAM_LOOK_Z - 14.0 * hBlend;
+                camera.lookAt(finalLookX, finalLookY, finalLookZ);
             }
 
             updateRoofCargoAnimations(now, delta, carRapide.userData.lastLateralVel || 0);
@@ -23394,7 +24128,7 @@ function initGame() {
             updateRainParticles(delta, moveZ, camera.position.x, camera.position.y);
 
             // Relais de décor à mi-parcours entre deux carrefours pour garder des séquences courtes et dynamiques
-            if (!inCarrefourPhase && !isTurning && !(activeCountryId === 'SENEGAL' && currentDay === 4)) {
+            if (!inCarrefourPhase && !isTurning && !hairpinState.active && !(activeCountryId === 'SENEGAL' && currentDay === 4)) {
                 scenerySwitchTimer += delta;
                 const activeCarrefourInt = getEffectiveCarrefourInterval();
                 if (scenerySwitchTimer >= nextSceneryInterval && carrefourTimer < (activeCarrefourInt - 9.5)) {
@@ -23407,8 +24141,8 @@ function initGame() {
                 }
             }
 
-            // Gestion du Carrefour en T strict
-            carrefourTimer += delta;
+            // Gestion du Carrefour en T strict (en pause pendant un virage hyper serré drift)
+            if (!hairpinState.active) carrefourTimer += delta;
             const activeCarrefourInterval = getEffectiveCarrefourInterval();
             if (carrefourTimer > activeCarrefourInterval && !inCarrefourPhase && !hairpinState.active) {
                 triggerCarrefour();
@@ -23451,15 +24185,17 @@ function initGame() {
                 }
             }
 
+            const hairpinBlocksSpawns = hairpinState.active && (!hairpinState.exiting || (roadDistance - hairpinState.driftEndU) < HAIRPIN_EXIT_LEN * 0.55);
             obsSpawnTimer += delta;
-            if (routeLibreTime > 0) obsSpawnTimer = 0;   // ROUTE LIBRE : aucun nouvel obstacle, pas de rafale à la fin
-            if (!isCarrefourSpawnBlocked() && !isTrafficJamActive && !hairpinState.active && obsSpawnTimer > getObstacleInterval()) {
+            if (routeLibreTime > 0 || hairpinBlocksSpawns) obsSpawnTimer = 0;   // Aucun obstacle pendant le U-turn ni rafale brusque à la sortie
+            if (!isCarrefourSpawnBlocked() && !isTrafficJamActive && !hairpinBlocksSpawns && obsSpawnTimer > getObstacleInterval()) {
                 obsSpawnTimer = 0;
                 spawnObstacle();
             }
 
             clientSpawnTimer += delta;
-            if (!isCarrefourSpawnBlocked() && !hairpinState.active && clientSpawnTimer > getClientInterval()) {
+            if (hairpinBlocksSpawns) clientSpawnTimer = 0;
+            if (!isCarrefourSpawnBlocked() && !hairpinBlocksSpawns && clientSpawnTimer > getClientInterval()) {
                 clientSpawnTimer = 0;
                 spawnClient();
             }
@@ -23613,8 +24349,21 @@ function initGame() {
                 }
                 if (obs.userData.leaving) {
                     obs.userData.lane += obs.userData.leaveDir * obs.userData.leaveSpeed * delta;
-                    obs.rotation.y += obs.userData.leaveDir * delta * 2.2;
-                    if (Math.abs(obs.userData.lane) > laneWidth * 2 + 8) {
+                    obs.position.x = getRoadCurveX(obs.position.z) + obs.userData.lane;
+                    if (obs.userData.eliminatedSpin) {
+                        // Rival éliminé après 3 bousculades : sort violemment de la route en tête-à-queue avec fumée !
+                        obs.rotation.y += obs.userData.leaveDir * delta * 6.2;
+                        obs.rotation.z = -obs.userData.leaveDir * 0.42;
+                        obs.userData.speed = Math.max(0.08, (obs.userData.speed || 0.4) * (1 - delta * 2.4));
+                        obs.userData.koSmokeAcc = (obs.userData.koSmokeAcc || 0) + delta;
+                        if (obs.userData.koSmokeAcc >= 0.05) {
+                            obs.userData.koSmokeAcc = 0;
+                            spawnDirtWheelTrail(obs.position.x, obs.position.y + 0.15, obs.position.z);
+                        }
+                    } else {
+                        obs.rotation.y += obs.userData.leaveDir * delta * 2.2;
+                    }
+                    if (Math.abs(obs.userData.lane) > laneWidth * 2 + 10) {
                         scene.remove(obs);
                         disposeObject3D(obs);
                         obstacles.splice(i, 1);
@@ -23761,22 +24510,26 @@ function initGame() {
                             desiredRivalSpeed = playerCruiseRef * 1.0;
                         }
                     } else if (isSideBySideWithPlayer) {
-                        // CAS A : LE RIVAL EST À NOTRE NIVEAU
-                        // En allure normale : il reste collé à notre hauteur et essaie de nous bousculer latéralement.
-                        // Si le joueur accélère : le Rival plafonne à sa vitesse max et se fait dépasser !
+                        // CAS A : LE RIVAL ROULE À LA MÊME HAUTEUR QUE LE JOUEUR (relZToPlayer = 0) ET SA MANŒUVRE A LA PRIORITÉ !
                         if (playerIsAccelerating) {
-                            desiredRivalSpeed = Math.min(rivalBoostCap, Math.max(obs.userData.baseRivalSpeed || 0.52, playerCruiseRef * 1.04));
+                            desiredRivalSpeed = Math.min(rivalBoostCap, Math.max(obs.userData.baseRivalSpeed || 0.50, playerCruiseRef * 0.95));
                         } else {
-                            const matchLevelAdjust = Math.max(-0.10, Math.min(0.12, relZToPlayer * 0.028));
-                            desiredRivalSpeed = Math.max(0.42, playerCruiseRef + matchLevelAdjust);
+                            // Alignement strict sur la même ligne Z que le joueur (portière contre portière)
+                            const levelPull = Math.max(-0.28, Math.min(0.28, relZToPlayer * 0.095));
+                            desiredRivalSpeed = Math.max(0.30, playerActualRef + levelPull);
+                            if (Math.abs(relZToPlayer) < 2.2) {
+                                obs.position.z += (carRapide.position.z - obs.position.z) * Math.min(1, delta * 6.5);
+                            }
                         }
 
-                        const sidePushCycle = Math.sin(now * 0.0040 + obs.userData.blinkPhase);
-                        if (canInterfere && (obs.userData.rivalStaggerTimer || 0) <= 0 && rivalSidePushLockTimer <= 0 && sidePushCycle > -0.35) {
+                        const sidePushCycle = Math.sin(now * 0.0038 + obs.userData.blinkPhase);
+                        // Si le joueur est en train de donner un coup d'épaule, le Rival n'écrase jamais son mouvement ; sinon le Rival tente des coups d'épaule périodiques
+                        if (canInterfere && playerLateralShoveTimer <= 0 && (obs.userData.rivalStaggerTimer || 0) <= 0 && rivalSidePushLockTimer <= 0 && sidePushCycle > 0.52) {
                             desiredRivalLaneX = playerLaneX;
-                            obs.userData.rivalActiveSideShove = 0.70;
+                            obs.userData.rivalActiveSideShove = 0.55;
                         } else {
                             desiredRivalLaneX = sideBySideLaneX;
+                            obs.userData.rivalActiveSideShove = 0;
                         }
                     } else if (isAheadOfPlayer) {
                         // CAS B : LE RIVAL EST DEVANT NOUS -> IL CHASSE LES CLIENTS SUR LE TROTTOIR !
@@ -23900,58 +24653,120 @@ function initGame() {
                                 }
                                 continue;
                             } else if (!isFrontToRearImpact) {
-                                // CAS 2 : CONTACT LATÉRAL / FLANC (PRIORITÉ AU RIVAL S'IL BOUSCULE, SINON LE JOUEUR PEUT BOUSCULER LE RIVAL !)
-                                const pushPlayerDir = (carRapide.position.x >= obs.position.x) ? 1 : -1;
+                                // CAS 2 : COLLISION LATÉRALE SOLIDE CARROSSERIE CONTRE CARROSSERIE (ZÉRO TRAVERSÉE !)
+                                const rawDiffX = carRapide.position.x - obs.position.x;
+                                const pushPlayerDir = (Math.abs(rawDiffX) > 0.08)
+                                    ? (rawDiffX >= 0 ? 1 : -1)
+                                    : (playerLateralShoveDir !== 0 ? -playerLateralShoveDir : 1);
                                 const pushRivalDir = -pushPlayerDir;
-                                const rivalHasPriority = ((obs.userData.rivalActiveSideShove || 0) > 0) || (Math.abs(rivalLatVel || 0) > 1.35 && ((rivalLatVel > 0 ? 1 : -1) === pushPlayerDir));
-                                const playerCanShove = !rivalHasPriority && (playerLateralShoveTimer > 0) && (playerLateralShoveDir === pushRivalDir);
+                                const minSolidSepX = (obs.userData.width * 0.5) + 1.06; // ~2.14m : contact franc tôle contre tôle sans interpénétration
+                                const roadCenterHere = getRoadCurveX(obs.position.z);
+                                const playerIsShovingRival = (playerLateralShoveTimer > 0) && (playerLateralShoveDir === pushRivalDir);
 
-                                if (playerCanShove && rivalSidePushLockTimer <= 0 && !(splitTrackState.active && splitTrackState.committed)) {
-                                    // Le joueur bouscule latéralement le Rival !
-                                    rivalSidePushLockTimer = 0.65;
+                                if (playerIsShovingRival && rivalSidePushLockTimer <= 0 && !(splitTrackState.active && splitTrackState.committed)) {
+                                    // LE JOUEUR BOUSCULE LE CAR RIVAL : 3 bousculades l'éliminent en l'éjectant hors de la route !
+                                    rivalSidePushLockTimer = 0.48;
                                     playerLateralShoveTimer = 0;
-                                    const rivalNewX = Math.max(-laneWidth - 1.35, Math.min(laneWidth + 1.35, (obs.userData.lane || 0) + pushRivalDir * (laneWidth * 0.95)));
-                                    obs.userData.lane = rivalNewX;
-                                    obs.userData.targetRivalLane = rivalNewX;
-                                    obs.userData.rivalStaggerTimer = 1.15;
-                                    obs.userData.engagedByPlayer = true;
-                                    obs.position.x = getRoadCurveX(obs.position.z) + obs.userData.lane;
-                                    obs.rotation.z = -pushRivalDir * 0.16;
-                                    rivalLateralBumpVel = pushPlayerDir * 3.8;
-                                    score += 35;
-                                    updateScoreHUD();
-                                    addFeverProgress(16);
-                                    cameraShakeTime = 0.22;
-                                    sfxPothole();
-                                    sfxCarRapideHorn();
-                                    spawnCelebrationSparks((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.95, carRapide.position.z, 0x4ade80);
-                                    showFloatingGain('💪 RIVAL BOUSCULÉ ! +35 F', '#4ade80');
+                                    obs.userData.shoveHits = (obs.userData.shoveHits || 0) + 1;
+                                    const hitsNow = obs.userData.shoveHits;
+
+                                    // Maintien solide de notre Car Rapide du bon côté de l'impact + rebond physique (0 traversée)
+                                    const impactRivalX = obs.position.x;
+                                    const minAllowedPlayerX = impactRivalX + pushPlayerDir * minSolidSepX;
+                                    if ((pushPlayerDir > 0 && carRapide.position.x < minAllowedPlayerX) || (pushPlayerDir < 0 && carRapide.position.x > minAllowedPlayerX)) {
+                                        carRapide.position.x = minAllowedPlayerX;
+                                    }
+                                    const playerRelX = carRapide.position.x - getRoadCurveX(0);
+                                    let safePlayerLane = currentLane;
+                                    let bestDistL = Infinity;
+                                    for (let li = 0; li < lanes.length; li++) {
+                                        const lCenter = getRoadCurveX(0) + lanes[li];
+                                        if ((pushPlayerDir > 0 && lCenter >= impactRivalX + minSolidSepX * 0.72) ||
+                                            (pushPlayerDir < 0 && lCenter <= impactRivalX - minSolidSepX * 0.72)) {
+                                            const dl = Math.abs(lanes[li] - playerRelX);
+                                            if (dl < bestDistL) { bestDistL = dl; safePlayerLane = li; }
+                                        }
+                                    }
+                                    currentLane = safePlayerLane;
+                                    rivalLateralBumpVel = pushPlayerDir * 5.6;
+
+                                    if (hitsNow >= 3) {
+                                        // 3ÈME BOUSCULADE : ÉLIMINATION ! Le Rival dérape et sort complètement de la route !
+                                        obs.userData.leaving = true;
+                                        obs.userData.eliminatedSpin = true;
+                                        obs.userData.leaveDir = pushRivalDir;
+                                        obs.userData.leaveSpeed = 16.5;
+                                        obs.userData.lane = (obs.userData.lane || 0) + pushRivalDir * 1.8;
+                                        obs.position.x = roadCenterHere + obs.userData.lane;
+                                        obs.rotation.z = -pushRivalDir * 0.38;
+
+                                        score += 150;
+                                        updateScoreHUD();
+                                        addFeverProgress(40);
+                                        progressDailyContract('rival', 1);
+                                        cameraShakeTime = 0.36;
+                                        sfxCrash();
+                                        sfxDropoff();
+                                        sfxMotorboyTurn(true);
+                                        triggerRandomMotorboyCelebration(2.4);
+                                        spawnCelebrationSparks((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 1.1, carRapide.position.z, 0xfacc15);
+                                        spawnPotholeDust(obs.position.x, obs.position.y + 0.5, obs.position.z, false);
+                                        showFloatingGain('💥 RIVAL ÉLIMINÉ (3/3) ! +150 F !', '#fde047');
+                                    } else {
+                                        const maxRivalRoadEdge = laneWidth + 1.45;
+                                        const targetShovedX = Math.max(-maxRivalRoadEdge, Math.min(maxRivalRoadEdge, (obs.userData.lane || 0) + pushRivalDir * (laneWidth * 1.02)));
+                                        obs.userData.lane = targetShovedX;
+                                        obs.userData.targetRivalLane = targetShovedX;
+                                        obs.userData.rivalStaggerTimer = 1.35;
+                                        obs.userData.rivalActiveSideShove = 0;
+                                        obs.userData.engagedByPlayer = true;
+                                        obs.position.x = roadCenterHere + obs.userData.lane;
+                                        obs.rotation.z = -pushRivalDir * 0.22;
+
+                                        score += 40;
+                                        updateScoreHUD();
+                                        addFeverProgress(18);
+                                        cameraShakeTime = 0.26;
+                                        sfxPothole();
+                                        sfxCarRapideHorn();
+                                        spawnCelebrationSparks((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.95, carRapide.position.z, 0x38bdf8);
+                                        showFloatingGain(`💥 RIVAL BOUSCULÉ (${hitsNow}/3) ! +40 F`, '#4ade80');
+                                    }
                                 } else if (rivalSidePushLockTimer <= 0 && !(splitTrackState.active && splitTrackState.committed)) {
-                                    // Priorité au Rival : il tasse le joueur vers une autre voie
-                                    rivalSidePushLockTimer = 0.70;
+                                    // LE RIVAL TASSE LE JOUEUR : séparation physique immédiate + décalage de voie
+                                    rivalSidePushLockTimer = 0.65;
                                     obs.userData.rivalActiveSideShove = 0;
                                     let pushedLane = currentLane + pushPlayerDir;
                                     if (pushedLane < 0 || pushedLane > 2 || !canSwitchToSplitLane(currentLane, pushedLane)) {
                                         rivalLateralBumpVel = pushPlayerDir * 6.5;
-                                        obs.userData.lane -= pushPlayerDir * 1.45;
+                                        obs.userData.lane = Math.max(-laneWidth - 1.35, Math.min(laneWidth + 1.35, (obs.userData.lane || 0) - pushPlayerDir * 1.55));
                                         obs.userData.targetRivalLane = lanes[Math.max(0, Math.min(2, currentLane - pushPlayerDir))];
                                     } else {
                                         currentLane = pushedLane;
-                                        rivalLateralBumpVel = pushPlayerDir * 9.5;
-                                        obs.userData.lane = lanes[pushedLane - pushPlayerDir] || obs.userData.lane;
+                                        rivalLateralBumpVel = pushPlayerDir * 8.8;
+                                        obs.userData.lane = lanes[pushedLane - pushPlayerDir] !== undefined ? lanes[pushedLane - pushPlayerDir] : obs.userData.lane;
                                         obs.userData.targetRivalLane = obs.userData.lane;
                                     }
-                                    obs.position.x = getRoadCurveX(obs.position.z) + obs.userData.lane;
+                                    obs.position.x = roadCenterHere + obs.userData.lane;
+                                    carRapide.position.x = obs.position.x + pushPlayerDir * minSolidSepX;
                                     cameraShakeTime = 0.24;
                                     sfxPothole();
                                     sfxTrafficHorn();
                                     spawnCelebrationSparks((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.9, carRapide.position.z, 0xf97316);
                                     showFloatingGain('💢 TASSÉ PAR LE RIVAL !', '#fb923c');
                                 } else {
-                                    // Sépare proprement les deux carrosseries latéralement si le verrou anti-spam est actif
-                                    const sepDir = (obs.position.x >= carRapide.position.x) ? 1 : -1;
-                                    obs.userData.lane += sepDir * 0.35;
-                                    obs.position.x = getRoadCurveX(obs.position.z) + obs.userData.lane;
+                                    // MUR SOLIDE CONTINU PENDANT LE VERROU ANTI-SPAM : zéro traversée de carrosserie !
+                                    const midX = (carRapide.position.x + obs.position.x) * 0.5;
+                                    const targetRivalWorldX = midX - pushPlayerDir * (minSolidSepX * 0.5);
+                                    obs.userData.lane = Math.max(-laneWidth - 1.45, Math.min(laneWidth + 1.45, targetRivalWorldX - roadCenterHere));
+                                    obs.position.x = roadCenterHere + obs.userData.lane;
+                                    carRapide.position.x = obs.position.x + pushPlayerDir * minSolidSepX;
+                                    // Si currentLane tire encore le joueur à travers le Rival, recale currentLane du côté du joueur
+                                    const desiredLaneWorldX = getRoadCurveX(0) + lanes[currentLane];
+                                    if (Math.abs(desiredLaneWorldX - obs.position.x) < minSolidSepX * 0.78) {
+                                        const fallbackLane = Math.max(0, Math.min(2, currentLane + pushPlayerDir));
+                                        currentLane = fallbackLane;
+                                    }
                                 }
                                 continue;
                             } else {
@@ -24211,9 +25026,14 @@ function initGame() {
 
                                 if (sRole === 'vip_rush') {
                                     vipRushActive = true;
-                                    vipRushTimer = 12.5;
+                                    vipRushTimer = 15.0;
                                     vipRushBaseReward = pickupFare;
-                                    showFloatingGain('⚡ CLIENT VIP PRESSÉ : ARRÊT EN 12s = JACKPOT ×3 !', '#fde047');
+                                    const vipEl = document.getElementById('vip-rush-pill');
+                                    if (vipEl) {
+                                        vipEl.classList.remove('vip-angry');
+                                        vipEl.style.display = 'inline-flex';
+                                    }
+                                    showFloatingGain('😄 CLIENT VIP À BORD (15s) = JACKPOT ×3 !', '#fde047');
                                 } else if (sRole === 'mama_luggage') {
                                     mamaAboardCount++;
                                     showFloatingGain(`🧺 MAMA DU MARCHÉ (${seatsTaken} PL.) : +160F À L’ARRÊT !`, '#fb923c');
