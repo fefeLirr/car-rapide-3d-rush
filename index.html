@@ -6719,8 +6719,26 @@ function initGame() {
         const _overcastMid = new THREE.Color(0x64748b);
         const _overcastLow = new THREE.Color(0x94a3b8);
         const _overcastHoriz = new THREE.Color(0xcbd5e1);
+        // Palette d'un pur ciel bleu limpide sans soleil (azur profond -> bleu ciel clair -> horizon bleu glacé lumineux, sans disque ni halo jaune)
+        const SKY_BLUE_SUNLESS_PALETTES = [
+            { r: 1.00, z: 0x0264a8, m: 0x0ea5e9, l: 0x67d4fc, h: 0xd8f3ff },
+            { r: 0.76, z: 0x0369a1, m: 0x22b8f6, l: 0x7dd3fc, h: 0xe0f5ff },
+            { r: 0.50, z: 0x1d4ed8, m: 0x3b82f6, l: 0x93c5fd, h: 0xdbeafe },
+            { r: 0.30, z: 0x1e40af, m: 0x2563eb, l: 0x60a5fa, h: 0xbfdbfe },
+            { r: 0.14, z: 0x1e3a8a, m: 0x1d4ed8, l: 0x3b82f6, h: 0x93c5fd },
+            { r: 0.05, z: 0x0f172a, m: 0x1e3a8a, l: 0x1d4ed8, h: 0x3b82f6 },
+            { r: 0.00, z: 0x060a14, m: 0x0f172a, l: 0x1e1b4b, h: 0x312e81 }
+        ];
+        const _blueZ = new THREE.Color();
+        const _blueM = new THREE.Color();
+        const _blueL = new THREE.Color();
+        const _blueH = new THREE.Color();
+        const _clearBlueCloudTint = new THREE.Color(0xf8fbff);
+        const _clearBlueSunLight = new THREE.Color(0xf2f8ff);
         let isOvercastDay = false;
         let overcastMix = 0;
+        let isClearBlueNoSun = (Math.random() < 0.44);
+        let clearBlueNoSunMix = isClearBlueNoSun ? 1.0 : 0.0;
         let lastSkyGradPaintMs = -999;
         let lastSkyGradSig = '';
 
@@ -6729,16 +6747,20 @@ function initGame() {
             const cr = Math.max(0, Math.min(1, dayRatio));
             const rf = Math.max(0, Math.min(1, rainFactor));
             const ov = (screenMode === 'playing') ? Math.max(0, Math.min(1, overcastMix)) : 0;
-            const sig = Math.round(cr * 300) + '|' + Math.round(rf * 60) + '|' + Math.round(ov * 60);
+            const nb = Math.max(0, Math.min(1, clearBlueNoSunMix));
+            const sig = Math.round(cr * 300) + '|' + Math.round(rf * 60) + '|' + Math.round(ov * 60) + '|' + Math.round(nb * 60);
             if (!force && sig === lastSkyGradSig) return _skyColL;
             lastSkyGradPaintMs = nowMs;
             lastSkyGradSig = sig;
 
             let p0 = SKY_PALETTES[0], p1 = SKY_PALETTES[SKY_PALETTES.length - 1], localT = 0;
+            let b0 = SKY_BLUE_SUNLESS_PALETTES[0], b1 = SKY_BLUE_SUNLESS_PALETTES[SKY_BLUE_SUNLESS_PALETTES.length - 1];
             for (let i = 0; i < SKY_PALETTES.length - 1; i++) {
                 if (cr <= SKY_PALETTES[i].r && cr >= SKY_PALETTES[i + 1].r) {
                     p0 = SKY_PALETTES[i];
                     p1 = SKY_PALETTES[i + 1];
+                    b0 = SKY_BLUE_SUNLESS_PALETTES[i];
+                    b1 = SKY_BLUE_SUNLESS_PALETTES[i + 1];
                     const span = Math.max(0.0001, p0.r - p1.r);
                     localT = (p0.r - cr) / span;
                     localT = localT * localT * (3 - 2 * localT); // lissage smoothstep continu
@@ -6749,6 +6771,17 @@ function initGame() {
             _skyColM.lerpColors(_skyTmpA.setHex(p0.m), _skyTmpB.setHex(p1.m), localT);
             _skyColL.lerpColors(_skyTmpA.setHex(p0.l), _skyTmpB.setHex(p1.l), localT);
             _skyColH.lerpColors(_skyTmpA.setHex(p0.h), _skyTmpB.setHex(p1.h), localT);
+
+            if (nb > 0.001) {
+                _blueZ.lerpColors(_skyTmpA.setHex(b0.z), _skyTmpB.setHex(b1.z), localT);
+                _blueM.lerpColors(_skyTmpA.setHex(b0.m), _skyTmpB.setHex(b1.m), localT);
+                _blueL.lerpColors(_skyTmpA.setHex(b0.l), _skyTmpB.setHex(b1.l), localT);
+                _blueH.lerpColors(_skyTmpA.setHex(b0.h), _skyTmpB.setHex(b1.h), localT);
+                _skyColZ.lerp(_blueZ, nb);
+                _skyColM.lerp(_blueM, nb);
+                _skyColL.lerp(_blueL, nb);
+                _skyColH.lerp(_blueH, nb);
+            }
 
             if (ov > 0.001) {
                 const duskKeep = cr < 0.25 ? (0.52 + (cr / 0.25) * 0.30) : 0.82;
@@ -7296,6 +7329,7 @@ function initGame() {
                 const clampedRatio = Math.max(0, Math.min(1, dayRatio));
                 const progress = 1 - clampedRatio;
                 const ov = (screenMode === 'playing') ? Math.max(0, Math.min(1, overcastMix)) : 0;
+                const nb = Math.max(0, Math.min(1, clearBlueNoSunMix));
 
                 const arcX = -38 + progress * 72;
                 const arcY = 76 - Math.pow(progress, 1.08) * 70;
@@ -7320,9 +7354,9 @@ function initGame() {
                 tempCloudColor.lerpColors(_sunLerpA.setHex(s0.cld), _sunLerpB.setHex(s1.cld), st);
                 let baseDirInt = s0.dInt + (s1.dInt - s0.dInt) * st;
 
-                // Visibilité du soleil : masqué en douceur lors des journées grises (Jour 6+) ou fortes averses
-                const cloudCover = Math.max(rainFactor * 0.90, ov * 0.98);
-                const sunVisibility = Math.max(0, 1 - cloudCover);
+                // Visibilité du soleil : masqué lors d'un ciel bleu sans soleil (nb), des journées grises (ov) ou fortes averses
+                const sunHideFactor = Math.max(rainFactor * 0.90, ov * 0.98, nb);
+                const sunVisibility = Math.max(0, 1 - sunHideFactor);
                 sunGroup.visible = (sunVisibility > 0.03);
 
                 sunBokehGroup.visible = sunGroup.visible && !ecoBatteryMode;
@@ -7401,6 +7435,10 @@ function initGame() {
                     }
                 }
 
+                if (nb > 0.001) {
+                    tempCloudColor.lerp(_clearBlueCloudTint, nb * 0.88);
+                    tempSunHaloColor.lerp(_clearBlueSunLight, nb * 0.75);
+                }
                 if (ov > 0.001) {
                     tempCloudColor.lerp(skyGreyCloudTint, ov * 0.72);
                     baseDirInt *= (1 - ov * 0.28);
@@ -7411,10 +7449,10 @@ function initGame() {
                 }
 
                 const underDenseCanopyShade = (screenMode === 'playing' && ((typeof playerInMangroveWater !== 'undefined' && playerInMangroveWater && splitTrackState.theme === 'DOWN_MANGROVE') || (typeof activeSceneryZone !== 'undefined' && activeSceneryZone && isCoveredCanopyForestZone(activeSceneryZone.id))));
-                // Portée lumineuse large du soleil pour éclairer franchement le Car Rapide et l'environnement, même en fin de journée
+                // Portée lumineuse large pour éclairer franchement le Car Rapide et l'environnement, avec ou sans disque solaire
                 const sunReachBoost = (screenMode === 'playing') ? (1.62 + (1.0 - clampedRatio) * 0.35) : 1.68;
                 dirLight.intensity = Math.max(1.48, baseDirInt * sunReachBoost * (underDenseCanopyShade ? 0.86 : 1.0));
-                dirLight.color.copy(tempSunCoreColor).lerp(skyDiffuseLightTint, Math.max(ov, rainFactor) * 0.55);
+                dirLight.color.copy(tempSunCoreColor).lerp(_clearBlueSunLight, nb * 0.62).lerp(skyDiffuseLightTint, Math.max(ov, rainFactor) * 0.55);
                 dirLight.castShadow = true;
                 const carX = (typeof carRapide !== 'undefined' && carRapide) ? carRapide.position.x : 0;
                 const carY = (typeof carRapide !== 'undefined' && carRapide) ? carRapide.position.y : 0;
@@ -9670,8 +9708,8 @@ function initGame() {
             const chosenCenter = pickFixedZoneForNewHairpin(hairpinState.lastZoneCenter);
             hairpinState.zoneCenter = chosenCenter;
             hairpinState.lastZoneCenter = chosenCenter;
-            // La barre commence à la base de la jauge dès l'entrée dans le U drift
-            hairpinState.gauge = 0.04;
+            // Démarre l'aiguille directement dans la Zone Rouge comme avant
+            hairpinState.gauge = chosenCenter;
             hairpinState.gaugeVel = 0;
             hairpinState.outOfRedTime = 0;
             syncHairpinSafeZoneVisual();
@@ -9886,7 +9924,7 @@ function initGame() {
             if (!hairpinState.exiting && hairpinState.driftElapsed < HAIRPIN_DRIFT_DUR) {
                 if (!hairpinState.drifting) {
                     hairpinState.drifting = true;
-                    hairpinState.gauge = 0.04;
+                    hairpinState.gauge = hairpinState.zoneCenter;
                     hairpinState.gaugeVel = 0;
                     hairpinState.outOfRedTime = 0;
                     syncHairpinSafeZoneVisual();
@@ -16328,7 +16366,9 @@ function initGame() {
                 weatherHudEl.style.display = 'none';
                 rainVignetteEl.classList.remove('active');
                 if (announce && screenMode === 'playing') {
-                    weatherBannerEl.innerText = isOvercastDay ? '☁️ LA PLUIE CESSE • CIEL GRIS DOUX' : '☀️ LE SOLEIL REVIENT SUR LA ROUTE !';
+                    weatherBannerEl.innerText = isOvercastDay
+                        ? '☁️ LA PLUIE CESSE • CIEL GRIS DOUX'
+                        : (isClearBlueNoSun ? '🌤️ LA PLUIE CESSE • GRAND CIEL BLEU !' : '☀️ LE SOLEIL REVIENT SUR LA ROUTE !');
                     weatherBannerEl.style.display = 'block';
                     if (weatherBannerTimeoutId !== null) clearTimeout(weatherBannerTimeoutId);
                     weatherBannerTimeoutId = setTimeout(() => {
@@ -21269,6 +21309,8 @@ function initGame() {
             rainGroup.visible = false;
             isRaining = false;
             rainMix = 0;
+            isClearBlueNoSun = (Math.random() < 0.44);
+            clearBlueNoSunMix = isClearBlueNoSun ? 1.0 : 0.0;
 
             const saved = loadCareerFromStorage();
             const startBtn = document.getElementById('btn-hero-start');
@@ -21615,14 +21657,25 @@ function initGame() {
             weatherNextCheckInterval = 24 + Math.random() * 14;
             rainSwayPhase = 0;
             rainSwayOffset = 0;
-            // Dès le Jour 6, présence aléatoire du soleil : certaines journées démarrent sous un ciel gris perle (sans pluie)
+            // Alternance fréquente et aléatoire entre Ciel au Soleil et Ciel Bleu Limpide sans Soleil (dès le Jour 1), + Ciel Gris doux dès le Jour 6
             if (currentDay >= 6 || activeCountryId !== 'SENEGAL') {
-                isOvercastDay = (Math.random() < 0.30);
-                overcastMix = isOvercastDay ? 1.0 : 0.0;
+                const skyRoll = Math.random();
+                if (skyRoll < 0.22) {
+                    isOvercastDay = true;
+                    isClearBlueNoSun = false;
+                } else if (skyRoll < 0.66) {
+                    isOvercastDay = false;
+                    isClearBlueNoSun = true;   // ~44% de chance : beau ciel bleu sans soleil
+                } else {
+                    isOvercastDay = false;
+                    isClearBlueNoSun = false;  // ~34% de chance : ciel au soleil doré
+                }
             } else {
                 isOvercastDay = false;
-                overcastMix = 0.0;
+                isClearBlueNoSun = (Math.random() < 0.45); // ~45% ciel bleu sans soleil / ~55% ciel au soleil
             }
+            overcastMix = isOvercastDay ? 1.0 : 0.0;
+            clearBlueNoSunMix = isClearBlueNoSun ? 1.0 : 0.0;
             if (currentDay >= 5) {
                 const startWithRain = Math.random() < (0.55 * 0.70 * 0.50 * 0.20);
                 rainMix = startWithRain ? 1 : 0;
@@ -24686,7 +24739,7 @@ function initGame() {
                     « Écoute bien <strong style="color: #fde047;">${safeDriver}</strong> ! Dès aujourd'hui, il y a des <strong style="color: #fde047;">tournants en U souvent dangereux</strong> sur la route : tu dois <strong style="color: #4ade80;">souvent être vigilant et bien maîtriser ton véhicule</strong> pour ne pas sortir de la route ! »
                 </p>
                 <div style="background: rgba(250, 204, 21, 0.14); border: 2px solid #facc15; border-radius: 12px; padding: 9px 11px; font-size: 0.88rem; color: #fef08a; line-height: 1.45;">
-                    🔄 <strong>U Drift :</strong> la barre démarre en bas de la jauge et redescend vite — <strong>tape en rythme sur DRIFT</strong> pour la maintenir dans la <strong>Zone Rouge</strong> !
+                    🔄 <strong>U Drift :</strong> la barre démarre dans la <strong>Zone Rouge</strong> mais redescend vite — <strong>tape en rythme sur DRIFT</strong> pour l'y maintenir !
                 </div>
             `;
             sfxSlidePopup('open');
@@ -25425,22 +25478,29 @@ function initGame() {
                 }
             }
 
-            if (currentDay >= 5) {
-                weatherChangeTimer += delta;
-                if (weatherChangeTimer >= weatherNextCheckInterval) {
-                    weatherChangeTimer = 0;
-                    weatherNextCheckInterval = 36 + Math.random() * 20;
-                    if (!isRaining && Math.random() < (0.65 * 0.70 * 0.50 * 0.20)) {
-                        setRainWeather(true, true);
-                    } else if (isRaining && Math.random() < 0.5) {
-                        setRainWeather(false, true);
-                    } else if (!isRaining && (currentDay >= 6 || activeCountryId !== 'SENEGAL') && Math.random() < 0.28) {
+            weatherChangeTimer += delta;
+            if (weatherChangeTimer >= weatherNextCheckInterval) {
+                weatherChangeTimer = 0;
+                weatherNextCheckInterval = 34 + Math.random() * 18;
+                if (currentDay >= 5 && !isRaining && Math.random() < (0.65 * 0.70 * 0.50 * 0.20)) {
+                    setRainWeather(true, true);
+                } else if (isRaining && Math.random() < 0.5) {
+                    setRainWeather(false, true);
+                } else if (!isRaining) {
+                    const rollSky = Math.random();
+                    if ((currentDay >= 6 || activeCountryId !== 'SENEGAL') && rollSky < 0.20) {
                         isOvercastDay = !isOvercastDay;
+                        if (isOvercastDay) isClearBlueNoSun = false;
+                    } else if (rollSky < 0.58) {
+                        isOvercastDay = false;
+                        isClearBlueNoSun = !isClearBlueNoSun;
                     }
                 }
             }
             const targetOvercast = ((currentDay >= 6 || activeCountryId !== 'SENEGAL') && isOvercastDay) ? 1.0 : 0.0;
             overcastMix += (targetOvercast - overcastMix) * Math.min(1, delta * 0.45);
+            const targetClearBlue = (!isOvercastDay && isClearBlueNoSun) ? 1.0 : 0.0;
+            clearBlueNoSunMix += (targetClearBlue - clearBlueNoSunMix) * Math.min(1, delta * 0.40);
 
             // Embouteillages : actifs uniquement à Dakar (Jour 11+) ou dans les capitales internationales débloquées
             if (canTriggerTrafficJam()) {
