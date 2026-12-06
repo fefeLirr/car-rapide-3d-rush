@@ -8712,6 +8712,7 @@ function initGame() {
         } catch (e) {}
 
         function canShowDakarMonument() {
+            if (screenMode === 'playing' && typeof hairpinState !== 'undefined' && hairpinState.active) return false;
             return (activeCountryId === 'SENEGAL' && currentDay >= 11) || screenMode !== 'playing';
         }
 
@@ -9033,8 +9034,16 @@ function initGame() {
             hairpinState.countToday++;
             hairpinState.cooldown = 16 + Math.random() * 8;
 
-            // Nettoie immédiatement la route (0 obstacle, 0 rival) pour la section drift
+            // Nettoie immédiatement la route (0 obstacle, 0 rival) ET fait disparaître les ombres/décors de fond de scène pendant la section drift !
             clearRoadForHairpinDrift();
+            farHorizonCycle.pendingKey = null;
+            farHorizonTargetY = FAR_HORIZON_HIDDEN_Y;
+            mamellesTargetY = -44.0;
+            if (renaissanceMonumentGroup && renaissanceActive) {
+                renaissanceActive = false;
+                renaissanceMonumentGroup.visible = false;
+                renaissanceSpawnCooldown = 18 + Math.random() * 12;
+            }
 
             // ALERTE SONORE & VISUELLE IMMÉDIATE (3.7s avant le début effectif du drift !)
             sfxMotorboyCall(true);
@@ -9123,8 +9132,8 @@ function initGame() {
                 hairpinState.skidLateralOffset = hairpinState.skidDir * (4.8 + p * 6.8);
                 cameraShakeTime = 0.25;
                 if (carRapide) {
-                    spawnDirtWheelTrail(carRapide.position.x, carRapide.position.y, carRapide.position.z + 1.0);
-                    spawnDirtWheelTrail(carRapide.position.x, carRapide.position.y, carRapide.position.z - 1.0);
+                    spawnDirtWheelTrail(carRapide.position.x, carRapide.position.y, carRapide.position.z + 1.0, true);
+                    spawnDirtWheelTrail(carRapide.position.x, carRapide.position.y, carRapide.position.z - 1.0, true);
                     carRapide.rotation.y = -hairpinState.skidDir * (0.55 + p * 1.35);
                     carRapide.rotation.z = -hairpinState.skidDir * (0.28 + p * 0.42);
                 }
@@ -9277,8 +9286,8 @@ function initGame() {
                 const smokeInterval = inRedZone ? 0.055 : 0.032;
                 if (hairpinState.smokeTimer >= smokeInterval && carRapide) {
                     hairpinState.smokeTimer = 0;
-                    spawnDirtWheelTrail(carRapide.position.x - hairpinState.turnDir * 0.9, carRapide.position.y, carRapide.position.z + 1.2);
-                    spawnDirtWheelTrail(carRapide.position.x - hairpinState.turnDir * 0.9, carRapide.position.y, carRapide.position.z - 1.2);
+                    spawnDirtWheelTrail(carRapide.position.x - hairpinState.turnDir * 0.9, carRapide.position.y, carRapide.position.z + 0.6, true);
+                    spawnDirtWheelTrail(carRapide.position.x - hairpinState.turnDir * 0.9, carRapide.position.y, carRapide.position.z - 1.4, true);
                 }
 
                 const pct = Math.max(3, Math.min(97, hairpinState.gauge * 100));
@@ -9320,6 +9329,11 @@ function initGame() {
 
             if (roadDistance >= hairpinState.driftEndU + HAIRPIN_EXIT_LEN) {
                 resetHairpinState(false);
+                if (activeSceneryZone) {
+                    mamellesTargetY = activeSceneryZone.showMamelles ? -2.1 : -44.0;
+                    if (activeSceneryZone.showMamelles) mamellesHorizonGroup.visible = true;
+                    pickNextFarHorizonVariation(activeSceneryZone, true);
+                }
             }
         }
 
@@ -15142,6 +15156,19 @@ function initGame() {
         scene.add(voxelFarHorizonGroup);
         let farHorizonTargetY = -1.8;
 
+        // État dynamique des ombres/silhouettes de décors en fond de scène :
+        // alterne fréquemment entre différentes silhouettes ET de longues phases d'absence totale (ciel pur) !
+        const farHorizonCycle = {
+            absent: false,
+            activeKey: 'mountains',
+            pendingKey: null,
+            timer: 8.5,
+            lateralMirror: 1,
+            lateralShiftX: 0
+        };
+        const FAR_HORIZON_HIDDEN_Y = -44.0;
+        const FAR_HORIZON_VISIBLE_Y = -1.8;
+
         // Matériaux sombres d'arrière-plan lointain (silhouettes atmosphériques profondes)
         const matHorizonDarkDeep = new THREE.MeshLambertMaterial({ color: 0x131c2b });
         const matHorizonDarkMid  = new THREE.MeshLambertMaterial({ color: 0x1b273b });
@@ -15155,18 +15182,24 @@ function initGame() {
         ].forEach((m) => { m.__protectedShared = true; });
 
         const horizonBackdropModes = {
-            mountains: new THREE.Group(),
-            forest:    new THREE.Group(),
-            city:      new THREE.Group(),
-            ocean:     new THREE.Group(),
-            savanna:   new THREE.Group()
+            mountains:  new THREE.Group(),
+            ridges:     new THREE.Group(),
+            buttes:     new THREE.Group(),
+            forest:     new THREE.Group(),
+            city:       new THREE.Group(),
+            ocean:      new THREE.Group(),
+            savanna:    new THREE.Group(),
+            lone_peaks: new THREE.Group()
         };
         voxelFarHorizonGroup.add(
             horizonBackdropModes.mountains,
+            horizonBackdropModes.ridges,
+            horizonBackdropModes.buttes,
             horizonBackdropModes.forest,
             horizonBackdropModes.city,
             horizonBackdropModes.ocean,
-            horizonBackdropModes.savanna
+            horizonBackdropModes.savanna,
+            horizonBackdropModes.lone_peaks
         );
 
         // Constructeur de sommets montagneux sombres variés (pic escarpé, mesa tabulaire, double crête, colline basse)
@@ -15311,45 +15344,122 @@ function initGame() {
             addSparseDarkTreeSilhouette(horizonBackdropModes.savanna, 72,   -4, 1.05);
             addSparseDarkTreeSilhouette(horizonBackdropModes.savanna, 146,  -5, 0.9);
 
-            freezeStaticSubtree(voxelFarHorizonGroup, new Set([
-                horizonBackdropModes.mountains,
-                horizonBackdropModes.forest,
-                horizonBackdropModes.city,
-                horizonBackdropModes.ocean,
-                horizonBackdropModes.savanna
-            ]));
+            // F) Crêtes alpines / volcaniques aiguës décalées (variante 'ridges')
+            [
+                { x: -124, z: -16, w: 30, h: 28, d: 16, type: 'twin',   tone: 1 },
+                { x: -42,  z: -20, w: 26, h: 17, d: 14, type: 'jagged', tone: 2 },
+                { x: 64,   z: -15, w: 34, h: 26, d: 17, type: 'jagged', tone: 0 },
+                { x: 136,  z: -18, w: 28, h: 19, d: 15, type: 'twin',   tone: 1 }
+            ].forEach((m) => addVariedDarkMountain(horizonBackdropModes.ridges, m.x, m.z, m.w, m.h, m.d, m.type, m.tone));
+            addSparseDarkTreeSilhouette(horizonBackdropModes.ridges, -78, -5, 0.9);
+            addSparseDarkTreeSilhouette(horizonBackdropModes.ridges, 16, -4, 1.0);
+
+            // G) Mesas & plateaux sahéliens tabulaires espacés (variante 'buttes')
+            [
+                { x: -132, z: -14, w: 44, h: 18, d: 18, type: 'mesa', tone: 0 },
+                { x: -16,  z: -22, w: 38, h: 14, d: 16, type: 'mesa', tone: 2 },
+                { x: 98,   z: -15, w: 46, h: 20, d: 18, type: 'mesa', tone: 1 }
+            ].forEach((m) => addVariedDarkMountain(horizonBackdropModes.buttes, m.x, m.z, m.w, m.h, m.d, m.type, m.tone));
+            addSparseDarkTreeSilhouette(horizonBackdropModes.buttes, -68, -4, 1.15);
+            addSparseDarkTreeSilhouette(horizonBackdropModes.buttes, 44, -5, 0.95);
+
+            // H) Silhouettes minimalistes ultra-éparses sur les flancs lointains (variante 'lone_peaks')
+            addVariedDarkMountain(horizonBackdropModes.lone_peaks, -116, -18, 34, 23, 16, 'jagged', 1);
+            addVariedDarkMountain(horizonBackdropModes.lone_peaks, 108,  -17, 36, 25, 17, 'twin',   1);
+            addSparseDarkTreeSilhouette(horizonBackdropModes.lone_peaks, -48, -5, 1.05);
+            addSparseDarkTreeSilhouette(horizonBackdropModes.lone_peaks, 52,  -5, 0.90);
+
+            freezeStaticSubtree(voxelFarHorizonGroup, new Set(Object.values(horizonBackdropModes)));
         } catch (e) {}
 
-        function getFarHorizonKindForZone(zoneObj) {
-            if (!zoneObj) return 'mountains';
+        function getCandidateHorizonPoolForZone(zoneObj) {
+            if (!zoneObj) return ['mountains', 'ridges', 'buttes', 'lone_peaks'];
             const zid = zoneObj.id;
-            if (zoneObj.showOcean) return 'ocean';
-            if (isCoveredCanopyForestZone(zid)) return 'forest';
+            if (zoneObj.showOcean) return ['ocean', 'lone_peaks'];
+            if (isCoveredCanopyForestZone(zid)) return ['forest', 'ridges', 'lone_peaks'];
             if (zid === 'RURAL_WIDE_PLAINS' || zid === 'DJILOR_BOUGAINVILLEA_LODGE' || zid === 'DJILOR_AERODROME_POUT') {
-                return 'savanna';
+                return ['savanna', 'buttes', 'lone_peaks'];
             }
             if (zid === 'SKYSCRAPER_CBD' || zid === 'VDN' || zid === 'URBAN' || zid === 'ABIDJAN_NEW_BRIDGE' || zid === 'DAKAR_ALLEYS') {
-                return 'city';
+                return ['city', 'lone_peaks', 'ridges'];
             }
-            // Par défaut : des montagnes sombres variées et éparses à l'horizon !
-            return 'mountains';
+            return ['mountains', 'ridges', 'buttes', 'savanna', 'lone_peaks'];
+        }
+
+        function applyFarHorizonModeKey(modeKey) {
+            farHorizonCycle.activeKey = modeKey;
+            Object.keys(horizonBackdropModes).forEach((k) => {
+                horizonBackdropModes[k].visible = (k === modeKey);
+            });
+            // Miroir gauche/droite et léger décalage latéral aléatoires à chaque réapparition pour multiplier la variété visuelle !
+            farHorizonCycle.lateralMirror = Math.random() < 0.5 ? -1 : 1;
+            farHorizonCycle.lateralShiftX = (Math.random() - 0.5) * 26.0;
+            voxelFarHorizonGroup.scale.x = farHorizonCycle.lateralMirror;
+        }
+
+        function pickNextFarHorizonVariation(zoneObj, allowAbsent = true) {
+            // ~48% du temps : rend les ombres de décors en fond de scène complètement ABSENTES pour laisser respirer le ciel et le soleil !
+            if (allowAbsent && Math.random() < 0.48) {
+                farHorizonCycle.absent = true;
+                farHorizonCycle.pendingKey = null;
+                farHorizonCycle.timer = 7.0 + Math.random() * 6.5;
+                farHorizonTargetY = FAR_HORIZON_HIDDEN_Y;
+                return;
+            }
+            const pool = getCandidateHorizonPoolForZone(zoneObj);
+            let chosen = pool[Math.floor(Math.random() * pool.length)];
+            if (pool.length > 1 && chosen === farHorizonCycle.activeKey) {
+                const alt = pool.filter((k) => k !== farHorizonCycle.activeKey);
+                chosen = alt[Math.floor(Math.random() * alt.length)];
+            }
+            farHorizonCycle.absent = false;
+            farHorizonCycle.timer = 7.5 + Math.random() * 6.5;
+            if (!voxelFarHorizonGroup.visible || voxelFarHorizonGroup.position.y < -28.0) {
+                // Déjà caché sous l'horizon : on change la silhouette immédiatement avant de remonter en douceur
+                applyFarHorizonModeKey(chosen);
+                voxelFarHorizonGroup.visible = true;
+                farHorizonTargetY = FAR_HORIZON_VISIBLE_Y;
+                farHorizonCycle.pendingKey = null;
+            } else if (chosen !== farHorizonCycle.activeKey) {
+                // Descend d'abord sous la ligne d'horizon puis remonte avec la nouvelle silhouette (zéro pop brutal !)
+                farHorizonCycle.pendingKey = chosen;
+                farHorizonTargetY = FAR_HORIZON_HIDDEN_Y;
+            } else {
+                voxelFarHorizonGroup.visible = true;
+                farHorizonTargetY = FAR_HORIZON_VISIBLE_Y;
+            }
         }
 
         function syncFarHorizonForZone(zoneObj, immediate = false) {
-            const kind = getFarHorizonKindForZone(zoneObj);
-            voxelFarHorizonGroup.visible = true;
-            farHorizonTargetY = -1.8;
-            if (immediate) {
-                voxelFarHorizonGroup.position.y = -1.8;
-            }
-            horizonBackdropModes.ocean.visible = (kind === 'ocean');
-            horizonBackdropModes.forest.visible = (kind === 'forest');
-            horizonBackdropModes.city.visible = (kind === 'city');
-            horizonBackdropModes.mountains.visible = (kind === 'mountains');
-            horizonBackdropModes.savanna.visible = (kind === 'savanna');
             const allowRareForeignFall = canShowRareForeignWaterfall(2);
             if (mamellesHorizonGroup && mamellesHorizonGroup.userData && mamellesHorizonGroup.userData.mtnWaterfallGroup) {
                 mamellesHorizonGroup.userData.mtnWaterfallGroup.visible = allowRareForeignFall;
+            }
+            // Pendant toute la section Drift U-turn, les ombres/décors de fond restent strictement masqués !
+            if (typeof hairpinState !== 'undefined' && hairpinState.active) {
+                farHorizonTargetY = FAR_HORIZON_HIDDEN_Y;
+                if (immediate) {
+                    voxelFarHorizonGroup.position.y = FAR_HORIZON_HIDDEN_Y;
+                    voxelFarHorizonGroup.visible = false;
+                }
+                return;
+            }
+            pickNextFarHorizonVariation(zoneObj, true);
+            if (immediate) {
+                if (farHorizonCycle.absent) {
+                    voxelFarHorizonGroup.position.y = FAR_HORIZON_HIDDEN_Y;
+                    voxelFarHorizonGroup.visible = false;
+                } else {
+                    if (farHorizonCycle.pendingKey) {
+                        applyFarHorizonModeKey(farHorizonCycle.pendingKey);
+                        farHorizonCycle.pendingKey = null;
+                    } else {
+                        applyFarHorizonModeKey(farHorizonCycle.activeKey);
+                    }
+                    voxelFarHorizonGroup.position.y = FAR_HORIZON_VISIBLE_Y;
+                    farHorizonTargetY = FAR_HORIZON_VISIBLE_Y;
+                    voxelFarHorizonGroup.visible = true;
+                }
             }
         }
 
@@ -16875,19 +16985,66 @@ function initGame() {
         const spotL = { intensity: 0 };
         const spotR = { intensity: 0 };
 
-        const accelFlameOuterL = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 1.4), matEmissiveYellow);
-        accelFlameOuterL.position.set(-0.6, 0.68, 2.9);
-        accelFlameOuterL.visible = false;
-        const accelFlameOuterR = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 1.4), matEmissiveYellow);
-        accelFlameOuterR.position.set(0.6, 0.68, 2.9);
-        accelFlameOuterR.visible = false;
+        // Texture radiale douce pour l'incandescence interne des buses d'échappement (zéro bloc rigide !)
+        const _nozzleGlowCanvas = document.createElement('canvas');
+        _nozzleGlowCanvas.width = 64;
+        _nozzleGlowCanvas.height = 64;
+        const _ngCtx = _nozzleGlowCanvas.getContext('2d');
+        const _ngGrad = _ngCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
+        _ngGrad.addColorStop(0.00, 'rgba(255, 255, 255, 0.95)');
+        _ngGrad.addColorStop(0.38, 'rgba(254, 240, 138, 0.58)');
+        _ngGrad.addColorStop(0.75, 'rgba(249, 115, 22, 0.16)');
+        _ngGrad.addColorStop(1.00, 'rgba(249, 115, 22, 0.00)');
+        _ngCtx.fillStyle = _ngGrad;
+        _ngCtx.fillRect(0, 0, 64, 64);
+        const texExhaustNozzleGlow = new THREE.CanvasTexture(_nozzleGlowCanvas);
+        texExhaustNozzleGlow.__protectedShared = true;
 
-        const accelFlameCoreL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 1.8), matEmissiveBlue);
-        accelFlameCoreL.position.set(-0.6, 0.68, 3.1);
+        const matNozzleWarm = new THREE.SpriteMaterial({
+            map: texExhaustNozzleGlow,
+            color: 0xfb923c,
+            transparent: true,
+            opacity: 0.85,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            toneMapped: false
+        });
+        matNozzleWarm.__protectedShared = true;
+
+        const matNozzleBlue = new THREE.SpriteMaterial({
+            map: texExhaustNozzleGlow,
+            color: 0x38bdf8,
+            transparent: true,
+            opacity: 0.90,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            toneMapped: false
+        });
+        matNozzleBlue.__protectedShared = true;
+
+        const accelFlameOuterL = new THREE.Sprite(matNozzleWarm);
+        accelFlameOuterL.scale.set(0.62, 0.62, 1);
+        accelFlameOuterL.position.set(-0.6, 0.62, 2.55);
+        accelFlameOuterL.visible = false;
+        accelFlameOuterL.userData.noShadow = true;
+
+        const accelFlameOuterR = new THREE.Sprite(matNozzleWarm);
+        accelFlameOuterR.scale.set(0.62, 0.62, 1);
+        accelFlameOuterR.position.set(0.6, 0.62, 2.55);
+        accelFlameOuterR.visible = false;
+        accelFlameOuterR.userData.noShadow = true;
+
+        const accelFlameCoreL = new THREE.Sprite(matNozzleBlue);
+        accelFlameCoreL.scale.set(0.42, 0.42, 1);
+        accelFlameCoreL.position.set(-0.6, 0.62, 2.58);
         accelFlameCoreL.visible = false;
-        const accelFlameCoreR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 1.8), matEmissiveBlue);
-        accelFlameCoreR.position.set(0.6, 0.68, 3.1);
+        accelFlameCoreL.userData.noShadow = true;
+
+        const accelFlameCoreR = new THREE.Sprite(matNozzleBlue);
+        accelFlameCoreR.scale.set(0.42, 0.42, 1);
+        accelFlameCoreR.position.set(0.6, 0.62, 2.58);
         accelFlameCoreR.visible = false;
+        accelFlameCoreR.userData.noShadow = true;
 
         carRapide.add(accelFlameOuterL, accelFlameOuterR, accelFlameCoreL, accelFlameCoreR);
         carRapide.position.set(getRoadCurveX(0), getRoadElevationY(0), 0);
@@ -17208,11 +17365,11 @@ function initGame() {
             mainVehRefs.wheels.forEach(w => wheelMeshes.push(w));
             mainVehRefs.rims.forEach(r => wheelRimMeshes.push(r));
 
-            const rearZ = activeVehicleId === 'carrapide' ? 2.9 : 3.35;
+            const rearZ = activeVehicleId === 'carrapide' ? 2.55 : 3.00;
             accelFlameOuterL.position.z = rearZ;
             accelFlameOuterR.position.z = rearZ;
-            accelFlameCoreL.position.z = rearZ + 0.2;
-            accelFlameCoreR.position.z = rearZ + 0.2;
+            accelFlameCoreL.position.z = rearZ + 0.03;
+            accelFlameCoreR.position.z = rearZ + 0.03;
 
             positionCarMotorboyForModel(activeVehicleId);
 
@@ -18669,9 +18826,9 @@ function initGame() {
             setTimeout(() => { if (div.parentNode) div.remove(); }, 950);
         }
 
-        // Système unifié de particules 3D instanciées (1 seul draw call GPU, zéro allocation mémoire)
-        const MAX_FX_PARTICLES = 76;
-        const fxPuffGeo = new THREE.DodecahedronGeometry(0.24, 0);
+        // 1) Système unifié de particules solides 3D instanciées (poussière, herbe, pétales, éclaboussures)
+        const MAX_FX_PARTICLES = 96;
+        const fxPuffGeo = new THREE.DodecahedronGeometry(0.22, 0);
         const matFxParticle = new THREE.MeshBasicMaterial({
             color: 0xffffff,
             transparent: true,
@@ -18702,6 +18859,191 @@ function initGame() {
         if (fxInstancedMesh.instanceColor) fxInstancedMesh.instanceColor.needsUpdate = true;
         scene.add(fxInstancedMesh);
         let fxNextSlot = 0;
+
+        // 2) Système dédié de PARTICULES DE FUMÉE COTONNEUSE & FLAMMÈCHES BOOST INCANDESCENTES
+        //    (Billboards orientés face caméra, textures nuageuses douces & transition thermique réaliste !)
+        function createSoftSmokePuffTexture() {
+            const c = document.createElement('canvas');
+            c.width = 128;
+            c.height = 128;
+            const ctx = c.getContext('2d');
+            ctx.clearRect(0, 0, 128, 128);
+            // Assemblage de petits lobes vaporeux superposés pour une vraie texture de nuage de fumée
+            const puffs = [
+                [64, 64, 48, 0.52],
+                [48, 56, 34, 0.36],
+                [80, 58, 32, 0.34],
+                [56, 78, 35, 0.35],
+                [75, 74, 30, 0.32]
+            ];
+            for (let i = 0; i < puffs.length; i++) {
+                const [px, py, pr, pa] = puffs[i];
+                const g = ctx.createRadialGradient(px, py, 0, px, py, pr);
+                g.addColorStop(0.00, `rgba(255, 255, 255, ${pa})`);
+                g.addColorStop(0.48, `rgba(245, 247, 250, ${(pa * 0.56).toFixed(3)})`);
+                g.addColorStop(1.00, 'rgba(245, 247, 250, 0.00)');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(px, py, pr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.minFilter = THREE.LinearFilter;
+            tex.magFilter = THREE.LinearFilter;
+            tex.__protectedShared = true;
+            return tex;
+        }
+
+        function createFlameEmberParticleTexture() {
+            const c = document.createElement('canvas');
+            c.width = 128;
+            c.height = 128;
+            const ctx = c.getContext('2d');
+            const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 62);
+            g.addColorStop(0.00, 'rgba(255, 255, 255, 1.00)');
+            g.addColorStop(0.24, 'rgba(255, 252, 235, 0.88)');
+            g.addColorStop(0.55, 'rgba(255, 220, 140, 0.42)');
+            g.addColorStop(0.84, 'rgba(255, 140, 50, 0.10)');
+            g.addColorStop(1.00, 'rgba(255, 100, 20, 0.00)');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, 128, 128);
+            const tex = new THREE.CanvasTexture(c);
+            tex.minFilter = THREE.LinearFilter;
+            tex.magFilter = THREE.LinearFilter;
+            tex.__protectedShared = true;
+            return tex;
+        }
+
+        const texCarSmokePuff = createSoftSmokePuffTexture();
+        const texCarFlameEmber = createFlameEmberParticleTexture();
+        const sharedQuadParticleGeo = new THREE.PlaneGeometry(1, 1);
+
+        const MAX_SMOKE_PUFFS = 110;
+        const matSmokePuffInst = new THREE.MeshBasicMaterial({
+            map: texCarSmokePuff,
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0.72,
+            depthWrite: false,
+            side: THREE.DoubleSide
+        });
+        matSmokePuffInst.__protectedShared = true;
+        const smokeInstancedMesh = new THREE.InstancedMesh(sharedQuadParticleGeo, matSmokePuffInst, MAX_SMOKE_PUFFS);
+        smokeInstancedMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        smokeInstancedMesh.frustumCulled = false;
+        smokeInstancedMesh.count = 0;
+        smokeInstancedMesh.renderOrder = 14;
+        const smokePool = [];
+        for (let si = 0; si < MAX_SMOKE_PUFFS; si++) {
+            smokePool.push({
+                active: false,
+                x: 0, y: 0, z: 0,
+                vx: 0, vy: 0, vz: 0,
+                drag: 2.2,
+                buoyancy: 1.4,
+                life: 0, maxLife: 0.7,
+                startScale: 0.3, peakScale: 1.2,
+                rot: 0, rotSpeed: 1.5,
+                colStart: 0xe2e8f0, colEnd: 0x94a3b8,
+                turbulenceSeed: 0
+            });
+            _fxTmpColor.setHex(0xcbd5e1);
+            smokeInstancedMesh.setColorAt(si, _fxTmpColor);
+        }
+        if (smokeInstancedMesh.instanceColor) smokeInstancedMesh.instanceColor.needsUpdate = true;
+        scene.add(smokeInstancedMesh);
+        let smokeNextSlot = 0;
+
+        const MAX_FLAME_PARTICLES = 140;
+        const matFlameParticleInst = new THREE.MeshBasicMaterial({
+            map: texCarFlameEmber,
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0.95,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            toneMapped: false,
+            side: THREE.DoubleSide
+        });
+        matFlameParticleInst.__protectedShared = true;
+        const flameInstancedMesh = new THREE.InstancedMesh(sharedQuadParticleGeo, matFlameParticleInst, MAX_FLAME_PARTICLES);
+        flameInstancedMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        flameInstancedMesh.frustumCulled = false;
+        flameInstancedMesh.count = 0;
+        flameInstancedMesh.renderOrder = 15;
+        const flamePool = [];
+        for (let fli = 0; fli < MAX_FLAME_PARTICLES; fli++) {
+            flamePool.push({
+                active: false,
+                x: 0, y: 0, z: 0,
+                vx: 0, vy: 0, vz: 0,
+                life: 0, maxLife: 0.25,
+                startScale: 0.55, endScale: 0.06,
+                stretchY: 1.0,
+                rot: 0, rotSpeed: 5.0,
+                isSpark: false,
+                bluePlasma: false,
+                jitterSeed: 0
+            });
+            _fxTmpColor.setHex(0xfef08a);
+            flameInstancedMesh.setColorAt(fli, _fxTmpColor);
+        }
+        if (flameInstancedMesh.instanceColor) flameInstancedMesh.instanceColor.needsUpdate = true;
+        scene.add(flameInstancedMesh);
+        let flameNextSlot = 0;
+
+        const _pColA = new THREE.Color();
+        const _pColB = new THREE.Color();
+        let idleExhaustAcc = 0;
+        let boostFlameEmitAcc = 0;
+
+        function emitSmokePuff(x, y, z, vx, vy, vz, colStart, colEnd, life, startScale, peakScale, buoyancy = 1.6) {
+            const cap = ecoBatteryMode ? 48 : (isMobileDevice ? 82 : MAX_SMOKE_PUFFS);
+            let slot = -1;
+            for (let t = 0; t < cap; t++) {
+                const idx = (smokeNextSlot + t) % cap;
+                if (!smokePool[idx].active) { slot = idx; smokeNextSlot = (idx + 1) % cap; break; }
+            }
+            if (slot === -1) { slot = smokeNextSlot % cap; smokeNextSlot = (slot + 1) % cap; }
+            const s = smokePool[slot];
+            s.active = true;
+            s.x = x; s.y = y; s.z = z;
+            s.vx = vx; s.vy = vy; s.vz = vz;
+            s.buoyancy = buoyancy;
+            s.life = life;
+            s.maxLife = life;
+            s.startScale = startScale;
+            s.peakScale = peakScale;
+            s.rot = Math.random() * Math.PI * 2;
+            s.rotSpeed = (Math.random() - 0.5) * 3.8;
+            s.colStart = colStart;
+            s.colEnd = colEnd;
+            s.turbulenceSeed = Math.random() * 100;
+        }
+
+        function emitBoostFlameParticle(x, y, z, vx, vy, vz, life, startScale, endScale, isSpark = false, bluePlasma = false) {
+            const cap = ecoBatteryMode ? 60 : (isMobileDevice ? 105 : MAX_FLAME_PARTICLES);
+            let slot = -1;
+            for (let t = 0; t < cap; t++) {
+                const idx = (flameNextSlot + t) % cap;
+                if (!flamePool[idx].active) { slot = idx; flameNextSlot = (idx + 1) % cap; break; }
+            }
+            if (slot === -1) { slot = flameNextSlot % cap; flameNextSlot = (slot + 1) % cap; }
+            const f = flamePool[slot];
+            f.active = true;
+            f.x = x; f.y = y; f.z = z;
+            f.vx = vx; f.vy = vy; f.vz = vz;
+            f.life = life;
+            f.maxLife = life;
+            f.startScale = startScale;
+            f.endScale = endScale;
+            f.stretchY = isSpark ? 1.85 : (1.05 + Math.random() * 0.35);
+            f.rot = Math.random() * Math.PI * 2;
+            f.rotSpeed = (Math.random() - 0.5) * 9.0;
+            f.isSpark = isSpark;
+            f.bluePlasma = bluePlasma;
+            f.jitterSeed = Math.random() * 100;
+        }
 
         function emitFxParticle(x, y, z, vx, vy, vz, colorHex, life, startScale, endScale, gravity = 5.5, groundBounce = false) {
             const cap = ecoBatteryMode ? 32 : (isMobileDevice ? 52 : MAX_FX_PARTICLES);
@@ -18758,23 +19100,75 @@ function initGame() {
             }
         }
 
-        function spawnDirtWheelTrail(x, y, z) {
+        function spawnDirtWheelTrail(x, y, z, asTireSmoke = false) {
             for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
                 const offsetX = sideIdx === 0 ? -0.85 : 0.85;
-                const col = Math.random() > 0.45 ? 0xd97706 : 0xf59e0b;
-                emitFxParticle(
-                    x + offsetX + (Math.random() - 0.5) * 0.32,
-                    y + 0.18 + Math.random() * 0.14,
-                    z + 2.2,
-                    offsetX * 0.9 + (Math.random() - 0.5) * 1.1,
-                    1.05 + Math.random() * 0.85,
-                    2.2 + Math.random() * 1.4,
-                    col,
-                    0.44,
-                    0.75,
-                    1.45,
-                    1.8,
-                    false
+                // Volutes de fumée/poussière vaporeuses en particules qui tourbillonnent derrière les pneus !
+                const puffsPerWheel = ecoBatteryMode ? 1 : 2;
+                for (let k = 0; k < puffsPerWheel; k++) {
+                    const cStart = asTireSmoke ? 0xf8fafc : 0xf59e0b;
+                    const cEnd = asTireSmoke ? 0x94a3b8 : 0xb45309;
+                    emitSmokePuff(
+                        x + offsetX + (Math.random() - 0.5) * 0.38,
+                        y + 0.22 + Math.random() * 0.18,
+                        z + 1.95 + Math.random() * 0.55,
+                        offsetX * (0.75 + Math.random() * 0.85) + (Math.random() - 0.5) * 0.9,
+                        0.65 + Math.random() * 0.95,
+                        2.8 + Math.random() * 2.2,
+                        cStart,
+                        cEnd,
+                        0.48 + Math.random() * 0.24,
+                        0.38 + Math.random() * 0.16,
+                        1.25 + Math.random() * 0.55,
+                        1.35
+                    );
+                }
+                if (!asTireSmoke && Math.random() < 0.65) {
+                    const col = Math.random() > 0.45 ? 0xd97706 : 0xf59e0b;
+                    emitFxParticle(
+                        x + offsetX + (Math.random() - 0.5) * 0.32,
+                        y + 0.18 + Math.random() * 0.14,
+                        z + 2.1,
+                        offsetX * 1.1 + (Math.random() - 0.5) * 1.3,
+                        1.35 + Math.random() * 1.1,
+                        2.4 + Math.random() * 1.6,
+                        col,
+                        0.38,
+                        0.42,
+                        0.12,
+                        5.2,
+                        true
+                    );
+                }
+            }
+        }
+
+        function spawnIdleExhaustSmoke(carObj, speedRatio = 1.0) {
+            if (!carObj) return;
+            const rearZ = (typeof activeVehicleId !== 'undefined' && activeVehicleId !== 'carrapide') ? 3.02 : 2.58;
+            const yaw = carObj.rotation.y || 0;
+            const cosY = Math.cos(yaw);
+            const sinY = Math.sin(yaw);
+            // Petits flocons de fumée d'échappement réalistes sortant des deux pots arrière
+            for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
+                if (Math.random() > 0.65) continue;
+                const lx = sideIdx === 0 ? -0.60 : 0.60;
+                const lz = rearZ;
+                const wx = carObj.position.x + lx * cosY + lz * sinY;
+                const wz = carObj.position.z - lx * sinY + lz * cosY;
+                emitSmokePuff(
+                    wx + (Math.random() - 0.5) * 0.12,
+                    carObj.position.y + 0.58 + (Math.random() - 0.5) * 0.08,
+                    wz + Math.random() * 0.2,
+                    (Math.random() - 0.5) * 0.65 - sinY * 1.4,
+                    0.45 + Math.random() * 0.55,
+                    (3.2 + speedRatio * 2.4) * cosY + Math.random() * 1.2,
+                    0xcbd5e1,
+                    0x64748b,
+                    0.42 + Math.random() * 0.20,
+                    0.22 + Math.random() * 0.08,
+                    0.78 + Math.random() * 0.32,
+                    1.55
                 );
             }
         }
@@ -18876,24 +19270,78 @@ function initGame() {
             }
         }
 
-        function spawnBoostExhaustSparks(x, y, z) {
+        function spawnBoostExhaustSparks(x, y, z, mode = 'accel') {
+            // Jet organique de vraies particules de flammes, plasma bleu, braises vives et volutes de fumée chaude !
+            const rearZ = (typeof activeVehicleId !== 'undefined' && activeVehicleId !== 'carrapide') ? 2.98 : 2.54;
+            const yaw = (typeof carRapide !== 'undefined' && carRapide) ? (carRapide.rotation.y || 0) : 0;
+            const cosY = Math.cos(yaw);
+            const sinY = Math.sin(yaw);
+            const isDraftBlue = (mode === 'draft' || (typeof draftBoostTime !== 'undefined' && draftBoostTime > 0));
+            const isFeverHot = (mode === 'fever' || (typeof feverActiveTime !== 'undefined' && feverActiveTime > 0));
+            const countPerPipe = ecoBatteryMode ? 2 : (isMobileDevice ? 3 : 4);
+
             for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
-                const offsetX = sideIdx === 0 ? -0.6 : 0.6;
-                const isCore = Math.random() > 0.45;
-                emitFxParticle(
-                    x + offsetX + (Math.random() - 0.5) * 0.18,
-                    y + 0.64 + (Math.random() - 0.5) * 0.14,
-                    z + 2.75,
-                    (Math.random() - 0.5) * 1.6,
-                    0.45 + Math.random() * 0.9,
-                    5.5 + Math.random() * 4.0,
-                    isCore ? 0x38bdf8 : 0xfacc15,
-                    0.26 + Math.random() * 0.1,
-                    0.52,
-                    0.06,
-                    0.5,
-                    false
-                );
+                const lx = sideIdx === 0 ? -0.60 : 0.60;
+                const nozzleX = x + lx * cosY + rearZ * sinY;
+                const nozzleY = y + 0.60;
+                const nozzleZ = z - lx * sinY + rearZ * cosY;
+
+                // 1) Cœur et langues de flammes composées de dizaines de particules lumineuses
+                for (let k = 0; k < countPerPipe; k++) {
+                    const speedOut = 8.5 + Math.random() * 6.5;
+                    const spreadX = (Math.random() - 0.5) * 1.65;
+                    const spreadY = (Math.random() - 0.38) * 1.25;
+                    const usePlasma = isDraftBlue ? (Math.random() < 0.72) : (k === 0 && Math.random() < 0.42);
+                    emitBoostFlameParticle(
+                        nozzleX + (Math.random() - 0.5) * 0.14,
+                        nozzleY + (Math.random() - 0.5) * 0.12,
+                        nozzleZ + Math.random() * 0.22,
+                        spreadX - sinY * speedOut * 0.45,
+                        spreadY,
+                        speedOut * cosY,
+                        0.16 + Math.random() * 0.13,
+                        (isFeverHot ? 0.68 : 0.56) + Math.random() * 0.22,
+                        0.08,
+                        false,
+                        usePlasma
+                    );
+                }
+
+                // 2) Étincelles vives & flammèches crépitantes éjectées à haute vitesse
+                if (Math.random() < (ecoBatteryMode ? 0.45 : 0.85)) {
+                    const sparkSpeed = 12.0 + Math.random() * 8.5;
+                    emitBoostFlameParticle(
+                        nozzleX + (Math.random() - 0.5) * 0.10,
+                        nozzleY + (Math.random() - 0.5) * 0.10,
+                        nozzleZ + 0.15,
+                        (Math.random() - 0.5) * 3.6 - sinY * sparkSpeed * 0.4,
+                        0.4 + Math.random() * 2.2,
+                        sparkSpeed * cosY,
+                        0.22 + Math.random() * 0.15,
+                        0.24 + Math.random() * 0.10,
+                        0.03,
+                        true,
+                        isDraftBlue && Math.random() < 0.5
+                    );
+                }
+
+                // 3) Sillage de fumée chaude turbulente qui se dissipe derrière les flammes
+                if (Math.random() < (ecoBatteryMode ? 0.35 : 0.62)) {
+                    emitSmokePuff(
+                        nozzleX + (Math.random() - 0.5) * 0.20,
+                        nozzleY + 0.05,
+                        nozzleZ + 0.55,
+                        (Math.random() - 0.5) * 1.4 - sinY * 3.0,
+                        0.85 + Math.random() * 0.9,
+                        5.2 + Math.random() * 2.5,
+                        isDraftBlue ? 0xbae6fd : 0xfed7aa,
+                        0x64748b,
+                        0.36 + Math.random() * 0.18,
+                        0.28,
+                        1.05 + Math.random() * 0.40,
+                        1.9
+                    );
+                }
             }
         }
 
@@ -18919,8 +19367,13 @@ function initGame() {
             }
         }
 
+        const _camBillQuat = new THREE.Quaternion();
+        const _zSpinQuat = new THREE.Quaternion();
+        const _zAxisVec = new THREE.Vector3(0, 0, 1);
+
         function updateFxParticles(delta, moveZ) {
-            const cap = ecoBatteryMode ? 32 : (isMobileDevice ? 52 : MAX_FX_PARTICLES);
+            // A) Particules 3D d'éclats (gravillons, herbes, pétales, gouttes d'eau)
+            const cap = ecoBatteryMode ? 40 : (isMobileDevice ? 68 : MAX_FX_PARTICLES);
             let activeWriteIdx = 0;
             for (let i = 0; i < cap; i++) {
                 const p = fxPool[i];
@@ -18951,6 +19404,110 @@ function initGame() {
             fxInstancedMesh.count = activeWriteIdx;
             if (activeWriteIdx > 0) {
                 fxInstancedMesh.instanceMatrix.needsUpdate = true;
+            }
+
+            _camBillQuat.copy(camera.quaternion);
+            const nowSec = performance.now() * 0.001;
+
+            // B) Panaches de fumée vaporeuse orientés face caméra (gonflement progressif + turbulence + fondu doux)
+            const smokeCap = ecoBatteryMode ? 48 : (isMobileDevice ? 82 : MAX_SMOKE_PUFFS);
+            let smokeWriteIdx = 0;
+            for (let i = 0; i < smokeCap; i++) {
+                const s = smokePool[i];
+                if (!s.active) continue;
+                s.life -= delta;
+                if (s.life <= 0) {
+                    s.active = false;
+                    continue;
+                }
+                const t = 1.0 - (s.life / s.maxLife);
+                const dragFactor = Math.max(0, 1.0 - 2.6 * delta);
+                s.vx = s.vx * dragFactor + Math.sin(nowSec * 7.5 + s.turbulenceSeed) * 1.8 * delta;
+                s.vy += s.buoyancy * delta;
+                s.vz *= Math.max(0, 1.0 - 1.8 * delta);
+
+                s.x += s.vx * delta;
+                s.y += s.vy * delta;
+                s.z += s.vz * delta + moveZ * 0.55;
+                s.rot += s.rotSpeed * delta;
+
+                // Croissance rapide puis dissipation douce en fin de vie
+                const growCurve = Math.sin(Math.min(1, t * 1.15) * Math.PI * 0.5);
+                const fadeOutShrink = t > 0.72 ? (1.0 - (t - 0.72) / 0.28) : 1.0;
+                const sc = (s.startScale + (s.peakScale - s.startScale) * growCurve) * Math.max(0.05, fadeOutShrink);
+
+                _fxDummy.position.set(s.x, s.y, s.z);
+                _zSpinQuat.setFromAxisAngle(_zAxisVec, s.rot);
+                _fxDummy.quaternion.copy(_camBillQuat).multiply(_zSpinQuat);
+                _fxDummy.scale.set(sc, sc, 1);
+                _fxDummy.updateMatrix();
+                smokeInstancedMesh.setMatrixAt(smokeWriteIdx, _fxDummy.matrix);
+
+                _pColA.setHex(s.colStart).lerp(_pColB.setHex(s.colEnd), t);
+                // Assombrit/estompe légèrement en fin de vie pour simuler la dilution dans l'air
+                const fadeBrightness = t > 0.65 ? (1.0 - (t - 0.65) * 0.55) : 1.0;
+                _pColA.multiplyScalar(fadeBrightness);
+                smokeInstancedMesh.setColorAt(smokeWriteIdx, _pColA);
+                smokeWriteIdx++;
+            }
+            smokeInstancedMesh.count = smokeWriteIdx;
+            if (smokeWriteIdx > 0) {
+                smokeInstancedMesh.instanceMatrix.needsUpdate = true;
+                if (smokeInstancedMesh.instanceColor) smokeInstancedMesh.instanceColor.needsUpdate = true;
+            }
+
+            // C) Particules de flammes & étincelles boost (dégradé thermique : Blanc/Cyan -> Jaune Or -> Orange Vif -> Rouge Braise)
+            const flameCap = ecoBatteryMode ? 60 : (isMobileDevice ? 105 : MAX_FLAME_PARTICLES);
+            let flameWriteIdx = 0;
+            for (let i = 0; i < flameCap; i++) {
+                const f = flamePool[i];
+                if (!f.active) continue;
+                f.life -= delta;
+                if (f.life <= 0) {
+                    f.active = false;
+                    continue;
+                }
+                const t = 1.0 - (f.life / f.maxLife);
+                // Micro-turbulence de flamme vive
+                f.x += (f.vx + Math.sin(nowSec * 28.0 + f.jitterSeed) * 1.35) * delta;
+                f.y += (f.vy + (f.isSpark ? -2.5 * delta : 1.15)) * delta;
+                f.z += f.vz * delta + moveZ * 0.22;
+                f.rot += f.rotSpeed * delta;
+
+                const sc = f.startScale + (f.endScale - f.startScale) * Math.pow(t, 0.78);
+                _fxDummy.position.set(f.x, f.y, f.z);
+                _zSpinQuat.setFromAxisAngle(_zAxisVec, f.isSpark ? 0 : f.rot);
+                _fxDummy.quaternion.copy(_camBillQuat).multiply(_zSpinQuat);
+                _fxDummy.scale.set(f.isSpark ? sc * 0.48 : sc, sc * f.stretchY, 1);
+                _fxDummy.updateMatrix();
+                flameInstancedMesh.setMatrixAt(flameWriteIdx, _fxDummy.matrix);
+
+                if (f.bluePlasma) {
+                    // Flamme plasma d'aspiration / cœur bleu : Blanc glacé -> Cyan vif -> Bleu profond
+                    if (t < 0.35) {
+                        _pColA.setHex(0xffffff).lerp(_pColB.setHex(0x7dd3fc), t / 0.35);
+                    } else {
+                        _pColA.setHex(0x7dd3fc).lerp(_pColB.setHex(0x0284c7), (t - 0.35) / 0.65);
+                    }
+                } else {
+                    // Flamme combustion turbo : Cœur blanc/crème -> Jaune solaire -> Orange incandescent -> Braise rouge
+                    if (t < 0.26) {
+                        _pColA.setHex(0xffffff).lerp(_pColB.setHex(0xfef08a), t / 0.26);
+                    } else if (t < 0.62) {
+                        _pColA.setHex(0xfef08a).lerp(_pColB.setHex(0xf97316), (t - 0.26) / 0.36);
+                    } else {
+                        _pColA.setHex(0xf97316).lerp(_pColB.setHex(0xdc2626), (t - 0.62) / 0.38);
+                    }
+                }
+                // Atténuation naturelle d'intensité additive en toute fin de vie
+                if (t > 0.70) _pColA.multiplyScalar(Math.max(0.05, 1.0 - (t - 0.70) / 0.30));
+                flameInstancedMesh.setColorAt(flameWriteIdx, _pColA);
+                flameWriteIdx++;
+            }
+            flameInstancedMesh.count = flameWriteIdx;
+            if (flameWriteIdx > 0) {
+                flameInstancedMesh.instanceMatrix.needsUpdate = true;
+                if (flameInstancedMesh.instanceColor) flameInstancedMesh.instanceColor.needsUpdate = true;
             }
         }
 
@@ -19299,6 +19856,10 @@ function initGame() {
                 }
             for (let fi = 0; fi < MAX_FX_PARTICLES; fi++) fxPool[fi].active = false;
             fxInstancedMesh.count = 0;
+            for (let si = 0; si < MAX_SMOKE_PUFFS; si++) smokePool[si].active = false;
+            smokeInstancedMesh.count = 0;
+            for (let fli = 0; fli < MAX_FLAME_PARTICLES; fli++) flamePool[fli].active = false;
+            flameInstancedMesh.count = 0;
             }
             if (turnFadeOverlayEl) turnFadeOverlayEl.style.opacity = '0';
             if (carrefourObj) {
@@ -23548,13 +24109,46 @@ function initGame() {
             if (!activeSceneryZone.showOcean && oceanHorizonGroup.position.y < -13.5) {
                 oceanHorizonGroup.visible = false;
             }
-            mamellesHorizonGroup.position.y += (mamellesTargetY - mamellesHorizonGroup.position.y) * Math.min(1, delta * 2.2);
-            if (!activeSceneryZone.showMamelles && mamellesHorizonGroup.position.y < -41.0) {
-                mamellesHorizonGroup.visible = false;
-            }
-            voxelFarHorizonGroup.position.y += (farHorizonTargetY - voxelFarHorizonGroup.position.y) * Math.min(1, delta * 2.4);
-            if (farHorizonTargetY < -30.0 && voxelFarHorizonGroup.position.y < -32.0) {
-                voxelFarHorizonGroup.visible = false;
+
+            // Pendant toute la section Drift U-turn : disparition rapide et totale des ombres/silhouettes de décors en fond de scène !
+            if (hairpinState.active) {
+                farHorizonCycle.pendingKey = null;
+                farHorizonTargetY = FAR_HORIZON_HIDDEN_Y;
+                mamellesTargetY = -44.0;
+                voxelFarHorizonGroup.position.y += (FAR_HORIZON_HIDDEN_Y - voxelFarHorizonGroup.position.y) * Math.min(1, delta * 5.8);
+                if (voxelFarHorizonGroup.position.y < -30.0) {
+                    voxelFarHorizonGroup.visible = false;
+                }
+                mamellesHorizonGroup.position.y += (-44.0 - mamellesHorizonGroup.position.y) * Math.min(1, delta * 4.8);
+                if (mamellesHorizonGroup.position.y < -40.0) {
+                    mamellesHorizonGroup.visible = false;
+                }
+            } else {
+                mamellesHorizonGroup.position.y += (mamellesTargetY - mamellesHorizonGroup.position.y) * Math.min(1, delta * 2.2);
+                if (!activeSceneryZone.showMamelles && mamellesHorizonGroup.position.y < -41.0) {
+                    mamellesHorizonGroup.visible = false;
+                }
+
+                // Cycle fréquent en conduite normale : alterne souvent entre nouvelles silhouettes de fond et absence totale (ciel dégagé)
+                if (!isTurning) {
+                    farHorizonCycle.timer -= delta;
+                    if (farHorizonCycle.timer <= 0) {
+                        pickNextFarHorizonVariation(activeSceneryZone, true);
+                    }
+                }
+
+                voxelFarHorizonGroup.position.y += (farHorizonTargetY - voxelFarHorizonGroup.position.y) * Math.min(1, delta * 2.6);
+                if (farHorizonTargetY < -30.0 && voxelFarHorizonGroup.position.y < -31.5) {
+                    if (farHorizonCycle.pendingKey) {
+                        // Une fois descendu hors vue, bascule sur la nouvelle silhouette puis remonte doucement !
+                        applyFarHorizonModeKey(farHorizonCycle.pendingKey);
+                        farHorizonCycle.pendingKey = null;
+                        voxelFarHorizonGroup.visible = true;
+                        farHorizonTargetY = FAR_HORIZON_VISIBLE_Y;
+                    } else {
+                        voxelFarHorizonGroup.visible = false;
+                    }
+                }
             }
 
             const ratio = playTime / currentDayDuration;
@@ -23728,14 +24322,20 @@ function initGame() {
                 fuel = Math.max(0, fuel - accelFuelBurn * delta);
                 if (!lastAccelClass) { lastAccelClass = true; hudFuelFillEl.classList.add('accelerating'); }
                 if (!lastSpeedLinesClass) { lastSpeedLinesClass = true; speedLinesEl.classList.add('active'); }
-                const pulseScale = 0.85 + Math.sin(now * 0.04) * 0.25;
+                const nozzlePulse = 0.56 + Math.sin(now * 0.045) * 0.14;
                 accelFlameOuterL.visible = true;
                 accelFlameOuterR.visible = true;
                 accelFlameCoreL.visible = true;
                 accelFlameCoreR.visible = true;
-                accelFlameOuterL.scale.z = pulseScale;
-                accelFlameOuterR.scale.z = pulseScale;
-                if (Math.random() < 0.65) spawnBoostExhaustSparks(carRapide.position.x, carRapide.position.y, carRapide.position.z);
+                accelFlameOuterL.scale.set(nozzlePulse, nozzlePulse, 1);
+                accelFlameOuterR.scale.set(nozzlePulse, nozzlePulse, 1);
+                // Émission continue haute fréquence de particules de flammes, d'étincelles et de fumée chaude !
+                boostFlameEmitAcc += delta;
+                const emitStep = ecoBatteryMode ? 0.036 : 0.020;
+                while (boostFlameEmitAcc >= emitStep) {
+                    boostFlameEmitAcc -= emitStep;
+                    spawnBoostExhaustSparks(carRapide.position.x, carRapide.position.y, carRapide.position.z, 'accel');
+                }
                 const targetBoostFov = 72 + Math.min(MAX_UPGRADE_LEVEL, upgrades.boost) * 0.85 + (feverActiveTime > 0 ? 3.0 : 0);
                 camera.fov += (targetBoostFov - camera.fov) * 10 * delta;
                 if (Math.abs(camera.fov - lastFovApplied) > 0.04) {
@@ -23756,6 +24356,30 @@ function initGame() {
                 accelFlameOuterR.visible = freeSpeedVisual;
                 accelFlameCoreL.visible = (draftBoostTime > 0);
                 accelFlameCoreR.visible = (draftBoostTime > 0);
+                if (freeSpeedVisual) {
+                    const freePulse = 0.52 + Math.sin(now * 0.04) * 0.12;
+                    accelFlameOuterL.scale.set(freePulse, freePulse, 1);
+                    accelFlameOuterR.scale.set(freePulse, freePulse, 1);
+                    boostFlameEmitAcc += delta;
+                    const freeStep = ecoBatteryMode ? 0.042 : 0.024;
+                    while (boostFlameEmitAcc >= freeStep) {
+                        boostFlameEmitAcc -= freeStep;
+                        spawnBoostExhaustSparks(
+                            carRapide.position.x,
+                            carRapide.position.y,
+                            carRapide.position.z,
+                            draftBoostTime > 0 ? 'draft' : 'fever'
+                        );
+                    }
+                } else if (!isTurning) {
+                    // Légères bouffées de fumée d'échappement en particules pendant la conduite normale
+                    idleExhaustAcc += delta;
+                    const idleStep = ecoBatteryMode ? 0.18 : 0.095;
+                    if (idleExhaustAcc >= idleStep) {
+                        idleExhaustAcc = 0;
+                        spawnIdleExhaustSmoke(carRapide, currentSpeed / Math.max(0.1, baseSpeed));
+                    }
+                }
                 const idleTargetFov = BASE_FOV + (draftBoostTime > 0 ? 6.5 : (feverActiveTime > 0 ? 4.8 : 0));
                 if (Math.abs(camera.fov - idleTargetFov) > 0.02) {
                     camera.fov += (idleTargetFov - camera.fov) * 8 * delta;
@@ -24121,7 +24745,7 @@ function initGame() {
 
             oceanHorizonGroup.position.x = camera.position.x * 0.15;
             mamellesHorizonGroup.position.x = -46 + camera.position.x * 0.18;
-            voxelFarHorizonGroup.position.x = camera.position.x * 0.16;
+            voxelFarHorizonGroup.position.x = camera.position.x * 0.16 + farHorizonCycle.lateralShiftX;
             updateRenaissanceMonument(now, delta, moveZ, camera.position.x);
 
             updateCelestialSky(ratio, rainMix, now, delta, moveZ, camera.position.x, camera.position.y);
