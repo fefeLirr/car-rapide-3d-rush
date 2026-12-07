@@ -19,9 +19,11 @@
     <script async src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Luckiest+Guy&family=Plus+Jakarta+Sans:wght@600;700;800&family=Titan+One&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lilita+One&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="window.__threeCdn1Failed=true"></script>
     <style>
+        :root { --font-display: 'Lilita One', 'Fredoka', cursive; }
+        html { font-synthesis-weight: none; }
         html, body {
             margin: 0;
             padding: 0;
@@ -78,11 +80,11 @@
         #rain-vignette.active { opacity: 1; }
         #rain-vignette.mist-active {
             opacity: 1;
-            background: radial-gradient(circle at center, rgba(226, 232, 240, 0.14) 32%, rgba(203, 213, 225, 0.60) 100%);
+            background: radial-gradient(ellipse at 50% 62%, rgba(226, 232, 240, 0) 46%, rgba(214, 224, 235, 0.08) 72%, rgba(203, 213, 225, 0.26) 100%);
         }
         #rain-vignette.sandstorm-active {
             opacity: 1;
-            background: radial-gradient(circle at center, rgba(245, 158, 11, 0.20) 26%, rgba(180, 83, 9, 0.66) 100%);
+            background: radial-gradient(ellipse at 50% 62%, rgba(245, 158, 11, 0) 46%, rgba(217, 119, 6, 0.10) 72%, rgba(180, 83, 9, 0.30) 100%);
         }
         #penalty-flash {
             position: fixed;
@@ -132,7 +134,7 @@
             box-sizing: border-box;
         }
         .arcade-title {
-            font-family: 'Titan One', 'Luckiest Guy', cursive;
+            font-family: var(--font-display);
             letter-spacing: 1px;
         }
         .hud-text {
@@ -302,7 +304,7 @@
             100% { transform: translate(-50%, 0) scale(1); }
         }
         #dest-toast-text {
-            font-family: 'Titan One', 'Luckiest Guy', cursive;
+            font-family: var(--font-display);
             font-size: clamp(0.88rem, 3.8vw, 1.18rem);
             letter-spacing: 0.7px;
             color: #111827;
@@ -335,7 +337,7 @@
             background: linear-gradient(90deg, #dc2626, #ea580c);
             border: 2.5px solid #ffffff;
             padding: 5px 13px;
-            font-family: 'Luckiest Guy', cursive;
+            font-family: var(--font-display);
             font-size: clamp(0.74rem, 3.4vw, 0.92rem);
             color: #ffffff;
             text-shadow: 1.5px 1.5px 0 #000;
@@ -430,7 +432,7 @@
             border: 2.5px solid #bae6fd;
             border-radius: 16px;
             padding: 7px 14px;
-            font-family: 'Luckiest Guy', cursive;
+            font-family: var(--font-display);
             font-size: clamp(0.78rem, 3.6vw, 1.06rem);
             line-height: 1.2;
             letter-spacing: 0.5px;
@@ -508,7 +510,7 @@
             50% { transform: scale(1.05) rotate(2deg); filter: drop-shadow(0 12px 34px rgba(251, 146, 60, 0.85)) drop-shadow(0 5px 0 #090d16); }
         }
         .wakiba-title-main {
-            font-family: 'Titan One', 'Luckiest Guy', cursive, sans-serif;
+            font-family: var(--font-display);
             font-size: clamp(2.15rem, 8.2vw, 3.4rem);
             letter-spacing: 2.5px;
             line-height: 1.02;
@@ -587,7 +589,7 @@
             50% { transform: translateY(-9px) rotate(1.6deg); }
         }
         .hero-main-title {
-            font-family: 'Titan One', 'Luckiest Guy', 'Fredoka', cursive, sans-serif;
+            font-family: var(--font-display);
             font-weight: 900;
             font-size: clamp(2.85rem, 10.5vw, 4.75rem);
             line-height: 0.94;
@@ -612,7 +614,7 @@
             border: 3.5px solid #ffffff;
             border-radius: 999px;
             padding: 6px 26px;
-            font-family: 'Titan One', 'Luckiest Guy', 'Fredoka', cursive, sans-serif;
+            font-family: var(--font-display);
             font-weight: 900;
             font-size: clamp(1.35rem, 4.8vw, 1.85rem);
             color: #fde047;
@@ -647,7 +649,7 @@
         .btn-hero-start {
             width: 100%;
             padding: 16px 20px;
-            font-family: 'Titan One', 'Luckiest Guy', cursive;
+            font-family: var(--font-display);
             font-size: 1.55rem;
             letter-spacing: 1.2px;
             color: #052e16;
@@ -918,7 +920,7 @@
             animation: rankBounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
         .btn-arcade {
-            font-family: 'Luckiest Guy', cursive;
+            font-family: var(--font-display);
             letter-spacing: 0.7px;
             border: 2.5px solid #fff;
             border-radius: 13px;
@@ -1065,7 +1067,7 @@
             border: 3px solid #ffffff;
             border-radius: 18px;
             padding: 8px 14px;
-            font-family: 'Luckiest Guy', cursive;
+            font-family: var(--font-display);
             font-size: clamp(0.86rem, 4.1vw, 1.26rem);
             line-height: 1.18;
             letter-spacing: 0.5px;
@@ -1126,7 +1128,7 @@
             left: 50%;
             top: 38%;
             transform: translate(-50%, -50%);
-            font-family: 'Luckiest Guy', cursive;
+            font-family: var(--font-display);
             font-size: clamp(0.88rem, 4.3vw, 1.38rem);
             line-height: 1.16;
             letter-spacing: 0.4px;
@@ -1284,7 +1286,7 @@
         .cm-pill-sky { background: #0f172a; color: #38bdf8; border-color: #38bdf8; }
         .cm-title { font-size: 1.4rem; color: #fde047; margin: 0; }
         .cm-back {
-            font-family: 'Luckiest Guy', cursive; font-size: 0.78rem; letter-spacing: 0.5px;
+            font-family: var(--font-display); font-size: 0.78rem; letter-spacing: 0.5px;
             background: #334155; color: #f8fafc; border: 2px solid #94a3b8; border-radius: 999px;
             padding: 3px 11px; box-shadow: 0 3px 0 #000; cursor: pointer; white-space: nowrap;
         }
@@ -1321,7 +1323,7 @@
             position: absolute;
             left: 50%;
             transform: translateX(-50%);
-            font-family: 'Luckiest Guy', cursive;
+            font-family: var(--font-display);
             font-size: 0.8rem;
             color: #14532d;
             letter-spacing: 1px;
@@ -1410,7 +1412,7 @@
         .cm-info { font-size: 0.74rem; color: #e2e8f0; background: rgba(2, 6, 23, 0.75); padding: 6px 8px; border-radius: 10px; margin-bottom: 7px; line-height: 1.4; }
         .cm-day-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; margin-bottom: 8px; }
         .cm-chip {
-            font-family: 'Luckiest Guy', cursive;
+            font-family: var(--font-display);
             font-size: 0.86rem;
             padding: 7px 0;
             border-radius: 11px;
@@ -1635,7 +1637,7 @@
         .bd-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
         .bd-rank { font-size: 0.74rem; font-weight: 700; color: #fde047; background: #0f172a; border: 1.5px solid #facc15; border-radius: 999px; padding: 3px 10px; }
         .bd-body { flex: 1 1 auto; max-height: 60vh; overflow-y: auto; overflow-x: hidden; text-align: left; touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-right: 2px; }
-        .bd-section { font-family: 'Luckiest Guy', cursive; color: #fde047; font-size: 0.92rem; letter-spacing: 0.5px; margin: 10px 0 6px 0; }
+        .bd-section { font-family: var(--font-display); color: #fde047; font-size: 0.92rem; letter-spacing: 0.5px; margin: 10px 0 6px 0; }
         .bd-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
         .bd-tile { position: relative; background: linear-gradient(180deg, rgba(250, 204, 21, 0.2) 0%, rgba(15, 23, 42, 0.95) 100%); border: 2.5px solid #facc15; border-radius: 14px; padding: 9px 7px 7px 7px; text-align: center; box-shadow: 0 3px 0 #000; }
         .bd-tile.locked { background: rgba(15, 23, 42, 0.92); border-color: #475569; box-shadow: none; }
@@ -1719,7 +1721,7 @@
             to { transform: scale(1.18) rotate(3deg); }
         }
         #combo-pill {
-            font-family: 'Luckiest Guy', cursive;
+            font-family: var(--font-display);
             font-size: 0.90rem;
             color: #38bdf8;
             text-shadow: 1.5px 1.5px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 2px 6px rgba(0, 0, 0, 0.75);
@@ -1815,7 +1817,7 @@
             letter-spacing: 0.4px;
         }
         #vip-rush-sec {
-            font-family: 'Titan One', 'Luckiest Guy', cursive;
+            font-family: var(--font-display);
             font-size: 0.95rem;
             color: #4ade80;
             text-shadow: 1.5px 1.5px 0 #000;
@@ -1875,7 +1877,7 @@
             gap: 4px;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
         }
-        .boost-pill b { color: #fde047; font-family: 'Luckiest Guy', cursive; font-weight: 400; font-size: 0.72rem; }
+        .boost-pill b { color: #fde047; font-family: var(--font-display); font-weight: 400; font-size: 0.72rem; }
         .boost-pill.low { animation: boostBlink 0.5s steps(2) infinite; }
         @keyframes boostBlink { 50% { opacity: 0.45; } }
         .boost-bar { width: 100%; height: 3px; background: rgba(30, 41, 59, 0.8); border-radius: 999px; overflow: hidden; }
@@ -1923,7 +1925,7 @@
             text-transform: uppercase;
         }
         .bitakola-wait-clock {
-            font-family: 'Titan One', 'Luckiest Guy', cursive;
+            font-family: var(--font-display);
             font-size: 1.65rem;
             color: #ffffff;
             letter-spacing: 1.5px;
@@ -2147,7 +2149,7 @@
             to   { transform: translateY(-50%) translateX(2.5px); }
         }
         #hairpin-drift-title {
-            font-family: 'Titan One', 'Luckiest Guy', cursive;
+            font-family: var(--font-display);
             font-size: 0.76rem;
             line-height: 1.05;
             letter-spacing: 0.45px;
@@ -2263,7 +2265,7 @@
             text-shadow: 1.5px 1.5px 0 #000;
         }
         #hairpin-drift-sub {
-            font-family: 'Luckiest Guy', cursive;
+            font-family: var(--font-display);
             font-size: 0.72rem;
             letter-spacing: 0.4px;
             line-height: 1.1;
@@ -2310,7 +2312,7 @@
             margin-bottom: 4px;
         }
         .rival-ko-title {
-            font-family: 'Titan One', 'Luckiest Guy', cursive;
+            font-family: var(--font-display);
             font-size: clamp(1.42rem, 5.8vw, 2.08rem);
             line-height: 1.04;
             color: #ffffff;
@@ -2319,7 +2321,7 @@
             text-shadow: 0 4px 0 #090d16;
         }
         .rival-ko-reward {
-            font-family: 'Luckiest Guy', cursive;
+            font-family: var(--font-display);
             font-size: clamp(0.92rem, 3.8vw, 1.15rem);
             color: #bbf7d0;
             text-shadow: 2px 2px 0 #090d16;
@@ -2398,7 +2400,7 @@
             animation: rivalAlertPulseIcon 0.38s ease-in-out infinite alternate;
         }
         .rival-alert-text {
-            font-family: 'Titan One', 'Luckiest Guy', cursive;
+            font-family: var(--font-display);
             font-size: clamp(0.88rem, 3.6vw, 1.12rem);
             letter-spacing: 0.6px;
             color: #fef08a;
@@ -2467,7 +2469,7 @@
             animation: driftFingerTap 0.52s ease-in-out infinite;
         }
         #hairpin-counter-btn .drift-btn-label {
-            font-family: 'Titan One', 'Luckiest Guy', cursive;
+            font-family: var(--font-display);
             font-size: 1.16rem;
             letter-spacing: 0.8px;
             line-height: 1;
@@ -2510,6 +2512,153 @@
             box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.45), 0 0px 0 #7f1d1d !important;
             background: radial-gradient(circle at 45% 40%, #fef08a 0%, #f97316 48%, #b91c1c 100%) !important;
         }
+
+        /* =====================================================================
+           ZONE CENTRALE DES MESSAGES IMPORTANTS (rival, drift, ligne, VIP...)
+           Grand espace libre sous le haut de l'écran, là où le regard tombe en premier
+           ===================================================================== */
+        #weather-banner { top: 18.5% !important; }
+        #alert-msg {
+            top: 21.5% !important;
+            font-size: clamp(1.0rem, 4.9vw, 1.5rem) !important;
+            padding: 8px 18px !important;
+            border-width: 2.5px !important;
+            border-radius: 22px !important;
+            background: rgba(9, 13, 22, 0.84) !important;
+            box-shadow: 0 4px 0 #000, 0 0 22px rgba(74, 222, 128, 0.45);
+        }
+        #rival-alert-toast { top: 27% !important; padding: 11px 24px !important; gap: 11px !important; }
+        #rival-alert-toast .rival-alert-icon { font-size: 2.0rem !important; }
+        #rival-alert-toast .rival-alert-text { font-size: clamp(1.15rem, 5.8vw, 1.8rem) !important; }
+        #penalty-banner {
+            top: 29% !important;
+            font-size: clamp(1.05rem, 5.3vw, 1.62rem) !important;
+            padding: 11px 20px !important;
+            max-width: min(480px, calc(100vw - 20px)) !important;
+        }
+        #rival-ko-banner { top: 43% !important; }
+        .floating-gain { top: 50% !important; }
+        #center-stage {
+            position: fixed;
+            top: 35%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100vw - 20px);
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 9px;
+            z-index: 66;
+            pointer-events: none;
+        }
+        #center-stage #destination-toast {
+            position: relative !important;
+            top: auto !important;
+            bottom: auto !important;
+            left: auto !important;
+            transform: scale(0.9) !important;
+            min-width: min(290px, calc(100vw - 32px)) !important;
+            max-width: min(460px, calc(100vw - 20px)) !important;
+            padding: clamp(9px, 2.2vw, 13px) clamp(18px, 5vw, 28px) !important;
+            box-shadow: 0 6px 0 #000, 0 0 30px rgba(0, 0, 0, 0.7);
+        }
+        #center-stage #destination-toast.visible {
+            transform: scale(1) !important;
+            animation: stagePop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+        }
+        #center-stage #dest-toast-text { font-size: clamp(1.15rem, 5.6vw, 1.7rem) !important; }
+        .stage-msg {
+            font-family: var(--font-display);
+            font-size: clamp(1.2rem, 6.2vw, 2.0rem);
+            line-height: 1.16;
+            letter-spacing: 0.5px;
+            text-align: center;
+            padding: 8px 20px 9px;
+            border-radius: 22px;
+            border: 3px solid var(--stage-color, #fde047);
+            background: rgba(9, 13, 22, 0.80);
+            color: var(--stage-color, #fde047);
+            text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+            box-shadow: 0 5px 0 #000, 0 0 26px var(--stage-glow, rgba(250, 204, 21, 0.55));
+            max-width: 100%;
+            box-sizing: border-box;
+            animation: stagePop 0.46s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+        .stage-msg.leaving { opacity: 0; transform: translateY(-12px) scale(0.94); transition: opacity 0.34s ease, transform 0.34s ease; }
+        @keyframes stagePop {
+            0%   { opacity: 0; transform: scale(0.55) translateY(18px); }
+            62%  { opacity: 1; transform: scale(1.1) translateY(-3px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @media (max-height: 520px) {
+            #center-stage { top: 30%; }
+            #center-stage #destination-toast { bottom: auto !important; }
+            .stage-msg { font-size: clamp(1rem, 3.6vw, 1.45rem); padding: 5px 14px 6px; }
+        }
+
+        /* === Messages centraux : plus de boîtes, contour noir + halo coloré pour rester lisibles sur tous les décors === */
+        .stage-msg {
+            background: none !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 2px 8px !important;
+            text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 3px 0 #000, 0 -2px 0 #000, 2px 0 0 #000, -2px 0 0 #000, 0 0 9px var(--stage-color, #fde047), 0 0 22px var(--stage-glow, rgba(250, 204, 21, 0.85)), 0 0 40px var(--stage-glow, rgba(250, 204, 21, 0.6)) !important;
+        }
+        #alert-msg {
+            background: none !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 2px 8px !important;
+            text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 3px 0 #000, 0 -2px 0 #000, 2px 0 0 #000, -2px 0 0 #000, 0 0 10px rgba(74, 222, 128, 0.95), 0 0 24px rgba(34, 197, 94, 0.75) !important;
+        }
+        #penalty-banner, #penalty-banner.bonus-mode {
+            background: none !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 2px 8px !important;
+            color: #fde047 !important;
+            text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 3px 0 #000, 0 -2px 0 #000, 2px 0 0 #000, -2px 0 0 #000, 0 0 10px rgba(239, 68, 68, 1), 0 0 24px rgba(239, 68, 68, 0.85), 0 0 42px rgba(239, 68, 68, 0.6) !important;
+        }
+        #penalty-banner.bonus-mode {
+            color: #bbf7d0 !important;
+            text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 3px 0 #000, 0 -2px 0 #000, 2px 0 0 #000, -2px 0 0 #000, 0 0 10px rgba(74, 222, 128, 1), 0 0 24px rgba(34, 197, 94, 0.85) !important;
+        }
+        #rival-alert-toast {
+            background: none !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 4px 10px !important;
+        }
+        #rival-alert-toast .rival-alert-text {
+            text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 3px 0 #000, 0 -2px 0 #000, 2px 0 0 #000, -2px 0 0 #000, 0 0 10px rgba(249, 115, 22, 1), 0 0 24px rgba(249, 115, 22, 0.85), 0 0 42px rgba(220, 38, 38, 0.65) !important;
+        }
+        #rival-alert-toast .rival-alert-icon { filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.95)) drop-shadow(0 2px 0 #000); }
+        #weather-banner {
+            background: none !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 2px 8px !important;
+            text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 3px 0 #000, 0 -2px 0 #000, 2px 0 0 #000, -2px 0 0 #000, 0 0 10px rgba(125, 211, 252, 0.95), 0 0 24px rgba(56, 189, 248, 0.7) !important;
+        }
+        #center-stage #destination-toast {
+            background: none !important;
+            background-color: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 2px 8px !important;
+        }
+        #center-stage #dest-toast-text { -webkit-text-stroke: 0; }
+        /* === Messages longs : plus de marge intérieure et d'espace avec les bords de l'écran === */
+        #center-stage { width: calc(100vw - 56px); }
+        #center-stage .stage-msg { padding: 3px 22px 4px !important; max-width: 100%; }
+        #alert-msg, #penalty-banner, #penalty-banner.bonus-mode {
+            padding: 3px 22px !important;
+            max-width: calc(100vw - 56px) !important;
+            box-sizing: border-box;
+        }
+        .floating-gain { padding: 3px 22px !important; max-width: calc(100vw - 56px) !important; }
+        #rival-alert-toast { max-width: calc(100vw - 48px) !important; }
     </style>
 
 </head>
@@ -2683,14 +2832,14 @@
         </div>
         <h3 class="arcade-title" style="font-size: 1.55rem; color: #fde047; margin: 0 0 10px 0;">COMMENT JOUER ?</h3>
 
-        <div class="speech-card" style="border-color: #38bdf8; display: flex; flex-direction: column; gap: 10px; font-size: 0.89rem; color: #f1f5f9;">
+        <div class="speech-card" style="border-color: #38bdf8; display: flex; flex-direction: column; gap: 9px; font-size: 0.92rem; color: #f1f5f9;">
             <div style="background: rgba(30,41,59,0.92); padding: 10px 12px; border-radius: 13px; border-left: 4px solid #4ade80;">
-                <div style="font-weight: 700; color: #4ade80; margin-bottom: 3px;">👈👉 SWIPE GAUCHE / DROITE (ou Flèches / Q-D)</div>
-                Changer de voie pour esquiver les voitures, embouteillages et nids-de-poule.
+                <div style="font-weight: 700; color: #4ade80;">👈👉 SWIPE GAUCHE / DROITE</div>
+                Changez de voie et évitez les obstacles.
             </div>
             <div style="background: rgba(30,41,59,0.92); padding: 10px 12px; border-radius: 13px; border-left: 4px solid #38bdf8;">
-                <div style="font-weight: 700; color: #38bdf8; margin-bottom: 3px;">👆 TAP SUR L'ÉCRAN (ou Espace / Entrée)</div>
-                Embarquer les clients aux arrêts jaunes, faire le plein aux bidons bleus et suivre la bonne branche aux bifurcations.
+                <div style="font-weight: 700; color: #38bdf8;">👆 TAP (ou approche)</div>
+                Prenez les clients, déposez-les aux arrêts et bifurquez.
             </div>
         </div>
 
@@ -2710,14 +2859,14 @@
         </div>
         <h3 class="arcade-title" style="font-size: 1.48rem; color: #fde047; margin: 0 0 10px 0;">ACCÉLÉRATION &amp; FREINAGE</h3>
 
-        <div class="speech-card" style="border-color: #fb923c; display: flex; flex-direction: column; gap: 9px; font-size: 0.87rem; color: #f1f5f9;">
+        <div class="speech-card" style="border-color: #fb923c; display: flex; flex-direction: column; gap: 9px; font-size: 0.92rem; color: #f1f5f9;">
             <div style="background: rgba(234, 88, 12, 0.18); padding: 9px 11px; border-radius: 12px; border: 1.5px solid #fb923c;">
-                <div style="font-weight: 700; color: #fde047; margin-bottom: 3px;">▲ ACCÉLÉRATION (Maintenir vers le HAUT / Flèche Haut)</div>
-                Pousse le moteur à fond pour foncer plus vite, mais <strong style="color: #fca5a5;">augmente fortement la consommation de carburant</strong> !
+                <div style="font-weight: 700; color: #fde047;">▲ MAINTENIR HAUT : ACCÉLÉRER</div>
+                Plus rapide, mais <strong style="color: #fca5a5;">consomme plus d’essence</strong>.
             </div>
             <div style="background: rgba(56, 189, 248, 0.15); padding: 9px 11px; border-radius: 12px; border: 1.5px solid #38bdf8;">
-                <div style="font-weight: 700; color: #38bdf8; margin-bottom: 3px;">▼ FREINAGE (Maintenir vers le BAS / Flèche Bas)</div>
-                Ralentit le Car Rapide pour franchir prudemment les barrages de police, les embouteillages et les nids-de-poule.
+                <div style="font-weight: 700; color: #38bdf8;">▼ MAINTENIR BAS : FREINER</div>
+                Ralentit face au trafic et aux dangers.
             </div>
         </div>
 
@@ -3024,10 +3173,12 @@
 </div>
 
 <!-- Pastille Responsive de Changement de Ligne (Positionnée plus bas dans l'axe du regard) -->
-<div id="destination-toast" class="ephemeral-pill" role="status" aria-live="polite">
+<!-- Zone centrale : messages importants (ligne, rival, VIP, drift...) -->
+<div id="center-stage">
+    <div id="destination-toast" class="ephemeral-pill" role="status" aria-live="polite">
     <span id="dest-toast-text">🚐 LIGNE : SANDAGA</span>
 </div>
-
+</div>
 <!-- Pastilles Éphémères Quartier / Route, Embouteillage & Météo (Haut Centre) -->
 <div id="top-center-stack">
     <div id="sector-badge" class="ephemeral-pill">🇸🇳 DJILOR • VILLAGE DU SINE-SALOUM</div>
@@ -8507,10 +8658,10 @@ function initGame() {
                 _skyColH.lerp(_rainHoriz, rf * 0.78);
             }
             if (mf > 0.001) {
-                _skyColZ.lerp(_mistSkyCol, mf * 0.74);
-                _skyColM.lerp(_mistSkyCol, mf * 0.84);
-                _skyColL.lerp(_mistSkyCol, mf * 0.92);
-                _skyColH.lerp(_mistSkyCol, mf * 0.96);
+                _skyColZ.lerp(_mistSkyCol, mf * 0.62);
+                _skyColM.lerp(_mistSkyCol, mf * 0.74);
+                _skyColL.lerp(_mistSkyCol, mf * 0.86);
+                _skyColH.lerp(_mistSkyCol, mf * 0.92);
             }
             if (sf > 0.001) {
                 _skyColZ.lerp(_sandZenithCol, sf * 0.84);
@@ -11625,6 +11776,7 @@ function initGame() {
         let tunnelActive = false;
         let playerInsideTunnel = false;
         let tunnelLeadZ = -280;
+        let canopyCamMix = 0;   // 0 = profil tunnel, 1 = profil mangrove (canopée), lissé pour éviter tout à-coup
         let tunnelCamBlend = 0; // 0 = caméra normale, 1 = caméra basse/rapprochée dans le tunnel (lissée entrée & sortie)
         let splitTrackActiveFlag = false;
         let railCrossingActive = false;
@@ -11987,13 +12139,6 @@ function initGame() {
             showHairpinDangerBanner(dir, 3500);
             showFloatingGain(dir === -1 ? '⚠️ VIRAGE DANGEREUX À GAUCHE !' : '⚠️ VIRAGE DANGEREUX À DROITE !', '#fde047');
 
-            const alertEl = document.getElementById('alert-msg');
-            if (alertEl && screenMode === 'playing') {
-                alertEl.innerText = dir === -1
-                    ? '⚠️ VIRAGE EN U À GAUCHE DANS 215m !'
-                    : '⚠️ VIRAGE EN U À DROITE DANS 215m !';
-                alertEl.style.display = 'block';
-            }
             if (sectorBadgeEl && screenMode === 'playing') {
                 sectorBadgeEl.innerText = `🎯 MAINTENEZ L'AIGUILLE DANS LA ZONE VERTE (${profNow.tierLabel}) !`;
                 showEphemeralPill(sectorBadgeEl, sectorHideRef, sectorDisplayRef, 3400);
@@ -12125,12 +12270,6 @@ function initGame() {
             // Phase de préparation en avance (de -215m jusqu'à 0m avant d'entrer dans le U)
             if (leadCar < 0) {
                 const distRem = Math.max(5, Math.ceil(-leadCar));
-                if (alertEl && screenMode === 'playing' && !inCarrefourPhase) {
-                    alertEl.innerText = hairpinState.turnDir === -1
-                        ? `⚠️ VIRAGE DANGEREUX EN U À GAUCHE (${distRem}m) !`
-                        : `⚠️ VIRAGE DANGEREUX EN U À DROITE (${distRem}m) !`;
-                    alertEl.style.display = 'block';
-                }
                 if (leadCar > -150 && !hairpinState.warningShown) {
                     hairpinState.warningShown = true;
                     if (hairpinHudEl) hairpinHudEl.style.display = 'block';
@@ -16713,6 +16852,7 @@ function initGame() {
             playerInsideTunnel = false;
             tunnelLeadZ = -280;
             tunnelCamBlend = 0;
+            canopyCamMix = 0;
             tunnelCooldownTimer = shortInitialDelay
                 ? (36 + Math.random() * 18)
                 : (72 + Math.random() * 34);
@@ -19191,8 +19331,8 @@ function initGame() {
                 sandGroup.visible = false;
                 return;
             }
-            matSandGrain.opacity = 0.60 * Math.min(1, sandstormMix * 1.25);
-            const activeCount = ecoBatteryMode ? Math.floor(SAND_PARTICLE_COUNT * 0.35) : (isMobileDevice ? Math.floor(SAND_PARTICLE_COUNT * 0.60) : SAND_PARTICLE_COUNT);
+            matSandGrain.opacity = 0.26 * Math.min(1, sandstormMix * 1.25);
+            const activeCount = ecoBatteryMode ? Math.floor(SAND_PARTICLE_COUNT * 0.22) : (isMobileDevice ? Math.floor(SAND_PARTICLE_COUNT * 0.36) : Math.floor(SAND_PARTICLE_COUNT * 0.62));
             sandInstancedMesh.count = activeCount;
             for (let i = 0; i < activeCount; i++) {
                 const sg = sandGrains[i];
@@ -19337,8 +19477,8 @@ function initGame() {
                 destinationToastEl.style.backgroundColor = destObj.css;
                 destinationToastEl.style.borderColor = '#ffffff';
                 destinationToastEl.style.boxShadow = `0 6px 0 #000, 0 0 28px ${destObj.css}`;
-                destToastTextEl.style.color = destObj.textColor;
-                destToastTextEl.style.textShadow = destObj.textShadow;
+                destToastTextEl.style.color = destObj.css;
+                destToastTextEl.style.textShadow = '-2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 3px 0 #000, 0 0 10px ' + destObj.css + ', 0 0 24px ' + destObj.css;
                 destToastTextEl.innerText = announceChange
                     ? `🔄 NOUVELLE LIGNE : ${destObj.name}`
                     : `🚐 LIGNE : ${destObj.name}`;
@@ -20109,10 +20249,10 @@ function initGame() {
                 seenJamTuto = true;
                 saveCareerToStorage();
                 openTutorialCards([{
-                    badge: 'ALERTE TRAFIC • DAKAR & CAPITALES',
-                    icon: '🚦🚗',
-                    title: 'EMBOUTEILLAGES EN VILLE !',
-                    text: 'À Dakar (dès le Jour 11) et dans les grandes métropoles africaines, des convois pare-chocs contre pare-chocs ralentissent la route ! Freinez à temps et faufilez-vous dans la voie libre !'
+                    badge: 'TRAFIC URBAIN',
+                    icon: '🚦',
+                    title: 'EMBOUTEILLAGES !',
+                    text: 'Bouchons devant ! Freinez (▼) et glissez-vous dans la voie libre.'
                 }]);
             }
         }
@@ -22938,7 +23078,33 @@ function initGame() {
             roofCargoBagCounter = 0;
         }
 
-        function showFloatingGain(text, color = '#fde047') {
+        const STAGE_IMPORTANT_RE = /VIP|RIVAL|VIRAGE|DRIFT|LIGNE|BIFURCATION|CARREFOUR|D[ÉE]TOUR|CAP SUR/i;
+        function hexToRgbaGlow(hex, a) {
+            const h = String(hex || '#fde047').replace('#', '');
+            if (h.length !== 6) return 'rgba(250, 204, 21, ' + a + ')';
+            const n = parseInt(h, 16);
+            return 'rgba(' + ((n >> 16) & 255) + ', ' + ((n >> 8) & 255) + ', ' + (n & 255) + ', ' + a + ')';
+        }
+        function showStageMessage(text, color = '#fde047', durationMs = 2400) {
+            const stage = document.getElementById('center-stage');
+            if (!stage) return false;
+            const div = document.createElement('div');
+            div.className = 'stage-msg';
+            div.style.setProperty('--stage-color', color);
+            div.style.setProperty('--stage-glow', hexToRgbaGlow(color, 0.85));
+            div.innerText = text;
+            stage.appendChild(div);
+            // 3 messages maximum à la fois : le plus ancien disparaît
+            const msgs = stage.querySelectorAll('.stage-msg');
+            if (msgs.length > 3) msgs[0].remove();
+            setTimeout(() => { div.classList.add('leaving'); }, Math.max(600, durationMs - 340));
+            setTimeout(() => { if (div.parentNode) div.remove(); }, durationMs);
+            return true;
+        }
+        function showFloatingGain(text, color = '#fde047', stageMs) {
+            if (STAGE_IMPORTANT_RE.test(String(text)) && !/DANGEREUX|RIVAL/i.test(String(text))) {
+                if (showStageMessage(String(text), color, stageMs || 2400)) return;
+            }
             const div = document.createElement('div');
             div.className = 'floating-gain';
             div.style.color = color;
@@ -23728,17 +23894,8 @@ function initGame() {
             const msg = fromBehind
                 ? `⚠️ CAR RIVAL NIV.${rivalLvl} ARRIVE DERRIÈRE (${sideTxt}) !`
                 : `🚐⚡ CAR RIVAL NIV.${rivalLvl} EN VUE (${sideTxt}) !`;
-            if (toastEl && textEl) {
-                textEl.innerText = msg;
-                toastEl.classList.remove('active');
-                void toastEl.offsetWidth;
-                toastEl.classList.add('active');
-                if (rivalAlertToastTimer) clearTimeout(rivalAlertToastTimer);
-                rivalAlertToastTimer = setTimeout(() => {
-                    toastEl.classList.remove('active');
-                    rivalAlertToastTimer = null;
-                }, 2700);
-            }
+            // Même taille et même position que les messages de gains (floating-gain)
+            showFloatingGain(msg, '#fb923c');
             sfxRivalArrivalAlert();
         }
 
@@ -24570,10 +24727,10 @@ function initGame() {
                 {
                     title: "SALAM ! MOI C'EST MBAYE FALL !",
                     render: () => `
-                        <p style="font-size: 0.96rem; line-height: 1.45; color: #f1f5f9; margin: 0 0 8px 0;">
-                            « Bienvenue au garage de <strong style="color: #4ade80;">Djilor</strong>, jeune chauffeur ! Je suis <strong style="color: #fde047;">Mbaye Fall</strong>, le <strong style="color: #38bdf8;">Chef des Chauffeurs</strong>. Comment dois-je t'appeler ? »
+                        <p style="font-size: 0.96rem; line-height: 1.4; color: #f1f5f9; margin: 0 0 8px 0;">
+                            « Waaw, bienvenue à <strong style="color: #4ade80;">Djilor</strong> ! Ici on conduit vite, on klaxonne beaucoup et on ne perd jamais un client. Alors, c’est quoi ton prénom de chauffeur ? »
                         </p>
-                        <input id="ob-name-input" class="driver-name-input" type="text" maxlength="18" placeholder="Entre ton prénom de chauffeur..." value="${safeDriver.replace(/"/g, '&quot;')}" />
+                        <input id="ob-name-input" class="driver-name-input" type="text" maxlength="18" placeholder="Ton prénom..." value="${safeDriver.replace(/"/g, '&quot;')}" />
                         <div class="name-chip-row">
                             <span class="name-chip" data-name="Moussa">Moussa</span>
                             <span class="name-chip" data-name="Aïcha">Aïcha</span>
@@ -24584,32 +24741,29 @@ function initGame() {
                     `
                 },
                 {
-                    title: "TON PARCOURS À TRAVERS LE PAYS !",
+                    title: "DE DJILOR À TOUTE L'AFRIQUE !",
                     render: () => `
-                        <p style="font-size: 0.94rem; line-height: 1.45; color: #f1f5f9; margin: 0 0 10px 0;">
-                            « Enchanté <strong style="color: #fde047;">${safeDriver}</strong> ! Tu vas démarrer sur les pistes rurales de <strong style="color: #4ade80;">Djilor</strong>, puis gravir les grandes villes du Sénégal jusqu'à <strong style="color: #38bdf8;">Dakar</strong> et l'international ! »
+                        <p style="font-size: 0.95rem; line-height: 1.4; color: #f1f5f9; margin: 0 0 9px 0;">
+                            « Écoute bien <strong style="color: #fde047;">${safeDriver}</strong> : on commence avec des poules sur la piste et on finit avec les gratte-ciels. Le tout sans freins neufs, mais avec beaucoup de style ! »
                         </p>
-                        <div style="background: rgba(250, 204, 21, 0.14); border: 2px solid #facc15; border-radius: 12px; padding: 8px 10px; font-size: 0.84rem; color: #fef08a; line-height: 1.42;">
-                            🇸🇳 <strong>J1-3 :</strong> Djilor (Rural) • <strong>J4-6 :</strong> Touba • <strong>J7-10 :</strong> Thiès • <strong>J11+ :</strong> Dakar &amp; Afrique !
+                        <div style="background: rgba(250, 204, 21, 0.14); border: 2px solid #facc15; border-radius: 12px; padding: 8px 10px; font-size: 0.86rem; color: #fef08a;">
+                            🇸🇳 <strong>Djilor</strong> ➔ <strong>Touba</strong> ➔ <strong>Thiès</strong> ➔ <strong>Dakar &amp; Afrique 🌍</strong>
                         </div>
                     `
                 },
                 {
-                    title: "TON CAR & TON MOTORBOY !",
+                    title: "TON ÉQUIPAGE !",
                     render: () => `
-                        <p style="font-size: 0.93rem; line-height: 1.42; color: #f1f5f9; margin: 0 0 10px 0;">
-                            « Pour démarrer ta carrière, je te confie ce magnifique <strong style="color: #fde047;">Car Rapide</strong> ainsi que ton fidèle <strong style="color: #38bdf8;">Motorboy</strong> ! »
-                        </p>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                            <div style="background: rgba(30, 41, 59, 0.9); border: 2px solid #facc15; border-radius: 13px; padding: 8px; text-align: center;">
-                                <div style="font-size: 1.7rem;">🚐</div>
-                                <div style="font-size: 0.82rem; font-weight: 700; color: #fde047;">CAR RAPIDE</div>
-                                <div style="font-size: 0.7rem; color: #cbd5e1;">Galerie bagages &amp; animaux</div>
+                            <div style="background: rgba(30, 41, 59, 0.9); border: 2px solid #facc15; border-radius: 13px; padding: 9px 6px; text-align: center;">
+                                <div style="font-size: 1.8rem;">🚐</div>
+                                <div style="font-size: 0.84rem; font-weight: 700; color: #fde047;">CAR RAPIDE</div>
+                                <div style="font-size: 0.72rem; color: #cbd5e1;">6 places &amp; bagages</div>
                             </div>
-                            <div style="background: rgba(30, 41, 59, 0.9); border: 2px solid #38bdf8; border-radius: 13px; padding: 8px; text-align: center;">
-                                <div style="font-size: 1.7rem;">🧑🏾‍🔧</div>
-                                <div style="font-size: 0.82rem; font-weight: 700; color: #38bdf8;">LE MOTORBOY</div>
-                                <div style="font-size: 0.7rem; color: #cbd5e1;">Appelle les clients &amp; encaisse</div>
+                            <div style="background: rgba(30, 41, 59, 0.9); border: 2px solid #38bdf8; border-radius: 13px; padding: 9px 6px; text-align: center;">
+                                <div style="font-size: 1.8rem;">🧑🏾‍🔧</div>
+                                <div style="font-size: 0.84rem; font-weight: 700; color: #38bdf8;">MOTORBOY</div>
+                                <div style="font-size: 0.72rem; color: #cbd5e1;">Appelle &amp; encaisse</div>
                             </div>
                         </div>
                     `
@@ -25148,8 +25302,8 @@ function initGame() {
                 setRainWeather(true, false);
             }
             if (scene.fog) {
-                scene.fog.near = 90 - mistMix * 62 - sandstormMix * 66;
-                scene.fog.far  = 255 - mistMix * 145 - sandstormMix * 155;
+                scene.fog.near = 90 - mistMix * 30 - sandstormMix * 34;
+                scene.fog.far  = 255 - mistMix * 80 - sandstormMix * 95;
             }
 
             resetSparseTunnelState(true);
@@ -25237,19 +25391,14 @@ function initGame() {
                 saveCareerToStorage();
                 openMbayeDay2UDriftModal();
             } else if (currentDay >= DAILY_CONTRACTS_START_DAY && !seenContractsTuto) {
-                const day3Cards = [];
-                if (!seenContractsTuto) {
-                    seenContractsTuto = true;
-                    day3Cards.push({
-                        badge: 'NOUVEAU • JOUR 3 (DÉFIS DU JOUR)',
-                        icon: '🎯🏆',
-                        title: '3 DÉFIS QUOTIDIENS !',
-                        text: 'Dès le Jour 3, relevez 3 micro-contrats optionnels affichés en haut à droite (frôlements, clients, rival, aspiration…). Chaque défi rapporte +150 à +180 FCFA cash, et réussir le 3/3 offre un super bonus de +300 FCFA + 1 🌰 Bitakola gratuit !',
-                        small: true
-                    });
-                }
+                seenContractsTuto = true;
                 saveCareerToStorage();
-                if (day3Cards.length > 0) openTutorialCards(day3Cards);
+                openTutorialCards([{
+                    badge: 'DÉFIS DU JOUR',
+                    icon: '🎯',
+                    title: '3 DÉFIS BONUS !',
+                    text: 'En haut à droite : +150 F par défi. Réussir les 3/3 = +300 F & +1 🌰 Bitakola !'
+                }]);
             } else if (currentDay === 5 && (!seenRivalTuto || !seenRainTuto)) {
                 if (!seenRivalTuto) {
                     seenRivalTuto = true;
@@ -25259,29 +25408,29 @@ function initGame() {
                     seenRainTuto = true;
                     saveCareerToStorage();
                     openTutorialCards([{
-                        badge: 'NOUVEAUTÉS • JOUR 5 (CÔTE BALNÉAIRE)',
-                        icon: '🌧️⚡',
-                        title: 'PLUIE & CADENCE PROGRESSIVE !',
-                        text: 'À partir du Jour 5, des averses (+10 FCFA/client, route glissante) peuvent survenir et la vitesse ainsi que le trafic s’intensifient progressivement au fil de la journée !'
+                        badge: 'MÉTÉO',
+                        icon: '🌧️',
+                        title: 'PLUIE EN ROUTE !',
+                        text: 'Sous la pluie : +10 F/client, mais chaussée glissante !'
                     }]);
                 }
             } else if (isLineSystemActive() && !seenLinesTuto) {
                 seenLinesTuto = true;
                 saveCareerToStorage();
                 openTutorialCards([{
-                    badge: 'JOURNÉE SPÉCIALE • LIGNES COULEURS',
-                    icon: '🚐🎨',
-                    title: 'CLIENTS À LIGNE SPÉCIFIQUE !',
-                    text: 'Aujourd’hui c’est une journée de LIGNES SPÉCIFIQUES (3 jours aléatoires sur 15 dès le Jour 8 au Sénégal, et 5 jours sur 15 dès le Jour 3 dans les autres pays) : regardez la pastille de LIGNE et ne ramassez que les clients ayant la MÊME couleur sous leurs pieds (-5s de détour sinon) !'
+                    badge: 'LIGNES COULEURS',
+                    icon: '🎨',
+                    title: 'SUIVEZ LA COULEUR !',
+                    text: 'Prenez uniquement les clients de la MÊME couleur que votre ligne (-5s sinon).'
                 }]);
             } else if (currentDay === 9 && !seenRuralTuto) {
                 seenRuralTuto = true;
                 saveCareerToStorage();
                 openTutorialCards([{
-                    badge: 'NOUVELLE ÉTAPE • JOUR 9',
-                    icon: '🚂🏛️',
-                    title: 'THIÈS & ARCHITECTURE COLONIALE !',
-                    text: 'Après la savane, les forêts, la côte balnéaire et Touba, vous découvrez les maisons coloniales ocre, les jardins et le rail de Thiès avant Dakar au Jour 11 !'
+                    badge: 'ÉTAPE • JOUR 9',
+                    icon: '🚂',
+                    title: 'CAP SUR THIÈS !',
+                    text: 'Cité du Rail et maisons ocre avant Dakar au Jour 11 !'
                 }]);
             }
 
@@ -25316,7 +25465,7 @@ function initGame() {
             document.getElementById('tuto-title').innerText = card.title;
             document.getElementById('tuto-text').innerText = card.text;
             document.getElementById('tuto-text').style.fontSize = card.small ? '0.86rem' : '';
-            document.getElementById('btn-tuto-next').innerText = tutoQueue.length > 0 ? 'SUIVANT ▶' : "C'EST COMPRIS !";
+            document.getElementById('btn-tuto-next').innerText = tutoQueue.length > 0 ? 'SUIVANT ▶' : 'GO ! ▶';
             sfxSlidePopup('next');
             document.getElementById('tutorial-overlay').style.display = 'flex';
         }
@@ -26734,9 +26883,7 @@ function initGame() {
             overheadBridges.forEach(updateOverheadBridgeVisibility);
 
             const alertEl = document.getElementById('alert-msg');
-            alertEl.innerText = carrefourDirection === -1
-                ? '↖️ CARREFOUR EN Y : PRENEZ LA ROUTE DE GAUCHE !'
-                : '↗️ CARREFOUR EN Y : PRENEZ LA ROUTE DE DROITE !';
+            alertEl.innerText = '⚠️ CARREFOUR DROIT DEVANT !';
             alertEl.style.display = 'block';
         }
 
@@ -28346,12 +28493,11 @@ function initGame() {
         function openMbayeDay1Modal() {
             const safeDriver = (driverName || 'Moussa').trim() || 'Moussa';
             document.getElementById('mbaye-day1-speech').innerHTML = `
-                <p style="font-size: 0.96rem; line-height: 1.48; color: #f1f5f9; margin: 0 0 10px 0;">
-                    « Félicitations <strong style="color: #fde047;">${safeDriver}</strong> ! Tu as brillamment réussi ta toute première journée à <strong style="color: #4ade80;">Djilor</strong> ! »
+                <p style="font-size: 0.96rem; line-height: 1.42; color: #f1f5f9; margin: 0 0 8px 0;">
+                    « Bravo <strong style="color: #fde047;">${safeDriver}</strong>, premier jour validé ! Les clients ont même oublié de se plaindre du klaxon, c’est dire ! »
                 </p>
-                <div style="background: rgba(250, 204, 21, 0.14); border: 2px solid #facc15; border-radius: 12px; padding: 9px 11px; font-size: 0.89rem; color: #fef08a; line-height: 1.45;">
-                    🔧 Passe maintenant te préparer dans ton <strong style="color: #4ade80;">Garage</strong> pour le <strong style="color: #fff;">Jour 2</strong>.<br>
-                    🧑🏾‍🔧 Et n'oublie surtout pas de <strong style="color: #fb923c;">payer le Motorboy (500 FCFA)</strong> : il est essentiel au travail pour appeler les passagers et encaisser les tickets !
+                <div style="background: rgba(250, 204, 21, 0.14); border: 2px solid #facc15; border-radius: 12px; padding: 9px 11px; font-size: 0.90rem; color: #fef08a;">
+                    🔧 Direction le <strong style="color: #4ade80;">Garage</strong>. Et n’oublie pas de <strong style="color: #fb923c;">payer le Motorboy (500 F)</strong> : un apprenti qui crie « Dakar-Dakar ! » toute la journée, ça se respecte !
                 </div>
             `;
             sfxSlidePopup('open');
@@ -28367,17 +28513,14 @@ function initGame() {
 
         const mbayeDay2UDriftOverlay = document.getElementById('mbaye-day2-udrift-overlay');
         function openMbayeDay2UDriftModal() {
-            const safeDriver = (driverName || 'Moussa').trim() || 'Moussa';
             resetGestureTracking();
             clearInputStates();
             isPaused = true;
             pauseReason = 'tutorial';
             document.getElementById('mbaye-day2-udrift-speech').innerHTML = `
-                <p style="font-size: 0.96rem; line-height: 1.48; color: #f1f5f9; margin: 0 0 10px 0;">
-                    « Écoute bien <strong style="color: #fde047;">${safeDriver}</strong> ! Dès aujourd'hui, il y a des <strong style="color: #fde047;">tournants en U souvent dangereux</strong> sur la route : tu dois <strong style="color: #4ade80;">souvent être vigilant et bien maîtriser ton véhicule</strong> pour ne pas sortir de la route ! »
-                </p>
-                <div style="background: rgba(250, 204, 21, 0.14); border: 2px solid #facc15; border-radius: 12px; padding: 9px 11px; font-size: 0.88rem; color: #fef08a; line-height: 1.45;">
-                    🔄 <strong>U Drift :</strong> l'aiguille démarre dans la <strong style="color:#4ade80;">Zone Verte</strong> (bien généreuse au début, puis plus exigeante et lucrative en progressant) — <strong>tape en rythme sur DRIFT</strong> pour l'y maintenir !
+                <div style="background: rgba(250, 204, 21, 0.14); border: 2px solid #facc15; border-radius: 12px; padding: 10px 12px; font-size: 0.92rem; color: #fef08a; line-height: 1.42;">
+                    « Attention, <strong>les routes sont dangereuses</strong> ! Devant toi : des <strong>virages en U</strong> qui ne pardonnent pas. Sois prudent, sinon c’est le car qui fait la toupie et les passagers qui font des cris ! 🌀 »<br><br>
+                    🎯 Tape en rythme sur <strong>DRIFT</strong> et garde l’aiguille dans la <strong style="color:#4ade80;">Zone Verte</strong> pour ne pas déraper. Doucement sur les gaz, champion !
                 </div>
             `;
             sfxSlidePopup('open');
@@ -28395,15 +28538,12 @@ function initGame() {
         }
 
         function openMbayeDay4RivalModal() {
-            const safeDriver = (driverName || 'Moussa').trim() || 'Moussa';
             isPaused = true;
             pauseReason = 'tutorial';
             document.getElementById('mbaye-day4-rival-speech').innerHTML = `
-                <p style="font-size: 0.96rem; line-height: 1.48; color: #f1f5f9; margin: 0 0 10px 0;">
-                    « Fais bien attention <strong style="color: #fde047;">${safeDriver}</strong> ! Ton succès sur la ligne commence à attirer la jalousie : il y a désormais des <strong style="color: #fb923c;">chauffeurs jaloux</strong> sur la route qui sont <strong style="color: #fde047;">prêts à tout pour tout rafler seuls en route</strong> ! »
-                </p>
-                <div style="background: rgba(251, 146, 60, 0.16); border: 2px solid #fb923c; border-radius: 12px; padding: 9px 11px; font-size: 0.88rem; color: #fef08a; line-height: 1.45;">
-                    🚐💨 <strong>Surveille leurs Cars Rapides violets aux fresques tribales :</strong> ils foncent embarquer les clients avant toi et tentent de te cogner si tu les dépasses ou les rattrapes !
+                <div style="background: rgba(251, 146, 60, 0.16); border: 2px solid #fb923c; border-radius: 12px; padding: 10px 12px; font-size: 0.92rem; color: #fef08a; line-height: 1.42;">
+                    « Hé, ta renommée fait déjà des <strong>jaloux</strong> ! 😏 » Les <strong>Cars Rivaux violets</strong> sont de sortie : ils te volent tes clients et te bousculent en prime.<br><br>
+                    🚐⚡ Doublez-les, ou cognez-les sur le côté pour leur apprendre les bonnes manières !
                 </div>
             `;
             sfxSlidePopup('open');
@@ -28417,10 +28557,10 @@ function initGame() {
                 seenRainTuto = true;
                 saveCareerToStorage();
                 openTutorialCards([{
-                    badge: 'NOUVEAUTÉS • JOUR 5 (CÔTE BALNÉAIRE)',
-                    icon: '🌧️⚡',
-                    title: 'PLUIE & CADENCE PROGRESSIVE !',
-                    text: 'À partir du Jour 5, des averses (+10 FCFA/client, route glissante) peuvent survenir et la vitesse ainsi que le trafic s’intensifient progressivement au fil de la journée !'
+                    badge: 'MÉTÉO',
+                    icon: '🌧️',
+                    title: 'PLUIE EN ROUTE !',
+                    text: 'Sous la pluie : +10 F/client, mais chaussée glissante !'
                 }]);
             } else {
                 isPaused = false;
@@ -28438,12 +28578,12 @@ function initGame() {
             saveCareerToStorage();
 
             document.getElementById('mbaye-day11-speech').innerHTML = `
-                <p style="font-size: 0.94rem; line-height: 1.45; color: #f1f5f9; margin: 0 0 9px 0;">
-                    « Incroyable <strong style="color: #fde047;">${safeDriver}</strong> ! De Djilor jusqu'à Dakar, ta réputation a dépassé les frontières : tu es déjà reconnu comme un <strong style="color: #4ade80;">très grand chauffeur</strong> sollicité dans d'autres pays d'Afrique ! »
+                <p style="font-size: 0.95rem; line-height: 1.4; color: #f1f5f9; margin: 0 0 8px 0;">
+                    « Bravo <strong style="color: #fde047;">${safeDriver}</strong> ! Même les poules de Djilor parlent de toi, et maintenant toute l’Afrique te réclame ! »
                 </p>
-                <div style="background: rgba(250, 204, 21, 0.14); border: 2px solid #facc15; border-radius: 12px; padding: 9px 10px; font-size: 0.85rem; color: #fef08a; line-height: 1.44;">
-                    🌍 Je te déploie la <strong>Carte d'Afrique</strong> ! Le <strong>Sénégal 🇸🇳</strong> et la <strong>Côte d'Ivoire 🇨🇮</strong> sont déjà actifs.<br>
-                    🏆 Reviens souvent dans ce menu depuis ton Garage pour entrer dans les pays débloqués et choisir ta ville (chaque nouveau pays se débloque avec ton <strong>argent épargné, à partir de 15 000 F</strong>) et devenir le <strong>Meilleur Chauffeur</strong> de chaque pays selon tes stats !
+                <div style="background: rgba(250, 204, 21, 0.14); border: 2px solid #facc15; border-radius: 12px; padding: 9px 11px; font-size: 0.89rem; color: #fef08a; line-height: 1.42;">
+                    🌍 <strong>Carte d’Afrique ouverte :</strong> 🇸🇳 Sénégal &amp; 🇨🇮 Côte d’Ivoire débloqués !<br>
+                    🏦 Mets de l’argent de côté pour ouvrir les autres pays. Un bon chauffeur épargne… et un très bon chauffeur évite les nids-de-poule !
                 </div>
             `;
             sfxSlidePopup('open');
@@ -29100,33 +29240,20 @@ function initGame() {
 
             tickBoosterEffects(delta, now);
 
-            // Slides d'explication des éléments de gameplay (une seule fois, au début de la journée, dès le Jour 6)
+            // Carte flash unique des bonus sur la route (dès le Jour 6)
             if (currentDay >= BOOSTER_START_DAY && (!seenBoostersTuto || !seenBoostersV2) && (currentDayDuration - playTime) >= 1.2 && !isTurning) {
-                const firstTime = !seenBoostersTuto;
                 seenBoostersTuto = true;
                 seenBoostersV2 = true;
                 saveCareerToStorage();
                 const tt = document.getElementById('tuto-text');
                 if (tt) tt.style.whiteSpace = 'pre-line';
-                const cardNew = {
-                    badge: firstTime ? 'ÉLÉMENTS DE GAMEPLAY (2/2)' : 'NOUVEAUX BONUS !',
-                    icon: '🤝',
-                    title: 'ENCORE PLUS DE BONUS !',
+                openTutorialCards([{
+                    badge: 'BONUS EN ROUTE',
+                    icon: '⚡',
+                    title: 'PIÈCES BONUS !',
                     small: true,
-                    text: "🤝 TERANGA : les clients de ta ligne et les arrêts t'attirent comme un aimant (20 s)\n\n🧃 BISSAP : le chrono est figé (12 s)\n\n🛣️ ROUTE LIBRE : plus aucun nouvel obstacle (15 s)\n\nIls apparaissent au hasard sur la route : roule dessus pour les activer !"
-                };
-                const cards = [];
-                if (firstTime) {
-                    cards.push({
-                        badge: 'NOUVEAU • JOUR ' + BOOSTER_START_DAY + ' (1/2)',
-                        icon: '⚡',
-                        title: 'ÉLÉMENTS DE GAMEPLAY !',
-                        small: true,
-                        text: "Des bonus apparaissent au hasard sur la route : roule dessus pour les activer !\n\n📄 TOUPAPS : invincible 25 s, les obstacles quittent ta route\n🧿 GRIS-GRIS : annule ton prochain accident\n💸 BAKCHICH : gains clients ×2 (20 s)\n☕ CAFÉ TOUBA : +15 s sur le chrono"
-                    });
-                }
-                cards.push(cardNew);
-                openTutorialCards(cards);
+                    text: "Roulez dessus pour les activer :\n📄 Toupaps (Invincible) • 🧿 Gris-gris (Bouclier)\n💸 Bakchich (Gains ×2) • ☕ Café (+15s)\n🤝 Teranga (Aimant) • 🧃 Bissap (Chrono figé)"
+                }]);
                 renderer.render(scene, camera);
                 return;
             }
@@ -29333,8 +29460,8 @@ function initGame() {
             updateSkyGradientBackdrop(ratio, rainMix, now, false);
             hemiLight.color.copy(_skyColH);
             if (scene.fog) {
-                const fogNearTarget = 90 - mistMix * 62 - sandstormMix * 66;
-                const fogFarTarget  = 255 - mistMix * 145 - sandstormMix * 155;
+                const fogNearTarget = 90 - mistMix * 30 - sandstormMix * 34;
+                const fogFarTarget  = 255 - mistMix * 80 - sandstormMix * 95;
                 scene.fog.near += (fogNearTarget - scene.fog.near) * Math.min(1, delta * 2.2);
                 scene.fog.far  += (fogFarTarget - scene.fog.far) * Math.min(1, delta * 2.2);
                 if (mistMix > 0.005) {
@@ -29904,7 +30031,7 @@ function initGame() {
                 const targetCamFollowX = normalFollowX * (1 - hBlend) + hairpinFollowX * hBlend;
 
                 const inMangroveUnderCanopy = Boolean(playerInMangroveWater && splitTrackState.theme === 'DOWN_MANGROVE');
-                const normalHeightAdj = (inMangroveUnderCanopy ? -1.25 : ((playerTrackElevOffset > 1.0 ? 0.65 : 0) + crestSightLift + rivalBehindCamExtraY));
+                const normalHeightAdj = (inMangroveUnderCanopy ? 0 : ((playerTrackElevOffset > 1.0 ? 0.65 : 0) + crestSightLift + rivalBehindCamExtraY));
                 const hairpinHeightAdj = 2.5 + crestSightLift;
                 const camHeightAdjust = normalHeightAdj * (1 - hBlend) + hairpinHeightAdj * hBlend;
 
@@ -29929,7 +30056,17 @@ function initGame() {
                     splitTrackState.leadZ <= subTunnelExitDist
                 );
 
-                const tunnelCamTarget = (inMainTunnelCamZone || inSubTunnelCamZone) ? 1 : 0;
+                // Raccourci MANGROVE : même anticipation que le tunnel (la canopée est à ~7.3 m, pile à hauteur de la caméra de base)
+                const inSubMangroveCamZone = Boolean(
+                    splitTrackState.active &&
+                    splitTrackState.committed &&
+                    splitTrackState.theme === 'DOWN_MANGROVE' &&
+                    splitTrackState.leadZ >= subTunnelEntryDist &&
+                    splitTrackState.leadZ <= subTunnelExitDist
+                );
+                canopyCamMix += ((inSubMangroveCamZone ? 1 : 0) - canopyCamMix) * Math.min(1.0, delta * 5.0);
+
+                const tunnelCamTarget = (inMainTunnelCamZone || inSubTunnelCamZone || inSubMangroveCamZone) ? 1 : 0;
                 // Descente franche et rapide avant l'entrée (6.8), remontée douce et naturelle après la sortie complète (2.2)
                 tunnelCamBlend += (tunnelCamTarget - tunnelCamBlend) * Math.min(1.0, delta * (tunnelCamTarget > tunnelCamBlend ? 6.8 : 2.2));
                 if (tunnelCamBlend < 0.002 && tunnelCamTarget === 0) tunnelCamBlend = 0;
@@ -29939,11 +30076,13 @@ function initGame() {
                 // En tunnel, on annule aussi le recul rivalBehindCamExtraZ/Y pour ne jamais pousser la caméra dans le plafond
                 const effRivalExtraZ = rivalBehindCamExtraZ * (1 - tunnelEase);
                 const effCamHeightAdjust = camHeightAdjust * (1 - 0.65 * tunnelEase);
-                const targetCamZ = CAM_POS_Z + 3.0 * hBlend + effRivalExtraZ - 4.4 * tunnelEase;
+                const camDropY = 3.35 + (2.75 - 3.35) * canopyCamMix;   // tunnel 3.35 m / mangrove 2.75 m
+                const camPullZ = 4.4 + (3.6 - 4.4) * canopyCamMix;      // tunnel 4.4 m / mangrove 3.6 m
+                const targetCamZ = CAM_POS_Z + 3.0 * hBlend + effRivalExtraZ - camPullZ * tunnelEase;
 
                 camera.position.x += (targetCamFollowX - camera.position.x) * camFollowRate;
                 camera.position.x += shakeX;
-                camera.position.y += ((groundY + CAM_POS_Y + effCamHeightAdjust - 3.35 * tunnelEase) - camera.position.y) * Math.min(1.0, (tunnelCamTarget ? 9.5 : (tunnelCamBlend > 0 ? 2.8 : 8.5)) * delta);
+                camera.position.y += ((groundY + CAM_POS_Y + effCamHeightAdjust - camDropY * tunnelEase) - camera.position.y) * Math.min(1.0, (tunnelCamTarget ? 9.5 : (tunnelCamBlend > 0 ? 2.8 : 8.5)) * delta);
                 camera.position.y += shakeY;
                 camera.position.z += (targetCamZ - camera.position.z) * Math.min(1.0, (tunnelCamTarget ? 8.5 : 4.2) * delta);
 
@@ -30268,20 +30407,20 @@ function initGame() {
                     seenStationTuto = true;
                     saveCareerToStorage();
                     openTutorialCards([{
-                        badge: 'ASTUCE CARBURANT',
+                        badge: 'CARBURANT',
                         icon: '⛽',
-                        title: "BONBONNE D'ESSENCE !",
-                        text: 'Roulez sur la bonbonne rouge d’essence sur son socle bleu pour faire le plein (coût max 500 FCFA).'
+                        title: 'FAIRE LE PLEIN',
+                        text: 'Roulez sur le bidon rouge pour remplir le réservoir (max 500 F).'
                     }]);
                 }
                 if (currentDay >= 3 && !seenPoliceTuto && obs.userData.type === 'police' && obs.position.z > -130) {
                     seenPoliceTuto = true;
                     saveCareerToStorage();
                     openTutorialCards([{
-                        badge: 'ALERTE JOUR 3',
+                        badge: 'POLICE',
                         icon: '👮',
-                        title: 'BARRAGE DE POLICE (2 VOIES) !',
-                        text: 'Les barrages de police bloquent toujours 2 voies adjacentes ! Faufilez-vous sur la voie libre ou choisissez entre payer 200 FCFA ou attendre (-15s) !'
+                        title: 'BARRAGE (2 VOIES) !',
+                        text: 'Prenez la voie libre ! Sinon : 200 F ou -15s.'
                     }]);
                 }
 
@@ -30598,7 +30737,7 @@ function initGame() {
                                     sfxRivalMetalImpact(1.15);
                                     sfxTrafficHorn();
                                     spawnBoostExhaustSparks(carRapide.position.x, carRapide.position.y + 0.5, carRapide.position.z + 2.2);
-                                    showFloatingGain('💥 POUSSÉ PAR LE RIVAL ! +VITESSE !', '#fde047');
+                                    showFloatingGain('💢 LE RIVAL TE COGNE PAR DERRIÈRE !', '#fb923c');
                                 }
                                 continue;
                             } else if (!isFrontToRearImpact) {
@@ -30720,7 +30859,7 @@ function initGame() {
                                     spawnRivalContactEffects((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.20, (carRapide.position.z + obs.position.z) * 0.5, 1.30, pushPlayerDir);
                                     spawnDriftDustPlume(carRapide, -pushPlayerDir, 1.15);
                                     spawnDriftDustPlume(obs, pushPlayerDir, 0.90);
-                                    showFloatingGain('💢 TASSÉ PAR LE RIVAL !', '#fb923c');
+                                    showFloatingGain(pushPlayerDir > 0 ? '💥 LE RIVAL TE TASSE VERS LA DROITE !' : '💥 LE RIVAL TE TASSE VERS LA GAUCHE !', '#fb923c');
                                 } else {
                                     // MUR SOLIDE CONTINU PENDANT LE VERROU ANTI-SPAM : zéro traversée de carrosserie !
                                     const midX = (carRapide.position.x + obs.position.x) * 0.5;
@@ -30957,10 +31096,10 @@ function initGame() {
                     seenClientTuto = true;
                     saveCareerToStorage();
                     openTutorialCards([{
-                        badge: 'ASTUCE CLIENTS',
+                        badge: 'CLIENTS',
                         icon: '🙋',
-                        title: 'PORTEZ LES CLIENTS !',
-                        text: 'Approchez-vous du client sur le trottoir pour le faire monter (+25 FCFA), puis déposez-le sur les arrêts jaunes à flèche verte.'
+                        title: 'EMBARQUEZ & DÉPOSEZ !',
+                        text: 'Frôlez le client (+25 F), puis passez sur les arrêts à flèche verte.'
                     }]);
                 }
 
@@ -31024,7 +31163,7 @@ function initGame() {
                                         vipEl.classList.remove('vip-angry');
                                         vipEl.style.display = 'inline-flex';
                                     }
-                                    showFloatingGain('😄 CLIENT VIP À BORD (15s) = JACKPOT ×3 !', '#fde047');
+                                    showFloatingGain('😄 CLIENT VIP À BORD (15s) = JACKPOT ×3 !', '#fde047', 1200);
                                 } else if (sRole === 'mama_luggage') {
                                     mamaAboardCount++;
                                     showFloatingGain(`🧺 MAMA DU MARCHÉ (${seatsTaken} PL.) : +160F À L’ARRÊT !`, '#fb923c');
@@ -31068,7 +31207,8 @@ function initGame() {
                             spawnCelebrationSparks(carRapide.position.x, carRapide.position.y + 0.6, carRapide.position.z, 0x4ade80);
 
                             const extraTag = hadGriot ? ' (🪘GRIOT +40%)' : (hadMama ? ' (🧺MAMA +160F)' : '');
-                            showFloatingGain(`+${bonus} FCFA${extraTag} !`, '#4ade80');
+                            showFloatingGain(droppedPax > 1 ? `✅ ${droppedPax} CLIENTS DÉPOSÉS !` : '✅ CLIENT DÉPOSÉ !', '#4ade80');
+                            setTimeout(() => { showFloatingGain(`+${bonus} FCFA${extraTag} !`, '#4ade80'); }, 450);
                             if (vipRushActive) completeVipRushChallenge('ARRÊT');
 
                             scene.remove(c);
@@ -31079,10 +31219,10 @@ function initGame() {
                                 seenDropoffTuto = true;
                                 saveCareerToStorage();
                                 openTutorialCards([{
-                                    badge: 'OBJECTIF DE CAISSE',
+                                    badge: 'OBJECTIF',
                                     icon: '🏆',
-                                    title: 'BELLE DÉPOSE !',
-                                    text: 'Atteignez la somme demandée en haut à gauche avant la fin du sablier pour valider votre journée et passer au garage !'
+                                    title: 'OBJECTIF DU JOUR !',
+                                    text: 'Atteignez la cible en FCFA avant la fin du chrono !'
                                 }]);
                             } else if (isLineSystemActive() && Math.random() < 0.6) {
                                 trySmoothDestinationChange(true);
