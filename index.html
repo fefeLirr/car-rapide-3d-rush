@@ -76,6 +76,14 @@
             background: radial-gradient(circle at center, transparent 48%, rgba(15, 23, 42, 0.35) 100%);
         }
         #rain-vignette.active { opacity: 1; }
+        #rain-vignette.mist-active {
+            opacity: 1;
+            background: radial-gradient(circle at center, rgba(226, 232, 240, 0.14) 32%, rgba(203, 213, 225, 0.60) 100%);
+        }
+        #rain-vignette.sandstorm-active {
+            opacity: 1;
+            background: radial-gradient(circle at center, rgba(245, 158, 11, 0.20) 26%, rgba(180, 83, 9, 0.66) 100%);
+        }
         #penalty-flash {
             position: fixed;
             inset: 0;
@@ -3528,7 +3536,7 @@
                 <h3>Comment jouer et maîtriser votre tournée ?</h3>
                 <ul>
                     <li><strong>Changement de voie :</strong> Glissez le doigt vers la gauche ou la droite sur mobile (ou utilisez les flèches Gauche/Droite et touches Q/D sur clavier) pour esquiver le trafic, les nids-de-poule, les piétons et les barrages routiers.</li>
-                    <li><strong>Embarquement et dépose des passagers :</strong> Touchez l'écran (ou appuyez sur Espace) à hauteur des clients sur le bas-côté et des zones d'arrêt lumineuses. À partir du Jour 8, surveillez la couleur et le nom de votre ligne active pour embarquer les passagers allant vers la bonne destination.</li>
+                    <li><strong>Embarquement et dépose des passagers :</strong> Touchez l'écran (ou appuyez sur Espace) à hauteur des clients sur le bas-côté et des zones d'arrêt lumineuses. Lors des journées spéciales à lignes colorées (3 jours sur 15 dès le Jour 8 au Sénégal, et 5 jours sur 15 dès le Jour 3 dans les autres pays), surveillez la couleur et le nom de votre ligne active pour embarquer les passagers allant vers la bonne destination.</li>
                     <li><strong>Accélération et freinage :</strong> Maintenez le haut de l'écran (ou Flèche Haut) pour pousser le moteur, doubler un Car Rival ou profiter de l'aspiration, tout en surveillant votre jauge de carburant. Maintenez le bas de l'écran (ou Flèche Bas) pour ralentir devant les embouteillages et contrôles routiers.</li>
                     <li><strong>Virages en U (Drift) et Raccourcis panoramiques :</strong> Dès le Jour 2, négociez les épingles serrées en maintenant l'aiguille de dérapage dans la zone de stabilité pour remporter une prime de maîtrise, et empruntez les bifurcations latérales (corniches, ruelles historiques, viaducs, mangroves) pour gagner du temps.</li>
                 </ul>
@@ -3993,6 +4001,62 @@ function initGame() {
         let activeCityIndex = 0;      // ville en service dans le pays actif
         let cityProgress = {};        // { PAYS: { unlocked, clears[], fresh } }
         let biomeStreakByCountry = {}; // { PAYS: { biomeId, daysPlayed, urbanRotCursor } }
+        let lineDaysSchedules = {};   // { PAYS: { blockIdx: [slots triés dans 0..14] } }
+
+        function getForeignCountryTotalClears(countryId) {
+            const p = getCityProgress(countryId);
+            if (!p || !Array.isArray(p.clears)) return 0;
+            let sum = 0;
+            for (let i = 0; i < p.clears.length; i++) sum += (p.clears[i] | 0);
+            return sum;
+        }
+
+        function getCountryLocalDayNumber(countryId = activeCountryId, dayNum = currentDay) {
+            if (countryId === 'SENEGAL') return Math.max(1, dayNum | 0);
+            // Dans chaque autre pays : Jour local = nombre total de journées déjà validées dans ce pays + 1 (Jour 1, Jour 2, Jour 3...)
+            return getForeignCountryTotalClears(countryId) + 1;
+        }
+
+        function ensureLineBlockSlots(countryId, blockIdx, quotaCount) {
+            if (!lineDaysSchedules || typeof lineDaysSchedules !== 'object') lineDaysSchedules = {};
+            if (!lineDaysSchedules[countryId] || typeof lineDaysSchedules[countryId] !== 'object') {
+                lineDaysSchedules[countryId] = {};
+            }
+            const key = String(blockIdx);
+            let slots = lineDaysSchedules[countryId][key];
+            if (!Array.isArray(slots) || slots.length !== quotaCount) {
+                const pool = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+                for (let i = pool.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    const tmp = pool[i];
+                    pool[i] = pool[j];
+                    pool[j] = tmp;
+                }
+                slots = pool.slice(0, quotaCount).sort((a, b) => a - b);
+                lineDaysSchedules[countryId][key] = slots;
+            }
+            return slots;
+        }
+
+        function isScheduledLineDayForCountry(countryId = activeCountryId, dayNum = currentDay) {
+            if (countryId === 'SENEGAL') {
+                const d = Math.max(1, dayNum | 0);
+                if (d < 8) return false; // Jamais avant le Jour 8 au Sénégal
+                const offset = d - 8;
+                const blockIdx = Math.floor(offset / 15);
+                const slotIn15 = offset % 15;
+                const activeSlots = ensureLineBlockSlots('SENEGAL', blockIdx, 3); // 3 jours aléatoires sur 15
+                return activeSlots.indexOf(slotIn15) !== -1;
+            }
+            // Autres pays : dès le Jour 3 du pays, 5 jours aléatoires sur chaque tranche de 15 jours
+            const localDay = getCountryLocalDayNumber(countryId, dayNum);
+            if (localDay < 3) return false;
+            const offset = localDay - 3;
+            const blockIdx = Math.floor(offset / 15);
+            const slotIn15 = offset % 15;
+            const activeSlots = ensureLineBlockSlots(countryId, blockIdx, 5); // 5 jours aléatoires sur 15
+            return activeSlots.indexOf(slotIn15) !== -1;
+        }
 
         function getCountryBiomeStreak(countryId) {
             let st = biomeStreakByCountry[countryId];
@@ -4060,6 +4124,7 @@ function initGame() {
             activeCityIndex = 0;
             cityProgress = {};
             biomeStreakByCountry = {};
+            lineDaysSchedules = {};
             resetBadgeState();
         }
 
@@ -4070,6 +4135,7 @@ function initGame() {
             activeCityIndex = Math.max(0, (saved.activeCityIndex | 0));
             cityProgress = (saved.cityProgress && typeof saved.cityProgress === 'object') ? saved.cityProgress : {};
             biomeStreakByCountry = (saved.biomeStreakByCountry && typeof saved.biomeStreakByCountry === 'object') ? saved.biomeStreakByCountry : {};
+            lineDaysSchedules = (saved.lineDaysSchedules && typeof saved.lineDaysSchedules === 'object') ? saved.lineDaysSchedules : {};
             applyBadgesFromSave(saved);
         }
 
@@ -6277,6 +6343,7 @@ function initGame() {
                 activeCityIndex: activeCityIndex,
                 cityProgress: cityProgress,
                 biomeStreakByCountry: biomeStreakByCountry,
+                lineDaysSchedules: lineDaysSchedules,
                 badgeStats: badgeStats,
                 earnedBadges: earnedBadges,
                 boosterInv: boosterInv,
@@ -7934,11 +8001,13 @@ function initGame() {
 
             // 1c. Vent marin & ressac doux à côté de la mer / lagune
             if (seaWindGain && seaWindFilter && seaSurfGain && seaSurfFilter) {
-                if (isPlayingActive && env.seaWindLevel > 0.01) {
+                const sandWindBoost = (isPlayingActive && typeof sandstormMix === 'number' && !env.inTunnelNow) ? sandstormMix * 0.92 : 0;
+                const effWindLvl = Math.max(env.seaWindLevel, sandWindBoost);
+                if (isPlayingActive && effWindLvl > 0.01) {
                     const gustLfo = 0.68 + 0.32 * Math.sin(now * 0.47) * Math.cos(now * 0.21);
                     const windFreq = 370 + Math.sin(now * 0.38) * 125 + clamped * 85;
                     seaWindFilter.frequency.setTargetAtTime(windFreq, now, 0.25);
-                    seaWindGain.gain.setTargetAtTime(0.072 * env.seaWindLevel * gustLfo, now, 0.30);
+                    seaWindGain.gain.setTargetAtTime(0.078 * effWindLvl * gustLfo, now, 0.30);
 
                     const surfSwell = 0.55 + 0.45 * Math.sin(now * 0.95);
                     seaSurfFilter.frequency.setTargetAtTime(190 + surfSwell * 95, now, 0.35);
@@ -8370,6 +8439,13 @@ function initGame() {
         let overcastMix = 0;
         let isClearBlueNoSun = (Math.random() < 0.44);
         let clearBlueNoSunMix = isClearBlueNoSun ? 1.0 : 0.0;
+        let isMisty = false;
+        let mistMix = 0;
+        let isSandstorming = false;
+        let sandstormMix = 0;
+        const _mistSkyCol = new THREE.Color(0xdbe4ee);
+        const _sandZenithCol = new THREE.Color(0xc28538);
+        const _sandHorizCol = new THREE.Color(0xe09f41);
         let lastSkyGradPaintMs = -999;
         let lastSkyGradSig = '';
 
@@ -8379,7 +8455,9 @@ function initGame() {
             const rf = Math.max(0, Math.min(1, rainFactor));
             const ov = (screenMode === 'playing') ? Math.max(0, Math.min(1, overcastMix)) : 0;
             const nb = Math.max(0, Math.min(1, clearBlueNoSunMix));
-            const sig = Math.round(cr * 300) + '|' + Math.round(rf * 60) + '|' + Math.round(ov * 60) + '|' + Math.round(nb * 60);
+            const mf = (screenMode === 'playing') ? Math.max(0, Math.min(1, mistMix)) : 0;
+            const sf = (screenMode === 'playing') ? Math.max(0, Math.min(1, sandstormMix)) : 0;
+            const sig = Math.round(cr * 300) + '|' + Math.round(rf * 60) + '|' + Math.round(ov * 60) + '|' + Math.round(nb * 60) + '|' + Math.round(mf * 60) + '|' + Math.round(sf * 60);
             if (!force && sig === lastSkyGradSig) return _skyColL;
             lastSkyGradPaintMs = nowMs;
             lastSkyGradSig = sig;
@@ -8427,6 +8505,18 @@ function initGame() {
                 _skyColM.lerp(_rainMid, rf * 0.78);
                 _skyColL.lerp(_rainLow, rf * 0.78);
                 _skyColH.lerp(_rainHoriz, rf * 0.78);
+            }
+            if (mf > 0.001) {
+                _skyColZ.lerp(_mistSkyCol, mf * 0.74);
+                _skyColM.lerp(_mistSkyCol, mf * 0.84);
+                _skyColL.lerp(_mistSkyCol, mf * 0.92);
+                _skyColH.lerp(_mistSkyCol, mf * 0.96);
+            }
+            if (sf > 0.001) {
+                _skyColZ.lerp(_sandZenithCol, sf * 0.84);
+                _skyColM.lerp(_sandHorizCol, sf * 0.88);
+                _skyColL.lerp(_sandHorizCol, sf * 0.94);
+                _skyColH.lerp(_sandHorizCol, sf * 0.98);
             }
 
             const _ctint = COUNTRY_SKY_TINT[activeCountryId];
@@ -9001,8 +9091,10 @@ function initGame() {
                 tempCloudColor.lerpColors(_sunLerpA.setHex(s0.cld), _sunLerpB.setHex(s1.cld), st);
                 let baseDirInt = s0.dInt + (s1.dInt - s0.dInt) * st;
 
-                // Visibilité du soleil : masqué lors d'un ciel bleu sans soleil (nb), des journées grises (ov) ou fortes averses
-                const sunHideFactor = Math.max(rainFactor * 0.90, ov * 0.98, nb);
+                // Visibilité du soleil : masqué/voilé lors d'un ciel bleu sans soleil (nb), journées grises (ov), averses, brume ou tempête de sable
+                const mfSun = (screenMode === 'playing') ? Math.max(0, Math.min(1, mistMix)) : 0;
+                const sfSun = (screenMode === 'playing') ? Math.max(0, Math.min(1, sandstormMix)) : 0;
+                const sunHideFactor = Math.max(rainFactor * 0.90, ov * 0.98, nb, mfSun * 0.86, sfSun * 0.90);
                 const sunVisibility = Math.max(0, 1 - sunHideFactor);
                 sunGroup.visible = (sunVisibility > 0.03);
 
@@ -18874,14 +18966,105 @@ function initGame() {
         rainGroup.add(rainInstancedMesh);
         scene.add(rainGroup);
 
+        // Biomes ruraux secs éligibles à la tempête de sable (Harmattan / Sahel / Savane sèche uniquement)
+        const DRY_RURAL_BIOME_IDS = new Set([
+            'SN_SAVANE_SECHE',
+            'CI_SAVANE_SOUDANAISE',
+            'ML_SAHEL_BANCO',
+            'GN_SAVANE_PLATEAUX',
+            'BF_SAVANE_KASSENA',
+            'GH_SAVANE_NORD',
+            'CM_SAVANE_VOLCANIQUE'
+        ]);
+        const DRY_RURAL_ZONE_IDS = new Set([
+            'SN_BAOL_SAHEL_BAOBAB', 'DJILOR_RURAL', 'RURAL_WIDE_PLAINS',
+            'DJILOR_BOUGAINVILLEA_LODGE', 'DJILOR_VILLAGE_HIGH_STREET', 'DJILOR_AERODROME_POUT',
+            'TOUBA_RURAL_OUTSKIRTS', 'THIES_PLATEAU_FALAISE', 'CAMPAGNE_DIRT',
+            'CI_KONG_SUDANO', 'ML_DJENNE_MUD_MOSQUE', 'ML_DOGON_CLIFF',
+            'BF_TIEBELE_PAINTED', 'CM_RHUMSIKI_NEEDLES', 'RURAL_LOCAL_MARKET'
+        ]);
+        const WET_FOREST_OR_WATER_ZONE_IDS = new Set([
+            'RURAL_FOREST_FORD', 'RURAL_FOREST_STREAMS', 'RURAL_BAMBOO_FLAMBOYANT',
+            'RURAL_WOODED_FOREST', 'RURAL_FOREST_TALL_GRASS', 'RURAL_SCENIC_LAKES',
+            'WOODEN_WATER_BRIDGE', 'DJILOR_SINE_SALOUM_JETTY', 'CI_MAN_MOUNTAIN_VALLEY',
+            'GN_FOUTA_WATERFALLS', 'BF_BANFORA_DOMES', 'CM_MOUNT_PLANTATION'
+        ]);
+
+        function isCurrentBiomeDryRural() {
+            if (!isCurrentStageRural(activeCountryId, currentDay)) return false;
+            if (activeSceneryZone) {
+                if (activeSceneryZone.surface !== 'dirt') return false;
+                if (activeSceneryZone.showOcean) return false;
+                if (WET_FOREST_OR_WATER_ZONE_IDS.has(activeSceneryZone.id)) return false;
+            }
+            const locCtx = getLocationContextForDay(currentDay, activeCountryId);
+            if (locCtx && DRY_RURAL_BIOME_IDS.has(locCtx.biomeId)) return true;
+            if (activeSceneryZone && DRY_RURAL_ZONE_IDS.has(activeSceneryZone.id)) return true;
+            return false;
+        }
+
+        // Particules 3D instanciées de tempête de sable (grains d'ocre/sable balayés latéralement par l'Harmattan)
+        const SAND_PARTICLE_COUNT = 165;
+        const matSandGrain = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.0, depthWrite: false });
+        matSandGrain.__protectedShared = true;
+        const sandGrainGeo = new THREE.BoxGeometry(0.42, 0.075, 0.075);
+        const sandInstancedMesh = new THREE.InstancedMesh(sandGrainGeo, matSandGrain, SAND_PARTICLE_COUNT);
+        sandInstancedMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        sandInstancedMesh.frustumCulled = false;
+        const sandGroup = new THREE.Group();
+        sandGroup.visible = false;
+        const sandGrains = [];
+        const _sandDummy = new THREE.Object3D();
+        for (let si = 0; si < SAND_PARTICLE_COUNT; si++) {
+            const sg = {
+                x: (Math.random() - 0.5) * 46,
+                y: 0.2 + Math.random() * 13.5,
+                z: -Math.random() * 96 + 16,
+                speedX: 20 + Math.random() * 15,
+                speedY: (Math.random() - 0.45) * 2.6
+            };
+            sandGrains.push(sg);
+            _sandDummy.position.set(sg.x, sg.y, sg.z);
+            _sandDummy.updateMatrix();
+            sandInstancedMesh.setMatrixAt(si, _sandDummy.matrix);
+        }
+        sandInstancedMesh.instanceMatrix.needsUpdate = true;
+        sandGroup.add(sandInstancedMesh);
+        scene.add(sandGroup);
+
         let weatherHudTimeoutId = null;
+        function styleWeatherBannerAndHud(mode) {
+            if (mode === 'mist') {
+                weatherHudEl.style.background = 'linear-gradient(90deg, #475569, #334155)';
+                weatherHudEl.style.borderColor = '#cbd5e1';
+                weatherHudEl.innerHTML = '<span>🌫️ BRUME ÉPAISSE • PHARES ALLUMÉS & VISIBILITÉ RÉDUITE</span>';
+                weatherBannerEl.style.background = 'linear-gradient(180deg, #64748b 0%, #334155 100%)';
+                weatherBannerEl.style.borderColor = '#e2e8f0';
+            } else if (mode === 'sandstorm') {
+                weatherHudEl.style.background = 'linear-gradient(90deg, #d97706, #92400e)';
+                weatherHudEl.style.borderColor = '#fde68a';
+                weatherHudEl.innerHTML = '<span>🏜️ TEMPÊTE DE SABLE • VENT D’HARMATTAN & HORIZON OCRE</span>';
+                weatherBannerEl.style.background = 'linear-gradient(180deg, #d97706 0%, #78350f 100%)';
+                weatherBannerEl.style.borderColor = '#fde68a';
+            } else {
+                weatherHudEl.style.background = 'linear-gradient(90deg, #0284c7, #1e3a8a)';
+                weatherHudEl.style.borderColor = '#7dd3fc';
+                weatherHudEl.innerHTML = '<span>🌧️ PLUIE : +10 F/CLIENT • CHAUSSÉE GLISSANTE</span>';
+                weatherBannerEl.style.background = 'linear-gradient(180deg, #0284c7 0%, #1e3a8a 100%)';
+                weatherBannerEl.style.borderColor = '#bae6fd';
+            }
+        }
+
         function setRainWeather(active, announce = false) {
             isRaining = active;
             const cObj = getActiveCountry();
             if (weatherHudTimeoutId !== null) { clearTimeout(weatherHudTimeoutId); weatherHudTimeoutId = null; }
             if (isRaining) {
+                isMisty = false;
+                isSandstorming = false;
+                rainVignetteEl.classList.remove('mist-active', 'sandstorm-active');
+                styleWeatherBannerAndHud('rain');
                 weatherHudEl.style.display = screenMode === 'playing' ? 'flex' : 'none';
-                // La pastille « +10 F/CLIENT » disparaît d'elle-même après son affichage (la pluie reste active)
                 weatherHudTimeoutId = setTimeout(() => {
                     weatherHudEl.style.display = 'none';
                     weatherHudTimeoutId = null;
@@ -18898,9 +19081,10 @@ function initGame() {
                     }, 2800);
                 }
             } else {
-                weatherHudEl.style.display = 'none';
+                if (!isMisty && !isSandstorming) weatherHudEl.style.display = 'none';
                 rainVignetteEl.classList.remove('active');
                 if (announce && screenMode === 'playing') {
+                    styleWeatherBannerAndHud('rain');
                     weatherBannerEl.innerText = isOvercastDay
                         ? '☁️ LA PLUIE CESSE • CIEL GRIS DOUX'
                         : (isClearBlueNoSun ? '🌤️ LA PLUIE CESSE • GRAND CIEL BLEU !' : '☀️ LE SOLEIL REVIENT SUR LA ROUTE !');
@@ -18912,6 +19096,118 @@ function initGame() {
                     }, 2200);
                 }
             }
+        }
+
+        function setMistWeather(active, announce = false) {
+            isMisty = active;
+            if (weatherHudTimeoutId !== null) { clearTimeout(weatherHudTimeoutId); weatherHudTimeoutId = null; }
+            if (isMisty) {
+                isRaining = false;
+                isSandstorming = false;
+                rainVignetteEl.classList.remove('active', 'sandstorm-active');
+                rainVignetteEl.classList.add('mist-active');
+                styleWeatherBannerAndHud('mist');
+                weatherHudEl.style.display = screenMode === 'playing' ? 'flex' : 'none';
+                weatherHudTimeoutId = setTimeout(() => {
+                    weatherHudEl.style.display = 'none';
+                    weatherHudTimeoutId = null;
+                }, 4500);
+                if (announce && screenMode === 'playing') {
+                    weatherBannerEl.innerText = '🌫️ BANC DE BRUME ! VISIBILITÉ RÉDUITE, ANTICIPEZ !';
+                    weatherBannerEl.style.display = 'block';
+                    if (weatherBannerTimeoutId !== null) clearTimeout(weatherBannerTimeoutId);
+                    weatherBannerTimeoutId = setTimeout(() => {
+                        weatherBannerEl.style.display = 'none';
+                        weatherBannerTimeoutId = null;
+                    }, 2800);
+                }
+            } else {
+                if (!isRaining && !isSandstorming) weatherHudEl.style.display = 'none';
+                rainVignetteEl.classList.remove('mist-active');
+                if (announce && screenMode === 'playing') {
+                    styleWeatherBannerAndHud('mist');
+                    weatherBannerEl.innerText = '🌤️ LA BRUME SE DISSIPE • HORIZON DÉGAGÉ !';
+                    weatherBannerEl.style.display = 'block';
+                    if (weatherBannerTimeoutId !== null) clearTimeout(weatherBannerTimeoutId);
+                    weatherBannerTimeoutId = setTimeout(() => {
+                        weatherBannerEl.style.display = 'none';
+                        weatherBannerTimeoutId = null;
+                    }, 2200);
+                }
+            }
+        }
+
+        function setSandstormWeather(active, announce = false) {
+            if (active && !isCurrentBiomeDryRural()) return;
+            isSandstorming = active;
+            if (weatherHudTimeoutId !== null) { clearTimeout(weatherHudTimeoutId); weatherHudTimeoutId = null; }
+            if (isSandstorming) {
+                isRaining = false;
+                isMisty = false;
+                sandGroup.visible = true;
+                rainVignetteEl.classList.remove('active', 'mist-active');
+                rainVignetteEl.classList.add('sandstorm-active');
+                styleWeatherBannerAndHud('sandstorm');
+                weatherHudEl.style.display = screenMode === 'playing' ? 'flex' : 'none';
+                weatherHudTimeoutId = setTimeout(() => {
+                    weatherHudEl.style.display = 'none';
+                    weatherHudTimeoutId = null;
+                }, 4500);
+                if (announce && screenMode === 'playing') {
+                    weatherBannerEl.innerText = '🏜️ TEMPÊTE DE SABLE ! VENT D’HARMATTAN SUR LA PISTE !';
+                    weatherBannerEl.style.display = 'block';
+                    if (weatherBannerTimeoutId !== null) clearTimeout(weatherBannerTimeoutId);
+                    weatherBannerTimeoutId = setTimeout(() => {
+                        weatherBannerEl.style.display = 'none';
+                        weatherBannerTimeoutId = null;
+                    }, 2800);
+                }
+            } else {
+                if (!isRaining && !isMisty) weatherHudEl.style.display = 'none';
+                rainVignetteEl.classList.remove('sandstorm-active');
+                if (announce && screenMode === 'playing') {
+                    styleWeatherBannerAndHud('sandstorm');
+                    weatherBannerEl.innerText = '☀️ LA TEMPÊTE DE SABLE S’APAISE !';
+                    weatherBannerEl.style.display = 'block';
+                    if (weatherBannerTimeoutId !== null) clearTimeout(weatherBannerTimeoutId);
+                    weatherBannerTimeoutId = setTimeout(() => {
+                        weatherBannerEl.style.display = 'none';
+                        weatherBannerTimeoutId = null;
+                    }, 2200);
+                }
+            }
+        }
+
+        function updateSandstormParticles(delta, moveZ, camX) {
+            if (isSandstorming && !isCurrentBiomeDryRural()) {
+                setSandstormWeather(false, false);
+            }
+            if (playerInsideTunnel || playerInSubTunnelLane) {
+                sandInstancedMesh.count = 0;
+                return;
+            }
+            if (!sandGroup.visible) return;
+            if (!isSandstorming && sandstormMix <= 0.01) {
+                sandGroup.visible = false;
+                return;
+            }
+            matSandGrain.opacity = 0.60 * Math.min(1, sandstormMix * 1.25);
+            const activeCount = ecoBatteryMode ? Math.floor(SAND_PARTICLE_COUNT * 0.35) : (isMobileDevice ? Math.floor(SAND_PARTICLE_COUNT * 0.60) : SAND_PARTICLE_COUNT);
+            sandInstancedMesh.count = activeCount;
+            for (let i = 0; i < activeCount; i++) {
+                const sg = sandGrains[i];
+                sg.x += sg.speedX * delta;
+                sg.y += sg.speedY * delta;
+                sg.z += moveZ * 0.52;
+                if (sg.x > camX + 24) sg.x = camX - 24;
+                if (sg.y < 0.15 || sg.y > 14) sg.y = 0.25 + Math.random() * 12;
+                if (sg.z > 18) sg.z = -78 - Math.random() * 20;
+                _sandDummy.position.set(sg.x, sg.y, sg.z);
+                _sandDummy.rotation.set(0, 0, -0.09);
+                _sandDummy.updateMatrix();
+                sandInstancedMesh.setMatrixAt(i, _sandDummy.matrix);
+            }
+            sandInstancedMesh.instanceMatrix.needsUpdate = true;
         }
 
         function updateRainParticles(delta, moveZ, camX, camY) {
@@ -18992,7 +19288,7 @@ function initGame() {
             return sprite;
         }
 
-        const genericClientBubbleSprite = createSpeechBubble('STOP !');
+        const genericClientBubbleSprite = createSpeechBubble('TAXI !');
         AFRICAN_COUNTRIES.forEach(country => {
             country.stops.forEach(d => {
                 destPadMaterials[d.id] = new THREE.MeshLambertMaterial({ color: d.hex, emissive: d.emissiveHex }); destPadMaterials[d.id].__protectedShared = true;
@@ -19004,10 +19300,9 @@ function initGame() {
             return getActiveCountry().stops;
         }
 
-        // Clients à lignes spécifiques : dès le Jour 8 au Sénégal ; dans chaque pays suivant dès le niveau 3 (3e ville)
+        // Clients à lignes spécifiques : aléatoirement 3 jours sur 15 dès le Jour 8 au Sénégal, et 5 jours sur 15 dès le Jour 3 dans les autres pays
         function isLineSystemActive() {
-            if (activeCountryId === 'SENEGAL') return currentDay >= 8;
-            return activeCityIndex >= 2;
+            return isScheduledLineDayForCountry(activeCountryId, currentDay);
         }
 
         const clientFilledPadGeo = new THREE.CylinderGeometry(0.95, 1.0, 0.08, 24);
@@ -21196,109 +21491,167 @@ function initGame() {
 
         function createMototaxiObstacleMesh(lane) {
             const group = new THREE.Group();
-            const tankColors = [matBrightRed, matBlue, matYellow, matBlack, matFoliage];
+            // Couleurs ultra-visibles à fort contraste (zéro réservoir noir invisible sur l'asphalte !)
+            const tankColors = [matBrightRed, matYellow, matOrange, matWhite, matEmissiveYellow];
             const tankMat = tankColors[Math.floor(Math.random() * tankColors.length)];
 
-            const frontWheel = buildDetailedWheel(0.34, 0.14, matSilver);
-            frontWheel.position.set(0, 0.34, -0.82);
-            const rearWheel = buildDetailedWheel(0.34, 0.16, matSilver);
-            rearWheel.position.set(0, 0.34, 0.82);
+            // Gabarit élargi et plus robuste (+32% d'envergure visuelle) pour qu'on voie toujours la moto de loin !
+            const frontWheel = buildDetailedWheel(0.42, 0.20, matSilver);
+            frontWheel.position.set(0, 0.42, -1.04);
+            const rearWheel = buildDetailedWheel(0.42, 0.22, matSilver);
+            rearWheel.position.set(0, 0.42, 1.02);
 
-            const forkL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.72, 0.06), matSilver);
-            forkL.position.set(-0.09, 0.66, -0.68);
-            forkL.rotation.x = -0.32;
+            const forkL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.88, 0.08), matSilver);
+            forkL.position.set(-0.14, 0.80, -0.86);
+            forkL.rotation.x = -0.30;
             const forkR = forkL.clone();
-            forkR.position.x = 0.09;
-            const frontFender = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.07, 0.42), tankMat);
-            frontFender.position.set(0, 0.68, -0.82);
+            forkR.position.x = 0.14;
+            const frontFender = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.10, 0.54), tankMat);
+            frontFender.position.set(0, 0.84, -1.04);
 
-            const frame = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.36, 1.15), matBlack);
-            frame.position.set(0, 0.56, 0);
-            const engineBlock = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 0.42), matSilver);
-            engineBlock.position.set(0, 0.46, -0.10);
-            const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.95, 8), matChrome);
+            // Carénage avant protecteur coloré + protège-jambes chromés larges (typiques des motos Jakarta / Zemidjan / Bendskin)
+            const frontFairing = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.56, 0.24), tankMat);
+            frontFairing.position.set(0, 1.08, -0.78);
+            const windshieldVisor = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.34, 0.08), matWindow);
+            windshieldVisor.position.set(0, 1.44, -0.74);
+            windshieldVisor.rotation.x = 0.24;
+            const crashBar = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.42, 0.09), matChrome);
+            crashBar.position.set(0, 0.68, -0.48);
+
+            const frame = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.44, 1.42), matBlack);
+            frame.position.set(0, 0.66, 0);
+            const sidePanelL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.72), tankMat);
+            sidePanelL.position.set(-0.20, 0.80, 0.22);
+            const sidePanelR = sidePanelL.clone();
+            sidePanelR.position.x = 0.20;
+
+            const engineBlock = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.34, 0.50), matSilver);
+            engineBlock.position.set(0, 0.54, -0.12);
+            const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 1.18, 8), matChrome);
             exhaust.rotation.x = Math.PI / 2 - 0.12;
-            exhaust.position.set(0.20, 0.42, 0.45);
+            exhaust.position.set(0.27, 0.48, 0.52);
 
-            const fuelTank = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 0.48), tankMat);
-            fuelTank.position.set(0, 0.86, -0.34);
-            const seat = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.14, 0.92), matBlack);
-            seat.position.set(0, 0.84, 0.34);
-            const rearCarrier = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.05, 0.26), matChrome);
-            rearCarrier.position.set(0, 0.88, 0.88);
+            const fuelTank = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.32, 0.62), tankMat);
+            fuelTank.position.set(0, 1.02, -0.38);
+            const seat = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.18, 1.12), matBlack);
+            seat.position.set(0, 0.98, 0.40);
+            const rearCarrier = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.08, 0.44), matChrome);
+            rearCarrier.position.set(0, 1.04, 1.14);
 
-            const handlebar = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.05, 0.06), matChrome);
-            handlebar.position.set(0, 1.04, -0.52);
-            const headlight = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.12, 12), matEmissiveWhite);
+            // Caisse / Top-case ou sacoches latérales vives à l'arrière pour élargir nettement la silhouette vue de derrière et de face !
+            const saddleBagMat = (tankMat === matYellow || tankMat === matEmissiveYellow) ? matBrightRed : matEmissiveYellow;
+            const bagL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.42, 0.58), saddleBagMat);
+            bagL.position.set(-0.42, 0.86, 0.76);
+            const bagR = bagL.clone();
+            bagR.position.x = 0.42;
+            const bagStripeL = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.10, 0.60), matWhite);
+            bagStripeL.position.set(-0.42, 0.88, 0.76);
+            const bagStripeR = bagStripeL.clone();
+            bagStripeR.position.x = 0.42;
+            const topBox = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.42, 0.46), tankMat);
+            topBox.position.set(0, 1.28, 1.16);
+            const topBoxReflector = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.14, 0.48), matEmissiveYellow);
+            topBoxReflector.position.set(0, 1.30, 1.16);
+
+            const handlebar = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.07, 0.08), matChrome);
+            handlebar.position.set(0, 1.24, -0.62);
+            const handGuardL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.12), matEmissiveYellow);
+            handGuardL.position.set(-0.48, 1.24, -0.66);
+            const handGuardR = handGuardL.clone();
+            handGuardR.position.x = 0.48;
+
+            // Grand phare avant lumineux + halo frontal & double clignotants orange + gros feu stop arrière
+            const headlight = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.16, 12), matEmissiveWhite);
             headlight.rotation.x = Math.PI / 2;
-            headlight.position.set(0, 0.92, -0.68);
-            const tailLight = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.10, 0.08), matEmissiveRed);
-            tailLight.position.set(0, 0.78, 0.98);
+            headlight.position.set(0, 1.12, -0.92);
+            const headGlow = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.05, 12), matEmissiveYellow);
+            headGlow.rotation.x = Math.PI / 2;
+            headGlow.position.set(0, 1.12, -0.96);
 
-            [-0.32, 0.32].forEach(mx => {
-                const stem = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.16, 0.03), matBlack);
-                stem.position.set(mx, 1.12, -0.52);
-                const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.07, 0.03), matSilver);
-                mirror.position.set(mx, 1.20, -0.52);
+            const turnFrontL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.11, 0.10), matEmissiveYellow);
+            turnFrontL.position.set(-0.38, 1.08, -0.86);
+            const turnFrontR = turnFrontL.clone();
+            turnFrontR.position.x = 0.38;
+
+            const tailLight = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.18, 0.10), matEmissiveRed);
+            tailLight.position.set(0, 0.96, 1.26);
+            const turnRearL = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.11, 0.09), matEmissiveYellow);
+            turnRearL.position.set(-0.28, 0.96, 1.24);
+            const turnRearR = turnRearL.clone();
+            turnRearR.position.x = 0.28;
+
+            [-0.44, 0.44].forEach(mx => {
+                const stem = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.20, 0.04), matBlack);
+                stem.position.set(mx, 1.34, -0.62);
+                const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.10, 0.04), matSilver);
+                mirror.position.set(mx, 1.45, -0.62);
                 group.add(stem, mirror);
             });
 
+            // Conducteur moto-taxi avec gilet fluo large à bandes réfléchissantes blanches & casque jaune vif
             const rider = new THREE.Group();
-            const rTorso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.56, 0.28), matHiVisVest);
-            rTorso.position.set(0, 1.16, -0.08);
-            rTorso.rotation.x = 0.18;
-            const rLegs = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.44, 0.26), matBlue);
-            rLegs.position.set(0, 0.74, -0.14);
-            const rArms = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.12, 0.36), matSkin);
-            rArms.position.set(0, 1.16, -0.34);
-            rArms.rotation.x = -0.35;
-            const rHelmet = new THREE.Mesh(new THREE.SphereGeometry(0.21, 12, 12), matYellow);
-            rHelmet.position.set(0, 1.58, -0.14);
-            const rVisor = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 0.14), matDarkGlass);
-            rVisor.position.set(0, 1.56, -0.28);
-            rider.add(rTorso, rLegs, rArms, rHelmet, rVisor);
+            const rTorso = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.68, 0.36), matHiVisVest);
+            rTorso.position.set(0, 1.38, -0.10);
+            rTorso.rotation.x = 0.14;
+            const rReflectBand = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.12, 0.38), matEmissiveWhite);
+            rReflectBand.position.set(0, 1.36, -0.10);
+            rReflectBand.rotation.x = 0.14;
+            const rLegs = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.52, 0.32), matLightSandPants);
+            rLegs.position.set(0, 0.88, -0.16);
+            const rArms = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.16, 0.44), matHiVisVest);
+            rArms.position.set(0, 1.36, -0.40);
+            rArms.rotation.x = -0.32;
+            const rHelmet = new THREE.Mesh(new THREE.SphereGeometry(0.27, 12, 12), matEmissiveYellow);
+            rHelmet.position.set(0, 1.88, -0.14);
+            const rVisor = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.15, 0.16), matDarkGlass);
+            rVisor.position.set(0, 1.86, -0.34);
+            rider.add(rTorso, rReflectBand, rLegs, rArms, rHelmet, rVisor);
             group.add(rider);
 
-            if (Math.random() < 0.75) {
-                const paxSkin = skinPalette[Math.floor(Math.random() * skinPalette.length)];
-                const paxShirt = pickRandomMat(outfitColors);
-                const pax = new THREE.Group();
-                const pTorso = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.52, 0.26), paxShirt);
-                pTorso.position.set(0, 1.15, 0.40);
-                const pLegs = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.42, 0.24), matBlack);
-                pLegs.position.set(0, 0.74, 0.36);
-                const pHead = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.34, 0.34, 0.34),
-                    buildMinecraftHeadMaterials('neutral', paxSkin.hex, '#111827', 'pz')
-                );
-                pHead.position.set(0, 1.56, 0.40);
-                pax.add(pTorso, pLegs, pHead);
-                group.add(pax);
-            }
+            // Passager systématiquement présent en tenue claire / vive pour donner une silhouette haute et pleine
+            const paxSkin = skinPalette[Math.floor(Math.random() * skinPalette.length)];
+            const brightPaxMats = [matWhite, matYellow, matOrange, matBrightRed];
+            const paxShirt = brightPaxMats[Math.floor(Math.random() * brightPaxMats.length)];
+            const pax = new THREE.Group();
+            const pTorso = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.64, 0.34), paxShirt);
+            pTorso.position.set(0, 1.38, 0.48);
+            const pLegs = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.50, 0.30), matBlue);
+            pLegs.position.set(0, 0.88, 0.44);
+            const pHead = new THREE.Mesh(
+                new THREE.BoxGeometry(0.40, 0.40, 0.40),
+                buildMinecraftHeadMaterials('neutral', paxSkin.hex, '#111827', 'pz')
+            );
+            pHead.position.set(0, 1.86, 0.48);
+            const pHelmetBand = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.16, 0.44), matWhite);
+            pHelmetBand.position.set(0, 2.08, 0.48);
+            pax.add(pTorso, pLegs, pHead, pHelmetBand);
+            group.add(pax);
 
-            // Parasol coloré typique des moto-taxis "Bendskin" au Cameroun (Douala/Yaoundé) & Zemidjan/Basse-Côte
-            if (activeCountryId === 'CAMEROUN' || activeCountryId === 'GUINEE') {
-                const umbPole = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.35, 0.05), matSilver);
-                umbPole.position.set(0, 1.68, -0.36);
+            // Parasol coloré typique des moto-taxis africains (toujours présent en Cameroun/Guinée et fréquent ailleurs pour une visibilité maximale de loin)
+            if (activeCountryId === 'CAMEROUN' || activeCountryId === 'GUINEE' || Math.random() < 0.65) {
+                const umbPole = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.55, 0.06), matSilver);
+                umbPole.position.set(0, 1.86, -0.42);
                 const umbTop = new THREE.Mesh(
-                    new THREE.ConeGeometry(0.88, 0.34, 7),
-                    activeCountryId === 'CAMEROUN' ? matAfricanWaxCanopy : matBrightRed
+                    new THREE.ConeGeometry(1.06, 0.42, 8),
+                    (activeCountryId === 'CAMEROUN' || Math.random() < 0.5) ? matAfricanWaxCanopy : matBrightRed
                 );
-                umbTop.position.set(0, 2.38, -0.12);
+                umbTop.position.set(0, 2.66, -0.10);
                 group.add(umbPole, umbTop);
             }
 
             group.add(
-                frontWheel, rearWheel, forkL, forkR, frontFender, frame, engineBlock, exhaust,
-                fuelTank, seat, rearCarrier, handlebar, headlight, tailLight
+                frontWheel, rearWheel, forkL, forkR, frontFender, frontFairing, windshieldVisor, crashBar,
+                frame, sidePanelL, sidePanelR, engineBlock, exhaust,
+                fuelTank, seat, rearCarrier, bagL, bagR, bagStripeL, bagStripeR, topBox, topBoxReflector,
+                handlebar, handGuardL, handGuardR, headlight, headGlow, turnFrontL, turnFrontR, tailLight, turnRearL, turnRearR
             );
 
             group.userData = {
                 type: 'moto',
                 lane: lane,
-                width: 0.92,
-                length: 2.05,
-                speed: -0.38
+                width: 1.24,
+                length: 2.48,
+                speed: -0.34
             };
             return group;
         }
@@ -21504,6 +21857,171 @@ function initGame() {
                 blinkPhase: Math.random() * Math.PI * 2
             };
             return group;
+        }
+
+        let crazyLoggerCooldown = 14.0 + Math.random() * 10.0;
+        const CRAZY_LOGGER_COUNTRIES = new Set([
+            'COTE_DIVOIRE', 'MALI', 'GUINEE', 'BURKINA', 'GHANA', 'CAMEROUN'
+        ]);
+        const matTimberLogBark = getSharedLambertColorMat(0x6b3410);
+        const matTimberLogCore = getSharedLambertColorMat(0xfde68a);
+        const matLoggerChain   = getSharedLambertColorMat(0xfacc15);
+
+        function canSpawnCrazyLoggingTruck() {
+            // Uniquement à partir des zones rurales dès la Côte d'Ivoire (jamais au Sénégal ni dans les étapes urbaines)
+            if (!CRAZY_LOGGER_COUNTRIES.has(activeCountryId)) return false;
+            if (!isCurrentStageRural(activeCountryId, currentDay)) return false;
+            if (!activeSceneryZone || activeSceneryZone.surface !== 'dirt') return false;
+            if (tunnelActive || splitTrackState.active || hairpinState.active || inCarrefourPhase || isTurning || isTrafficJamActive) return false;
+            if (carrefourTimer > (getEffectiveCarrefourPreClear() - 10.0)) return false;
+            for (let i = 0; i < obstacles.length; i++) {
+                const o = obstacles[i];
+                if (!o || !o.userData) continue;
+                if (o.userData.type === 'crazy_logger') return false;
+                if (o.userData.type === 'police' && o.position.z < -80) return false;
+            }
+            return true;
+        }
+
+        function createSingleTimberLogMesh(radius = 0.34, len = 4.35) {
+            const logGrp = new THREE.Group();
+            const bark = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 10), matTimberLogBark);
+            bark.rotation.x = Math.PI / 2;
+            const cutCore = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.84, radius * 0.84, len + 0.03, 10), matTimberLogCore);
+            cutCore.rotation.x = Math.PI / 2;
+            logGrp.add(bark, cutCore);
+            return logGrp;
+        }
+
+        function createDroppedTimberLogObstacle(worldLaneX, startZ) {
+            const obs = new THREE.Group();
+            const roller = new THREE.Group();
+            const bark = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 2.32, 10), matTimberLogBark);
+            bark.rotation.z = Math.PI / 2;
+            const rings = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 2.36, 10), matTimberLogCore);
+            rings.rotation.z = Math.PI / 2;
+            const warnBand = new THREE.Mesh(new THREE.CylinderGeometry(0.435, 0.435, 0.30, 10), matEmissiveRed);
+            warnBand.rotation.z = Math.PI / 2;
+            roller.position.y = 0.44;
+            roller.add(bark, rings, warnBand);
+            obs.add(roller);
+
+            obs.userData = {
+                type: 'dropped_log',
+                crashLabel: 'BILLE DE BOIS PERCUTÉE !',
+                lane: worldLaneX,
+                width: 2.22,
+                length: 0.98,
+                speed: -0.09, // Roule vers le joueur sur la piste après sa chute
+                roller: roller,
+                bounceTime: 0.56
+            };
+            obs.position.set(getRoadCurveX(startZ) + worldLaneX, getRoadElevationY(startZ), startZ);
+            enableShadowCast(obs);
+            return obs;
+        }
+
+        function createCrazyLoggingTruckMesh(lane) {
+            const group = new THREE.Group();
+
+            // Châssis forestier allongé & cabine orange/jaune haute visibilité
+            const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.90, 0.30, 6.70), matBlack);
+            chassis.position.set(0, 0.58, 0);
+
+            const cab = new THREE.Mesh(new THREE.BoxGeometry(2.26, 2.00, 1.64), matOrange);
+            cab.position.set(0, 1.56, -2.44);
+            const cabRoof = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.24, 1.46), matYellow);
+            cabRoof.position.set(0, 2.66, -2.40);
+            const sunVisor = new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.16, 0.26), matDarkGlass);
+            sunVisor.position.set(0, 2.42, -3.28);
+            sunVisor.rotation.x = 0.24;
+            const cabGlass = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.72, 0.08), matWindow);
+            cabGlass.position.set(0, 1.96, -3.27);
+            const grille = new THREE.Mesh(new THREE.BoxGeometry(1.70, 0.68, 0.10), matBlack);
+            grille.position.set(0, 1.10, -3.27);
+            const bumperF = new THREE.Mesh(new THREE.BoxGeometry(2.32, 0.34, 0.24), matSilver);
+            bumperF.position.set(0, 0.56, -3.29);
+
+            const headL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.22, 0.10), matEmissiveWhite);
+            headL.position.set(-0.84, 0.84, -3.29);
+            const headR = headL.clone();
+            headR.position.x = 0.84;
+
+            // Double gyrophare d'alerte clignotant sur le toit de la cabine
+            const beaconL = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.20, 0.26, 8), matEmissiveRed);
+            beaconL.position.set(-0.62, 2.90, -2.40);
+            const beaconR = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.20, 0.26, 8), matEmissiveYellow);
+            beaconR.position.set(0.62, 2.90, -2.40);
+
+            // Ranchers métalliques rouges retenant les grumes
+            [-1.06, 1.06].forEach(sx => {
+                [-0.90, 0.75, 2.40].forEach(sz => {
+                    const stake = new THREE.Mesh(new THREE.BoxGeometry(0.13, 1.92, 0.13), matBrightRed);
+                    stake.position.set(sx, 1.66, sz);
+                    group.add(stake);
+                });
+            });
+
+            // Chargement pyramidal de grosses grumes de bois tropical + chaîne jaune détendue
+            const logStack = new THREE.Group();
+            const logMeshes = [];
+            const logCoords = [
+                [-0.65, 1.08], [0, 1.08], [0.65, 1.08],
+                [-0.34, 1.66], [0.34, 1.66],
+                [0, 2.22]
+            ];
+            logCoords.forEach(([lx, ly]) => {
+                const lg = createSingleTimberLogMesh(0.33, 4.45);
+                lg.position.set(lx, ly, 0.96);
+                logStack.add(lg);
+                logMeshes.push(lg);
+            });
+            const chain = new THREE.Mesh(new THREE.BoxGeometry(2.16, 1.48, 0.10), matLoggerChain);
+            chain.position.set(0, 1.52, 0.65);
+
+            const rearBar = new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.26, 0.18), matBlack);
+            rearBar.position.set(0, 0.46, 3.30);
+            const tailL = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.24, 0.10), matEmissiveYellow);
+            tailL.position.set(-0.82, 0.66, 3.34);
+            const tailR = tailL.clone();
+            tailR.position.x = 0.82;
+
+            [
+                [-1.06, 0.50, -2.42], [1.06, 0.50, -2.42],
+                [-1.06, 0.50, 0.85],  [1.06, 0.50, 0.85],
+                [-1.06, 0.50, 2.28],  [1.06, 0.50, 2.28]
+            ].forEach(p => {
+                const w = buildDetailedWheel(0.50, 0.36, matSilver);
+                w.position.set(p[0], p[1], p[2]);
+                group.add(w);
+            });
+
+            group.add(
+                chassis, cab, cabRoof, sunVisor, cabGlass, grille, bumperF, headL, headR,
+                beaconL, beaconR, logStack, chain, rearBar, tailL, tailR
+            );
+
+            group.userData = {
+                type: 'crazy_logger',
+                crashLabel: 'GRUMIER FOU PERCUTÉ !',
+                lane: lane,
+                targetLoggerLane: lane,
+                width: 2.28,
+                length: 6.70,
+                speed: 0.12, // Avance lentement pour que le joueur esquive ses billes et le dépasse
+                swerveTimer: 1.25 + Math.random() * 1.0,
+                logDropTimer: 1.75 + Math.random() * 0.85,
+                logsRemaining: 5,
+                logMeshes: logMeshes,
+                beaconL: beaconL,
+                beaconR: beaconR,
+                tailL: tailL,
+                tailR: tailR,
+                hazardBlink: true,
+                overtakenBonusGiven: false,
+                blinkPhase: Math.random() * Math.PI * 2
+            };
+            return enableShadowCast(group);
         }
 
         function getRivalAggressionProfile() {
@@ -24226,10 +24744,16 @@ function initGame() {
             pendingNextDayAdvanced = false;
             bitakolaShieldTime = 0;
             uiLayerEl.style.display = 'none';
-            rainVignetteEl.classList.remove('active');
+            rainVignetteEl.classList.remove('active', 'mist-active', 'sandstorm-active');
             rainGroup.visible = false;
+            sandGroup.visible = false;
             isRaining = false;
             rainMix = 0;
+            isMisty = false;
+            mistMix = 0;
+            isSandstorming = false;
+            sandstormMix = 0;
+            if (scene.fog) { scene.fog.near = 90; scene.fog.far = 255; }
             isClearBlueNoSun = (Math.random() < 0.44);
             clearBlueNoSunMix = isClearBlueNoSun ? 1.0 : 0.0;
 
@@ -24548,6 +25072,7 @@ function initGame() {
 
             resetHairpinState(true);
             parkedUrbanRowCooldown = 9.0 + Math.random() * 6.0;
+            crazyLoggerCooldown = 14.0 + Math.random() * 10.0;
             isTrafficJamActive = false;
             trafficJamTimer = 0;
             trafficJamCooldown = 12 + Math.random() * 7;
@@ -24597,17 +25122,35 @@ function initGame() {
             }
             overcastMix = isOvercastDay ? 1.0 : 0.0;
             clearBlueNoSunMix = isClearBlueNoSun ? 1.0 : 0.0;
-            if (currentDay >= 5) {
-                const startWithRain = Math.random() < (0.55 * 0.70 * 0.50 * 0.20);
-                rainMix = startWithRain ? 1 : 0;
-                setRainWeather(startWithRain, false);
-            } else {
-                rainMix = 0;
-                setRainWeather(false, false);
-            }
+            isMisty = false;
+            mistMix = 0;
+            isSandstorming = false;
+            sandstormMix = 0;
+            sandGroup.visible = false;
+            rainMix = 0;
+            setRainWeather(false, false);
+            setMistWeather(false, false);
+            setSandstormWeather(false, false);
 
             const initialZone = pickRandomSceneryZone(false);
             switchSceneryZone(initialZone, true, !(mode === 'fullReset' && currentDay === 1));
+
+            // Tirage météo d'ouverture cohérent avec le biome (Tempête de sable uniquement en biome rural sec, Brume ou Pluie ailleurs)
+            const initWeatherRoll = Math.random();
+            if (isCurrentBiomeDryRural() && (currentDay >= 2 || activeCountryId !== 'SENEGAL') && initWeatherRoll < 0.18) {
+                sandstormMix = 1;
+                setSandstormWeather(true, false);
+            } else if ((currentDay >= 3 || activeCountryId !== 'SENEGAL') && initWeatherRoll < 0.30) {
+                mistMix = 1;
+                setMistWeather(true, false);
+            } else if (currentDay >= 5 && !isCurrentBiomeDryRural() && initWeatherRoll < 0.36) {
+                rainMix = 1;
+                setRainWeather(true, false);
+            }
+            if (scene.fog) {
+                scene.fog.near = 90 - mistMix * 62 - sandstormMix * 66;
+                scene.fog.far  = 255 - mistMix * 145 - sandstormMix * 155;
+            }
 
             resetSparseTunnelState(true);
             resetSparseRailCrossingState(true);
@@ -24726,10 +25269,10 @@ function initGame() {
                 seenLinesTuto = true;
                 saveCareerToStorage();
                 openTutorialCards([{
-                    badge: 'NOUVEAU • JOUR 8 (LIGNES)',
+                    badge: 'JOURNÉE SPÉCIALE • LIGNES COULEURS',
                     icon: '🚐🎨',
-                    title: 'LIGNES COULEURS !',
-                    text: 'À partir du Jour 8, regardez la pastille de LIGNE et ne ramassez que les clients ayant la MÊME pastille colorée sous leurs pieds (-5s de détour sinon) ! Dans chaque nouveau pays, ce système s’active dès le niveau 3.'
+                    title: 'CLIENTS À LIGNE SPÉCIFIQUE !',
+                    text: 'Aujourd’hui c’est une journée de LIGNES SPÉCIFIQUES (3 jours aléatoires sur 15 dès le Jour 8 au Sénégal, et 5 jours sur 15 dès le Jour 3 dans les autres pays) : regardez la pastille de LIGNE et ne ramassez que les clients ayant la MÊME couleur sous leurs pieds (-5s de détour sinon) !'
                 }]);
             } else if (currentDay === 9 && !seenRuralTuto) {
                 seenRuralTuto = true;
@@ -25103,102 +25646,159 @@ function initGame() {
             return true;
         }
 
-        function createRuralHerdAnimalMesh(outerLaneX, herdSpecies = 'ox') {
-            const animal = new THREE.Group();
-            const sideSign = outerLaneX < 0 ? -1 : 1;
-            const herdLaneX = outerLaneX + sideSign * ((Math.random() - 0.5) * 0.45);
-            // Orientation variée du cheptel (légèrement orienté vers la route ou en pâture groupée)
-            animal.rotation.y = (Math.random() - 0.5) * 0.75;
-
+        function buildSingleHerdBeastSubMesh(herdSpecies = 'ox', coatVariant = 0, scaleMul = 1.0) {
+            const beast = new THREE.Group();
             if (herdSpecies === 'sheep') {
-                // Mouton blanc / crème de cheptel rural
+                const woolMat = coatVariant === 0 ? matSheepWoolLight : (coatVariant === 1 ? matGoatCream : matWhite);
+                const headMat = coatVariant === 2 ? matGoatPatch : matHutWall;
                 const legGeo = new THREE.BoxGeometry(0.15, 0.48, 0.15);
-                const legPositions = [
-                    [-0.16, 0.24, 0.30],
-                    [0.16, 0.24, 0.30],
-                    [-0.16, 0.24, -0.30],
-                    [0.16, 0.24, -0.30]
-                ];
-                legPositions.forEach(([lx, ly, lz]) => {
+                [[-0.16, 0.24, 0.30], [0.16, 0.24, 0.30], [-0.16, 0.24, -0.30], [0.16, 0.24, -0.30]].forEach(([lx, ly, lz]) => {
                     const lg = new THREE.Mesh(legGeo, matWhite);
                     lg.position.set(lx, ly, lz);
-                    animal.add(lg);
+                    beast.add(lg);
                 });
-
-                const woolBody = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.58, 1.06), matSheepWoolLight);
-                woolBody.position.set(0, 0.72, 0);
-
-                const neck = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.40, 0.36), matWhite);
-                neck.position.set(0, 0.98, 0.44);
-
-                const head = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.42), matHutWall);
-                head.position.set(0, 1.12, 0.66);
-
-                const earL = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.09, 0.11), matWhite);
-                earL.position.set(-0.24, 1.12, 0.58);
+                const woolBody = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.60, 1.10), woolMat);
+                woolBody.position.set(0, 0.73, 0);
+                if (coatVariant === 1) {
+                    const saddlePatch = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.32, 0.44), matGoatPatch);
+                    saddlePatch.position.set(0, 0.80, -0.05);
+                    beast.add(saddlePatch);
+                }
+                const neck = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.42, 0.38), woolMat);
+                neck.position.set(0, 0.99, 0.45);
+                const head = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.35, 0.44), headMat);
+                head.position.set(0, 1.13, 0.68);
+                const earL = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.09, 0.11), matWhite);
+                earL.position.set(-0.25, 1.13, 0.59);
                 const earR = earL.clone();
-                earR.position.x = 0.24;
-
-                animal.add(woolBody, neck, head, earL, earR);
-                animal.userData = {
-                    type: 'parked_car',
-                    crashLabel: 'CHEPTEL DE MOUTONS PERCUTÉ !',
-                    isParked: true,
-                    isHerdAnimal: true,
-                    speed: 0,
-                    inJam: false,
-                    lane: herdLaneX,
-                    width: 1.08,
-                    length: 1.12
-                };
+                earR.position.x = 0.25;
+                beast.add(woolBody, neck, head, earL, earR);
             } else {
-                // Bœuf / Zébu de cheptel rural à bosse et cornes
-                const legGeo = new THREE.BoxGeometry(0.20, 0.62, 0.20);
-                const legPositions = [
-                    [-0.22, 0.31, 0.44],
-                    [0.22, 0.31, 0.44],
-                    [-0.22, 0.31, -0.44],
-                    [0.22, 0.31, -0.44]
-                ];
-                legPositions.forEach(([lx, ly, lz]) => {
-                    const lg = new THREE.Mesh(legGeo, matZebuWhite);
+                // Bœuf / Zébu imposant (robes variées : blanc sahélien, fauve/ocre, pie tacheté brun & blanc)
+                const coatMat = coatVariant === 0 ? matZebuWhite : (coatVariant === 1 ? matHutWall : matGoatCream);
+                const humpMat = coatVariant === 1 ? matZebuBrown : matHutWall;
+                const legGeo = new THREE.BoxGeometry(0.21, 0.64, 0.21);
+                [[-0.23, 0.32, 0.46], [0.23, 0.32, 0.46], [-0.23, 0.32, -0.46], [0.23, 0.32, -0.46]].forEach(([lx, ly, lz]) => {
+                    const lg = new THREE.Mesh(legGeo, coatMat);
                     lg.position.set(lx, ly, lz);
-                    animal.add(lg);
+                    beast.add(lg);
                 });
-
-                const oxBody = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.76, 1.38), matZebuWhite);
-                oxBody.position.set(0, 0.94, 0);
-
-                const oxHump = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.34, 0.44), matHutWall);
-                oxHump.position.set(0, 1.44, 0.26);
-
-                const oxHead = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.44, 0.48), matZebuWhite);
-                oxHead.position.set(0, 1.14, 0.84);
-
-                const hornL = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.40, 5), matWhite);
-                hornL.position.set(-0.25, 1.46, 0.82);
-                hornL.rotation.z = 0.35;
+                const oxBody = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.80, 1.46), coatMat);
+                oxBody.position.set(0, 0.96, 0);
+                if (coatVariant === 2) {
+                    const spot = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.44, 0.58), matZebuBrown);
+                    spot.position.set(0, 1.02, -0.10);
+                    beast.add(spot);
+                }
+                const oxHump = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.38, 0.46), humpMat);
+                oxHump.position.set(0, 1.48, 0.28);
+                const dewlap = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.34, 0.38), coatMat);
+                dewlap.position.set(0, 0.82, 0.66);
+                const oxHead = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.52), coatMat);
+                oxHead.position.set(0, 1.18, 0.88);
+                const hornL = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.48, 5), matWhite);
+                hornL.position.set(-0.28, 1.54, 0.86);
+                hornL.rotation.z = 0.38;
                 const hornR = hornL.clone();
-                hornR.position.x = 0.25;
-                hornR.rotation.z = -0.35;
+                hornR.position.x = 0.28;
+                hornR.rotation.z = -0.38;
+                beast.add(oxBody, oxHump, dewlap, oxHead, hornL, hornR);
+            }
+            if (scaleMul !== 1.0) beast.scale.set(scaleMul, scaleMul, scaleMul);
+            return beast;
+        }
 
-                animal.add(oxBody, oxHump, oxHead, hornL, hornR);
-                animal.userData = {
-                    type: 'parked_car',
-                    crashLabel: 'CHEPTEL DE BŒUFS PERCUTÉ !',
-                    isParked: true,
-                    isHerdAnimal: true,
-                    speed: 0,
-                    inJam: false,
-                    lane: herdLaneX,
-                    width: 1.28,
-                    length: 1.45
-                };
+        function buildFulaniShepherdSubMesh() {
+            // Berger peul traditionnel en tunique claire, chapeau conique en paille tressée et long bâton de berger
+            const shepherd = new THREE.Group();
+            const skin = skinPalette[Math.floor(Math.random() * skinPalette.length)];
+            const legL = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.62, 0.22), matLightSandPants);
+            legL.position.set(-0.14, 0.31, 0);
+            const legR = legL.clone();
+            legR.position.x = 0.14;
+            const tunicMat = Math.random() < 0.5 ? matEmissiveYellow : matWhite;
+            const tunic = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.94, 0.42), tunicMat);
+            tunic.position.set(0, 1.06, 0);
+            const sash = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.16, 0.44), matOrange);
+            sash.position.set(0, 1.16, 0);
+            const head = new THREE.Mesh(
+                new THREE.BoxGeometry(0.46, 0.46, 0.46),
+                buildMinecraftHeadMaterials('neutral', skin.hex, '#111827', 'pz')
+            );
+            head.position.set(0, 1.80, 0);
+            const conicalHat = new THREE.Mesh(new THREE.ConeGeometry(0.52, 0.42, 8), matSavannaGold);
+            conicalHat.position.set(0, 2.20, 0);
+            const hatTop = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 6), matLeatherBrown);
+            hatTop.position.set(0, 2.42, 0);
+            const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 2.25, 6), matHutWall);
+            staff.position.set(0.44, 1.12, 0.16);
+            staff.rotation.z = -0.10;
+            shepherd.add(legL, legR, tunic, sash, head, conicalHat, hatTop, staff);
+            return shepherd;
+        }
+
+        function createRuralHerdAnimalMesh(outerLaneX, herdSpecies = 'ox') {
+            // VRAI TROUPEAU CONSISTANT GROUPÉ (6 à 9 bêtes serrées + berger sur le bas-côté), occupant 1 seule voie extérieure sans déborder sur la voie centrale !
+            const herdGroup = new THREE.Group();
+            const sideSign = outerLaneX < 0 ? -1 : 1;
+            const herdLaneX = outerLaneX + sideSign * 0.18;
+
+            const isSheep = (herdSpecies === 'sheep');
+            // Empreinte compacte et dense d'un vrai troupeau de bétail (moutons : 7 à 9 têtes ; bœufs/zébus : 5 à 7 têtes dont veaux/agneaux)
+            const slots = isSheep
+                ? [
+                    { dx: -0.52, dz: -2.55, sc: 1.00, rot:  0.22, coat: 0 },
+                    { dx:  0.46, dz: -2.15, sc: 0.96, rot: -0.30, coat: 1 },
+                    { dx: -0.18, dz: -1.25, sc: 1.04, rot:  0.10, coat: 2 },
+                    { dx:  0.58 * sideSign, dz: -0.70, sc: 0.80, rot: -0.45, coat: 0 }, // agneau
+                    { dx: -0.48, dz:  0.05, sc: 1.02, rot: -0.18, coat: 0 },
+                    { dx:  0.42, dz:  0.55, sc: 0.98, rot:  0.34, coat: 1 },
+                    { dx: -0.12, dz:  1.45, sc: 1.05, rot: -0.12, coat: 2 },
+                    { dx: -0.50, dz:  2.35, sc: 0.94, rot:  0.28, coat: 0 },
+                    { dx:  0.48, dz:  2.65, sc: 0.84, rot: -0.22, coat: 1 }
+                ]
+                : [
+                    { dx: -0.46, dz: -2.75, sc: 1.02, rot:  0.18, coat: 0 },
+                    { dx:  0.48, dz: -1.85, sc: 0.98, rot: -0.24, coat: 2 },
+                    { dx: -0.25, dz: -0.65, sc: 1.06, rot:  0.08, coat: 1 },
+                    { dx:  0.56 * sideSign, dz:  0.15, sc: 0.76, rot: -0.35, coat: 0 }, // jeune veau
+                    { dx: -0.44, dz:  1.15, sc: 1.00, rot: -0.20, coat: 0 },
+                    { dx:  0.42, dz:  2.15, sc: 1.04, rot:  0.26, coat: 2 },
+                    { dx: -0.10, dz:  3.05, sc: 0.94, rot: -0.14, coat: 1 }
+                ];
+
+            const maxCount = ecoBatteryMode ? (isSheep ? 6 : 5) : slots.length;
+            for (let i = 0; i < maxCount; i++) {
+                const sl = slots[i];
+                const jitterX = (Math.random() - 0.5) * 0.14;
+                const jitterZ = (Math.random() - 0.5) * 0.22;
+                const beast = buildSingleHerdBeastSubMesh(herdSpecies, sl.coat, sl.sc);
+                beast.position.set(sl.dx + jitterX, 0, sl.dz + jitterZ);
+                beast.rotation.y = sl.rot + (Math.random() - 0.5) * 0.32;
+                herdGroup.add(beast);
             }
 
-            enableShadowCast(animal);
-            freezeStaticSubtree(animal);
-            return animal;
+            // Berger peul posté côté accotement extérieur (hors de la voie centrale !) veillant sur le troupeau
+            const shepherd = buildFulaniShepherdSubMesh();
+            shepherd.position.set(sideSign * 1.48, 0, 0.35);
+            shepherd.rotation.y = -sideSign * 0.55;
+            herdGroup.add(shepherd);
+
+            herdGroup.userData = {
+                type: 'parked_car',
+                crashLabel: isSheep ? 'TROUPEAU DE MOUTONS PERCUTÉ !' : 'TROUPEAU DE BŒUFS PERCUTÉ !',
+                isParked: true,
+                isHerdAnimal: true,
+                speed: 0,
+                inJam: false,
+                lane: herdLaneX,
+                width: 2.20,
+                length: isSheep ? 6.40 : 7.20
+            };
+
+            enableShadowCast(herdGroup);
+            freezeStaticSubtree(herdGroup);
+            return herdGroup;
         }
 
         function createParkedCityVehicleMesh(outerLaneX) {
@@ -25251,26 +25851,21 @@ function initGame() {
             const singleLaneX = (Math.random() < 0.5) ? lanes[0] : lanes[2];
 
             if (isRuralHerd) {
-                // En zone rurale : cheptel de bœufs ou de moutons (2 à 3 bêtes bien espacées sur une seule voie)
+                // En zone rurale : un vrai troupeau dense et consistant (5 à 9 bêtes serrées + berger) sur une seule voie extérieure !
                 const herdSpecies = Math.random() < 0.5 ? 'ox' : 'sheep';
-                const totalAnimals = 2 + (Math.random() < 0.45 ? 1 : 0); // 2..3 bêtes sur la même voie
-
-                for (let a = 0; a < totalAnimals; a++) {
-                    const animalZ = baseZ - a * (13.5 + Math.random() * 3.5);
-                    const animalObs = createRuralHerdAnimalMesh(singleLaneX, herdSpecies);
-                    animalObs.userData.onDetour = false;
-                    animalObs.position.set(
-                        getRoadCurveX(animalZ) + animalObs.userData.lane,
-                        getRoadElevationY(animalZ),
-                        animalZ
-                    );
-                    scene.add(animalObs);
-                    obstacles.push(animalObs);
-                }
+                const herdObs = createRuralHerdAnimalMesh(singleLaneX, herdSpecies);
+                herdObs.userData.onDetour = false;
+                herdObs.position.set(
+                    getRoadCurveX(baseZ) + herdObs.userData.lane,
+                    getRoadElevationY(baseZ),
+                    baseZ
+                );
+                scene.add(herdObs);
+                obstacles.push(herdObs);
 
                 // Réduit nettement les apparitions rapprochées de groupes statiques
-                parkedUrbanRowCooldown = 21.0 + Math.random() * 11.0;
-                obsSpawnTimer = -1.1;
+                parkedUrbanRowCooldown = 22.0 + Math.random() * 11.0;
+                obsSpawnTimer = -1.2;
                 return true;
             }
 
@@ -25462,6 +26057,19 @@ function initGame() {
 
         function spawnObstacle() {
             if (isCarrefourSpawnBlocked() || isTrafficJamActive) return;
+            if (crazyLoggerCooldown <= 0 && canSpawnCrazyLoggingTruck() && Math.random() < 0.24) {
+                crazyLoggerCooldown = 36.0 + Math.random() * 22.0; // Apparition éparse
+                const startLane = lanes[Math.floor(Math.random() * lanes.length)];
+                const loggerObs = createCrazyLoggingTruckMesh(startLane);
+                const farZ = -244; // Apparaît bien au loin sur la piste rurale
+                loggerObs.position.set(getRoadCurveX(farZ) + startLane, getRoadElevationY(farZ), farZ);
+                scene.add(loggerObs);
+                obstacles.push(loggerObs);
+                obsSpawnTimer = -1.25;
+                sfxTrafficHorn();
+                showFloatingGain('🪵⚠️ GRUMIER FOU AU LOIN ! ESQUIVEZ LES BILLES !', '#fb923c');
+                return;
+            }
             if (parkedUrbanRowCooldown <= 0 && Math.random() < 0.667) {
                 if (trySpawnUrbanParkedCarsCluster()) return;
             }
@@ -28556,19 +29164,29 @@ function initGame() {
             weatherChangeTimer += delta;
             if (weatherChangeTimer >= weatherNextCheckInterval) {
                 weatherChangeTimer = 0;
-                weatherNextCheckInterval = 34 + Math.random() * 18;
-                if (currentDay >= 5 && !isRaining && Math.random() < (0.65 * 0.70 * 0.50 * 0.20)) {
-                    setRainWeather(true, true);
-                } else if (isRaining && Math.random() < 0.5) {
-                    setRainWeather(false, true);
-                } else if (!isRaining) {
-                    const rollSky = Math.random();
-                    if ((currentDay >= 6 || activeCountryId !== 'SENEGAL') && rollSky < 0.20) {
-                        isOvercastDay = !isOvercastDay;
-                        if (isOvercastDay) isClearBlueNoSun = false;
-                    } else if (rollSky < 0.58) {
-                        isOvercastDay = false;
-                        isClearBlueNoSun = !isClearBlueNoSun;
+                weatherNextCheckInterval = 28 + Math.random() * 16;
+                const anyClimateActive = isRaining || isMisty || isSandstorming;
+                if (anyClimateActive && Math.random() < 0.55) {
+                    if (isRaining) setRainWeather(false, true);
+                    if (isMisty) setMistWeather(false, true);
+                    if (isSandstorming) setSandstormWeather(false, true);
+                } else if (!anyClimateActive) {
+                    const wRoll = Math.random();
+                    if (isCurrentBiomeDryRural() && (currentDay >= 2 || activeCountryId !== 'SENEGAL') && wRoll < 0.24) {
+                        setSandstormWeather(true, true);
+                    } else if ((currentDay >= 3 || activeCountryId !== 'SENEGAL') && wRoll < 0.40) {
+                        setMistWeather(true, true);
+                    } else if (currentDay >= 5 && !isCurrentBiomeDryRural() && wRoll < 0.48) {
+                        setRainWeather(true, true);
+                    } else {
+                        const rollSky = Math.random();
+                        if ((currentDay >= 6 || activeCountryId !== 'SENEGAL') && rollSky < 0.20) {
+                            isOvercastDay = !isOvercastDay;
+                            if (isOvercastDay) isClearBlueNoSun = false;
+                        } else if (rollSky < 0.58) {
+                            isOvercastDay = false;
+                            isClearBlueNoSun = !isClearBlueNoSun;
+                        }
                     }
                 }
             }
@@ -28607,6 +29225,10 @@ function initGame() {
 
             const targetRainMix = isRaining ? 1 : 0;
             rainMix += (targetRainMix - rainMix) * Math.min(1, delta * 2.2);
+            const targetMistMix = isMisty ? 1 : 0;
+            mistMix += (targetMistMix - mistMix) * Math.min(1, delta * 1.35);
+            const targetSandMix = (isSandstorming && isCurrentBiomeDryRural()) ? 1 : 0;
+            sandstormMix += (targetSandMix - sandstormMix) * Math.min(1, delta * 1.45);
 
             // Les changements de zones/quartiers s'effectuent désormais de façon cohérente aux Carrefours en T !
             if (isLineSystemActive() && !inCarrefourPhase) {
@@ -28710,8 +29332,20 @@ function initGame() {
             }
             updateSkyGradientBackdrop(ratio, rainMix, now, false);
             hemiLight.color.copy(_skyColH);
+            if (scene.fog) {
+                const fogNearTarget = 90 - mistMix * 62 - sandstormMix * 66;
+                const fogFarTarget  = 255 - mistMix * 145 - sandstormMix * 155;
+                scene.fog.near += (fogNearTarget - scene.fog.near) * Math.min(1, delta * 2.2);
+                scene.fog.far  += (fogFarTarget - scene.fog.far) * Math.min(1, delta * 2.2);
+                if (mistMix > 0.005) {
+                    scene.fog.color.lerp(_mistSkyCol, mistMix * 0.85);
+                }
+                if (sandstormMix > 0.005) {
+                    scene.fog.color.lerp(_sandHorizCol, sandstormMix * 0.90);
+                }
+            }
 
-            const lightsOn = (playTime < 35 || isRaining || playerInsideTunnel || playerInSubTunnelLane);
+            const lightsOn = (playTime < 35 || isRaining || isMisty || isSandstorming || playerInsideTunnel || playerInSubTunnelLane);
             if (lightsOn !== lastHeadlightsOn) {
                 lastHeadlightsOn = lightsOn;
                 if (mainVehRefs.headL) mainVehRefs.headL.material = lightsOn ? matEmissiveWhite : matDarkHeadlight;
@@ -29354,6 +29988,7 @@ function initGame() {
 
             updateCelestialSky(ratio, rainMix, now, delta, moveZ, camera.position.x, camera.position.y);
             updateRainParticles(delta, moveZ, camera.position.x, camera.position.y);
+            updateSandstormParticles(delta, moveZ, camera.position.x);
 
             // Relais de décor à mi-parcours entre deux carrefours pour garder des séquences courtes et dynamiques
             if (!inCarrefourPhase && !isTurning && !hairpinState.active) {
@@ -29427,6 +30062,9 @@ function initGame() {
             const hairpinBlocksSpawns = hairpinState.active && (!hairpinState.exiting || (roadDistance - hairpinState.driftEndU) < HAIRPIN_EXIT_LEN * 0.55);
             if (!hairpinBlocksSpawns && !inCarrefourPhase && !isTrafficJamActive && parkedUrbanRowCooldown > 0) {
                 parkedUrbanRowCooldown = Math.max(0, parkedUrbanRowCooldown - delta);
+            }
+            if (!hairpinBlocksSpawns && !inCarrefourPhase && !isTrafficJamActive && crazyLoggerCooldown > 0) {
+                crazyLoggerCooldown = Math.max(0, crazyLoggerCooldown - delta);
             }
             obsSpawnTimer += delta;
             if (routeLibreTime > 0 || hairpinBlocksSpawns) obsSpawnTimer = 0;   // Aucun obstacle pendant le U-turn ni rafale brusque à la sortie
@@ -29502,6 +30140,70 @@ function initGame() {
                     obs.userData.floatPhase += delta * 4.2;
                     obs.userData.canister.rotation.y += delta * 2.4;
                     obs.userData.canister.position.y = 1.3 + Math.sin(obs.userData.floatPhase) * 0.2;
+                }
+
+                if (obs.userData.type === 'crazy_logger' && !obs.userData.leaving) {
+                    // Gyrophares alternés sur le toit
+                    if (obs.userData.beaconL && obs.userData.beaconR) {
+                        const bFlash = Math.sin(now * 0.020 + obs.userData.blinkPhase) > 0;
+                        obs.userData.beaconL.material = bFlash ? matEmissiveRed : matEmissiveYellow;
+                        obs.userData.beaconR.material = bFlash ? matEmissiveYellow : matEmissiveRed;
+                    }
+                    // Changements de file fréquents et aléatoires
+                    obs.userData.swerveTimer -= delta;
+                    if (obs.userData.swerveTimer <= 0 && obs.position.z < -14) {
+                        obs.userData.swerveTimer = 1.25 + Math.random() * 1.15;
+                        const otherLanes = lanes.filter(l => Math.abs(l - obs.userData.targetLoggerLane) > 0.5);
+                        if (otherLanes.length > 0) {
+                            obs.userData.targetLoggerLane = otherLanes[Math.floor(Math.random() * otherLanes.length)];
+                        }
+                    }
+                    const prevLoggerLane = obs.userData.lane;
+                    obs.userData.lane += (obs.userData.targetLoggerLane - prevLoggerLane) * Math.min(1, delta * 3.2);
+                    const loggerLatVel = delta > 0 ? (obs.userData.lane - prevLoggerLane) / delta : 0;
+                    obs.rotation.z = -loggerLatVel * 0.036 + Math.sin(now * 0.0085) * 0.032;
+                    obs.rotation.y = -loggerLatVel * 0.048;
+
+                    // Chute régulière de billes de bois derrière le grumier tant qu'il est devant le joueur
+                    obs.userData.logDropTimer -= delta;
+                    if (obs.userData.logDropTimer <= 0 && obs.userData.logsRemaining > 0 && obs.position.z > -205 && obs.position.z < -26) {
+                        obs.userData.logDropTimer = 2.0 + Math.random() * 1.05;
+                        obs.userData.logsRemaining--;
+                        if (Array.isArray(obs.userData.logMeshes)) {
+                            const remIdx = obs.userData.logMeshes.length - 1 - (4 - obs.userData.logsRemaining);
+                            if (obs.userData.logMeshes[remIdx]) obs.userData.logMeshes[remIdx].visible = false;
+                        }
+                        let snapLane = lanes[0];
+                        let bestDist = Infinity;
+                        for (let li = 0; li < lanes.length; li++) {
+                            const dl = Math.abs(lanes[li] - obs.userData.lane);
+                            if (dl < bestDist) { bestDist = dl; snapLane = lanes[li]; }
+                        }
+                        const dropZ = obs.position.z + 4.1;
+                        const droppedLog = createDroppedTimberLogObstacle(snapLane, dropZ);
+                        scene.add(droppedLog);
+                        obstacles.push(droppedLog);
+                        spawnPotholeDust(getRoadCurveX(dropZ) + snapLane, getRoadElevationY(dropZ) + 0.25, dropZ, true);
+                        if (obs.position.z > -145) sfxWoodPlankClack(1.15);
+                    }
+
+                    // Récompense de dépassement lorsque le joueur double enfin le grumier fou !
+                    if (!obs.userData.overtakenBonusGiven && obs.position.z > carRapide.position.z + 4.2) {
+                        obs.userData.overtakenBonusGiven = true;
+                        score += 90;
+                        updateScoreHUD();
+                        addFeverProgress(28);
+                        sfxTurnSuccess();
+                        showFloatingGain('🪵💨 GRUMIER FOU DÉPASSÉ ! +90 F', '#4ade80');
+                    }
+                } else if (obs.userData.type === 'dropped_log') {
+                    if (obs.userData.bounceTime > 0) {
+                        obs.userData.bounceTime = Math.max(0, obs.userData.bounceTime - delta);
+                        walkHop = Math.abs(Math.sin(obs.userData.bounceTime * Math.PI * 3.5)) * 0.58 * (obs.userData.bounceTime / 0.56);
+                    }
+                    if (obs.userData.roller) {
+                        obs.userData.roller.rotation.x += delta * 6.8;
+                    }
                 }
 
                 // Protection dynamique anti-traversée des intersections de rampes :
@@ -30129,6 +30831,9 @@ function initGame() {
                             return;
                         } else if (obs.userData.type === 'parked_car') {
                             gameOver(obs.userData.crashLabel || 'VOITURE STATIONNÉE PERCUTÉE !');
+                            return;
+                        } else if (obs.userData.type === 'crazy_logger' || obs.userData.type === 'dropped_log') {
+                            gameOver(obs.userData.crashLabel || 'ACCIDENT !');
                             return;
                         } else {
                             gameOver('ACCIDENT !');
