@@ -5374,13 +5374,13 @@ function initGame() {
                         subtitle: 'Pistes du Baol → Esplanade Pavée de Touba',
                         hudLabel: '🇸🇳 TOUBA',
                         toastLabel: '🌾 PISTES DU BAOL → 🕌 TOUBA PAVÉE (J4)',
-                        preferredZones: ['TOUBA_RURAL_OUTSKIRTS', 'RURAL_WOODED_FOREST', 'TOUBA_ESPLANADE', 'TOUBA_PAVED_PALMS']
+                        preferredZones: ['TOUBA_RURAL_OUTSKIRTS', 'SN_BAOL_SAHEL_BAOBAB', 'TOUBA_ESPLANADE', 'TOUBA_PAVED_PALMS']
                     };
                 } else if (dayNum <= 6) {
                     // Touba (J5-6) : ZÉRO asphalte avant Thiès ! Uniquement dalles pavées (Esplanade, Palmeraies) & pistes rurales (Forêts, Plaines, Lacs)
                     const toubaZones = (dayNum === 5)
-                        ? ['TOUBA_ESPLANADE', 'RURAL_FOREST_TALL_GRASS', 'RURAL_FOREST_FORD', 'TOUBA_PAVED_PALMS', 'RURAL_BAMBOO_FLAMBOYANT']
-                        : ['TOUBA_PAVED_PALMS', 'WOODEN_WATER_BRIDGE', 'TOUBA_ESPLANADE', 'RURAL_SCENIC_LAKES', 'VILLAGE_SLABS'];
+                        ? ['TOUBA_ESPLANADE', 'SN_BAOL_SAHEL_BAOBAB', 'TOUBA_PAVED_PALMS', 'SN_BAOL_SAHEL_BAOBAB', 'TOUBA_RURAL_OUTSKIRTS']
+                        : ['TOUBA_PAVED_PALMS', 'SN_BAOL_SAHEL_BAOBAB', 'TOUBA_ESPLANADE', 'WOODEN_WATER_BRIDGE', 'VILLAGE_SLABS'];
                     return {
                         countryId: 'SENEGAL',
                         flag: '🇸🇳',
@@ -5403,7 +5403,7 @@ function initGame() {
                         subtitle: 'Premières Routes Asphaltées, Rail & Jardins',
                         hudLabel: '🇸🇳 THIÈS',
                         toastLabel: '🛣️ THIÈS • ASPHALTE, RAIL & JARDINS (J7-10)',
-                        preferredZones: ['THIES_GARDENS', 'RURAL_BAMBOO_FLAMBOYANT', 'THIES_CITY', 'RURAL_FOREST_FORD', 'DAKAR_ALLEYS', 'THIES_PLATEAU_FALAISE']
+                        preferredZones: ['THIES_GARDENS', 'SN_LAC_ROSE_SALT', 'THIES_CITY', 'SN_GOREE_COLONIAL', 'DAKAR_ALLEYS', 'THIES_PLATEAU_FALAISE', 'SN_LAC_ROSE_SALT']
                     };
                 } else {
                     // Dakar (J11+) : ruelles animées, corniche océanique, collines des Mamelles, Plateau, VDN, rail périurbain & pavés
@@ -5416,7 +5416,7 @@ function initGame() {
                         subtitle: 'Capitale Atlantique • Quartiers & Corniche',
                         hudLabel: '🇸🇳 DAKAR',
                         toastLabel: '🏖️ DAKAR • PLAGES, PIROGUES & GRATTE-CIELS',
-                        preferredZones: ['DAKAR_BEACH', 'SKYSCRAPER_CBD', 'CORNICHE', 'DAKAR_ALLEYS', 'MAMELLES', 'VDN', 'URBAN']
+                        preferredZones: ['DAKAR_BEACH', 'SKYSCRAPER_CBD', 'CORNICHE', 'SN_GOREE_COLONIAL', 'DAKAR_ALLEYS', 'MAMELLES', 'VDN', 'URBAN', 'SN_LAC_ROSE_SALT']
                     };
                 }
             }
@@ -5436,39 +5436,39 @@ function initGame() {
                 CI_ABIDJAN:   ['ABIDJAN_NEW_BRIDGE', 'CI_ABIDJAN_MAQUIS_CORNICHE', 'SKYSCRAPER_CBD', 'ABIDJAN_LAGUNE'],
 
                 // MALI : Siby (ruisseaux & vergers de mangues) -> Bandiagara -> Ségou -> Sikasso -> Bamako
-                ML_SIBY:      ['RURAL_FOREST_TALL_GRASS', 'RURAL_FOREST_FORD', 'RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET'],
-                ML_BANDIAGARA:['RURAL_FOREST_STREAMS', 'THIES_PLATEAU_FALAISE', 'DJILOR_RURAL', 'VILLAGE_SLABS'],
-                ML_SEGOU:     ['WOODEN_WATER_BRIDGE', 'RURAL_SCENIC_LAKES', 'RURAL_FOREST_STREAMS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS'],
-                ML_SIKASSO:   ['RURAL_FOREST_STREAMS', 'THIES_GARDENS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS', 'URBAN'],
-                ML_BAMAKO:    ['SKYSCRAPER_CBD', 'ABIDJAN_NEW_BRIDGE', 'URBAN', 'DAKAR_ALLEYS', 'VDN'],
+                ML_SIBY:      ['ML_DJENNE_MUD_MOSQUE', 'ML_DOGON_CLIFF', 'RURAL_WIDE_PLAINS', 'ML_DJENNE_MUD_MOSQUE'],
+                ML_BANDIAGARA:['ML_DOGON_CLIFF', 'ML_DJENNE_MUD_MOSQUE', 'ML_DOGON_CLIFF', 'THIES_PLATEAU_FALAISE'],
+                ML_SEGOU:     ['ML_DJENNE_MUD_MOSQUE', 'WOODEN_WATER_BRIDGE', 'ML_DJENNE_MUD_MOSQUE', 'RURAL_SCENIC_LAKES'],
+                ML_SIKASSO:   ['ML_DJENNE_MUD_MOSQUE', 'THIES_GARDENS', 'VILLAGE_SLABS', 'ML_DOGON_CLIFF'],
+                ML_BAMAKO:    ['SKYSCRAPER_CBD', 'ML_DJENNE_MUD_MOSQUE', 'URBAN', 'ABIDJAN_NEW_BRIDGE'],
 
                 // GUINÉE : Dalaba (ruisseaux du Fouta & forêts) -> Nzérékoré (forêt dense & cours d'eau) -> Kindia -> Kamsar -> Conakry
-                GN_DALABA:    ['RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_FORD', 'RURAL_WOODED_FOREST', 'RURAL_FOREST_STREAMS', 'THIES_PLATEAU_FALAISE'],
-                GN_NZEREKORE: ['RURAL_FOREST_FORD', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_TALL_GRASS', 'RURAL_WOODED_FOREST', 'RURAL_LOCAL_MARKET'],
-                GN_KINDIA:    ['RURAL_FOREST_STREAMS', 'THIES_GARDENS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS'],
-                GN_KAMSAR:    ['WOODEN_WATER_BRIDGE', 'CORNICHE', 'RURAL_SCENIC_LAKES', 'VILLAGE_SLABS', 'URBAN'],
-                GN_CONAKRY:   ['SKYSCRAPER_CBD', 'CORNICHE', 'ABIDJAN_LAGUNE', 'VDN', 'DAKAR_ALLEYS'],
+                GN_DALABA:    ['GN_FOUTA_WATERFALLS', 'RURAL_FOREST_STREAMS', 'GN_FOUTA_WATERFALLS', 'RURAL_BAMBOO_FLAMBOYANT'],
+                GN_NZEREKORE: ['RURAL_FOREST_FORD', 'RURAL_BAMBOO_FLAMBOYANT', 'GN_FOUTA_WATERFALLS', 'RURAL_FOREST_TALL_GRASS'],
+                GN_KINDIA:    ['GN_FOUTA_WATERFALLS', 'THIES_GARDENS', 'VILLAGE_SLABS', 'GN_FOUTA_WATERFALLS'],
+                GN_KAMSAR:    ['GN_BAUXITE_COAST', 'WOODEN_WATER_BRIDGE', 'GN_BAUXITE_COAST', 'VILLAGE_SLABS'],
+                GN_CONAKRY:   ['GN_BAUXITE_COAST', 'SKYSCRAPER_CBD', 'CORNICHE', 'URBAN'],
 
                 // BURKINA FASO : Tiébélé (ruisseaux boisés & cases peintes) -> Banfora (cascades & ruisseaux) -> Koudougou -> Bobo -> Ouagadougou
-                BF_TIEBELE:   ['RURAL_FOREST_TALL_GRASS', 'DJILOR_RURAL', 'RURAL_FOREST_FORD', 'RURAL_WOODED_FOREST', 'RURAL_LOCAL_MARKET'],
-                BF_BANFORA:   ['RURAL_FOREST_FORD', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_STREAMS', 'RURAL_SCENIC_LAKES', 'RURAL_LOCAL_MARKET'],
-                BF_KOUDOUGOU: ['VILLAGE_SLABS', 'RURAL_FOREST_STREAMS', 'DAKAR_ALLEYS', 'RURAL_LOCAL_MARKET'],
-                BF_BOBO:      ['THIES_GARDENS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS', 'URBAN'],
-                BF_OUAGA:     ['SKYSCRAPER_CBD', 'VDN', 'URBAN', 'DAKAR_ALLEYS', 'THIES_GARDENS'],
+                BF_TIEBELE:   ['BF_TIEBELE_PAINTED', 'RURAL_WIDE_PLAINS', 'BF_TIEBELE_PAINTED', 'RURAL_LOCAL_MARKET'],
+                BF_BANFORA:   ['BF_BANFORA_DOMES', 'RURAL_FOREST_FORD', 'BF_BANFORA_DOMES', 'RURAL_FOREST_STREAMS'],
+                BF_KOUDOUGOU: ['BF_TIEBELE_PAINTED', 'VILLAGE_SLABS', 'BF_BANFORA_DOMES', 'RURAL_LOCAL_MARKET'],
+                BF_BOBO:      ['BF_TIEBELE_PAINTED', 'THIES_GARDENS', 'VILLAGE_SLABS', 'URBAN'],
+                BF_OUAGA:     ['SKYSCRAPER_CBD', 'BF_TIEBELE_PAINTED', 'VDN', 'URBAN'],
 
                 // GHANA : Larabanga (forêt galerie & ruisseaux) -> Aburi (forêts & ruisseaux des collines) -> Cape Coast -> Kumasi -> Accra
                 GH_LARABANGA: ['RURAL_FOREST_TALL_GRASS', 'RURAL_WOODED_FOREST', 'RURAL_FOREST_FORD', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET'],
-                GH_ABURI:     ['RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_FORD', 'RURAL_WOODED_FOREST', 'THIES_PLATEAU_FALAISE', 'VILLAGE_SLABS'],
-                GH_CAPECOAST: ['WOODEN_WATER_BRIDGE', 'CORNICHE', 'VILLAGE_SLABS', 'RURAL_SCENIC_LAKES', 'DAKAR_ALLEYS'],
-                GH_KUMASI:    ['DAKAR_ALLEYS', 'THIES_GARDENS', 'URBAN', 'VILLAGE_SLABS'],
-                GH_ACCRA:     ['SKYSCRAPER_CBD', 'ABIDJAN_NEW_BRIDGE', 'CORNICHE', 'VDN', 'DAKAR_ALLEYS'],
+                GH_ABURI:     ['RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_FORD', 'RURAL_WOODED_FOREST', 'GH_KUMASI_ASHANTI'],
+                GH_CAPECOAST: ['GH_CAPE_COAST_FORT', 'WOODEN_WATER_BRIDGE', 'GH_CAPE_COAST_FORT', 'VILLAGE_SLABS'],
+                GH_KUMASI:    ['GH_KUMASI_ASHANTI', 'THIES_GARDENS', 'GH_KUMASI_ASHANTI', 'VILLAGE_SLABS'],
+                GH_ACCRA:     ['SKYSCRAPER_CBD', 'GH_CAPE_COAST_FORT', 'GH_KUMASI_ASHANTI', 'ABIDJAN_NEW_BRIDGE'],
 
                 // CAMEROUN : Rhumsiki & Foumban (forêts équatoriales, ruisseaux, lavage des fruits & pêcheurs) -> Bafoussam -> Yaoundé -> Douala
-                CM_RHUMSIKI:  ['RURAL_FOREST_TALL_GRASS', 'RURAL_FOREST_FORD', 'RURAL_BAMBOO_FLAMBOYANT', 'THIES_PLATEAU_FALAISE', 'DJILOR_RURAL'],
-                CM_FOUMBAN:   ['WOODEN_WATER_BRIDGE', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_STREAMS', 'RURAL_WOODED_FOREST', 'RURAL_LOCAL_MARKET'],
-                CM_BAFOUSSAM: ['MAMELLES', 'CAMPAGNE_DIRT', 'VILLAGE_SLABS', 'DAKAR_ALLEYS', 'THIES_GARDENS'],
-                CM_YAOUNDE:   ['SKYSCRAPER_CBD', 'MAMELLES', 'THIES_GARDENS', 'VDN', 'URBAN'],
-                CM_DOUALA:    ['SKYSCRAPER_CBD', 'ABIDJAN_NEW_BRIDGE', 'ABIDJAN_LAGUNE', 'VDN', 'URBAN']
+                CM_RHUMSIKI:  ['CM_RHUMSIKI_NEEDLES', 'CM_MOUNT_PLANTATION', 'CM_RHUMSIKI_NEEDLES', 'DJILOR_RURAL'],
+                CM_FOUMBAN:   ['CM_MOUNT_PLANTATION', 'RURAL_BAMBOO_FLAMBOYANT', 'CM_MOUNT_PLANTATION', 'RURAL_LOCAL_MARKET'],
+                CM_BAFOUSSAM: ['CM_MOUNT_PLANTATION', 'CM_RHUMSIKI_NEEDLES', 'VILLAGE_SLABS', 'CAMPAGNE_DIRT'],
+                CM_YAOUNDE:   ['CM_MOUNT_PLANTATION', 'THIES_GARDENS', 'URBAN', 'SKYSCRAPER_CBD'],
+                CM_DOUALA:    ['SKYSCRAPER_CBD', 'ABIDJAN_NEW_BRIDGE', 'CM_MOUNT_PLANTATION', 'URBAN']
             };
 
             const fallbackZoneMap = {
@@ -5825,95 +5825,264 @@ function initGame() {
         let lastMotorboyCallTimer = 7.5;
         let lastStreetChatterTimer = 4.2;
 
-        // Identité musicale authentique et 100 % distincte pour chacun des 7 pays (timbres, gammes, percussions & tempos dédiés !)
+        // Identité musicale polyrythmique africaine ultra-entraînante (double-croches 16th-note, shékéré, cloche, tama/djembé & contre-chant par pays !)
+        // Codes percussions : 1 = frappe peau/rim, 2 = basse profonde (Sabar/Kick/Bendré/Calebasse), 3 = cloche/tama parlant, 4 = claqué vif (Slap Djembé/Sabar)
         const COUNTRY_MUSIC_THEMES = {
             SENEGAL: {
-                // SÉNÉGAL : Mbalax acoustique, Kora cristalline & Sabar/Tama (Do majeur lumineux, 116 BPM)
-                bpm: 116,
-                bassNotes: [130.81, 0, 130.81, 146.83, 164.81, 0, 196.00, 146.83, 130.81, 0, 164.81, 196.00, 220.00, 0, 196.00, 146.83],
-                leadNotes: [523.25, 659.25, 587.33, 523.25, 392.00, 523.25, 659.25, 783.99, 659.25, 587.33, 523.25, 440.00, 392.00, 440.00, 523.25, 0],
-                chordPad:  [261.63, 329.63, 392.00],
-                percPattern: [2, 0, 3, 2, 0, 1, 2, 3, 2, 0, 1, 2, 3, 2, 1, 0],
+                // SÉNÉGAL : Mbalax effréné de Dakar — Sabar claqué, Tama parlant (talking drum), Kora véloce & guitare rythmique Mbalax (128 BPM)
+                bpm: 128,
+                subdiv: 4,
+                swing: 0.04,
+                bassNotes: [
+                    130.81, 0, 196.00, 130.81, 0, 164.81, 196.00, 0,
+                    146.83, 0, 220.00, 146.83, 196.00, 0, 164.81, 146.83,
+                    130.81, 0, 196.00, 261.63, 0, 196.00, 164.81, 0,
+                    174.61, 0, 196.00, 0, 220.00, 196.00, 164.81, 146.83
+                ],
+                leadNotes: [
+                    523.25, 659.25, 783.99, 659.25, 587.33, 523.25, 0, 659.25,
+                    783.99, 880.00, 783.99, 659.25, 587.33, 0, 523.25, 659.25,
+                    783.99, 0, 1046.50, 880.00, 783.99, 659.25, 587.33, 523.25,
+                    587.33, 659.25, 783.99, 587.33, 523.25, 0, 659.25, 0
+                ],
+                rhythmNotes: [
+                    0, 392.00, 0, 523.25, 0, 392.00, 523.25, 0,
+                    0, 440.00, 0, 587.33, 0, 440.00, 587.33, 0
+                ],
+                chordPad: [261.63, 329.63, 392.00],
+                percPattern: [
+                    2, 1, 4, 3, 2, 0, 4, 1, 2, 3, 4, 1, 3, 4, 2, 4,
+                    2, 1, 4, 3, 2, 1, 4, 3, 2, 4, 3, 1, 4, 3, 4, 1
+                ],
+                shakerPattern: [1, 1, 2, 1, 1, 1, 2, 1],
+                bellPattern:   [1, 0, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0],
                 timbre: 'kora',
+                rhythmTimbre: 'afro_pluck',
                 padTimbre: 'kora',
                 percStyle: 'sabar'
             },
             COTE_DIVOIRE: {
-                // CÔTE D'IVOIRE : Coupé-Décalé & Zouglou festif d'Abidjan (Ré majeur brillant, synthé staccato & cloche atalakou, 126 BPM)
-                bpm: 126,
-                bassNotes: [146.83, 146.83, 0, 185.00, 220.00, 0, 196.00, 185.00, 146.83, 0, 220.00, 196.00, 185.00, 164.81, 146.83, 220.00],
-                leadNotes: [587.33, 739.99, 880.00, 0, 739.99, 659.25, 587.33, 0, 880.00, 0, 739.99, 880.00, 987.77, 880.00, 739.99, 587.33],
-                chordPad:  [293.66, 369.99, 440.00],
-                percPattern: [2, 3, 1, 2, 2, 3, 1, 3, 2, 3, 1, 2, 2, 3, 1, 3],
+                // CÔTE D'IVOIRE : Coupé-Décalé & Zouglou survolté d'Abidjan — Atalakou, cloches rapides, lokolé, basse rebondissante & guitare sébène (132 BPM)
+                bpm: 132,
+                subdiv: 4,
+                swing: 0.02,
+                bassNotes: [
+                    146.83, 0, 146.83, 220.00, 293.66, 0, 220.00, 185.00,
+                    196.00, 0, 196.00, 246.94, 220.00, 0, 185.00, 220.00,
+                    146.83, 0, 293.66, 220.00, 185.00, 0, 220.00, 246.94,
+                    196.00, 196.00, 0, 220.00, 293.66, 246.94, 220.00, 185.00
+                ],
+                leadNotes: [
+                    587.33, 739.99, 880.00, 0, 1174.66, 987.77, 880.00, 739.99,
+                    659.25, 739.99, 880.00, 987.77, 880.00, 0, 739.99, 587.33,
+                    880.00, 0, 880.00, 987.77, 1174.66, 0, 987.77, 880.00,
+                    739.99, 880.00, 739.99, 659.25, 587.33, 739.99, 880.00, 0
+                ],
+                rhythmNotes: [
+                    0, 587.33, 739.99, 0, 587.33, 0, 880.00, 739.99,
+                    0, 587.33, 739.99, 0, 880.00, 739.99, 659.25, 0
+                ],
+                chordPad: [293.66, 369.99, 440.00],
+                percPattern: [
+                    2, 1, 3, 4, 2, 3, 4, 1, 2, 1, 3, 4, 2, 4, 3, 4,
+                    2, 3, 4, 1, 2, 3, 4, 3, 2, 4, 2, 4, 3, 4, 3, 4
+                ],
+                shakerPattern: [2, 1, 2, 1, 2, 1, 2, 1],
+                bellPattern:   [1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1],
                 timbre: 'zouglou_synth',
+                rhythmTimbre: 'highlife_guitar',
                 padTimbre: 'warm_organ',
                 percStyle: 'coupe'
             },
             MALI: {
-                // MALI : Blues Mandingue du fleuve Niger & Ngoni pincé (gamme pentatonique mineure hypnotique en La, calebasse, 100 BPM)
-                bpm: 100,
-                bassNotes: [110.00, 0, 0, 110.00, 130.81, 0, 146.83, 0, 110.00, 0, 164.81, 0, 146.83, 130.81, 110.00, 0],
-                leadNotes: [440.00, 0, 523.25, 587.33, 659.25, 587.33, 523.25, 440.00, 392.00, 440.00, 0, 659.25, 587.33, 523.25, 440.00, 392.00],
-                chordPad:  [220.00, 261.63, 329.63],
-                percPattern: [2, 0, 1, 0, 0, 3, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0],
+                // MALI : Wassoulou & Groove Mandingue entraînant de Bamako — Ngoni rapide, Kamalen N'goni, Balafon & Calebasse claquée (116 BPM)
+                bpm: 116,
+                subdiv: 4,
+                swing: 0.06,
+                bassNotes: [
+                    110.00, 0, 110.00, 164.81, 146.83, 0, 130.81, 146.83,
+                    110.00, 0, 220.00, 196.00, 164.81, 0, 146.83, 130.81,
+                    110.00, 0, 130.81, 146.83, 164.81, 0, 196.00, 164.81,
+                    146.83, 0, 130.81, 110.00, 164.81, 146.83, 130.81, 0
+                ],
+                leadNotes: [
+                    440.00, 523.25, 587.33, 659.25, 587.33, 523.25, 440.00, 392.00,
+                    440.00, 0, 659.25, 783.99, 659.25, 587.33, 523.25, 440.00,
+                    880.00, 783.99, 659.25, 587.33, 659.25, 523.25, 440.00, 0,
+                    523.25, 587.33, 659.25, 523.25, 440.00, 392.00, 440.00, 0
+                ],
+                rhythmNotes: [
+                    329.63, 0, 440.00, 0, 392.00, 0, 329.63, 392.00,
+                    440.00, 0, 523.25, 0, 392.00, 329.63, 0, 392.00
+                ],
+                chordPad: [220.00, 261.63, 329.63],
+                percPattern: [
+                    2, 0, 4, 1, 2, 3, 4, 0, 2, 1, 4, 3, 2, 4, 1, 3,
+                    2, 0, 4, 1, 2, 3, 4, 1, 2, 4, 3, 1, 4, 2, 4, 1
+                ],
+                shakerPattern: [1, 0, 2, 1, 1, 0, 2, 1],
+                bellPattern:   [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0],
                 timbre: 'ngoni',
-                padTimbre: 'warm_drone',
+                rhythmTimbre: 'balafon',
+                padTimbre: 'kora',
                 percStyle: 'calabash'
             },
             GUINEE: {
-                // GUINÉE : Flûte pastorale peule du Fouta-Djalon, Balafon forestier & Djembé vif (Sol mixolydien aérien, 121 BPM)
-                bpm: 121,
-                bassNotes: [98.00, 0, 146.83, 130.81, 110.00, 0, 146.83, 174.61, 98.00, 0, 146.83, 196.00, 174.61, 146.83, 130.81, 0],
-                leadNotes: [783.99, 698.46, 659.25, 587.33, 659.25, 783.99, 880.00, 0, 698.46, 659.25, 587.33, 493.88, 587.33, 659.25, 587.33, 0],
-                chordPad:  [196.00, 293.66, 349.23],
-                percPattern: [2, 1, 3, 1, 2, 0, 3, 1, 2, 1, 3, 2, 1, 3, 1, 0],
+                // GUINÉE : Ballets Africains de Conakry & Fouta — Djembé solo explosif, Dundunba, Balafon forestier & Flûte peule dansante (128 BPM)
+                bpm: 128,
+                subdiv: 4,
+                swing: 0.04,
+                bassNotes: [
+                    98.00, 0, 146.83, 196.00, 0, 174.61, 146.83, 130.81,
+                    98.00, 0, 196.00, 174.61, 146.83, 0, 130.81, 146.83,
+                    110.00, 0, 164.81, 196.00, 174.61, 0, 146.83, 196.00,
+                    98.00, 146.83, 0, 196.00, 174.61, 146.83, 130.81, 0
+                ],
+                leadNotes: [
+                    783.99, 698.46, 659.25, 587.33, 659.25, 783.99, 880.00, 783.99,
+                    698.46, 659.25, 587.33, 493.88, 587.33, 698.46, 783.99, 0,
+                    880.00, 987.77, 880.00, 783.99, 698.46, 659.25, 587.33, 659.25,
+                    783.99, 698.46, 587.33, 493.88, 587.33, 659.25, 587.33, 0
+                ],
+                rhythmNotes: [
+                    392.00, 493.88, 587.33, 0, 392.00, 587.33, 493.88, 0,
+                    349.23, 440.00, 587.33, 0, 493.88, 392.00, 440.00, 0
+                ],
+                chordPad: [196.00, 293.66, 349.23],
+                percPattern: [
+                    2, 4, 1, 4, 2, 3, 4, 1, 2, 4, 3, 4, 2, 1, 4, 4,
+                    2, 4, 1, 3, 2, 4, 4, 1, 2, 3, 4, 4, 3, 4, 2, 4
+                ],
+                shakerPattern: [2, 1, 1, 2, 1, 1, 2, 1],
+                bellPattern:   [1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1],
                 timbre: 'fouta_flute',
+                rhythmTimbre: 'balafon',
                 padTimbre: 'balafon',
                 percStyle: 'djembe'
             },
             BURKINA: {
-                // BURKINA FASO : Rythme Warba Mossi, tambour Bendré grave & Balafon dioula en Fa majeur pentatonique (111 BPM)
-                bpm: 111,
-                bassNotes: [87.31, 87.31, 0, 130.81, 116.54, 0, 130.81, 146.83, 87.31, 0, 174.61, 146.83, 130.81, 116.54, 87.31, 0],
-                leadNotes: [349.23, 440.00, 523.25, 587.33, 523.25, 440.00, 349.23, 0, 587.33, 698.46, 587.33, 523.25, 440.00, 523.25, 349.23, 0],
-                chordPad:  [174.61, 261.63, 349.23],
-                percPattern: [2, 0, 2, 1, 0, 2, 3, 0, 2, 0, 2, 1, 3, 2, 0, 1],
+                // BURKINA FASO : Warba Mossi & Danse de Bobo-Dioulasso — Balafon dioula virtuose, tambour calebasse Bendré & Bara très cadencé (124 BPM)
+                bpm: 124,
+                subdiv: 4,
+                swing: 0.05,
+                bassNotes: [
+                    87.31, 174.61, 0, 130.81, 146.83, 0, 130.81, 116.54,
+                    87.31, 0, 174.61, 146.83, 130.81, 146.83, 174.61, 0,
+                    116.54, 0, 174.61, 146.83, 130.81, 0, 174.61, 196.00,
+                    174.61, 146.83, 130.81, 116.54, 87.31, 130.81, 174.61, 0
+                ],
+                leadNotes: [
+                    349.23, 440.00, 523.25, 587.33, 698.46, 587.33, 523.25, 440.00,
+                    523.25, 587.33, 698.46, 880.00, 698.46, 587.33, 523.25, 0,
+                    698.46, 587.33, 523.25, 440.00, 523.25, 587.33, 698.46, 523.25,
+                    440.00, 523.25, 587.33, 440.00, 349.23, 440.00, 523.25, 0
+                ],
+                rhythmNotes: [
+                    0, 349.23, 0, 440.00, 0, 523.25, 440.00, 0,
+                    0, 349.23, 440.00, 0, 523.25, 0, 440.00, 349.23
+                ],
+                chordPad: [174.61, 261.63, 349.23],
+                percPattern: [
+                    2, 1, 2, 4, 3, 2, 4, 1, 2, 1, 2, 4, 3, 4, 2, 1,
+                    2, 4, 2, 1, 3, 2, 4, 3, 2, 4, 3, 2, 4, 3, 4, 1
+                ],
+                shakerPattern: [2, 1, 2, 0, 2, 1, 2, 1],
+                bellPattern:   [1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1],
                 timbre: 'balafon',
+                rhythmTimbre: 'ngoni',
                 padTimbre: 'warm_organ',
                 percStyle: 'bendre'
             },
             GHANA: {
-                // GHANA : Highlife doré d'Accra — guitare claire syncopée, cuivres chaleureux & cloche Gankogui (Si bémol majeur, 114 BPM)
-                bpm: 114,
-                bassNotes: [116.54, 0, 146.83, 174.61, 155.56, 0, 174.61, 116.54, 130.81, 0, 174.61, 233.08, 174.61, 155.56, 146.83, 130.81],
-                leadNotes: [466.16, 587.33, 698.46, 0, 622.25, 587.33, 466.16, 587.33, 698.46, 783.99, 698.46, 587.33, 622.25, 587.33, 466.16, 0],
-                chordPad:  [233.08, 293.66, 349.23],
-                percPattern: [3, 0, 1, 3, 2, 0, 3, 1, 3, 0, 1, 3, 2, 3, 0, 1],
+                // GHANA : Highlife & Azonto festif d'Accra — Cloche Gankogui authentique, guitare palm-mute ensoleillée & cuivres syncopés (124 BPM)
+                bpm: 124,
+                subdiv: 4,
+                swing: 0.04,
+                bassNotes: [
+                    116.54, 0, 174.61, 233.08, 0, 196.00, 174.61, 146.83,
+                    155.56, 0, 196.00, 233.08, 174.61, 0, 146.83, 174.61,
+                    116.54, 0, 146.83, 174.61, 233.08, 0, 196.00, 174.61,
+                    130.81, 0, 174.61, 155.56, 146.83, 174.61, 233.08, 0
+                ],
+                leadNotes: [
+                    466.16, 587.33, 698.46, 0, 783.99, 698.46, 587.33, 466.16,
+                    587.33, 622.25, 698.46, 932.33, 783.99, 698.46, 587.33, 0,
+                    698.46, 0, 932.33, 783.99, 698.46, 622.25, 587.33, 466.16,
+                    587.33, 698.46, 622.25, 587.33, 466.16, 587.33, 698.46, 0
+                ],
+                rhythmNotes: [
+                    0, 466.16, 0, 587.33, 698.46, 0, 587.33, 0,
+                    0, 466.16, 587.33, 0, 622.25, 0, 587.33, 466.16
+                ],
+                chordPad: [233.08, 293.66, 349.23],
+                percPattern: [
+                    2, 3, 4, 1, 2, 0, 3, 4, 2, 3, 4, 1, 2, 4, 3, 1,
+                    2, 3, 4, 3, 2, 1, 3, 4, 2, 4, 3, 1, 4, 3, 2, 4
+                ],
+                shakerPattern: [1, 2, 1, 2, 1, 2, 1, 2],
+                bellPattern:   [1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0], // Clave Highlife / Gankogui
                 timbre: 'highlife_guitar',
+                rhythmTimbre: 'makossa_brass',
                 padTimbre: 'horn_pad',
                 percStyle: 'gankogui'
             },
             CAMEROUN: {
-                // CAMEROUN : Makossa groovy de Douala (basse roulante en octaves) & Sanza/Cuivres Bikutsi énergiques (Mi bémol majeur, 124 BPM)
-                bpm: 124,
-                bassNotes: [77.78, 155.56, 116.54, 155.56, 103.83, 207.65, 116.54, 174.61, 77.78, 155.56, 130.81, 196.00, 116.54, 174.61, 103.83, 155.56],
-                leadNotes: [622.25, 0, 783.99, 698.46, 622.25, 932.33, 783.99, 0, 698.46, 783.99, 932.33, 1046.50, 932.33, 783.99, 698.46, 622.25],
-                chordPad:  [311.13, 392.00, 466.16],
-                percPattern: [2, 3, 2, 1, 2, 3, 2, 3, 2, 1, 2, 3, 2, 3, 1, 3],
+                // CAMEROUN : Makossa & Bikutsi explosif (Douala / Yaoundé) — Basse slap en octaves, bois Bikutsi 6/8 rapide, guitare cocotte & cuivres chauds (132 BPM)
+                bpm: 132,
+                subdiv: 4,
+                swing: 0.03,
+                bassNotes: [
+                    77.78, 155.56, 116.54, 155.56, 103.83, 207.65, 116.54, 174.61,
+                    77.78, 155.56, 196.00, 155.56, 116.54, 233.08, 174.61, 155.56,
+                    103.83, 207.65, 130.81, 207.65, 116.54, 233.08, 174.61, 155.56,
+                    77.78, 155.56, 116.54, 196.00, 174.61, 155.56, 116.54, 103.83
+                ],
+                leadNotes: [
+                    622.25, 783.99, 932.33, 783.99, 698.46, 622.25, 932.33, 0,
+                    783.99, 932.33, 1046.50, 932.33, 783.99, 698.46, 622.25, 0,
+                    932.33, 0, 1244.51, 1046.50, 932.33, 783.99, 698.46, 783.99,
+                    932.33, 783.99, 698.46, 622.25, 783.99, 932.33, 622.25, 0
+                ],
+                rhythmNotes: [
+                    466.16, 622.25, 0, 783.99, 622.25, 0, 698.46, 622.25,
+                    466.16, 622.25, 783.99, 0, 932.33, 783.99, 622.25, 0
+                ],
+                chordPad: [311.13, 392.00, 466.16],
+                percPattern: [
+                    2, 3, 4, 3, 2, 3, 4, 1, 2, 3, 4, 3, 2, 4, 3, 4,
+                    2, 3, 4, 3, 2, 4, 3, 1, 2, 3, 4, 4, 3, 4, 2, 3
+                ],
+                shakerPattern: [2, 1, 1, 2, 1, 1, 2, 1],
+                bellPattern:   [1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1],
                 timbre: 'makossa_brass',
+                rhythmTimbre: 'highlife_guitar',
                 padTimbre: 'horn_pad',
                 percStyle: 'bikutsi'
             }
         };
 
-        // Musique spéciale de Duel Rival : rythme haletant Sabar/Tama, basse pulsée en Ré mineur & cuivres tendus (134 BPM)
+        // Musique spéciale de Duel Rival : Percussion Sabar/Djembé haletante, Tama parlant & cuivres afro-funk tendus (138 BPM)
         const RIVAL_DUEL_THEME = {
-            bpm: 134,
-            bassNotes: [73.42, 146.83, 73.42, 146.83, 87.31, 174.61, 98.00, 110.00, 73.42, 146.83, 73.42, 130.81, 116.54, 110.00, 87.31, 110.00],
-            leadNotes: [587.33, 0, 698.46, 659.25, 587.33, 523.25, 587.33, 0, 880.00, 783.99, 698.46, 659.25, 587.33, 698.46, 880.00, 0],
-            chordPad:  [146.83, 220.00, 293.66],
-            percPattern: [2, 3, 1, 3, 2, 3, 2, 3, 2, 3, 1, 3, 2, 1, 3, 3],
+            bpm: 138,
+            subdiv: 4,
+            swing: 0.02,
+            bassNotes: [
+                73.42, 146.83, 73.42, 146.83, 87.31, 174.61, 110.00, 146.83,
+                73.42, 146.83, 130.81, 146.83, 116.54, 110.00, 87.31, 110.00
+            ],
+            leadNotes: [
+                587.33, 698.46, 880.00, 0, 880.00, 783.99, 698.46, 659.25,
+                587.33, 0, 1046.50, 880.00, 783.99, 698.46, 659.25, 587.33
+            ],
+            rhythmNotes: [
+                0, 440.00, 587.33, 0, 440.00, 587.33, 0, 659.25
+            ],
+            chordPad: [146.83, 220.00, 293.66],
+            percPattern: [2, 4, 3, 4, 2, 3, 4, 1, 2, 4, 3, 4, 2, 4, 3, 4],
+            shakerPattern: [2, 1, 2, 1, 2, 1, 2, 1],
+            bellPattern: [1, 0, 1, 1, 0, 1, 1, 0],
             timbre: 'makossa_brass',
+            rhythmTimbre: 'afro_pluck',
             padTimbre: 'warm_drone',
             percStyle: 'sabar'
         };
@@ -6085,9 +6254,21 @@ function initGame() {
                 let effDur = duration;
 
                 if (timbre === 'bass') {
-                    osc.type = 'triangle';
+                    // Basse africaine rebondissante (Mbalax / Makossa / Coupé-Décalé) avec attaque punchy
+                    osc.type = 'sawtooth';
                     filt.type = 'lowpass';
-                    filt.frequency.value = 360;
+                    filt.frequency.setValueAtTime(520, startTime);
+                    filt.frequency.exponentialRampToValueAtTime(190, startTime + Math.min(0.14, duration * 0.8));
+                    filt.Q.value = 1.6;
+                    attack = 0.006;
+                } else if (timbre === 'afro_pluck') {
+                    // Guitare cocotte ouest-africaine cristalline & percussive
+                    osc.type = 'sawtooth';
+                    filt.type = 'bandpass';
+                    filt.frequency.setValueAtTime(Math.min(3200, freq * 2.8), startTime);
+                    filt.Q.value = 1.8;
+                    effDur = duration * 0.62;
+                    attack = 0.004;
                 } else if (timbre === 'kora') {
                     osc.type = 'sine';
                     filt.type = 'lowpass';
@@ -6170,44 +6351,125 @@ function initGame() {
             } catch (e) {}
         }
 
-        // Percussions traditionnelles propres à chaque pays (Sabar/Tama, Coupé-Décalé, Calebasse, Djembé, Bendré, Cloche Gankogui, Bois Bikutsi)
-        function playCulturalPerc(level, startTime, percStyle = 'sabar') {
+        // Percussions africaines polyrythmiques riches par pays (Sabar/Tama parlant, Coupé-Décalé, Calebasse, Djembé claqué, Bendré, Gankogui, Bois Bikutsi, Shékéré)
+        function playCulturalPerc(level, startTime, percStyle = 'sabar', volScale = 1.0) {
             if (!audioCtx || !musicBus || isAudioMuted || !level) return;
             try {
                 const osc = audioCtx.createOscillator();
                 const g = audioCtx.createGain();
-                osc.type = (level === 3 && (percStyle === 'gankogui' || percStyle === 'coupe' || percStyle === 'bikutsi')) ? 'triangle' : 'sine';
 
                 if (level === 2) {
-                    // Temps fort grave (Basse Sabar, Kick Coupé, Calebasse profonde, Bendré mossi)
-                    const fStart = percStyle === 'bendre' ? 128 : (percStyle === 'coupe' ? 160 : (percStyle === 'calabash' ? 120 : 145));
-                    const fEnd = percStyle === 'bendre' ? 48 : 58;
+                    // Basse profonde de tambour africain (Dundun / Sabar grave / Bendré / Kick Coupé / Calebasse)
+                    osc.type = 'sine';
+                    const fStart = percStyle === 'bendre' ? 138 : (percStyle === 'coupe' ? 172 : (percStyle === 'calabash' ? 126 : 155));
+                    const fEnd = percStyle === 'bendre' ? 46 : (percStyle === 'coupe' ? 52 : 56);
                     osc.frequency.setValueAtTime(fStart, startTime);
-                    osc.frequency.exponentialRampToValueAtTime(fEnd, startTime + 0.12);
+                    osc.frequency.exponentialRampToValueAtTime(fEnd, startTime + 0.125);
                     g.gain.setValueAtTime(0.001, startTime);
-                    g.gain.linearRampToValueAtTime(0.068, startTime + 0.007);
-                    g.gain.exponentialRampToValueAtTime(0.0008, startTime + 0.14);
+                    g.gain.linearRampToValueAtTime(0.082 * volScale, startTime + 0.005);
+                    g.gain.exponentialRampToValueAtTime(0.0008, startTime + 0.145);
+                } else if (level === 4) {
+                    // Claqué vif de peau (Slap de Djembé / Sabar / Calebasse claquée) : impact boisé + claquement d'air
+                    osc.type = 'triangle';
+                    const slapF = percStyle === 'sabar' ? 540 : (percStyle === 'djembe' ? 490 : 440);
+                    osc.frequency.setValueAtTime(slapF, startTime);
+                    osc.frequency.exponentialRampToValueAtTime(195, startTime + 0.055);
+                    g.gain.setValueAtTime(0.001, startTime);
+                    g.gain.linearRampToValueAtTime(0.050 * volScale, startTime + 0.003);
+                    g.gain.exponentialRampToValueAtTime(0.0008, startTime + 0.068);
+
+                    if (noiseBuffer) {
+                        const nSrc = audioCtx.createBufferSource();
+                        nSrc.buffer = noiseBuffer;
+                        const nFilt = audioCtx.createBiquadFilter();
+                        nFilt.type = 'bandpass';
+                        nFilt.frequency.setValueAtTime(percStyle === 'sabar' ? 2400 : 1950, startTime);
+                        nFilt.Q.setValueAtTime(1.8, startTime);
+                        const nG = audioCtx.createGain();
+                        nG.gain.setValueAtTime(0.0008, startTime);
+                        nG.gain.linearRampToValueAtTime(0.046 * volScale, startTime + 0.003);
+                        nG.gain.exponentialRampToValueAtTime(0.0006, startTime + 0.052);
+                        nSrc.connect(nFilt);
+                        nFilt.connect(nG);
+                        nG.connect(musicBus);
+                        nSrc.start(startTime, (startTime * 0.37) % 1.2, 0.06);
+                    }
                 } else if (level === 3) {
-                    // Accent identitaire aigu (Tama parlant sénégalais, Cloche Gankogui ghanéenne, Woodblock Bikutsi camerounais, Cloche Abidjan)
-                    const fHi = percStyle === 'gankogui' ? 880 : (percStyle === 'bikutsi' ? 690 : (percStyle === 'sabar' ? 480 : 760));
-                    const fLo = percStyle === 'sabar' ? 620 : fHi * 0.88;
-                    osc.frequency.setValueAtTime(fHi, startTime);
-                    osc.frequency.exponentialRampToValueAtTime(fLo, startTime + 0.065);
+                    // Accent identitaire : Tama parlant à flexion de hauteur (Sénégal), Lokolé/Bois Bikutsi (Cameroun/CI), Cloche Gankogui (Ghana)
+                    osc.type = (percStyle === 'gankogui' || percStyle === 'coupe' || percStyle === 'bikutsi') ? 'triangle' : 'sine';
+                    if (percStyle === 'sabar') {
+                        // Glissando expressif du Tama parlant ("talking drum")
+                        osc.frequency.setValueAtTime(360, startTime);
+                        osc.frequency.exponentialRampToValueAtTime(640, startTime + 0.045);
+                        osc.frequency.exponentialRampToValueAtTime(470, startTime + 0.095);
+                    } else {
+                        const fHi = percStyle === 'gankogui' ? 920 : (percStyle === 'bikutsi' ? 720 : 810);
+                        osc.frequency.setValueAtTime(fHi, startTime);
+                        osc.frequency.exponentialRampToValueAtTime(fHi * 0.86, startTime + 0.065);
+                    }
                     g.gain.setValueAtTime(0.001, startTime);
-                    g.gain.linearRampToValueAtTime(0.036, startTime + 0.004);
-                    g.gain.exponentialRampToValueAtTime(0.0008, startTime + 0.075);
+                    g.gain.linearRampToValueAtTime(0.044 * volScale, startTime + 0.004);
+                    g.gain.exponentialRampToValueAtTime(0.0008, startTime + 0.095);
                 } else {
-                    // Frappe légère d'accompagnement
-                    osc.frequency.setValueAtTime(330, startTime);
-                    osc.frequency.exponentialRampToValueAtTime(165, startTime + 0.055);
+                    // Ton médium de tambour (open tone Djembé / Sabar / Conga)
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(320, startTime);
+                    osc.frequency.exponentialRampToValueAtTime(185, startTime + 0.06);
                     g.gain.setValueAtTime(0.001, startTime);
-                    g.gain.linearRampToValueAtTime(0.030, startTime + 0.005);
-                    g.gain.exponentialRampToValueAtTime(0.0008, startTime + 0.065);
+                    g.gain.linearRampToValueAtTime(0.036 * volScale, startTime + 0.004);
+                    g.gain.exponentialRampToValueAtTime(0.0008, startTime + 0.072);
                 }
                 osc.connect(g);
                 g.connect(musicBus);
                 osc.start(startTime);
                 osc.stop(startTime + 0.16);
+            } catch (e) {}
+        }
+
+        // Shékéré / Calebasse perlée / Maracas africains (donne le groove continu et dansant)
+        function playAfricanShaker(accentLevel, startTime, volScale = 1.0) {
+            if (!audioCtx || !musicBus || isAudioMuted || !noiseBuffer || !accentLevel) return;
+            try {
+                const src = audioCtx.createBufferSource();
+                src.buffer = noiseBuffer;
+                const filt = audioCtx.createBiquadFilter();
+                filt.type = 'highpass';
+                filt.frequency.setValueAtTime(accentLevel === 2 ? 4200 : 5200, startTime);
+                const g = audioCtx.createGain();
+                const peak = (accentLevel === 2 ? 0.030 : 0.017) * volScale;
+                const dur = accentLevel === 2 ? 0.048 : 0.032;
+                g.gain.setValueAtTime(0.0005, startTime);
+                g.gain.linearRampToValueAtTime(peak, startTime + 0.004);
+                g.gain.exponentialRampToValueAtTime(0.0004, startTime + dur);
+                src.connect(filt);
+                filt.connect(g);
+                g.connect(musicBus);
+                src.start(startTime, (startTime * 0.73) % 1.4, dur + 0.01);
+            } catch (e) {}
+        }
+
+        // Cloche africaine en fer forgé (Gankogui / Agogo / Cloche Atalakou) marquant la clave polyrythmique
+        function playAfricanIronBell(startTime, percStyle = 'sabar', volScale = 1.0) {
+            if (!audioCtx || !musicBus || isAudioMuted) return;
+            try {
+                const o1 = audioCtx.createOscillator();
+                const o2 = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                const baseF = percStyle === 'gankogui' ? 860 : (percStyle === 'bikutsi' ? 740 : (percStyle === 'coupe' ? 980 : 810));
+                o1.type = 'triangle';
+                o2.type = 'sine';
+                o1.frequency.setValueAtTime(baseF, startTime);
+                o2.frequency.setValueAtTime(baseF * 1.53, startTime); // Partiel métallique authentique de cloche forgée
+                g.gain.setValueAtTime(0.0006, startTime);
+                g.gain.linearRampToValueAtTime(0.022 * volScale, startTime + 0.003);
+                g.gain.exponentialRampToValueAtTime(0.0005, startTime + 0.070);
+                o1.connect(g);
+                o2.connect(g);
+                g.connect(musicBus);
+                o1.start(startTime);
+                o2.start(startTime);
+                o1.stop(startTime + 0.08);
+                o2.stop(startTime + 0.08);
             } catch (e) {}
         }
 
@@ -6556,29 +6818,47 @@ function initGame() {
                 musicNextTime = now + 0.04;
             }
             const theme = rivalDuelOn ? RIVAL_DUEL_THEME : (COUNTRY_MUSIC_THEMES[activeCountryId] || COUNTRY_MUSIC_THEMES.SENEGAL);
-            const feverTempoMult = (isPlayingActive && feverActiveTime > 0) ? 1.16 : 1.0;
-            const stepDur = (60 / (theme.bpm * feverTempoMult)) / 2;
+            const feverTempoMult = (isPlayingActive && feverActiveTime > 0) ? 1.14 : 1.0;
+            const subdiv = theme.subdiv || 4; // Double-croches (16th-note groove) pour un vrai rebond polyrythmique africain
+            const stepDur = (60 / (theme.bpm * feverTempoMult)) / subdiv;
             if (musicNextTime < now - 0.2) musicNextTime = now + 0.05;
 
-            const musicVolMult = isPlayingActive ? 1.0 : 0.55;
+            const musicVolMult = isPlayingActive ? 1.05 : 0.58;
             while (musicNextTime < now + 0.14) {
-                const idx = musicStep % 16;
-                const bNote = theme.bassNotes[idx];
-                const lNote = theme.leadNotes[idx];
-                const pLvl = theme.percPattern[idx];
+                const bLen = theme.bassNotes.length;
+                const lLen = theme.leadNotes.length;
+                const pLen = theme.percPattern.length;
+                const swingOffset = ((musicStep % 2 === 1) && theme.swing) ? (stepDur * theme.swing) : 0;
+                const hitTime = musicNextTime + swingOffset;
+
+                const bNote = theme.bassNotes[musicStep % bLen];
+                const lNote = theme.leadNotes[musicStep % lLen];
+                const pLvl = theme.percPattern[musicStep % pLen];
+                const rNote = theme.rhythmNotes ? theme.rhythmNotes[musicStep % theme.rhythmNotes.length] : 0;
+                const shLvl = theme.shakerPattern ? theme.shakerPattern[musicStep % theme.shakerPattern.length] : 0;
+                const bellHit = theme.bellPattern ? theme.bellPattern[musicStep % theme.bellPattern.length] : 0;
 
                 if (bNote > 0) {
-                    playCulturalNote(bNote, stepDur * 1.45, 'bass', 0.058 * musicVolMult, musicNextTime);
+                    playCulturalNote(bNote, stepDur * 1.85, 'bass', 0.064 * musicVolMult, hitTime);
                 }
                 if (lNote > 0) {
-                    playCulturalNote(lNote, stepDur * 1.25, theme.timbre, 0.040 * musicVolMult, musicNextTime);
+                    playCulturalNote(lNote, stepDur * 1.65, theme.timbre, 0.044 * musicVolMult, hitTime);
+                }
+                if (rNote > 0) {
+                    playCulturalNote(rNote, stepDur * 1.25, theme.rhythmTimbre || 'afro_pluck', 0.027 * musicVolMult, hitTime);
                 }
                 if (pLvl > 0) {
-                    playCulturalPerc(pLvl, musicNextTime, theme.percStyle || 'sabar');
+                    playCulturalPerc(pLvl, hitTime, theme.percStyle || 'sabar', musicVolMult);
                 }
-                if (idx === 0 || idx === 8) {
+                if (shLvl > 0) {
+                    playAfricanShaker(shLvl, hitTime, musicVolMult);
+                }
+                if (bellHit > 0) {
+                    playAfricanIronBell(hitTime, theme.percStyle || 'sabar', musicVolMult);
+                }
+                if ((musicStep % 16) === 0 || (musicStep % 16) === 8) {
                     theme.chordPad.forEach(cf => {
-                        playCulturalNote(cf, stepDur * 5.5, theme.padTimbre || 'kora', 0.015 * musicVolMult, musicNextTime);
+                        playCulturalNote(cf, stepDur * 7.5, theme.padTimbre || 'kora', 0.016 * musicVolMult, hitTime);
                     });
                 }
 
@@ -6852,6 +7132,14 @@ function initGame() {
                 _skyColH.lerp(_rainHoriz, rf * 0.78);
             }
 
+            const _ctint = COUNTRY_SKY_TINT[activeCountryId];
+            if (_ctint && rf < 0.6) {
+                const ta = _ctint.amt * Math.min(1, cr * 1.6) * (1 - rf);
+                _skyTmpB.setHex(_ctint.hex);
+                _skyColL.lerp(_skyTmpB, ta);
+                _skyColH.lerp(_skyTmpB, ta);
+                _skyColM.lerp(_skyTmpB, ta * 0.45);
+            }
             // L'horizon 3D se projette à ~37% du haut de l'écran (caméra à Y=6.2 regardant Y=1.4).
             // Calibrer les paliers entre 0.00 et 0.39 rend toute la transition Bleu -> Jaune d'or 100% visible au-dessus de la route !
             const g = skyGradCtx.createLinearGradient(0, 0, 0, 128);
@@ -6874,6 +7162,14 @@ function initGame() {
             return _skyTmpA;
         }
 
+        const COUNTRY_SKY_TINT = {
+            MALI:     { hex: 0xf3d6a0, amt: 0.30 },   // ciel sahélien poussiéreux, horizon ocre
+            BURKINA:  { hex: 0xf0c987, amt: 0.26 },   // harmattan doré
+            CAMEROUN: { hex: 0xc9ded6, amt: 0.26 },   // brume équatoriale humide gris-vert
+            GUINEE:   { hex: 0xb7e6dc, amt: 0.14 },   // air frais des hauts plateaux
+            GHANA:    { hex: 0xffddaa, amt: 0.13 },   // lumière chaude du golfe de Guinée
+            SENEGAL:  { hex: 0xf7dcae, amt: 0.12 }    // voile sahélien chaud de l'Atlantique
+        };
         scene.fog = new THREE.Fog(0xbae6fd, 90, 255);
         updateSkyGradientBackdrop(1.0, 0, 0, true);
 
@@ -8618,6 +8914,429 @@ function initGame() {
         const matSudanoAdobe = new THREE.MeshLambertMaterial({ color: 0xc26d2d, map: texVoxelWallStucco });
         const matSudanoDarkClay = new THREE.MeshLambertMaterial({ color: 0x854d0e });
         const matLateriteRed = new THREE.MeshLambertMaterial({ color: 0x9a3412, map: texVoxelDirt });
+
+        // =========================================================================
+        // BIOMES EXCLUSIFS PAR PAYS (Mali, Guinée, Burkina, Ghana, Cameroun)
+        // Chaque pays a désormais ses propres décors, sols et silhouettes : on ne les retrouve nulle part ailleurs !
+        // =========================================================================
+        const COUNTRY_BIOME_ZONES = {
+            ML_DJENNE_MUD_MOSQUE:   { country: 'MALI',     greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['buttes', 'savanna', 'lone_peaks'] },
+            ML_DOGON_CLIFF:         { country: 'MALI',     greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['buttes', 'lone_peaks'] },
+            GN_FOUTA_WATERFALLS:    { country: 'GUINEE',   greenFlank: true,  urbanFlank: false, leftSea: false, horizon: ['mountains', 'buttes', 'ridges'] },
+            GN_BAUXITE_COAST:       { country: 'GUINEE',   greenFlank: false, urbanFlank: false, leftSea: true,  horizon: ['ocean', 'lone_peaks'] },
+            BF_TIEBELE_PAINTED:     { country: 'BURKINA',  greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['savanna', 'buttes'] },
+            BF_BANFORA_DOMES:       { country: 'BURKINA',  greenFlank: true,  urbanFlank: false, leftSea: false, horizon: ['buttes', 'savanna', 'lone_peaks'] },
+            GH_CAPE_COAST_FORT:     { country: 'GHANA',    greenFlank: false, urbanFlank: false, leftSea: true,  horizon: ['ocean', 'lone_peaks'] },
+            GH_KUMASI_ASHANTI:      { country: 'GHANA',    greenFlank: false, urbanFlank: true,  leftSea: false, horizon: ['forest', 'ridges', 'lone_peaks'] },
+            CM_MOUNT_PLANTATION:    { country: 'CAMEROUN', greenFlank: true,  urbanFlank: false, leftSea: false, horizon: ['mountains', 'forest', 'ridges'] },
+            CM_RHUMSIKI_NEEDLES:    { country: 'CAMEROUN', greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['mountains', 'lone_peaks', 'buttes'] },
+            SN_BAOL_SAHEL_BAOBAB:   { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['savanna', 'buttes', 'lone_peaks'] },
+            SN_LAC_ROSE_SALT:       { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['savanna', 'lone_peaks'] },
+            SN_GOREE_COLONIAL:      { country: 'SENEGAL',  greenFlank: false, urbanFlank: true,  leftSea: false, horizon: ['city', 'lone_peaks', 'ridges'] }
+        };
+
+
+        const BIOME_MATS = (() => {
+            const mk = (hex, map, emissive) => new THREE.MeshLambertMaterial(Object.assign({ color: hex }, map ? { map: map } : {}, emissive ? { emissive: emissive } : {}));
+            return {
+                sand: mk(0xe6c27a, texVoxelDirt), sandDark: mk(0xc99a52, texVoxelDirt), ash: mk(0x4b4744, texVoxelDirt), volcanicSoil: mk(0x2a2524, texVoxelDirt),
+                mud: mk(0xcf9a62, texVoxelWallStucco), mudDark: mk(0x8a5a30),
+                cliffOchre: mk(0xb4571f, texVoxelDirt), cliffDark: mk(0x7c3a12), cliffLight: mk(0xd08a45, texVoxelDirt),
+                baoTrunk: mk(0x8b7b6a, texVoxelBark), baoLeaf: mk(0x6f9a2a, texVoxelFoliage),
+                thatch: mk(0xc9a24a, texVoxelThatch), indigo: mk(0x1e3a8a), camel: mk(0xc8a060),
+                fRed: mk(0xb5461f, texVoxelDirt), fGreen: mk(0x4f9a2e, texVoxelFoliage), foam: mk(0xf0f9ff, null, 0x7dd3fc), pool: mk(0x22d3ee, null, 0x0e7490),
+                orange: mk(0xfb923c, null, 0xc2410c), pine: mk(0x14532d, texVoxelFoliage),
+                bauxite: mk(0x9a2f1c, texVoxelDirt), steel: mk(0x6b7280), conveyor: mk(0x374151), hull: mk(0x1e3a8a), deckWhite: mk(0xe5e7eb),
+                tWhite: mk(0xf3ecdc, texVoxelWallStucco), tBlack: mk(0x1c1917), tRed: mk(0xb3301d), tRoof: mk(0xa9744a, texVoxelDirt),
+                dome: mk(0xd2a56a, texVoxelDirt), domeStripe: mk(0x8a5a35), cane: mk(0x8bc34a, texVoxelFoliage),
+                fortWhite: mk(0xf8fafc, texVoxelWallStucco), fortGrey: mk(0xcbd5e1), cannon: mk(0x111827), canoeRed: mk(0xdc2626), canoeYellow: mk(0xfacc15), canoeGreen: mk(0x16a34a), canoeBlue: mk(0x2563eb),
+                gold: mk(0xfbbf24, null, 0xb45309), kRed: mk(0xce1126), kGreen: mk(0x0f9d58), kBlack: mk(0x111827),
+                tea: mk(0x3f9b2a, texVoxelFoliage), teaDark: mk(0x276b1c), banana: mk(0x7cb518, texVoxelFoliage), spire: mk(0x3a3330, texVoxelDirt), euphorbia: mk(0x2f855a, texVoxelFoliage), lava: mk(0xea580c, null, 0xdc2626), stone: mk(0x78716c),
+                pinkLake: mk(0xf27ab0, null, 0xa21caf), salt: mk(0xf8fafc), sack: mk(0xd9b36a, texVoxelWallStucco), sandBaol: mk(0xdcb06a, texVoxelDirt), goat: mk(0xe7e0d0), donkey: mk(0x8b8f99), boatWood: mk(0x7c4a21, texVoxelBark),
+                gOchre: mk(0xe3a23c, texVoxelWallStucco), gTerra: mk(0xc4583a, texVoxelWallStucco), gPink: mk(0xe9a3a8, texVoxelWallStucco), gBlue: mk(0x2b6cb0), gRoof: mk(0xb23a2a), bougain: mk(0xd61f8c, texVoxelFoliage, 0x9d174d), lantern: mk(0xfde68a, null, 0xf59e0b)
+            };
+        })();
+
+        const _biomeGeoCache = new Map();
+        function biomeGeo(kind, a, b, c, d) {
+            const k = kind + '|' + [a, b, c, d].join('|');
+            let g = _biomeGeoCache.get(k);
+            if (!g) {
+                if (kind === 'box') g = new THREE.BoxGeometry(a, b, c);
+                else if (kind === 'cone') g = new THREE.ConeGeometry(a, b, c || 6);
+                else if (kind === 'cyl') g = new THREE.CylinderGeometry(a, b, c, d || 8);
+                else if (kind === 'dome') g = new THREE.SphereGeometry(a, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2);
+                else g = new THREE.SphereGeometry(a, 6, 6);
+                _biomeGeoCache.set(k, g);
+            }
+            return g;
+        }
+        function bPut(grp, kind, args, mat, x, y, z, ry, rz) {
+            const m = new THREE.Mesh(biomeGeo(kind, args[0], args[1], args[2], args[3]), mat);
+            m.position.set(x, y, z);
+            if (ry) m.rotation.y = ry;
+            if (rz) m.rotation.z = rz;
+            grp.add(m);
+            return m;
+        }
+
+        function buildCountryBiomeGroup(zid, i) {
+            const g = new THREE.Group();
+            g.visible = false;
+            const B = BIOME_MATS;
+            const bank = (mat, sides) => (sides || [-1, 1]).forEach(s => bPut(g, 'box', [26, 0.42, 22.8], mat, s * 22, 0.14, 0));
+            const baobab = (x, z, sc) => {
+                const t = new THREE.Group();
+                bPut(t, 'cyl', [1.0, 1.5, 4.2, 9], B.baoTrunk, 0, 2.1, 0);
+                for (let k = 0; k < 5; k++) {
+                    const a = k * 1.2566;
+                    const br = bPut(t, 'box', [0.34, 1.9, 0.34], B.baoTrunk, Math.cos(a) * 0.9, 4.7, Math.sin(a) * 0.9);
+                    br.rotation.z = Math.cos(a) * 0.55; br.rotation.x = Math.sin(a) * 0.55;
+                    bPut(t, 'sph', [0.85], B.baoLeaf, Math.cos(a) * 1.6, 5.7, Math.sin(a) * 1.6);
+                }
+                t.scale.setScalar(sc || 1); t.position.set(x, 0.25, z); g.add(t);
+            };
+            const camel = (x, z, ry) => {
+                const c = new THREE.Group();
+                bPut(c, 'box', [2.3, 1.0, 0.95], B.camel, 0, 1.75, 0);
+                bPut(c, 'box', [0.65, 0.62, 0.62], B.camel, -0.2, 2.5, 0);
+                bPut(c, 'box', [0.42, 1.3, 0.42], B.camel, 1.1, 2.35, 0, 0, -0.35);
+                bPut(c, 'box', [0.72, 0.42, 0.4], B.camel, 1.5, 3.0, 0);
+                [[-0.85, -0.3], [-0.85, 0.3], [0.85, -0.3], [0.85, 0.3]].forEach(p => bPut(c, 'box', [0.22, 1.35, 0.22], B.camel, p[0], 0.68, p[1]));
+                c.position.set(x, 0.25, z); c.rotation.y = ry || 0; g.add(c);
+            };
+            const palm = (x, z, h) => { const p = createPolishedCubicPalm(h || 5); p.position.set(x, 0.25, z); g.add(p); };
+            const tree = (x, z, h, w) => { const t = createPolishedCubicTree(h || 3.6, w || 3.0, matForestDeep, matForestLush, true); t.position.set(x, 0.25, z); g.add(t); };
+            const hut = (x, z, wallMat, roofMat, r) => {
+                r = r || 1.5;
+                bPut(g, 'cyl', [r, r + 0.1, 1.7, 8], wallMat, x, 1.1, z);
+                bPut(g, 'cone', [r + 0.55, 1.5, 8], roofMat, x, 2.7, z);
+            };
+            const m3 = i % 3, m2 = i % 2;
+
+            if (zid === 'ML_DJENNE_MUD_MOSQUE') {
+                // Djenné : grande mosquée de terre crue à tours-torons & œufs d'autruche, sable doré, baobabs, chameaux
+                bank(B.sand);
+                [-1, 1].forEach((s, si) => {
+                    const z = si ? 3.0 : -3.2;
+                    if (m3 === 0) {
+                        const x = s * 16.5;
+                        bPut(g, 'box', [7.2, 5.4, 6.6], B.mud, x, 2.95, z);
+                        bPut(g, 'box', [7.6, 0.5, 7.0], B.mudDark, x, 5.9, z);
+                        [-1, 1].forEach(tz => {
+                            const tx = x - s * 3.9, tzz = z + tz * 2.5;
+                            bPut(g, 'box', [1.9, 9.2, 1.9], B.mud, tx, 4.85, tzz);
+                            bPut(g, 'box', [1.3, 1.0, 1.3], B.mudDark, tx, 9.55, tzz);
+                            bPut(g, 'sph', [0.36], matWhite, tx, 10.35, tzz);
+                            for (let k = 0; k < 4; k++) bPut(g, 'box', [2.7, 0.15, 0.15], matTrunk, tx, 2.2 + k * 1.9, tzz);
+                            for (let k = 0; k < 4; k++) bPut(g, 'box', [0.15, 0.15, 2.7], matTrunk, tx, 2.2 + k * 1.9, tzz);
+                        });
+                        for (let k = 0; k < 5; k++) bPut(g, 'box', [0.5, 1.2, 0.5], B.mud, x + s * 1.2, 6.5, z - 2.6 + k * 1.3);
+                    } else if (m3 === 1) {
+                        baobab(s * 16.0, z + s * 1.6, 1.15 + (si * 0.2));
+                        bPut(g, 'box', [4.2, 2.8, 4.0], B.mud, s * 12.8, 1.65, -z);
+                        bPut(g, 'box', [4.5, 0.4, 4.3], B.mudDark, s * 12.8, 3.2, -z);
+                        for (let k = 0; k < 3; k++) bPut(g, 'box', [0.2, 0.9, 0.2], matTrunk, s * 12.8 - 1.8, 3.6, -z - 1.4 + k * 1.4);
+                    } else {
+                        camel(s * 13.2, z, s > 0 ? Math.PI : 0);
+                        camel(s * 15.2, z + 3.4, s > 0 ? Math.PI : 0);
+                        const dune = bPut(g, 'sph', [6.2], B.sand, s * 20, -1.8, -z * 1.5); dune.scale.set(1.5, 0.55, 1.2);
+                        bPut(g, 'box', [1.1, 0.55, 5.4], matTrunk, s * 11.0, 0.5, -z * 1.4);
+                        bPut(g, 'box', [1.12, 0.12, 5.45], matEmissiveYellow, s * 11.0, 0.8, -z * 1.4);
+                    }
+                });
+            } else if (zid === 'ML_DOGON_CLIFF') {
+                // Pays Dogon : falaise de Bandiagara striée, greniers à toit conique, togu-na, cotonnades indigo
+                bank(B.sandDark);
+                [-1, 1].forEach((s, si) => {
+                    const mats = [B.cliffDark, B.cliffOchre, B.cliffLight, B.cliffOchre, B.cliffDark];
+                    for (let k = 0; k < 5; k++) bPut(g, 'box', [6.4 - k * 0.5, 2.7, 22.6], mats[k], s * (22.2 - k * 0.5), 1.45 + k * 2.65, 0);
+                    for (let k = 0; k < 3; k++) {
+                        const gz = -7 + k * 6.5 + si * 1.5;
+                        bPut(g, 'cyl', [0.95, 1.05, 1.7, 8], B.mud, s * 17.2, 1.1, gz);
+                        bPut(g, 'cone', [1.4, 1.3, 8], B.thatch, s * 17.2, 2.6, gz);
+                        bPut(g, 'box', [0.3, 0.45, 0.2], B.mudDark, s * 16.3, 1.0, gz);
+                    }
+                    const tx = s * 12.8, tz = -2 + si * 4;
+                    [[-1.7, -1.7], [1.7, -1.7], [-1.7, 1.7], [1.7, 1.7]].forEach(p => bPut(g, 'box', [0.34, 2.6, 0.34], matTrunk, tx + p[0], 1.5, tz + p[1]));
+                    bPut(g, 'box', [4.6, 0.55, 4.6], B.thatch, tx, 3.0, tz);
+                    bPut(g, 'box', [4.2, 0.45, 4.2], B.mudDark, tx, 3.5, tz);
+                    bPut(g, 'box', [0.1, 1.6, 1.3], B.indigo, tx - s * 1.75, 1.9, tz);
+                    if (m2 === 0) baobab(s * 14.8, 7.5 - si * 3, 0.85);
+                });
+            } else if (zid === 'GN_FOUTA_WATERFALLS') {
+                // Fouta-Djalon : mesas de grès rouge à sommet vert, chutes d'eau, bassins turquoise, pins de Dalaba & orangers
+                bank(B.fGreen);
+                [-1, 1].forEach((s, si) => {
+                    const mh = 7 + (i % 3) * 1.4;
+                    bPut(g, 'box', [9, mh, 10], B.fRed, s * 20, mh / 2, -1 + si * 2);
+                    bPut(g, 'box', [9.5, 0.8, 10.5], B.fGreen, s * 20, mh + 0.2, -1 + si * 2);
+                    if (m2 === (si ? 0 : 1) || m3 === 0) {
+                        bPut(g, 'box', [0.4, mh - 0.4, 1.5], B.foam, s * 15.4, mh / 2 + 0.1, -1 + si * 2);
+                        bPut(g, 'box', [1.3, 0.4, 2.6], B.foam, s * 14.9, 0.45, -1 + si * 2);
+                        bPut(g, 'box', [4.2, 0.12, 5.4], B.pool, s * 13.2, 0.22, -1 + si * 2);
+                    }
+                    for (let k = 0; k < 2; k++) {
+                        const px = s * (12.0 + k * 1.8), pz = -7 + k * 12 + si * 2;
+                        bPut(g, 'cyl', [0.2, 0.26, 1.2, 6], matTrunk, px, 0.85, pz);
+                        bPut(g, 'cone', [1.6, 2.2, 7], B.pine, px, 2.6, pz);
+                        bPut(g, 'cone', [1.25, 1.9, 7], B.pine, px, 3.7, pz);
+                        bPut(g, 'cone', [0.9, 1.6, 7], B.pine, px, 4.6, pz);
+                    }
+                    tree(s * 15.5, 6.5 - si * 3, 3.4, 2.8);
+                    for (let k = 0; k < 3; k++) bPut(g, 'sph', [0.22], B.orange, s * 15.5 + (k - 1) * 0.55, 3.0 + (k % 2) * 0.4, 6.5 - si * 3 + 0.9);
+                    hut(s * 11.2, -4 + si * 7, B.fRed, B.thatch, 1.3);
+                });
+            } else if (zid === 'GN_BAUXITE_COAST') {
+                // Côte guinéenne : falaises de bauxite rouge, convoyeur minier, hangars, cargos et palmiers sur l'océan
+                bank(B.bauxite, [1]);
+                bPut(g, 'box', [0.7, 0.9, 22.4], matStoneCurb, -10.6, 0.65, 0);
+                [-1, 1].forEach((s, si) => {
+                    if (s < 0) {
+                        palm(-11.6, -6 + m2 * 4, 5.6);
+                        palm(-11.8, 5 - m2 * 3, 5.0);
+                        if (m2 === 0) {
+                            bPut(g, 'box', [11, 2.2, 3.4], B.hull, -27, -0.9, -2);
+                            bPut(g, 'box', [3.2, 2.4, 2.6], B.deckWhite, -30, 1.3, -2);
+                            bPut(g, 'box', [0.45, 7, 0.45], B.steel, -25, 3.5, -2);
+                            bPut(g, 'box', [5.2, 0.35, 0.35], B.steel, -23, 6.8, -2);
+                        }
+                    } else {
+                        for (let k = 0; k < 3; k++) bPut(g, 'box', [6.5 - k * 1.4, 2.4, 7.5 - k * 1.5], B.bauxite, 19 + k * 0.4, 1.4 + k * 2.2, -2 + si);
+                        for (let k = 0; k < 6; k++) bPut(g, 'box', [0.4, 5.2, 0.4], B.steel, 13.6, 2.6, -9.5 + k * 3.8);
+                        bPut(g, 'box', [1.1, 0.5, 22.4], B.conveyor, 13.6, 5.3, 0);
+                        bPut(g, 'box', [1.2, 0.12, 22.4], B.lava, 13.6, 5.62, 0);
+                        if (m2 === 1) {
+                            bPut(g, 'box', [7.5, 5.0, 9.5], B.steel, 17.5, 2.75, 6);
+                            bPut(g, 'box', [7.9, 0.5, 9.9], B.conveyor, 17.5, 5.5, 6);
+                        }
+                    }
+                });
+            } else if (zid === 'BF_TIEBELE_PAINTED') {
+                // Tiébélé : concessions Kassena aux façades peintes de motifs géométriques noir/rouge/blanc, acacias plats
+                bank(B.sandDark);
+                [-1, 1].forEach((s, si) => {
+                    const x = s * 15.2, z = -3.4 + si * 5.6;
+                    bPut(g, 'box', [6.8, 2.8, 6.4], B.tWhite, x, 1.65, z);
+                    bPut(g, 'box', [7.2, 0.45, 6.8], B.tRoof, x, 3.25, z);
+                    bPut(g, 'box', [7.6, 1.0, 0.45], B.tWhite, x, 0.75, z - s * 4.4);
+                    const fx = x - s * 3.45;
+                    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+                        const mat = ((r + c) % 3 === 0) ? B.tBlack : (((r + c) % 3 === 1) ? B.tRed : B.tWhite);
+                        bPut(g, 'box', [0.14, 0.62, 0.62], mat, fx, 0.95 + r * 0.8, z - 1.9 + c * 1.9);
+                    }
+                    bPut(g, 'box', [0.16, 1.7, 1.2], B.tBlack, fx - s * 0.02, 0.95, z);
+                    bPut(g, 'box', [0.2, 0.25, 6.4], B.tRed, fx, 2.75, z);
+                    bPut(g, 'cyl', [1.0, 1.1, 2.4, 8], B.tWhite, x + s * 4.4, 1.45, z + s * 1.5);
+                    bPut(g, 'cone', [1.35, 0.9, 8], B.tRoof, x + s * 4.4, 3.1, z + s * 1.5);
+                    const ac = new THREE.Group();
+                    bPut(ac, 'cyl', [0.22, 0.3, 3.4, 6], matTrunk, 0, 1.7, 0);
+                    bPut(ac, 'box', [4.4, 0.5, 4.0], matForestLush, 0, 3.6, 0);
+                    ac.position.set(s * (11.2 + (i % 2)), 0.25, -z * 1.3 + 0.5); g.add(ac);
+                });
+            } else if (zid === 'BF_BANFORA_DOMES') {
+                // Banfora : dômes de grès sculptés (Fabédougou), champs de canne à sucre, rôniers & cascade
+                bank(B.sand);
+                [-1, 1].forEach((s, si) => {
+                    const r = 4.4 + ((i + si) % 3) * 0.9;
+                    bPut(g, 'dome', [r], B.dome, s * 20.5, 0.25, -3 + si * 6);
+                    bPut(g, 'cyl', [r * 1.02, r * 1.06, 0.7, 12], B.domeStripe, s * 20.5, 0.6, -3 + si * 6);
+                    bPut(g, 'dome', [r * 0.62], B.dome, s * 24.5, 0.25, 4 - si * 7);
+                    bPut(g, 'cyl', [r * 0.64, r * 0.68, 0.5, 12], B.domeStripe, s * 24.5, 0.5, 4 - si * 7);
+                    for (let a = 0; a < 4; a++) for (let b = 0; b < 3; b++) bPut(g, 'box', [0.28, 2.4 + ((a + b) % 3) * 0.3, 0.28], B.cane, s * (11.2 + b * 1.1), 1.45, -8 + a * 2.2 + si * 2);
+                    palm(s * 14.8, 5.5 - si * 2, 6.4);
+                    if (m2 === si) {
+                        bPut(g, 'box', [0.9, r * 0.8, 0.4], B.foam, s * (20.5 - r * 0.9), r * 0.45, -3 + si * 6);
+                        bPut(g, 'box', [3.6, 0.12, 3.2], B.pool, s * (20.5 - r - 1.2), 0.22, -3 + si * 6);
+                    }
+                });
+            } else if (zid === 'GH_CAPE_COAST_FORT') {
+                // Cape Coast : fort blanchi à tours, canons & drapeau, pirogues peintes sur la plage, cocotiers
+                bank(B.sand, [-1]);
+                bank(B.fortGrey, [1]);
+                [-1, 1].forEach((s, si) => {
+                    if (s < 0) {
+                        const cols = [B.canoeRed, B.canoeYellow, B.canoeGreen, B.canoeBlue];
+                        for (let k = 0; k < 2; k++) {
+                            const cz = -6 + k * 9 + (i % 2) * 2, cm = cols[(i + k) % 4];
+                            bPut(g, 'box', [1.3, 0.55, 5.4], cm, -13.4, 0.6, cz);
+                            bPut(g, 'box', [1.34, 0.12, 5.45], matWhite, -13.4, 0.92, cz);
+                            bPut(g, 'box', [0.5, 0.9, 0.7], cm, -13.4, 1.0, cz + 2.9);
+                            bPut(g, 'box', [0.1, 1.8, 0.1], matTrunk, -13.4, 1.6, cz);
+                        }
+                        palm(-11.8, 3.5 - m2 * 6, 5.6);
+                        bPut(g, 'box', [0.12, 0.12, 8], matTrunk, -15.8, 0.9, -3 + m2 * 4);
+                    } else {
+                        const x = 17.5;
+                        bPut(g, 'box', [10.5, 5.2, 11], B.fortWhite, x, 2.85, 0);
+                        bPut(g, 'box', [11.2, 0.5, 11.7], B.fortGrey, x, 5.7, 0);
+                        for (let k = 0; k < 7; k++) { bPut(g, 'box', [0.8, 0.8, 0.9], B.fortWhite, x - 5.2, 6.35, -4.8 + k * 1.6); }
+                        [-1, 1].forEach(tz => {
+                            bPut(g, 'cyl', [2.1, 2.3, 8.4, 8], B.fortWhite, x - 3.6, 4.4, tz * 4.8);
+                            bPut(g, 'cyl', [2.45, 2.45, 0.5, 8], B.fortGrey, x - 3.6, 8.8, tz * 4.8);
+                            for (let k = 0; k < 6; k++) { const a = k * 1.047; bPut(g, 'box', [0.6, 0.7, 0.6], B.fortWhite, x - 3.6 + Math.cos(a) * 2.2, 9.4, tz * 4.8 + Math.sin(a) * 2.2); }
+                        });
+                        for (let k = 0; k < 3; k++) bPut(g, 'box', [2.0, 0.42, 0.42], B.cannon, x - 6.2, 4.6, -3 + k * 3);
+                        bPut(g, 'box', [0.14, 4.5, 0.14], matTrunk, x, 8.2, 3);
+                        bPut(g, 'box', [0.1, 0.5, 1.6], B.kRed, x, 10.1, 2.2);
+                        bPut(g, 'box', [0.1, 0.5, 1.6], B.gold, x, 9.6, 2.2);
+                        bPut(g, 'box', [0.1, 0.5, 1.6], B.kGreen, x, 9.1, 2.2);
+                        palm(11.8, -8 + m2 * 3, 5.0);
+                    }
+                });
+            } else if (zid === 'GH_KUMASI_ASHANTI') {
+                // Kumasi : étals sous auvents en tissu kenté (or/vert/rouge/noir), trône d'or Ashanti, portail adinkra, cacaoyers
+                bank(B.sandDark);
+                const kente = [B.gold, B.kGreen, B.kRed, B.kBlack];
+                [-1, 1].forEach((s, si) => {
+                    const sx = s * 13.4, sz = -4.5 + si * 6;
+                    [[-1.6, -1.8], [1.6, -1.8], [-1.6, 1.8], [1.6, 1.8]].forEach(p => bPut(g, 'box', [0.2, 2.3, 0.2], matTrunk, sx + p[0], 1.4, sz + p[1]));
+                    for (let k = 0; k < 8; k++) bPut(g, 'box', [0.46, 0.16, 4.4], kente[(k + i) % 4], sx - 1.6 + k * 0.46, 2.7 - Math.abs(k - 3.5) * 0.05, sz);
+                    bPut(g, 'box', [2.6, 0.9, 1.4], B.mud, sx, 0.7, sz);
+                    for (let k = 0; k < 4; k++) bPut(g, 'box', [0.5, 0.35, 0.5], kente[(k + si + i) % 4], sx - 0.9 + k * 0.6, 1.35, sz);
+                    if (m3 === si + 1 || (m3 === 0 && si === 0)) {
+                        const px = s * 17.2, pz = 5 - si * 8;
+                        bPut(g, 'box', [2.6, 1.2, 2.6], B.fortGrey, px, 0.85, pz);
+                        bPut(g, 'cyl', [1.0, 1.0, 0.3, 10], B.gold, px, 1.6, pz);
+                        bPut(g, 'cyl', [0.45, 0.55, 0.8, 8], B.gold, px, 2.1, pz);
+                        bPut(g, 'cyl', [1.05, 1.05, 0.3, 10], B.gold, px, 2.65, pz);
+                        bPut(g, 'box', [0.8, 0.8, 0.8], B.gold, px + s * 0.0, 3.3, pz);
+                    } else {
+                        const gx = s * 17.0, gz = 5 - si * 8;
+                        [-1, 1].forEach(q => bPut(g, 'box', [0.9, 4.6, 0.9], B.kBlack, gx, 2.55, gz + q * 2.3));
+                        bPut(g, 'box', [1.1, 0.9, 5.7], B.gold, gx, 5.2, gz);
+                        bPut(g, 'cyl', [0.8, 0.8, 0.25, 10], B.kRed, gx - s * 0.62, 5.2, gz, 0, Math.PI / 2);
+                    }
+                    const ck = createPolishedCubicTree(3.2, 2.7, matForestDeep, matForestLush, true);
+                    ck.position.set(s * 19.6, 0.25, -2 + si * 3); g.add(ck);
+                    for (let k = 0; k < 3; k++) bPut(g, 'sph', [0.2], B.kRed, s * 19.6 + (k - 1) * 0.5, 2.7 + (k % 2) * 0.4, -2 + si * 3 + 0.8);
+                });
+            } else if (zid === 'CM_MOUNT_PLANTATION') {
+                // Pied du Mont Cameroun : terrasses de thé, bananeraies, sol volcanique noir, cônes volcaniques fumants
+                bank(B.volcanicSoil);
+                [-1, 1].forEach((s, si) => {
+                    [[14, 0.8, 18, 0.5], [11, 0.8, 15, 1.25], [8, 0.8, 12, 2.0]].forEach((t, k) => {
+                        bPut(g, 'box', [t[0], t[1], t[2]], (k % 2) ? B.teaDark : B.tea, s * (21 + k * 1.4), t[3], 0);
+                    });
+                    for (let a = 0; a < 4; a++) bPut(g, 'box', [12, 0.1, 0.2], B.teaDark, s * 21, 0.95, -6 + a * 4);
+                    for (let k = 0; k < 3; k++) {
+                        const bx = s * (11.8 + (k % 2) * 1.6), bz = -7 + k * 6 + si * 2;
+                        bPut(g, 'cyl', [0.2, 0.26, 2.2, 6], B.banana, bx, 1.35, bz);
+                        for (let l = 0; l < 4; l++) {
+                            const la = l * 1.5708 + k;
+                            const leaf = bPut(g, 'box', [2.3, 0.07, 0.75], B.banana, bx + Math.cos(la) * 1.0, 2.55, bz + Math.sin(la) * 1.0);
+                            leaf.rotation.y = -la; leaf.rotation.z = 0.28;
+                        }
+                        bPut(g, 'box', [0.28, 0.6, 0.28], B.tea, bx + 0.25, 1.9, bz);
+                    }
+                    if (m2 === si) {
+                        bPut(g, 'cone', [8.5, 6.5, 9], B.tea, s * 31, 3.25, 2);
+                        bPut(g, 'cone', [6.2, 9.5, 9], B.volcanicSoil, s * 31, 8.4, 2);
+                        bPut(g, 'sph', [0.9], B.lava, s * 31, 13.1, 2);
+                        bPut(g, 'sph', [1.5], B.stone, s * 31, 14.7, 2);
+                    }
+                    bPut(g, 'sph', [1.1], B.ash, s * 16.5, 0.6, 7 - si * 4);
+                });
+            } else if (zid === 'CM_RHUMSIKI_NEEDLES') {
+                // Rhumsiki : aiguilles basaltiques, cendres volcaniques, euphorbes-candélabres, cases Mafa à toit de chaume
+                bank(B.ash);
+                [-1, 1].forEach((s, si) => {
+                    const hs = 12 + ((i + si) % 3) * 3;
+                    bPut(g, 'cyl', [2.0, 3.0, hs * 0.55, 7], B.spire, s * 19.5, hs * 0.275, -3 + si * 6);
+                    bPut(g, 'cone', [2.0, hs * 0.5, 7], B.spire, s * 19.5, hs * 0.55 + hs * 0.25, -3 + si * 6);
+                    bPut(g, 'cone', [1.5, 8.5, 6], B.spire, s * 23.5, 4.25, 4 - si * 7);
+                    bPut(g, 'cyl', [1.2, 2.2, 3.0, 6], B.spire, s * 16.4, 1.5, 6 - si * 2);
+                    for (let k = 0; k < 2; k++) {
+                        const ex = s * (11.6 + k * 1.7), ez = -6 + k * 9 + si * 2;
+                        bPut(g, 'cyl', [0.3, 0.36, 2.6, 6], B.euphorbia, ex, 1.55, ez);
+                        [[-0.8, 0.4], [0.8, 0.7], [-0.7, -0.5], [0.7, -0.4]].forEach((a, q) => {
+                            bPut(g, 'box', [0.28, 0.9 + q * 0.2, 0.28], B.euphorbia, ex + a[0], 2.5 + q * 0.2, ez + a[1] * 0.4);
+                        });
+                    }
+                    const hx = s * 13.8, hz = -3 + si * 6;
+                    bPut(g, 'cyl', [1.5, 1.6, 1.8, 9], B.stone, hx, 1.15, hz);
+                    bPut(g, 'cone', [2.1, 1.7, 9], B.thatch, hx, 2.9, hz);
+                    bPut(g, 'cyl', [0.8, 0.9, 1.2, 8], B.stone, hx + s * 2.4, 0.85, hz + 2.4);
+                    bPut(g, 'cone', [1.2, 0.8, 8], B.thatch, hx + s * 2.4, 1.85, hz + 2.4);
+                });
+            } else if (zid === 'SN_BAOL_SAHEL_BAOBAB') {
+                // Baol sahélien : sable orangé, baobabs géants, cases peules, pyramides de sacs d'arachides, charrettes & chèvres
+                bank(B.sandBaol);
+                [-1, 1].forEach((s, si) => {
+                    const z = si ? 4.0 : -4.0;
+                    if (m3 === 0) {
+                        baobab(s * 15.5, z, 1.35);
+                        hut(s * 11.6, -z * 0.8, B.mud, B.thatch, 1.4);
+                        for (let k = 0; k < 3; k++) bPut(g, 'box', [0.8, 0.55, 0.4], B.goat, s * 12.8 + k * 0.7, 0.6, -z * 0.8 + 2.2 + (k % 2) * 0.4);
+                    } else if (m3 === 1) {
+                        for (let k = 0; k < 3; k++) for (let l = 0; l < 3 - k; l++) bPut(g, 'box', [1.0, 0.55, 0.7], B.sack, s * 13.4, 0.55 + k * 0.55, z - 1.1 + l * 1.05 + k * 0.52);
+                        for (let k = 0; k < 2; k++) for (let l = 0; l < 2 - k; l++) bPut(g, 'box', [1.0, 0.55, 0.7], B.sack, s * 14.6, 0.55 + k * 0.55, -z - 0.5 + l * 1.05 + k * 0.52);
+                        const ac = new THREE.Group();
+                        bPut(ac, 'cyl', [0.24, 0.32, 3.8, 6], matTrunk, 0, 1.9, 0);
+                        bPut(ac, 'box', [5.0, 0.55, 4.6], matForestLush, 0, 4.0, 0);
+                        ac.position.set(s * 17.6, 0.25, -z * 0.7); g.add(ac);
+                        for (let k = 0; k < 6; k++) bPut(g, 'box', [0.5, 0.35, 0.5], B.fGreen, s * 11.0, 0.45, -9 + k * 1.2 + si);
+                    } else {
+                        [[-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]].forEach(p2 => bPut(g, 'box', [0.22, 1.2, 0.22], matTrunk, s * 14.0 + p2[0], 0.85, z + p2[1]));
+                        bPut(g, 'cyl', [1.2, 1.2, 1.7, 8], B.mud, s * 14.0, 2.15, z);
+                        bPut(g, 'cone', [1.7, 1.3, 8], B.thatch, s * 14.0, 3.65, z);
+                        bPut(g, 'box', [1.9, 0.18, 1.1], matTrunk, s * 11.2, 0.75, -z);
+                        bPut(g, 'box', [0.14, 0.7, 0.14], matTrunk, s * 11.2, 0.55, -z - 0.6);
+                        bPut(g, 'box', [1.2, 0.8, 0.5], B.donkey, s * 11.2, 0.9, -z + 2.3);
+                        baobab(s * 19.0, -z * 1.2, 1.0);
+                    }
+                });
+            } else if (zid === 'SN_LAC_ROSE_SALT') {
+                // Lac Rose (Retba) : eau rose, pyramides de sel, pirogues, dunes blondes & filaos
+                bank(B.sand, [1]);
+                bPut(g, 'box', [14, 0.1, 22.6], B.pinkLake, -17.5, 0.12, 0);
+                bPut(g, 'box', [2.2, 0.3, 22.6], B.salt, -10.6, 0.2, 0);
+                for (let k = 0; k < 3; k++) {
+                    bPut(g, 'cone', [1.7, 2.0, 6], B.salt, -11.4, 1.1, -7 + k * 6.5 + (i % 2) * 1.2);
+                    bPut(g, 'cone', [1.1, 1.3, 6], B.salt, -13.0, 0.9, -5 + k * 6.2);
+                }
+                const bc = (i % 2) ? B.canoeRed : B.canoeBlue;
+                bPut(g, 'box', [1.3, 0.55, 5.0], B.boatWood, -17.0, 0.5, -2 + (i % 3) * 2);
+                bPut(g, 'box', [1.34, 0.14, 5.05], bc, -17.0, 0.83, -2 + (i % 3) * 2);
+                bPut(g, 'box', [0.18, 0.7, 0.18], B.canoeYellow, -11.2, 0.9, 5);
+                bPut(g, 'box', [0.5, 0.35, 0.5], B.canoeBlue, -11.8, 0.55, 5.4);
+                const dune = bPut(g, 'sph', [6.5], B.sand, 21, -2.0, -2 + m3 * 2); dune.scale.set(1.6, 0.6, 1.3);
+                const dune2 = bPut(g, 'sph', [4.5], B.sandDark, 27, -1.4, 6 - m3 * 4); dune2.scale.set(1.5, 0.6, 1.2);
+                for (let k = 0; k < 3; k++) {
+                    const fz = -7 + k * 6.5;
+                    bPut(g, 'cyl', [0.14, 0.2, 2.6, 5], matTrunk, 12.2, 1.55, fz);
+                    bPut(g, 'cone', [1.0, 3.0, 6], B.pine, 12.2, 3.6, fz);
+                }
+                bPut(g, 'box', [5.5, 3.2, 6.5], B.mud, 15.8, 1.85, 4 - m2 * 6);
+                bPut(g, 'box', [5.8, 0.4, 6.8], B.salt, 15.8, 3.6, 4 - m2 * 6);
+            } else if (zid === 'SN_GOREE_COLONIAL') {
+                // Style Gorée / Saint-Louis : maisons coloniales ocre, rose & terre cuite, volets bleus, balcons, bougainvilliers & lanternes
+                bank(B.sandDark);
+                const wallSet = [B.gOchre, B.gTerra, B.gPink, matWhite, B.gOchre, B.gTerra];
+                [-1, 1].forEach((s, si) => {
+                    for (let h = 0; h < 2; h++) {
+                        const hz = -5.5 + h * 11 + si * 1.5, hx = s * 13.8;
+                        const wm = wallSet[(i * 2 + h + si) % 6];
+                        bPut(g, 'box', [5.4, 4.2, 5.2], wm, hx, 2.35, hz);
+                        bPut(g, 'box', [5.8, 0.5, 5.6], B.gRoof, hx, 4.7, hz);
+                        const fx = hx - s * 2.75;
+                        [-1.4, 1.4].forEach(wz => {
+                            bPut(g, 'box', [0.1, 1.2, 0.75], B.gBlue, fx, 1.4, hz + wz);
+                            bPut(g, 'box', [0.1, 1.2, 0.75], B.gBlue, fx, 3.3, hz + wz);
+                        });
+                        bPut(g, 'box', [0.9, 0.16, 3.4], matTrunk, fx - s * 0.4, 2.6, hz);
+                        bPut(g, 'box', [0.08, 0.5, 3.4], matTrunk, fx - s * 0.82, 2.9, hz);
+                        for (let k = 0; k < 4; k++) bPut(g, 'sph', [0.55 + (k % 2) * 0.12], B.bougain, fx - s * 0.5, 3.0 + (k % 2) * 0.45, hz - 1.3 + k * 0.9);
+                        bPut(g, 'sph', [0.9], B.bougain, hx - s * 1.0, 4.9, hz + 1.2);
+                    }
+                    bPut(g, 'cyl', [0.09, 0.11, 3.2, 5], matBlack, s * 9.6, 1.85, -1 + si * 2);
+                    bPut(g, 'box', [0.4, 0.5, 0.4], B.lantern, s * 9.6, 3.6, -1 + si * 2);
+                    if (m3 === 0 && si === 0) baobab(-17.4, 6.5, 0.8);
+                    if (m3 === 1 && si === 1) bPut(g, 'box', [2.4, 0.7, 2.4], B.gBlue, 10.6, 0.6, 7);
+                });
+            }
+            return g;
+        }
         const matBlackStar = new THREE.MeshBasicMaterial({ color: 0x090d16 });
         const matSignHighwayGreen = new THREE.MeshLambertMaterial({ color: 0x065f46, emissive: 0x022c22 });
         const matArrowNeonGreen = new THREE.MeshBasicMaterial({ color: 0x4ade80 });
@@ -8765,6 +9484,19 @@ function initGame() {
             { id: 'CI_BOUAKE_MARKET_ARCADES', label: '🛍️ BOUAKÉ • GALERIES À ARCADES, MAQUIS & COTON', surface: 'slabs', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'CI_YAKRO_BASILICA_BOULEVARD', label: '🏛️ YAMOUSSOUKRO • AVENUE ROYALE, CAÏMANS & BASILIQUE', surface: 'asphalt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'CI_ABIDJAN_MAQUIS_CORNICHE', label: '🌴 ABIDJAN • MAQUIS DE TREICHVILLE, COCOTIERS & LAGUNE', surface: 'asphalt', minDay: 1, showOcean: true, showMamelles: false, showBridges: false },
+            { id: 'ML_DJENNE_MUD_MOSQUE', label: '🕌 DJENNÉ • MOSQUÉE DE TERRE CRUE, CHAMEAUX & BAOBABS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'ML_DOGON_CLIFF', label: '🧗 PAYS DOGON • FALAISE DE BANDIAGARA & GRENIERS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'GN_FOUTA_WATERFALLS', label: '💧 FOUTA-DJALON • MESAS ROUGES, CHUTES & PINS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'GN_BAUXITE_COAST', label: '⚓ CÔTE DE BAUXITE • CONVOYEURS, CARGOS & PALMIERS', surface: 'asphalt', minDay: 1, showOcean: true, showMamelles: false, showBridges: false },
+            { id: 'BF_TIEBELE_PAINTED', label: '🎨 TIÉBÉLÉ • CONCESSIONS PEINTES & ACACIAS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'BF_BANFORA_DOMES', label: '⛰️ BANFORA • DÔMES DE GRÈS, CANNE À SUCRE & CASCADE', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'GH_CAPE_COAST_FORT', label: '🏰 CAPE COAST • FORT BLANC, CANONS & PIROGUES PEINTES', surface: 'asphalt', minDay: 1, showOcean: true, showMamelles: false, showBridges: false },
+            { id: 'GH_KUMASI_ASHANTI', label: '👑 KUMASI • ÉTALS KENTÉ, TRÔNE D’OR & PORTAIL ADINKRA', surface: 'slabs', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'CM_MOUNT_PLANTATION', label: '🌋 MONT CAMEROUN • THÉ, BANANIERS & SOL VOLCANIQUE', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'CM_RHUMSIKI_NEEDLES', label: '🗿 RHUMSIKI • AIGUILLES BASALTIQUES, EUPHORBES & CASES MAFA', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'SN_BAOL_SAHEL_BAOBAB', label: '🌳 BAOL SAHÉLIEN • BAOBABS GÉANTS, CASES PEULES & ARACHIDES', surface: 'dirt', minDay: 4, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'SN_LAC_ROSE_SALT', label: '🩷 LAC ROSE • EAU ROSE, PYRAMIDES DE SEL & DUNES', surface: 'dirt', minDay: 7, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'SN_GOREE_COLONIAL', label: '🏛️ RUELLE COLONIALE • MAISONS OCRE, VOLETS BLEUS & BOUGAINVILLIERS', surface: 'slabs', minDay: 7, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'CAMPAGNE_DIRT', label: '🌾 PISTE EN TERRE BATTUE & RELIEFS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: true, showBridges: false },
             { id: 'VILLAGE_SLABS', label: '🧱 QUARTIER PAVÉ EN DALLES', surface: 'slabs', minDay: 4, showOcean: false, showMamelles: false, showBridges: false }
         ];
@@ -8850,6 +9582,19 @@ function initGame() {
             CI_BOUAKE_MARKET_ARCADES:    ['CI_KONG_SUDANO', 'SKYSCRAPER_CBD', 'CI_YAKRO_BASILICA_BOULEVARD'],
             CI_YAKRO_BASILICA_BOULEVARD: ['SKYSCRAPER_CBD', 'CI_BOUAKE_MARKET_ARCADES', 'CI_ABIDJAN_MAQUIS_CORNICHE'],
             CI_ABIDJAN_MAQUIS_CORNICHE:  ['ABIDJAN_NEW_BRIDGE', 'SKYSCRAPER_CBD', 'ABIDJAN_LAGUNE'],
+            ML_DJENNE_MUD_MOSQUE:        ['ML_DOGON_CLIFF', 'RURAL_WIDE_PLAINS', 'WOODEN_WATER_BRIDGE', 'RURAL_SCENIC_LAKES', 'THIES_GARDENS', 'VILLAGE_SLABS'],
+            ML_DOGON_CLIFF:              ['ML_DJENNE_MUD_MOSQUE', 'THIES_PLATEAU_FALAISE', 'RURAL_WIDE_PLAINS', 'VILLAGE_SLABS'],
+            GN_FOUTA_WATERFALLS:         ['RURAL_FOREST_STREAMS', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_FORD', 'THIES_GARDENS', 'VILLAGE_SLABS'],
+            GN_BAUXITE_COAST:            ['WOODEN_WATER_BRIDGE', 'CORNICHE', 'SKYSCRAPER_CBD', 'VILLAGE_SLABS', 'URBAN'],
+            BF_TIEBELE_PAINTED:          ['BF_BANFORA_DOMES', 'RURAL_WIDE_PLAINS', 'RURAL_LOCAL_MARKET', 'VILLAGE_SLABS', 'THIES_GARDENS', 'URBAN'],
+            BF_BANFORA_DOMES:            ['BF_TIEBELE_PAINTED', 'RURAL_FOREST_FORD', 'RURAL_FOREST_STREAMS', 'RURAL_LOCAL_MARKET', 'VILLAGE_SLABS'],
+            GH_CAPE_COAST_FORT:          ['WOODEN_WATER_BRIDGE', 'VILLAGE_SLABS', 'SKYSCRAPER_CBD', 'GH_KUMASI_ASHANTI', 'ABIDJAN_NEW_BRIDGE'],
+            GH_KUMASI_ASHANTI:           ['THIES_GARDENS', 'VILLAGE_SLABS', 'GH_CAPE_COAST_FORT', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_FORD'],
+            CM_MOUNT_PLANTATION:         ['CM_RHUMSIKI_NEEDLES', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_LOCAL_MARKET', 'DJILOR_RURAL', 'THIES_GARDENS', 'VILLAGE_SLABS', 'URBAN'],
+            CM_RHUMSIKI_NEEDLES:         ['CM_MOUNT_PLANTATION', 'DJILOR_RURAL', 'CAMPAGNE_DIRT', 'VILLAGE_SLABS'],
+            SN_BAOL_SAHEL_BAOBAB:        ['TOUBA_RURAL_OUTSKIRTS', 'TOUBA_ESPLANADE', 'TOUBA_PAVED_PALMS', 'RURAL_WIDE_PLAINS', 'RURAL_LOCAL_MARKET', 'DJILOR_RURAL'],
+            SN_LAC_ROSE_SALT:            ['THIES_PLATEAU_FALAISE', 'SN_BAOL_SAHEL_BAOBAB', 'CAMPAGNE_DIRT', 'THIES_GARDENS', 'VILLAGE_SLABS'],
+            SN_GOREE_COLONIAL:           ['DAKAR_ALLEYS', 'THIES_CITY', 'VILLAGE_SLABS', 'URBAN', 'DAKAR_BEACH', 'CORNICHE', 'SKYSCRAPER_CBD'],
             CAMPAGNE_DIRT:               ['VILLAGE_SLABS', 'RURAL_WOODED_FOREST', 'THIES_PLATEAU_FALAISE', 'THIES_GARDENS'],
             VILLAGE_SLABS:               ['DAKAR_ALLEYS', 'THIES_GARDENS', 'TOUBA_PAVED_PALMS', 'URBAN']
         };
@@ -8923,7 +9668,7 @@ function initGame() {
                     return SCENERY_ZONES.find(z => z.id === 'TOUBA_RURAL_OUTSKIRTS') || SCENERY_ZONES[4];
                 }
                 if (dayProgress < 0.66) {
-                    return SCENERY_ZONES.find(z => z.id === 'RURAL_WOODED_FOREST') || SCENERY_ZONES[1];
+                    return SCENERY_ZONES.find(z => z.id === 'SN_BAOL_SAHEL_BAOBAB') || SCENERY_ZONES[1];
                 }
                 return SCENERY_ZONES.find(z => z.id === 'TOUBA_ESPLANADE') || SCENERY_ZONES[5];
             }
@@ -9518,6 +10263,7 @@ function initGame() {
         let tunnelActive = false;
         let playerInsideTunnel = false;
         let tunnelLeadZ = -280;
+        let tunnelCamBlend = 0; // 0 = caméra normale, 1 = caméra basse/rapprochée dans le tunnel (lissée entrée & sortie)
         let splitTrackActiveFlag = false;
         let railCrossingActive = false;
         let railCrossingZ = -280;
@@ -14101,6 +14847,8 @@ function initGame() {
             const urbanFarFlanksBothGroup = buildMinecraftUrbanFarFlanks(i, false);
             const urbanFarFlanksRightOnlyGroup = buildMinecraftUrbanFarFlanks(i, true);
 
+            const countryBiomeGroups = {};
+            Object.keys(COUNTRY_BIOME_ZONES).forEach((zid) => { const bg = buildCountryBiomeGroup(zid, i); countryBiomeGroups[zid] = bg; row.add(bg); });
             row.add(
                 cornicheGroup, urbanLeftGroup, sahelLeftGroup, vdnLeftGroup,
                 toubaBothSidesGroup, thiesRailBothSidesGroup, thiesGardensBothSidesGroup,
@@ -14147,6 +14895,7 @@ function initGame() {
                 ciBouakeArcadesGroup: ciBouakeArcadesGroup,
                 ciYakroBoulevardGroup: ciYakroBoulevardGroup,
                 ciAbidjanMaquisGroup: ciAbidjanMaquisGroup,
+                countryBiomeGroups: countryBiomeGroups,
                 cityLandmarksByCountry: cityLandmarksByCountry,
                 countryStreetDecorByCountry: countryStreetDecorByCountry,
                 rowOverheadItems: rowOverheadItems,
@@ -14173,6 +14922,8 @@ function initGame() {
             const isCiYakro = (zoneId === 'CI_YAKRO_BASILICA_BOULEVARD');
             const isCiAbjMaquis = (zoneId === 'CI_ABIDJAN_MAQUIS_CORNICHE');
             const isAnyCiExclusive = (isCiKong || isCiMan || isCiBouake || isCiYakro || isCiAbjMaquis);
+            const biomeCfg = COUNTRY_BIOME_ZONES[zoneId] || null;
+            const isCountryBiome = !!biomeCfg;
             const isWoodenWaterBridge = (zoneId === 'WOODEN_WATER_BRIDGE');
             const isSkyscraperCBD = (zoneId === 'SKYSCRAPER_CBD');
             const isDakarBeach = (zoneId === 'DAKAR_BEACH');
@@ -14199,7 +14950,7 @@ function initGame() {
             const isThies = (zoneId === 'THIES_CITY');
             const isAlleys = (zoneId === 'DAKAR_ALLEYS');
             const isStandardCity = (
-                !isWoodenWaterBridge && !isAnyDjilorCustom && !isAnyCiExclusive && !isWidePlains && !isAnyCoveredForest && !isForestStreams && !isRuralMarket && !isScenicLakes && !isPlateauFalaise &&
+                !isCountryBiome && !isWoodenWaterBridge && !isAnyDjilorCustom && !isAnyCiExclusive && !isWidePlains && !isAnyCoveredForest && !isForestStreams && !isRuralMarket && !isScenicLakes && !isPlateauFalaise &&
                 !isRuralVillage && !isTouba && !isToubaPalms && !isThiesRail &&
                 !isThiesGardens && !isThies && !isAlleys && !isAbjBridge && !isSkyscraperCBD && !isDakarBeach
             );
@@ -14249,6 +15000,9 @@ function initGame() {
             if (row.userData.dakarBeachBothSidesGroup) {
                 row.userData.dakarBeachBothSidesGroup.visible = isDakarBeach;
             }
+            if (row.userData.countryBiomeGroups) {
+                for (const bzid in row.userData.countryBiomeGroups) row.userData.countryBiomeGroups[bzid].visible = (bzid === zoneId);
+            }
             if (row.userData.ciKongSudanoGroup) row.userData.ciKongSudanoGroup.visible = isCiKong;
             if (row.userData.ciManValleyGroup) row.userData.ciManValleyGroup.visible = isCiMan;
             if (row.userData.ciBouakeArcadesGroup) row.userData.ciBouakeArcadesGroup.visible = isCiBouake;
@@ -14260,10 +15014,10 @@ function initGame() {
             // - Zones côtières à mer à gauche (Corniche, Plage Dakar, Lagune Abidjan) -> quartiers urbains étagés uniquement à droite (préserve l'océan à gauche !)
             // - Pont lagunaire (eau des 2 côtés) ou Lac rural -> masqué pour laisser briller l'eau
             // - Toutes les autres zones urbaines (Centre-ville, Ruelles, Gratte-ciels, VDN, Touba, Thiès, Dalles) -> quartiers résidentiels étagés des deux côtés !
-            const isLeftSeaZone = (zoneId === 'CORNICHE' || zoneId === 'ABIDJAN_LAGUNE' || isDakarBeach || isCiAbjMaquis);
+            const isLeftSeaZone = (zoneId === 'CORNICHE' || zoneId === 'ABIDJAN_LAGUNE' || isDakarBeach || isCiAbjMaquis || !!(biomeCfg && biomeCfg.leftSea));
             const isRuralFlankZone = (
                 isDjilorBougainvillea || isDjilorHighStreet || isDjilorAerodrome ||
-                isCiKong || isCiMan ||
+                isCiKong || isCiMan || !!(biomeCfg && biomeCfg.greenFlank) ||
                 isWidePlains || isAnyCoveredForest || isForestStreams || isRuralMarket ||
                 isRuralVillage || isPlateauFalaise || zoneId === 'MAMELLES'
             );
@@ -14282,7 +15036,7 @@ function initGame() {
                 row.userData.urbanFarFlanksRightOnlyGroup.visible = isLeftSeaZone;
             }
             if (row.userData.urbanFarFlanksBothGroup) {
-                row.userData.urbanFarFlanksBothGroup.visible = (!isRuralFlankZone && !isLeftSeaZone && !isScenicLakes && !isDjilorJetty && !isWoodenWaterBridge && !isAbjBridge);
+                row.userData.urbanFarFlanksBothGroup.visible = (!isRuralFlankZone && !isLeftSeaZone && !isScenicLakes && !isDjilorJetty && !isWoodenWaterBridge && !isAbjBridge && !(isCountryBiome && !biomeCfg.urbanFlank));
             }
 
             if (row.userData.countryStreetDecorByCountry) {
@@ -14814,7 +15568,10 @@ function initGame() {
         function isMainRoadHiddenByDetourAtZ(zPos) {
             if (!splitTrackState.active || !splitTrackState.committed) return false;
             const sliceLocal = splitTrackState.leadZ - zPos;
-            return (sliceLocal > DETOUR_RAMP_LEN + 12.0) && (sliceLocal < SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN - 12.0);
+            // Plongées (tunnel / mangrove / quai) : la route principale est masquée dès la mi-descente pour ne jamais l'apercevoir au-dessus ;
+            // montées panoramiques : masquée dès que le raccourci est bien détaché.
+            const margin = (splitTrackState.dir < 0) ? DETOUR_RAMP_LEN * 0.42 : DETOUR_RAMP_LEN * 0.80;
+            return (sliceLocal > margin) && (sliceLocal < SPLIT_TOTAL_SPAN - margin);
         }
 
         function isSideRowMaskedBySplitTrack(row) {
@@ -15724,6 +16481,8 @@ function initGame() {
                 playerLocalDist >= 16.0 && playerLocalDist <= 82.0) {
                 splitTrackState.committed = true;
                 splitTrackState.subLane = (splitTrackState.sideSign < 0) ? 1 : 0;
+                roadSlices.forEach(alignRoadSlice);
+                roadsideProps.forEach(updateBuildingVisibility);
                 sfxTurnSuccess();
                 showFloatingGain('⚡ RACCOURCI EMPRUNTÉ !', '#4ade80');
             }
@@ -16210,6 +16969,7 @@ function initGame() {
         function getCandidateHorizonPoolForZone(zoneObj) {
             if (!zoneObj) return ['mountains', 'ridges', 'buttes', 'lone_peaks'];
             const zid = zoneObj.id;
+            if (COUNTRY_BIOME_ZONES[zid] && COUNTRY_BIOME_ZONES[zid].horizon) return COUNTRY_BIOME_ZONES[zid].horizon;
             if (zoneObj.showOcean) return ['ocean', 'lone_peaks'];
             if (isCoveredCanopyForestZone(zid)) return ['forest', 'ridges', 'lone_peaks'];
             if (zid === 'RURAL_WIDE_PLAINS' || zid === 'DJILOR_BOUGAINVILLEA_LODGE' || zid === 'DJILOR_AERODROME_POUT') {
@@ -19028,22 +19788,251 @@ function initGame() {
             };
         }
 
+        let cachedRivalTribalPurpleMats = null;
+        function getRivalTribalPurpleMaterials() {
+            if (cachedRivalTribalPurpleMats) return cachedRivalTribalPurpleMats;
+
+            const drawPurpleTribalDiamond = (ctx, cx, cy, rx, ry) => {
+                ctx.save();
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - ry - 5);
+                ctx.lineTo(cx + rx + 6, cy);
+                ctx.lineTo(cx, cy + ry + 5);
+                ctx.lineTo(cx - rx - 6, cy);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = '#1e0538';
+                ctx.lineWidth = 2.4;
+                ctx.stroke();
+
+                const quads = [
+                    ['#c084fc', 0, -ry, rx, 0],
+                    ['#e879f9', rx, 0, 0, ry],
+                    ['#7e22ce', 0, ry, -rx, 0],
+                    ['#a855f7', -rx, 0, 0, -ry]
+                ];
+                quads.forEach(([col, x1, y1, x2, y2]) => {
+                    ctx.fillStyle = col;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(cx + x1, cy + y1);
+                    ctx.lineTo(cx + x2, cy + y2);
+                    ctx.closePath();
+                    ctx.fill();
+                });
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - ry); ctx.lineTo(cx, cy + ry);
+                ctx.moveTo(cx - rx, cy); ctx.lineTo(cx + rx, cy);
+                ctx.stroke();
+                ctx.restore();
+            };
+
+            const drawPurpleEye = (ctx, cx, cy, rx, ry) => {
+                ctx.save();
+                ctx.fillStyle = '#f5d0fe';
+                ctx.strokeStyle = '#1e0538';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(cx - rx, cy);
+                ctx.quadraticCurveTo(cx, cy - ry * 1.48, cx + rx, cy);
+                ctx.quadraticCurveTo(cx, cy + ry * 1.48, cx - rx, cy);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#9333ea';
+                ctx.beginPath(); ctx.arc(cx, cy, ry * 0.70, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath(); ctx.arc(cx, cy, ry * 0.36, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#090d16';
+                ctx.beginPath(); ctx.arc(cx, cy, ry * 0.18, 0, Math.PI * 2); ctx.fill();
+
+                ctx.strokeStyle = '#e879f9';
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                ctx.moveTo(cx - rx * 0.95, cy - ry * 0.62);
+                ctx.quadraticCurveTo(cx, cy - ry * 1.8, cx + rx * 0.95, cy - ry * 0.62);
+                ctx.stroke();
+                ctx.restore();
+            };
+
+            // 1) Flancs bas : fond violet profond (#3b0764), frises tribales en chevrons lilas/magenta/or, losanges & yeux tribaux
+            const cLow = document.createElement('canvas');
+            cLow.width = 512; cLow.height = 128;
+            const gL = cLow.getContext('2d');
+            const gradLow = gL.createLinearGradient(0, 0, 0, 128);
+            gradLow.addColorStop(0, '#581c87');
+            gradLow.addColorStop(0.5, '#3b0764');
+            gradLow.addColorStop(1, '#2e1065');
+            gL.fillStyle = gradLow;
+            gL.fillRect(0, 0, 512, 128);
+
+            // Bandeau supérieur tribal lilas & violet électrique
+            gL.fillStyle = '#f3e8ff';
+            gL.fillRect(0, 0, 512, 28);
+            gL.fillStyle = '#a855f7';
+            gL.fillRect(0, 28, 512, 5);
+            gL.fillStyle = '#fde047';
+            gL.fillRect(0, 33, 512, 3);
+
+            gL.fillStyle = '#3b0764';
+            gL.font = '900 17px sans-serif';
+            gL.textAlign = 'center';
+            gL.textBaseline = 'middle';
+            gL.fillText('⚡ RIVAL EXPRESS • LION VIOLET ⚡', 256, 15);
+
+            // Dents de scie tribales africaines (chevrons Bogolan/Adinkra violets & or) en bas de caisse
+            for (let x = 0; x < 512; x += 24) {
+                gL.fillStyle = (x / 24) % 2 === 0 ? '#c084fc' : '#e879f9';
+                gL.beginPath();
+                gL.moveTo(x, 122);
+                gL.lineTo(x + 12, 102);
+                gL.lineTo(x + 24, 122);
+                gL.closePath();
+                gL.fill();
+                gL.strokeStyle = '#fde047';
+                gL.lineWidth = 1.4;
+                gL.stroke();
+            }
+            gL.fillStyle = '#fde047';
+            gL.fillRect(0, 122, 512, 6);
+
+            // Médaillons tribaux violets, rosaces & yeux mystiques sur toute la longueur
+            const midY = 70;
+            drawPurpleEye(gL, 74, midY, 30, 13);
+            drawPurpleTribalDiamond(gL, 192, midY, 46, 26);
+            drawFloralRosette(gL, 256, midY, 20, '#c084fc', '#e879f9', '#fde047');
+            drawPurpleTribalDiamond(gL, 320, midY, 46, 26);
+            drawPurpleEye(gL, 438, midY, 30, 13);
+
+            // Arabesques tribales lilas reliant les motifs
+            gL.strokeStyle = '#d8b4fe';
+            gL.lineWidth = 2.6;
+            for (const sx of [118, 376]) {
+                gL.beginPath();
+                gL.moveTo(sx - 12, midY - 14);
+                gL.quadraticCurveTo(sx, midY - 26, sx + 12, midY - 14);
+                gL.moveTo(sx - 12, midY + 14);
+                gL.quadraticCurveTo(sx, midY + 26, sx + 12, midY + 14);
+                gL.stroke();
+            }
+
+            // 2) Pavillon supérieur : violet royal (#7e22ce -> #6b21a8) avec frises losanges tribaux améthyste/or
+            const cUp = document.createElement('canvas');
+            cUp.width = 512; cUp.height = 128;
+            const gU = cUp.getContext('2d');
+            const gradUp = gU.createLinearGradient(0, 0, 0, 128);
+            gradUp.addColorStop(0, '#9333ea');
+            gradUp.addColorStop(1, '#581c87');
+            gU.fillStyle = gradUp;
+            gU.fillRect(0, 0, 512, 128);
+
+            gU.fillStyle = '#2e1065';
+            gU.fillRect(0, 0, 512, 26);
+            for (let x = 10; x < 512; x += 20) {
+                gU.fillStyle = (x / 20) % 2 === 0 ? '#e879f9' : '#fde047';
+                gU.beginPath();
+                gU.moveTo(x, 4);
+                gU.lineTo(x + 8, 13);
+                gU.lineTo(x, 22);
+                gU.lineTo(x - 8, 13);
+                gU.closePath();
+                gU.fill();
+            }
+            gU.fillStyle = '#fde047';
+            gU.fillRect(0, 26, 512, 4);
+            gU.fillStyle = '#e879f9';
+            gU.fillRect(0, 118, 512, 10);
+
+            // Motifs tribaux verticaux entre les fenêtres
+            for (let x = 28; x < 500; x += 76) {
+                drawFloralRosette(gU, x, 74, 13, '#e879f9', '#c084fc', '#fde047');
+            }
+
+            // 3) Capot avant & face arrière tribale violette (yeux perçants, masque tribal & damier violet/lilas)
+            const cFront = document.createElement('canvas');
+            cFront.width = 256; cFront.height = 128;
+            const gF = cFront.getContext('2d');
+            gF.fillStyle = '#4c1d95';
+            gF.fillRect(0, 0, 256, 128);
+            gF.fillStyle = '#f3e8ff';
+            gF.fillRect(0, 0, 256, 26);
+            gF.fillStyle = '#581c87';
+            gF.font = '900 16px sans-serif';
+            gF.textAlign = 'center';
+            gF.textBaseline = 'middle';
+            gF.fillText('RIVAL TRIBAL', 128, 13);
+
+            drawPurpleEye(gF, 56, 62, 26, 12);
+            drawPurpleTribalDiamond(gF, 128, 64, 28, 22);
+            drawPurpleEye(gF, 200, 62, 26, 12);
+
+            for (let x = 0; x < 256; x += 16) {
+                gF.fillStyle = (x / 16) % 2 === 0 ? '#a855f7' : '#fde047';
+                gF.fillRect(x, 112, 16, 16);
+            }
+
+            // 4) Galerie de toit tribale violette
+            const cRoof = document.createElement('canvas');
+            cRoof.width = 512; cRoof.height = 64;
+            const gR = cRoof.getContext('2d');
+            gR.fillStyle = '#2e1065';
+            gR.fillRect(0, 0, 512, 64);
+            gR.strokeStyle = '#e879f9';
+            gR.lineWidth = 4;
+            gR.strokeRect(3, 3, 506, 58);
+            for (let x = 16; x < 500; x += 26) {
+                gR.fillStyle = (x / 26) % 2 === 0 ? '#c084fc' : '#fde047';
+                gR.beginPath();
+                gR.moveTo(x, 8); gR.lineTo(x + 10, 32); gR.lineTo(x, 56); gR.lineTo(x - 10, 32);
+                gR.closePath();
+                gR.fill();
+            }
+
+            const mkMat = (canvas) => {
+                const tex = new THREE.CanvasTexture(canvas);
+                tex.anisotropy = OPTIMAL_ANISOTROPY;
+                tex.__protectedShared = true;
+                tex.needsUpdate = true;
+                const m = new THREE.MeshLambertMaterial({ map: tex });
+                m.__protectedShared = true;
+                return m;
+            };
+
+            const emissiveVioletSign = new THREE.MeshLambertMaterial({ color: 0xe879f9, emissive: 0x9333ea });
+            emissiveVioletSign.__protectedShared = true;
+            const vividVioletTrim = new THREE.MeshLambertMaterial({ color: 0xc084fc, emissive: 0x581c87 });
+            vividVioletTrim.__protectedShared = true;
+
+            cachedRivalTribalPurpleMats = {
+                low: mkMat(cLow),
+                up: mkMat(cUp),
+                front: mkMat(cFront),
+                roof: mkMat(cRoof),
+                sign: emissiveVioletSign,
+                trim: vividVioletTrim
+            };
+            return cachedRivalTribalPurpleMats;
+        }
+
         function createRivalCarRapideMesh(lane, fromBehind = false) {
             const group = new THREE.Group();
-            // Livrée rivale BLEU SOMBRE / BLEU NUIT PROFOND (carrosserie bleu nuit 0x0a1938, pavillon bleu marine sombre 0x152c5e & liserés cyan/or)
-            const matRivalDarkHull = getSharedLambertColorMat(0x0a1938);
-            const matRivalNavyTop = getSharedLambertColorMat(0x152c5e);
-            const matRivalSteelAccent = getSharedLambertColorMat(0x1e40af);
+            // Livrée rivale TRIBALE VIOLETTE (fresques tribales violettes, améthyste, magenta, lilas & rehauts dorés)
+            const rMats = getRivalTribalPurpleMaterials();
 
-            const bodyLow = new THREE.Mesh(new THREE.BoxGeometry(2.14, 1.06, 4.75), matRivalDarkHull);
+            const bodyLow = new THREE.Mesh(new THREE.BoxGeometry(2.14, 1.06, 4.75), rMats.low);
             bodyLow.position.set(0, 0.96, 0.10);
-            const bodyTop = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.98, 4.15), matRivalNavyTop);
+            const bodyTop = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.98, 4.15), rMats.up);
             bodyTop.position.set(0, 1.96, 0.32);
-            const hood = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.82, 0.92), matRivalDarkHull);
+            const hood = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.82, 0.92), rMats.front);
             hood.position.set(0, 1.32, -1.96);
 
-            const goldBandL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.24, 4.72), matRivalSteelAccent);
-            goldBandL.position.set(-1.08, 1.44, 0.10);
+            // Baguettes latérales tribales violettes luminescentes
+            const goldBandL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.22, 4.72), rMats.trim);
+            goldBandL.position.set(-1.08, 1.46, 0.10);
             const goldBandR = goldBandL.clone();
             goldBandR.position.x = 1.08;
 
@@ -19054,17 +20043,17 @@ function initGame() {
             const winSideR = winSideL.clone();
             winSideR.position.x = 1.03;
 
-            const roofRack = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.20, 3.55), matRivalDarkHull);
+            const roofRack = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.22, 3.55), rMats.roof);
             roofRack.position.set(0, 2.55, 0.35);
             const bag1 = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.42, 0.85), matBurlapSack);
             bag1.position.set(-0.38, 2.84, 0.15);
-            const bag2 = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.38, 0.78), matRivalSteelAccent);
+            const bag2 = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.38, 0.78), matPurple);
             bag2.position.set(0.40, 2.82, 0.85);
 
-            // Enseigne lumineuse bleue/or sur le fronton avant et arrière
-            const rivalSign = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.28, 0.24), matEmissiveBlue);
+            // Enseigne lumineuse violette/magenta sur le fronton avant et arrière
+            const rivalSign = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.28, 0.24), rMats.sign);
             rivalSign.position.set(0, 2.66, -1.52);
-            const rivalRearSign = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.26, 0.16), matEmissiveBlue);
+            const rivalRearSign = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.26, 0.16), rMats.sign);
             rivalRearSign.position.set(0, 2.48, 2.42);
 
             const tailL = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.24, 0.10), matEmissiveRed);
@@ -24831,7 +25820,7 @@ function initGame() {
                     « Fais bien attention <strong style="color: #fde047;">${safeDriver}</strong> ! Ton succès sur la ligne commence à attirer la jalousie : il y a désormais des <strong style="color: #fb923c;">chauffeurs jaloux</strong> sur la route qui sont <strong style="color: #fde047;">prêts à tout pour tout rafler seuls en route</strong> ! »
                 </p>
                 <div style="background: rgba(251, 146, 60, 0.16); border: 2px solid #fb923c; border-radius: 12px; padding: 9px 11px; font-size: 0.88rem; color: #fef08a; line-height: 1.45;">
-                    🚐💨 <strong>Surveille leurs Cars Rapides rouges :</strong> ils foncent embarquer les clients avant toi et tentent de te cogner si tu les dépasses ou les rattrapes !
+                    🚐💨 <strong>Surveille leurs Cars Rapides violets aux fresques tribales :</strong> ils foncent embarquer les clients avant toi et tentent de te cogner si tu les dépasses ou les rattrapes !
                 </div>
             `;
             sfxSlidePopup('open');
@@ -25536,9 +26525,9 @@ function initGame() {
                 const d4Ratio = getDayElapsedRatio();
                 if (!hasTransitionedDay4ToUrban && d4Ratio >= 0.34) {
                     hasTransitionedDay4ToUrban = true;
-                    const forestZone = SCENERY_ZONES.find(z => z.id === 'RURAL_WOODED_FOREST') || SCENERY_ZONES[1];
-                    switchSceneryZone(forestZone, false, true, '🌳 Traversée de la Forêt Boisée');
-                } else if (hasTransitionedDay4ToUrban && activeSceneryZone.id === 'RURAL_WOODED_FOREST' && d4Ratio >= 0.66) {
+                    const forestZone = SCENERY_ZONES.find(z => z.id === 'SN_BAOL_SAHEL_BAOBAB') || SCENERY_ZONES[1];
+                    switchSceneryZone(forestZone, false, true, '🌳 Traversée du Baol • Baobabs & Arachides');
+                } else if (hasTransitionedDay4ToUrban && activeSceneryZone.id === 'SN_BAOL_SAHEL_BAOBAB' && d4Ratio >= 0.66) {
                     const toubaEsplanade = SCENERY_ZONES.find(z => z.id === 'TOUBA_ESPLANADE') || SCENERY_ZONES[5];
                     switchSceneryZone(toubaEsplanade, false, true, '🕌 Entrée à Touba • Esplanade Pavée');
                 }
@@ -26261,11 +27250,19 @@ function initGame() {
                 const hairpinHeightAdj = 2.5 + crestSightLift;
                 const camHeightAdjust = normalHeightAdj * (1 - hBlend) + hairpinHeightAdj * hBlend;
 
+                // Caméra de tunnel : on s'abaisse et on se rapproche du car ~20 m avant le portail (pour ne pas traverser la dalle du toit),
+                // puis on se replace en douceur (plus lentement) une fois le car sorti du tunnel.
+                const tunnelTailNow = tunnelLeadZ - TUNNEL_TOTAL_SPAN;
+                const tunnelCamTarget = (tunnelActive && !playerInSubTunnelLane && tunnelLeadZ >= -20.0 && tunnelTailNow <= 14.0) ? 1 : 0;
+                tunnelCamBlend += (tunnelCamTarget - tunnelCamBlend) * Math.min(1.0, delta * (tunnelCamTarget > tunnelCamBlend ? 4.2 : 2.0));
+                if (tunnelCamBlend < 0.002 && tunnelCamTarget === 0) tunnelCamBlend = 0;
+                const tunnelEase = tunnelCamBlend * tunnelCamBlend * (3 - 2 * tunnelCamBlend);
+
                 const camFollowRate = Math.min(1.0, (forkSpatialActive ? 14.5 : 10.0) * delta);
-                const targetCamZ = CAM_POS_Z + 3.0 * hBlend + rivalBehindCamExtraZ;
+                const targetCamZ = CAM_POS_Z + 3.0 * hBlend + rivalBehindCamExtraZ - 3.6 * tunnelEase;
                 camera.position.x += (targetCamFollowX - camera.position.x) * camFollowRate;
                 camera.position.x += shakeX;
-                camera.position.y += ((groundY + CAM_POS_Y + camHeightAdjust) - camera.position.y) * Math.min(1.0, 8.5 * delta);
+                camera.position.y += ((groundY + CAM_POS_Y + camHeightAdjust - 3.0 * tunnelEase) - camera.position.y) * Math.min(1.0, (tunnelCamTarget ? 7.0 : (tunnelCamBlend > 0 ? 3.0 : 8.5)) * delta);
                 camera.position.y += shakeY;
                 camera.position.z += (targetCamZ - camera.position.z) * Math.min(1.0, 5.0 * delta);
 
@@ -26288,7 +27285,7 @@ function initGame() {
                     smoothedCamLookX += excess * 0.65;
                 }
 
-                const finalLookY = lookAheadY + CAM_LOOK_Y - 0.45 * hBlend;
+                const finalLookY = lookAheadY + CAM_LOOK_Y - 0.45 * hBlend - 0.55 * tunnelEase;
                 const finalLookZ = CAM_LOOK_Z - 14.0 * hBlend;
                 camera.lookAt(smoothedCamLookX, finalLookY, finalLookZ);
             }
