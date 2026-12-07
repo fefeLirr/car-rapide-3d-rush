@@ -4580,9 +4580,11 @@ function initGame() {
                     continue;
                 }
                 if (p.userData.onDetour && splitTrackState.active) {
+                    p.visible = true;
                     p.position.x = getDetourSubLaneWorldX(p.position.z, p.userData.detourSubIdx);
                     p.position.y = getRoadElevationY(p.position.z) + getDetourElevationAtZ(p.position.z);
                 } else {
+                    p.visible = !isMainRoadHiddenByDetourAtZ(p.position.z);
                     p.position.x = getRoadCurveX(p.position.z) + p.userData.lane;
                     p.position.y = getRoadElevationY(p.position.z);
                 }
@@ -15192,6 +15194,7 @@ function initGame() {
             tunnelActive = false;
             playerInsideTunnel = false;
             tunnelLeadZ = -280;
+            tunnelCamBlend = 0;
             tunnelCooldownTimer = shortInitialDelay
                 ? (36 + Math.random() * 18)
                 : (72 + Math.random() * 34);
@@ -15438,7 +15441,7 @@ function initGame() {
                 return;
             }
 
-            if (inCarrefourPhase && railCrossingZ < -85) {
+            if ((inCarrefourPhase && railCrossingZ < -85) || splitTrackState.committed || Math.abs(playerTrackElevOffset) > 0.25) {
                 railCrossingActive = false;
                 sparseRailCrossingGroup.visible = false;
                 roadsideProps.forEach(updateBuildingVisibility);
@@ -15564,14 +15567,15 @@ function initGame() {
             return false;
         }
 
-        // Masque la chaussée principale inactive uniquement quand le joueur est au cœur de la section panoramique détachée
+        // Masque la chaussée principale inactive dès que le joueur est engagé sur la rampe du raccourci
         function isMainRoadHiddenByDetourAtZ(zPos) {
             if (!splitTrackState.active || !splitTrackState.committed) return false;
             const sliceLocal = splitTrackState.leadZ - zPos;
-            // Plongées (tunnel / mangrove / quai) : la route principale est masquée dès la mi-descente pour ne jamais l'apercevoir au-dessus ;
-            // montées panoramiques : masquée dès que le raccourci est bien détaché.
-            const margin = (splitTrackState.dir < 0) ? DETOUR_RAMP_LEN * 0.42 : DETOUR_RAMP_LEN * 0.80;
-            return (sliceLocal > margin) && (sliceLocal < SPLIT_TOTAL_SPAN - margin);
+            const playerLocal = splitTrackState.leadZ;
+            // Dès qu'on quitte l'embranchement (et jusqu'à la reconnexion finale), toute la portion détachée de la route principale disparaît
+            const entryHideStart = Math.max(36.0, Math.min(68.0, playerLocal - 20.0));
+            const exitHideEnd = SPLIT_TOTAL_SPAN - 44.0;
+            return (sliceLocal > entryHideStart) && (sliceLocal < exitHideEnd);
         }
 
         function isSideRowMaskedBySplitTrack(row) {
@@ -16271,7 +16275,8 @@ function initGame() {
             );
             const showTwoLaneDash = (ratio > 0.58);
 
-            const roofNearCamBit = (sz > -2.5 && localDist < DETOUR_RAMP_LEN + 28.0) ? 1 : 0;
+            const nearSubPortalZone = (localDist < DETOUR_RAMP_LEN + 24.0) || (localDist > (SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN - 24.0));
+            const roofNearCamBit = (sz > 6.5 && nearSubPortalZone) ? 1 : 0;
             const phaseSig = `${themeId}|${sideSign}|${isRampPhase ? 1 : 0}|${isEntryBoostZone ? 1 : 0}|${isPortalZone ? 1 : 0}|${showTwoLaneDash ? 1 : 0}|${roofNearCamBit}`;
             if (u.lastPhaseSig === phaseSig) return;
             u.lastPhaseSig = phaseSig;
@@ -16306,7 +16311,7 @@ function initGame() {
 
             u.grpUpMountainOut.visible = isMtn; u.grpUpMountainIn.visible = isMtn;
             u.grpUpSavannaOut.visible = isSav;  u.grpUpSavannaIn.visible = isSav;
-            const hideRoofNearCam = (sz > -2.5 && localDist < DETOUR_RAMP_LEN + 28.0);
+            const hideRoofNearCam = Boolean(roofNearCamBit);
             u.grpDownMangroveCenter.visible = isMng;
             u.grpDownMangroveOut.visible = isMng;
             u.grpDownMangroveIn.visible = isMng;
@@ -27246,25 +27251,48 @@ function initGame() {
                 const targetCamFollowX = normalFollowX * (1 - hBlend) + hairpinFollowX * hBlend;
 
                 const inMangroveUnderCanopy = Boolean(playerInMangroveWater && splitTrackState.theme === 'DOWN_MANGROVE');
-                const normalHeightAdj = playerInSubTunnelLane ? -1.85 : (inMangroveUnderCanopy ? -1.25 : ((playerTrackElevOffset > 1.0 ? 0.65 : 0) + crestSightLift + rivalBehindCamExtraY));
+                const normalHeightAdj = (inMangroveUnderCanopy ? -1.25 : ((playerTrackElevOffset > 1.0 ? 0.65 : 0) + crestSightLift + rivalBehindCamExtraY));
                 const hairpinHeightAdj = 2.5 + crestSightLift;
                 const camHeightAdjust = normalHeightAdj * (1 - hBlend) + hairpinHeightAdj * hBlend;
 
-                // Caméra de tunnel : on s'abaisse et on se rapproche du car ~20 m avant le portail (pour ne pas traverser la dalle du toit),
-                // puis on se replace en douceur (plus lentement) une fois le car sorti du tunnel.
+                // Caméra de tunnel (tunnel urbain principal OU tunnel express de raccourci DOWN_TUNNEL) :
+                // 1) Anticipation dès -48 m avant le portail d'entrée pour que la caméra (située à Z = +15 m) soit déjà abaissée sous la voûte avant de franchir le fronton.
+                // 2) Maintien de la position basse jusqu'à ce que la caméra ait intégralement franchi le portail de sortie (tail > camZ + 6 m), puis repositionnement progressif.
                 const tunnelTailNow = tunnelLeadZ - TUNNEL_TOTAL_SPAN;
-                const tunnelCamTarget = (tunnelActive && !playerInSubTunnelLane && tunnelLeadZ >= -20.0 && tunnelTailNow <= 14.0) ? 1 : 0;
-                tunnelCamBlend += (tunnelCamTarget - tunnelCamBlend) * Math.min(1.0, delta * (tunnelCamTarget > tunnelCamBlend ? 4.2 : 2.0));
+                const activeCamBackZ = CAM_POS_Z + rivalBehindCamExtraZ;
+                const inMainTunnelCamZone = Boolean(
+                    tunnelActive &&
+                    tunnelLeadZ >= -48.0 &&
+                    tunnelTailNow <= (activeCamBackZ + 6.0)
+                );
+
+                const subTunnelEntryDist = DETOUR_RAMP_LEN - 42.0;
+                const subTunnelExitDist = (SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN) + activeCamBackZ + 8.0;
+                const inSubTunnelCamZone = Boolean(
+                    splitTrackState.active &&
+                    splitTrackState.committed &&
+                    splitTrackState.theme === 'DOWN_TUNNEL' &&
+                    splitTrackState.leadZ >= subTunnelEntryDist &&
+                    splitTrackState.leadZ <= subTunnelExitDist
+                );
+
+                const tunnelCamTarget = (inMainTunnelCamZone || inSubTunnelCamZone) ? 1 : 0;
+                // Descente franche et rapide avant l'entrée (6.8), remontée douce et naturelle après la sortie complète (2.2)
+                tunnelCamBlend += (tunnelCamTarget - tunnelCamBlend) * Math.min(1.0, delta * (tunnelCamTarget > tunnelCamBlend ? 6.8 : 2.2));
                 if (tunnelCamBlend < 0.002 && tunnelCamTarget === 0) tunnelCamBlend = 0;
                 const tunnelEase = tunnelCamBlend * tunnelCamBlend * (3 - 2 * tunnelCamBlend);
 
                 const camFollowRate = Math.min(1.0, (forkSpatialActive ? 14.5 : 10.0) * delta);
-                const targetCamZ = CAM_POS_Z + 3.0 * hBlend + rivalBehindCamExtraZ - 3.6 * tunnelEase;
+                // En tunnel, on annule aussi le recul rivalBehindCamExtraZ/Y pour ne jamais pousser la caméra dans le plafond
+                const effRivalExtraZ = rivalBehindCamExtraZ * (1 - tunnelEase);
+                const effCamHeightAdjust = camHeightAdjust * (1 - 0.65 * tunnelEase);
+                const targetCamZ = CAM_POS_Z + 3.0 * hBlend + effRivalExtraZ - 4.4 * tunnelEase;
+
                 camera.position.x += (targetCamFollowX - camera.position.x) * camFollowRate;
                 camera.position.x += shakeX;
-                camera.position.y += ((groundY + CAM_POS_Y + camHeightAdjust - 3.0 * tunnelEase) - camera.position.y) * Math.min(1.0, (tunnelCamTarget ? 7.0 : (tunnelCamBlend > 0 ? 3.0 : 8.5)) * delta);
+                camera.position.y += ((groundY + CAM_POS_Y + effCamHeightAdjust - 3.35 * tunnelEase) - camera.position.y) * Math.min(1.0, (tunnelCamTarget ? 9.5 : (tunnelCamBlend > 0 ? 2.8 : 8.5)) * delta);
                 camera.position.y += shakeY;
-                camera.position.z += (targetCamZ - camera.position.z) * Math.min(1.0, 5.0 * delta);
+                camera.position.z += (targetCamZ - camera.position.z) * Math.min(1.0, (tunnelCamTarget ? 8.5 : 4.2) * delta);
 
                 const normalLookX = refCenterLook * (0.62 + 0.38 * macroCamBlend) + (carRapide.position.x - refCenter0) * (0.24 + 0.42 * macroCamBlend);
                 const hairpinLookX = nearCurveLookX * 0.62 + farCurveLookX * 0.38 + (carRapide.position.x - refCenter0) * 0.20;
@@ -27498,9 +27526,11 @@ function initGame() {
                 }
 
                 if (obs.userData.onDetour && splitTrackState.active) {
+                    obs.visible = true;
                     obs.position.x = getDetourSubLaneWorldX(obs.position.z, obs.userData.detourSubIdx);
                     obs.position.y = groundY + getDetourElevationAtZ(obs.position.z) + walkHop;
                 } else {
+                    obs.visible = !isMainRoadHiddenByDetourAtZ(obs.position.z);
                     obs.position.x = getRoadCurveX(obs.position.z) + obs.userData.lane;
                     obs.position.y = groundY + walkHop;
                 }
@@ -28130,10 +28160,12 @@ function initGame() {
                 }
 
                 if (c.userData.onDetour && splitTrackState.active) {
+                    c.visible = true;
                     const detLocal = Math.max(0, Math.min(SPLIT_TOTAL_SPAN, splitTrackState.leadZ - c.position.z));
                     c.position.x = getRoadCurveX(c.position.z) + getDetourCenterOffsetX(detLocal) + (c.userData.side || 1) * 3.35;
                     c.position.y = getRoadElevationY(c.position.z) + getDetourElevationAtZ(c.position.z);
                 } else {
+                    c.visible = !isMainRoadHiddenByDetourAtZ(c.position.z);
                     c.position.x = getRoadCurveX(c.position.z) + c.userData.laneOffset;
                     c.position.y = getRoadElevationY(c.position.z);
                 }
