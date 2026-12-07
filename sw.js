@@ -1,4 +1,4 @@
-const CACHE_NAME = 'car-rapide-3d-v1-1-tunnels-adsense-v86';
+const CACHE_NAME = 'car-rapide-3d-v1-1-conformite-adsense-v138';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -21,9 +21,18 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  // Ne jamais intercepter ni mettre en cache les requêtes publicitaires Google AdSense / DoubleClick
   const url = event.request.url || '';
-  if (url.includes('googlesyndication.com') || url.includes('doubleclick.net') || url.includes('googleads') || url.includes('adtrafficquality')) {
+  if (
+    url.includes('/ads.txt') ||
+    url.includes('/robots.txt') ||
+    url.includes('/api/leaderboard') ||
+    url.includes('/api/career') ||
+    url.includes('carrapide-leaderboard-api.jorelfokoua.workers.dev') ||
+    url.includes('googlesyndication.com') ||
+    url.includes('doubleclick.net') ||
+    url.includes('googleads') ||
+    url.includes('adtrafficquality')
+  ) {
     return;
   }
   const isNav = event.request.mode === 'navigate' || event.request.destination === 'document';
