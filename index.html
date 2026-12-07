@@ -2360,6 +2360,53 @@
             0%   { opacity: 0.95; transform: translate(-50%, -50%) scale(0.3); }
             100% { opacity: 0; transform: translate(-50%, -50%) scale(10.0); }
         }
+        #rival-alert-toast {
+            display: none;
+            position: fixed;
+            top: 16.5%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            z-index: 65;
+            pointer-events: none;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 18px;
+            border-radius: 999px;
+            border: 3px solid #fde047;
+            background: linear-gradient(90deg, #991b1b 0%, #ea580c 52%, #991b1b 100%);
+            box-shadow: 0 5px 0 #090d16, 0 0 26px rgba(249, 115, 22, 0.92);
+            color: #ffffff;
+            text-align: center;
+            max-width: calc(100vw - 24px);
+            white-space: nowrap;
+        }
+        #rival-alert-toast.active {
+            display: inline-flex;
+            animation: rivalAlertSlideIn 2.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .rival-alert-icon {
+            font-size: 1.32rem;
+            filter: drop-shadow(0 2px 0 #000);
+            animation: rivalAlertPulseIcon 0.38s ease-in-out infinite alternate;
+        }
+        .rival-alert-text {
+            font-family: 'Titan One', 'Luckiest Guy', cursive;
+            font-size: clamp(0.88rem, 3.6vw, 1.12rem);
+            letter-spacing: 0.6px;
+            color: #fef08a;
+            text-shadow: 2px 2px 0 #090d16;
+        }
+        @keyframes rivalAlertPulseIcon {
+            from { transform: scale(0.94) rotate(-6deg); }
+            to   { transform: scale(1.14) rotate(6deg); }
+        }
+        @keyframes rivalAlertSlideIn {
+            0%   { opacity: 0; transform: translate(-50%, -95%) scale(0.65); }
+            14%  { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+            24%  { opacity: 1; transform: translate(-50%, -50%) scale(1.0); }
+            82%  { opacity: 1; transform: translate(-50%, -50%) scale(1.0); }
+            100% { opacity: 0; transform: translate(-50%, -80%) scale(0.88); }
+        }
         #hairpin-counter-btn {
             display: none;
             position: fixed;
@@ -3043,7 +3090,7 @@
                 <div class="bar-bg"><div id="fuel-fill" class="bar-fill"></div></div>
             </div>
 
-            <!-- Badge de ligne HUD en couleur pleine (Jour 3+) -->
+            <!-- Badge de ligne HUD en couleur pleine (Jour 8+) -->
             <div id="hud-compact-dest">
                 <span id="hud-compact-label">🚐 SANDAGA</span>
             </div>
@@ -3121,7 +3168,11 @@
     <div id="hairpin-drift-sub">+500 F</div>
 </div>
 
-<!-- Bannière & Onde de Choc Dynamiques : Élimination du Car Rival -->
+<!-- Notification d'Apparition & Bannière d'Élimination du Car Rival -->
+<div id="rival-alert-toast" role="alert" aria-live="assertive">
+    <span class="rival-alert-icon">🚐⚡</span>
+    <span class="rival-alert-text" id="rival-alert-text">ATTENTION : RIVAL EN APPROCHE !</span>
+</div>
 <div id="rival-ko-shockwave"></div>
 <div id="rival-ko-banner" aria-live="polite">
     <span class="rival-ko-kicker" id="rival-ko-kicker">💥 DUEL REMPORTÉ !</span>
@@ -3477,7 +3528,7 @@
                 <h3>Comment jouer et maîtriser votre tournée ?</h3>
                 <ul>
                     <li><strong>Changement de voie :</strong> Glissez le doigt vers la gauche ou la droite sur mobile (ou utilisez les flèches Gauche/Droite et touches Q/D sur clavier) pour esquiver le trafic, les nids-de-poule, les piétons et les barrages routiers.</li>
-                    <li><strong>Embarquement et dépose des passagers :</strong> Touchez l'écran (ou appuyez sur Espace) à hauteur des clients sur le bas-côté et des zones d'arrêt lumineuses. À partir du Jour 3, surveillez la couleur et le nom de votre ligne active pour embarquer les passagers allant vers la bonne destination.</li>
+                    <li><strong>Embarquement et dépose des passagers :</strong> Touchez l'écran (ou appuyez sur Espace) à hauteur des clients sur le bas-côté et des zones d'arrêt lumineuses. À partir du Jour 8, surveillez la couleur et le nom de votre ligne active pour embarquer les passagers allant vers la bonne destination.</li>
                     <li><strong>Accélération et freinage :</strong> Maintenez le haut de l'écran (ou Flèche Haut) pour pousser le moteur, doubler un Car Rival ou profiter de l'aspiration, tout en surveillant votre jauge de carburant. Maintenez le bas de l'écran (ou Flèche Bas) pour ralentir devant les embouteillages et contrôles routiers.</li>
                     <li><strong>Virages en U (Drift) et Raccourcis panoramiques :</strong> Dès le Jour 2, négociez les épingles serrées en maintenant l'aiguille de dérapage dans la zone de stabilité pour remporter une prime de maîtrise, et empruntez les bifurcations latérales (corniches, ruelles historiques, viaducs, mangroves) pour gagner du temps.</li>
                 </ul>
@@ -4513,6 +4564,9 @@ function initGame() {
             if (vipEl) vipEl.style.display = 'none';
             const drEl = document.getElementById('draft-pill');
             if (drEl) drEl.style.display = 'none';
+            const rivAlertEl = document.getElementById('rival-alert-toast');
+            if (rivAlertEl) rivAlertEl.classList.remove('active');
+            if (typeof rivalImpactFlashGroup !== 'undefined' && rivalImpactFlashGroup) rivalImpactFlashGroup.visible = false;
             if (feverPickupPopTimer) { clearTimeout(feverPickupPopTimer); feverPickupPopTimer = null; }
             const fHudEl = document.getElementById('fever-hud');
             if (fHudEl) fHudEl.classList.remove('fever-pickup-show', 'fever-active');
@@ -8112,6 +8166,84 @@ function initGame() {
             playTone(135, 42, 0.18, 'triangle', 0.13, 0);
             playTone(95, 36, 0.24, 'sine', 0.14, 0.03);
             playTone(210, 140, 0.14, 'sine', 0.07, 0.11);
+        }
+
+        // Son d'impact métallique réaliste tôle contre tôle + crissement d'étincelles lors d'un contact avec le Car Rival
+        let lastRivalScrapeSfxAt = 0;
+        function sfxRivalMetalImpact(intensity = 1.0) {
+            if (isAudioMuted) return;
+            try {
+                ensureAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const gainScale = Math.min(1.45, Math.max(0.65, intensity));
+
+                // 1) Choc lourd de carrosserie (grave percussif punchy)
+                playTone(158, 38, 0.21, 'sawtooth', 0.145 * gainScale, 0, sfxBus);
+                playTone(96, 32, 0.26, 'sine', 0.165 * gainScale, 0.01, sfxBus);
+
+                // 2) Claquement métallique résonant de tôle froissée (inharmoniques)
+                playTone(760, 310, 0.11, 'square', 0.070 * gainScale, 0.004, sfxBus);
+                playTone(1240, 520, 0.095, 'triangle', 0.075 * gainScale, 0.012, sfxBus);
+                playTone(1920, 860, 0.08, 'sawtooth', 0.048 * gainScale, 0.02, sfxBus);
+
+                // 3) Gerbe sonore d'étincelles / frottement d'acier haute fréquence
+                if (noiseBuffer) {
+                    const nSrc = audioCtx.createBufferSource();
+                    nSrc.buffer = noiseBuffer;
+                    const bp = audioCtx.createBiquadFilter();
+                    bp.type = 'bandpass';
+                    bp.frequency.setValueAtTime(2950, now);
+                    bp.frequency.exponentialRampToValueAtTime(1350, now + 0.19);
+                    bp.Q.setValueAtTime(2.4, now);
+                    const nGain = audioCtx.createGain();
+                    nGain.gain.setValueAtTime(0.001, now);
+                    nGain.gain.linearRampToValueAtTime(0.135 * gainScale, now + 0.008);
+                    nGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.21);
+                    nSrc.connect(bp);
+                    bp.connect(nGain);
+                    nGain.connect(sfxBus || audioCtx.destination);
+                    nSrc.start(now, Math.random() * 1.1, 0.23);
+                }
+            } catch (e) {}
+        }
+
+        function sfxRivalMetalScrape() {
+            if (isAudioMuted) return;
+            const tMs = performance.now();
+            if (tMs - lastRivalScrapeSfxAt < 105) return;
+            lastRivalScrapeSfxAt = tMs;
+            try {
+                ensureAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                playTone(1480 + Math.random() * 520, 920 + Math.random() * 340, 0.075, 'sawtooth', 0.042, 0, sfxBus);
+                if (noiseBuffer) {
+                    const nSrc = audioCtx.createBufferSource();
+                    nSrc.buffer = noiseBuffer;
+                    const bp = audioCtx.createBiquadFilter();
+                    bp.type = 'bandpass';
+                    bp.frequency.setValueAtTime(3400 + Math.random() * 700, now);
+                    bp.Q.setValueAtTime(3.2, now);
+                    const g = audioCtx.createGain();
+                    g.gain.setValueAtTime(0.001, now);
+                    g.gain.linearRampToValueAtTime(0.062, now + 0.006);
+                    g.gain.exponentialRampToValueAtTime(0.0008, now + 0.085);
+                    nSrc.connect(bp);
+                    bp.connect(g);
+                    g.connect(sfxBus || audioCtx.destination);
+                    nSrc.start(now, Math.random() * 1.2, 0.095);
+                }
+            } catch (e) {}
+        }
+
+        function sfxRivalArrivalAlert() {
+            if (isAudioMuted) return;
+            ensureAudio();
+            // Double coup de klaxon nerveux de Car Rapide rival + sting d'alerte
+            sfxCarRapideHorn();
+            playTone(587.33, 659.25, 0.11, 'sawtooth', 0.075, 0.05, sfxBus);
+            playTone(783.99, 880.00, 0.16, 'sawtooth', 0.085, 0.17, sfxBus);
         }
 
         // Son d'alerte contrôle de police (coup de sifflet modulé + deux tons doux)
@@ -18817,7 +18949,7 @@ function initGame() {
         }
 
         // =========================================================================
-        // LIGNES DE DESTINATION COLORÉES PAR PAYS (JOUR 3+) & PASTILLES ÉPHÉMÈRES
+        // LIGNES DE DESTINATION COLORÉES PAR PAYS (JOUR 8+) & PASTILLES ÉPHÉMÈRES
         // =========================================================================
         const destPadMaterials = {};
         const bubbleSpritesByDest = {};
@@ -18860,6 +18992,7 @@ function initGame() {
             return sprite;
         }
 
+        const genericClientBubbleSprite = createSpeechBubble('STOP !');
         AFRICAN_COUNTRIES.forEach(country => {
             country.stops.forEach(d => {
                 destPadMaterials[d.id] = new THREE.MeshLambertMaterial({ color: d.hex, emissive: d.emissiveHex }); destPadMaterials[d.id].__protectedShared = true;
@@ -18871,9 +19004,9 @@ function initGame() {
             return getActiveCountry().stops;
         }
 
-        // Clients à lignes différentes : Sénégal dès le Jour 4 ; dans chaque pays suivant dès le niveau 3 (3e ville)
+        // Clients à lignes spécifiques : dès le Jour 8 au Sénégal ; dans chaque pays suivant dès le niveau 3 (3e ville)
         function isLineSystemActive() {
-            if (activeCountryId === 'SENEGAL') return currentDay >= 4;
+            if (activeCountryId === 'SENEGAL') return currentDay >= 8;
             return activeCityIndex >= 2;
         }
 
@@ -18941,6 +19074,9 @@ function initGame() {
                     const newClientDest = Math.random() < 0.68 ? nextDest : lines[Math.floor(Math.random() * lines.length)];
                     c.userData.destId = newClientDest.id;
                     if (c.userData.padMesh) c.userData.padMesh.material = destPadMaterials[newClientDest.id];
+                    if (c.userData.bubbleSprite && bubbleSpritesByDest[newClientDest.id]) {
+                        c.userData.bubbleSprite.material = bubbleSpritesByDest[newClientDest.id].material;
+                    }
                 }
             });
             return true;
@@ -23066,31 +23202,99 @@ function initGame() {
             }
         }
 
+        let rivalAlertToastTimer = null;
+        function triggerRivalArrivalNotification(rivalLvl = 1, fromBehind = false, sideLaneX = 0) {
+            const toastEl = document.getElementById('rival-alert-toast');
+            const textEl = document.getElementById('rival-alert-text');
+            const sideTxt = sideLaneX < -0.5 ? 'À GAUCHE' : (sideLaneX > 0.5 ? 'À DROITE' : 'AU CENTRE');
+            const msg = fromBehind
+                ? `⚠️ CAR RIVAL NIV.${rivalLvl} ARRIVE DERRIÈRE (${sideTxt}) !`
+                : `🚐⚡ CAR RIVAL NIV.${rivalLvl} EN VUE (${sideTxt}) !`;
+            if (toastEl && textEl) {
+                textEl.innerText = msg;
+                toastEl.classList.remove('active');
+                void toastEl.offsetWidth;
+                toastEl.classList.add('active');
+                if (rivalAlertToastTimer) clearTimeout(rivalAlertToastTimer);
+                rivalAlertToastTimer = setTimeout(() => {
+                    toastEl.classList.remove('active');
+                    rivalAlertToastTimer = null;
+                }, 2700);
+            }
+            sfxRivalArrivalAlert();
+        }
+
+        // Flash lumineux 3D d'impact & anneau d'étincelles vives au point exact de frottement carrosserie contre carrosserie
+        let rivalImpactFlashGroup = null;
+        let rivalImpactFlashTimer = 0;
+        function triggerRivalImpactSparkFlash3D(x, y, z, intensity = 1.0) {
+            if (!scene) return;
+            if (!rivalImpactFlashGroup) {
+                rivalImpactFlashGroup = new THREE.Group();
+                rivalImpactFlashGroup.userData.noShadow = true;
+                const coreMat = new THREE.MeshBasicMaterial({
+                    color: 0xffffff,
+                    transparent: true,
+                    opacity: 0.95,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false,
+                    toneMapped: false
+                });
+                const coreSphere = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 10), coreMat);
+                rivalImpactFlashGroup.add(coreSphere);
+
+                const haloMat = new THREE.MeshBasicMaterial({
+                    color: 0xf97316,
+                    transparent: true,
+                    opacity: 0.85,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false,
+                    toneMapped: false,
+                    side: THREE.DoubleSide
+                });
+                // Étoile de rayons d'étincelles croisés au point de choc
+                for (let r = 0; r < 6; r++) {
+                    const streak = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 2.5), r % 2 === 0 ? coreMat : haloMat);
+                    streak.rotation.z = (r / 6) * Math.PI;
+                    streak.rotation.y = (r % 3 - 1) * 0.45;
+                    rivalImpactFlashGroup.add(streak);
+                }
+                scene.add(rivalImpactFlashGroup);
+            }
+            rivalImpactFlashGroup.position.set(x, y + 0.65, z);
+            const sc = Math.min(1.65, Math.max(0.75, intensity));
+            rivalImpactFlashGroup.scale.set(sc, sc, sc);
+            rivalImpactFlashGroup.rotation.z = Math.random() * Math.PI;
+            rivalImpactFlashGroup.visible = true;
+            rivalImpactFlashTimer = 0.14;
+        }
+
         let rivalScrapeFxAcc = 0;
 
         function spawnRivalContactEffects(x, y, z, intensity = 1.0, dirX = 0) {
+            triggerRivalImpactSparkFlash3D(x, y, z, intensity);
             const curSurf = (typeof activeSceneryZone !== 'undefined' && activeSceneryZone) ? activeSceneryZone.surface : 'asphalt';
             const isRedLat = (activeCountryId === 'COTE_DIVOIRE' || activeCountryId === 'GUINEE');
             const isSahel = (activeCountryId === 'MALI' || activeCountryId === 'BURKINA');
 
-            // 1) Grosse gerbe d'étincelles métalliques incandescentes (blanc chaud -> jaune or -> orange vif) bien hautes et visibles devant la caméra
-            const sparkCount = ecoBatteryMode ? 9 : (isMobileDevice ? 16 : 24);
+            // 1) Grosse gerbe d'étincelles métalliques incandescentes (blanc électrique -> jaune or -> orange vif) jaillissant de la tôle
+            const sparkCount = ecoBatteryMode ? 14 : (isMobileDevice ? 24 : 34);
             for (let k = 0; k < sparkCount; k++) {
-                const spreadAng = (Math.random() - 0.5) * Math.PI * 1.65;
-                const latBias = dirX * (3.2 + Math.random() * 3.8);
-                const spd = (6.0 + Math.random() * 9.5) * intensity;
+                const spreadAng = (Math.random() - 0.5) * Math.PI * 1.85;
+                const latBias = dirX * (3.6 + Math.random() * 4.5);
+                const spd = (7.0 + Math.random() * 11.0) * intensity;
                 emitBoostFlameParticle(
-                    x + (Math.random() - 0.5) * 0.55,
-                    y + 0.68 + Math.random() * 0.85,
-                    z + (Math.random() - 0.5) * 1.35,
-                    Math.sin(spreadAng) * spd * 0.82 + latBias,
-                    2.2 + Math.random() * 4.8 * intensity,
-                    Math.cos(spreadAng) * spd * 0.62 + 3.4,
-                    0.26 + Math.random() * 0.22,
-                    (0.46 + Math.random() * 0.28) * Math.min(1.35, Math.max(0.85, intensity)),
-                    0.05,
+                    x + (Math.random() - 0.5) * 0.48,
+                    y + 0.55 + Math.random() * 0.95,
+                    z + (Math.random() - 0.5) * 1.45,
+                    Math.sin(spreadAng) * spd * 0.88 + latBias,
+                    2.6 + Math.random() * 5.4 * intensity,
+                    Math.cos(spreadAng) * spd * 0.65 + 3.6,
+                    0.28 + Math.random() * 0.25,
+                    (0.54 + Math.random() * 0.32) * Math.min(1.45, Math.max(0.88, intensity)),
+                    0.04,
                     true,
-                    false
+                    (k % 6 === 0) // éclats blanc-bleutés d'arc électrique mêlés aux étincelles dorées/orange
                 );
             }
 
@@ -23171,6 +23375,14 @@ function initGame() {
         const _zAxisVec = new THREE.Vector3(0, 0, 1);
 
         function updateFxParticles(delta, moveZ) {
+            if (rivalImpactFlashGroup && rivalImpactFlashGroup.visible) {
+                rivalImpactFlashTimer -= delta;
+                rivalImpactFlashGroup.position.z += moveZ * 0.35;
+                rivalImpactFlashGroup.scale.multiplyScalar(1.0 + delta * 9.5);
+                if (rivalImpactFlashTimer <= 0) {
+                    rivalImpactFlashGroup.visible = false;
+                }
+            }
             // A) Particules 3D d'éclats (gravillons, herbes, pétales, gouttes d'eau)
             const cap = ecoBatteryMode ? 40 : (isMobileDevice ? 68 : MAX_FX_PARTICLES);
             let activeWriteIdx = 0;
@@ -24288,7 +24500,7 @@ function initGame() {
                     seenDropoffTuto = !!saved.seenDropoffTuto;
                     seenStationTuto = !!saved.seenStationTuto;
                     seenPoliceTuto = !!saved.seenPoliceTuto;
-                    seenLinesTuto = !!saved.seenLinesTuto;
+                    seenLinesTuto = (activeCountryId === 'SENEGAL' && currentDay < 8) ? false : !!saved.seenLinesTuto;
                     seenChronoTuto = (saved.seenChronoTuto !== undefined) ? !!saved.seenChronoTuto : !!saved.seenLinesTuto;
                     seenContractsTuto = !!saved.seenContractsTuto;
                     seenRivalTuto = !!saved.seenRivalTuto;
@@ -24495,15 +24707,6 @@ function initGame() {
                 }
                 saveCareerToStorage();
                 if (day3Cards.length > 0) openTutorialCards(day3Cards);
-            } else if (currentDay === 4 && !seenLinesTuto) {
-                seenLinesTuto = true;
-                saveCareerToStorage();
-                openTutorialCards([{
-                    badge: 'NOUVEAU • JOUR 4 (LIGNES)',
-                    icon: '🚐🎨',
-                    title: 'LIGNES COULEURS !',
-                    text: 'À partir du Jour 4, regardez la pastille de LIGNE et ne ramassez que les clients ayant la MÊME pastille colorée sous leurs pieds (-5s de détour sinon) ! Dans chaque nouveau pays, ce système s’active dès le niveau 3.'
-                }]);
             } else if (currentDay === 5 && (!seenRivalTuto || !seenRainTuto)) {
                 if (!seenRivalTuto) {
                     seenRivalTuto = true;
@@ -24519,6 +24722,15 @@ function initGame() {
                         text: 'À partir du Jour 5, des averses (+10 FCFA/client, route glissante) peuvent survenir et la vitesse ainsi que le trafic s’intensifient progressivement au fil de la journée !'
                     }]);
                 }
+            } else if (isLineSystemActive() && !seenLinesTuto) {
+                seenLinesTuto = true;
+                saveCareerToStorage();
+                openTutorialCards([{
+                    badge: 'NOUVEAU • JOUR 8 (LIGNES)',
+                    icon: '🚐🎨',
+                    title: 'LIGNES COULEURS !',
+                    text: 'À partir du Jour 8, regardez la pastille de LIGNE et ne ramassez que les clients ayant la MÊME pastille colorée sous leurs pieds (-5s de détour sinon) ! Dans chaque nouveau pays, ce système s’active dès le niveau 3.'
+                }]);
             } else if (currentDay === 9 && !seenRuralTuto) {
                 seenRuralTuto = true;
                 saveCareerToStorage();
@@ -25345,16 +25557,18 @@ function initGame() {
                 obs.userData.targetRivalLane = adjacentLaneX;
                 obs.userData.engagedByPlayer = false;
                 obs.userData.ramCooldown = 0;
+                obs.userData.arrivalNotified = true;
 
+                let arrivedFromBehind = false;
                 if (currentDay >= 4 && Math.random() < (0.10 + obs.userData.aggr * 0.14)) {
+                    arrivedFromBehind = true;
                     obs.userData.spawnedBehind = true;
                     obs.userData.overtaken = true;
                     obs.userData.engagedByPlayer = true;
                     obs.userData.speed = getRivalAggressionProfile().surgeSpeed + 0.06;
                     spawnZ = 17.5;
-                    sfxCarRapideHorn();
-                    showFloatingGain(`⚠️ RIVAL NIV.${obs.userData.rivalLevel} SUR LA VOIE VOISINE !`, '#fb923c');
                 }
+                triggerRivalArrivalNotification(obs.userData.rivalLevel || 1, arrivedFromBehind, adjacentLaneX);
             }
             obs.userData.onDetour = spawnOnDetour;
             obs.userData.detourSubIdx = detourSubIdx;
@@ -25379,6 +25593,10 @@ function initGame() {
                     secondObs.position.set(getRoadCurveX(secondZ) + secondLane, getRoadElevationY(secondZ), secondZ);
                         scene.add(secondObs);
                         obstacles.push(secondObs);
+                        if (secondObs.userData && secondObs.userData.type === 'rival_car' && !secondObs.userData.arrivalNotified) {
+                            secondObs.userData.arrivalNotified = true;
+                            triggerRivalArrivalNotification(secondObs.userData.rivalLevel || 1, false, secondLane);
+                        }
                     }
                 }
             }
@@ -25420,7 +25638,7 @@ function initGame() {
                 }
 
                 const charData = createClientCharacterMesh(side, clientDest.id);
-                const bbl = bubbleSpritesByDest[clientDest.id].clone();
+                const bbl = (isLineSystemActive() ? bubbleSpritesByDest[clientDest.id] : genericClientBubbleSprite).clone();
                 bbl.position.set(0, charData.bubbleHeight, 0);
                 cGroup.add(charData.group, bbl);
 
@@ -25479,6 +25697,7 @@ function initGame() {
                     hairHex: charData.hairHex,
                     padMesh: charData.padMesh,
                     padBorderMesh: charData.padBorderMesh,
+                    bubbleSprite: bbl,
                     waveArmPivot: charData.waveArmPivot,
                     waveSpeed: charData.waveSpeed,
                     wavePhase: charData.wavePhase,
@@ -29668,12 +29887,13 @@ function initGame() {
                                     const altLanes = lanes.filter((_, idx) => idx !== currentLane);
                                     if (altLanes.length) obs.userData.targetRivalLane = altLanes[Math.floor(Math.random() * altLanes.length)];
                                 }
-                                spawnRivalContactEffects((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.22, carRapide.position.z + 2.2, 1.25, 0);
+                                spawnRivalContactEffects((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.28, carRapide.position.z + 2.1, 1.35, 0);
+                                spawnCelebrationSparks((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.85, carRapide.position.z + 2.1, 0xfacc15);
                                 spawnDriftDustPlume(carRapide, (carRapide.position.x >= obs.position.x ? -1 : 1), 0.95);
                                 if ((obs.userData.rearBumpCooldown || 0) <= 0) {
                                     obs.userData.rearBumpCooldown = 0.90;
-                                    cameraShakeTime = 0.22;
-                                    sfxPothole();
+                                    cameraShakeTime = 0.24;
+                                    sfxRivalMetalImpact(1.15);
                                     sfxTrafficHorn();
                                     spawnBoostExhaustSparks(carRapide.position.x, carRapide.position.y + 0.5, carRapide.position.z + 2.2);
                                     showFloatingGain('💥 POUSSÉ PAR LE RIVAL ! +VITESSE !', '#fde047');
@@ -29733,6 +29953,7 @@ function initGame() {
                                         addFeverProgress(45);
                                         progressDailyContract('rival', 1);
                                         cameraShakeTime = 0.45;
+                                        sfxRivalMetalImpact(1.45);
                                         sfxCrash();
                                         sfxFeverJingle();
                                         sfxMotorboyTurn(true);
@@ -29764,8 +29985,8 @@ function initGame() {
                                         score += 40;
                                         updateScoreHUD();
                                         addFeverProgress(18);
-                                        cameraShakeTime = 0.26;
-                                        sfxPothole();
+                                        cameraShakeTime = 0.28;
+                                        sfxRivalMetalImpact(1.20);
                                         sfxCarRapideHorn();
                                         spawnCelebrationSparks((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.95, carRapide.position.z, 0xfde047);
                                         spawnRivalContactEffects((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.20, (carRapide.position.z + obs.position.z) * 0.5, 1.30, pushRivalDir);
@@ -29790,8 +30011,8 @@ function initGame() {
                                     }
                                     obs.position.x = roadCenterHere + obs.userData.lane;
                                     carRapide.position.x = obs.position.x + pushPlayerDir * minSolidSepX;
-                                    cameraShakeTime = 0.24;
-                                    sfxPothole();
+                                    cameraShakeTime = 0.26;
+                                    sfxRivalMetalImpact(1.18);
                                     sfxTrafficHorn();
                                     spawnCelebrationSparks((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.9, carRapide.position.z, 0xf97316);
                                     spawnRivalContactEffects((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.20, (carRapide.position.z + obs.position.z) * 0.5, 1.30, pushPlayerDir);
@@ -29805,11 +30026,12 @@ function initGame() {
                                     obs.userData.lane = Math.max(-laneWidth - 1.45, Math.min(laneWidth + 1.45, targetRivalWorldX - roadCenterHere));
                                     obs.position.x = roadCenterHere + obs.userData.lane;
                                     carRapide.position.x = obs.position.x + pushPlayerDir * minSolidSepX;
-                                    // Frottement tôle contre tôle continu : petites gerbes d'étincelles et de poussière tant que les flancs se touchent !
+                                    // Frottement tôle contre tôle continu : gerbes d'étincelles et crissement métallique tant que les flancs se touchent !
                                     rivalScrapeFxAcc += delta;
-                                    if (rivalScrapeFxAcc >= (ecoBatteryMode ? 0.11 : 0.065)) {
+                                    if (rivalScrapeFxAcc >= (ecoBatteryMode ? 0.10 : 0.055)) {
                                         rivalScrapeFxAcc = 0;
-                                        spawnRivalContactEffects(midX, carRapide.position.y + 0.10, (carRapide.position.z + obs.position.z) * 0.5, 0.72, pushPlayerDir * 0.5);
+                                        sfxRivalMetalScrape();
+                                        spawnRivalContactEffects(midX, carRapide.position.y + 0.18, (carRapide.position.z + obs.position.z) * 0.5, 0.85, pushPlayerDir * 0.5);
                                     }
                                     // Si currentLane tire encore le joueur à travers le Rival, recale currentLane du côté du joueur
                                     const desiredLaneWorldX = getRoadCurveX(0) + lanes[currentLane];
@@ -29834,16 +30056,19 @@ function initGame() {
                                 }
                                 if (rivalFrontBlockToastCd <= 0) {
                                     rivalFrontBlockToastCd = 1.15;
-                                    cameraShakeTime = 0.16;
+                                    cameraShakeTime = 0.20;
+                                    sfxRivalMetalImpact(0.95);
                                     sfxBrake();
                                     sfxTrafficHorn();
-                                    spawnRivalContactEffects((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.12, carRapide.position.z - 2.3, 1.05, 0);
+                                    spawnCelebrationSparks((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.75, carRapide.position.z - 2.3, 0xf97316);
+                                    spawnRivalContactEffects((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.18, carRapide.position.z - 2.3, 1.15, 0);
                                     showFloatingGain('🚧 BLOQUÉ DERRIÈRE LE RIVAL ! DÉBOÎTEZ !', '#fb923c');
                                 } else {
                                     rivalScrapeFxAcc += delta;
-                                    if (rivalScrapeFxAcc >= (ecoBatteryMode ? 0.13 : 0.08)) {
+                                    if (rivalScrapeFxAcc >= (ecoBatteryMode ? 0.12 : 0.07)) {
                                         rivalScrapeFxAcc = 0;
-                                        spawnRivalContactEffects((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.10, carRapide.position.z - 2.25, 0.65, 0);
+                                        sfxRivalMetalScrape();
+                                        spawnRivalContactEffects((carRapide.position.x + obs.position.x) * 0.5, carRapide.position.y + 0.14, carRapide.position.z - 2.25, 0.75, 0);
                                     }
                                 }
                                 continue;
