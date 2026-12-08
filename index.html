@@ -6268,7 +6268,7 @@ function initGame() {
                     CI_YAKRO: {
                         biomeId: 'CI_URBAIN_BASILIQUE',
                         toast: '🏛️ YAMOUSSOUKRO • AVENUES ROYALES & JARDINS',
-                        zones: ['CI_YAKRO_BASILICA_BOULEVARD', 'THIES_GARDENS', 'SN_GOREE_COLONIAL']
+                        zones: ['CI_YAKRO_BASILICA_BOULEVARD', 'THIES_GARDENS', 'VILLAGE_SLABS']
                     }
                 },
                 urbanLoop: [
@@ -6357,7 +6357,7 @@ function initGame() {
                     GN_KINDIA: {
                         biomeId: 'GN_KINDIA_JARDINS',
                         toast: '🍊 KINDIA • CITÉ DES AGRUMES, JARDINS & PAVÉS',
-                        zones: ['THIES_GARDENS', 'VILLAGE_SLABS', 'SN_GOREE_COLONIAL']
+                        zones: ['THIES_GARDENS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS']
                     }
                 },
                 urbanLoop: [
@@ -6480,7 +6480,7 @@ function initGame() {
                     CM_YAOUNDE: {
                         biomeId: 'CM_YAOUNDE_COLLINES',
                         toast: '🏛️ YAOUNDÉ • CITÉ AUX 7 COLLINES, JARDINS & PAVÉS',
-                        zones: ['THIES_GARDENS', 'MAMELLES', 'VILLAGE_SLABS', 'SN_GOREE_COLONIAL']
+                        zones: ['THIES_GARDENS', 'MAMELLES', 'VILLAGE_SLABS', 'DAKAR_ALLEYS']
                     }
                 },
                 urbanLoop: [
@@ -11315,114 +11315,139 @@ function initGame() {
                 bPut(g, 'box', [5.5, 3.2, 6.5], B.mud, 15.8, 1.85, 4 - m2 * 6);
                 bPut(g, 'box', [5.8, 0.4, 6.8], B.salt, 15.8, 3.6, 4 - m2 * 6);
             } else if (zid === 'SN_GOREE_COLONIAL') {
-                // Ruelles étroites de Gorée entre bâtisses coloniales colorées et délabrées (enduits écaillés, pierres apparentes, volets de travers, balcons penchés, bougainvilliers & herbes folles)
-                bank(B.sandDark);
+                // Ruelles ensablées de Gorée entre HAUTES bâtisses coloniales colorées & délabrées (2 à 3 niveaux : ~6.4m à 8.6m), arbres ombragés & grands cocotiers !
+                bank(B.sand);
                 const wallSet = [B.gOchre, B.gTerra, B.gPink, B.tWhite, B.gOchre, B.gTerra];
                 [-1, 1].forEach((s, si) => {
                     for (let h = 0; h < 2; h++) {
-                        const hz = -5.6 + h * 11.2 + (si ? 0.8 : -0.8);
-                        const hx = s * (12.1 + ((i + h) % 2) * 0.65); // Plus proche pour un vrai effet ruelle de Gorée !
+                        const hz = -6.0 + h * 12.0 + (si ? 0.6 : -0.6);
+                        const hx = s * (12.6 + ((i + h) % 2) * 0.65);
                         const wm = wallSet[(i * 2 + h + si) % 6];
-                        const bldgH = 4.1 + ((i + h + si) % 3) * 0.65;
-                        bPut(g, 'box', [5.2, bldgH, 8.8], wm, hx, 0.22 + bldgH * 0.5, hz);
+                        // Maisons coloniales plus hautes (6.3m à 8.5m : rez-de-chaussée à arcades + 1er étage à balcon + 2e étage sous corniche/tuiles)
+                        const bldgH = 6.3 + ((i + h + si) % 3) * 1.10;
+                        bPut(g, 'box', [5.4, bldgH, 7.8], wm, hx, 0.22 + bldgH * 0.5, hz);
+
+                        // Corniche intermédiaire moulurée entre les étages
+                        bPut(g, 'box', [5.62, 0.22, 8.0], B.tWhite, hx, 3.05, hz);
 
                         // Toiture coloniale en tuiles vieillies / partiellement affaissée ou brèche d'angle délabrée
                         const isBrokenRoof = ((i + h + si) % 3 === 1);
-                        bPut(g, 'box', [5.5, 0.44, isBrokenRoof ? 6.8 : 9.1], B.gRoof, hx, 0.22 + bldgH + 0.20, isBrokenRoof ? (hz - 0.8) : hz, 0, isBrokenRoof ? (s * 0.03) : 0);
+                        bPut(g, 'box', [5.75, 0.48, isBrokenRoof ? 6.0 : 8.1], B.gRoof, hx, 0.22 + bldgH + 0.22, isBrokenRoof ? (hz - 0.7) : hz, 0, isBrokenRoof ? (s * 0.035) : 0);
                         if (isBrokenRoof) {
-                            // Charpente en bois nu visible & pan de mur supérieur ébréché
-                            bPut(g, 'box', [4.8, 0.22, 0.22], matTrunk, hx, 0.22 + bldgH + 0.15, hz + 3.1, 0, s * 0.08);
-                            bPut(g, 'box', [2.2, 0.95, 2.0], B.stone, hx - s * 1.1, 0.22 + bldgH - 0.15, hz + 3.1);
+                            bPut(g, 'box', [5.0, 0.22, 0.22], matTrunk, hx, 0.22 + bldgH + 0.16, hz + 2.8, 0, s * 0.08);
+                            bPut(g, 'box', [2.3, 1.05, 2.0], B.stone, hx - s * 1.15, 0.22 + bldgH - 0.20, hz + 2.8);
                         }
 
-                        const fx = hx - s * 2.64;
-                        // Plaques d'enduit tombé laissant apparaître la brique rouge / pierre de basalte sombre + fissures
-                        bPut(g, 'box', [0.12, 1.35, 1.85], (h % 2 === 0) ? B.cliffDark : B.spire, fx, 1.15, hz + (si ? -2.1 : 2.1));
-                        bPut(g, 'box', [0.11, 0.85, 1.25], B.stone, fx, 2.95, hz + (si ? 2.4 : -2.2));
-                        bPut(g, 'box', [0.55, 0.42, 8.9], B.mudDark, hx - s * 2.42, 0.42, hz); // Soubassement humide érodé par le sel marin
+                        const fx = hx - s * 2.74;
+                        // Plaques d'enduit écaillé laissant apparaître la brique rouge / pierre de basalte sombre + soubassement marin érodé
+                        bPut(g, 'box', [0.12, 1.55, 1.95], (h % 2 === 0) ? B.cliffDark : B.spire, fx, 1.35, hz + (si ? -1.9 : 1.9));
+                        bPut(g, 'box', [0.11, 1.15, 1.45], B.stone, fx, 4.45, hz + (si ? 2.1 : -2.0));
+                        bPut(g, 'box', [0.58, 0.48, 7.9], B.mudDark, hx - s * 2.50, 0.44, hz);
 
-                        // Fenêtres sombres & volets coloniaux bleus/verts patinés (certains de travers ou un battant manquant !)
-                        [-2.2, 2.2].forEach((wz, wIdx) => {
-                            bPut(g, 'box', [0.10, 1.22, 0.82], B.tBlack, fx, 1.45, hz + wz);
-                            bPut(g, 'box', [0.10, 1.22, 0.82], B.tBlack, fx, 3.25, hz + wz);
+                        // Fenêtres sur 2 ou 3 niveaux & volets coloniaux bleus patinés (certains penchés ou manquants)
+                        const hasThirdFloor = (bldgH > 7.8);
+                        [-1.95, 1.95].forEach((wz, wIdx) => {
+                            bPut(g, 'box', [0.10, 1.32, 0.84], B.tBlack, fx, 1.55, hz + wz);
+                            bPut(g, 'box', [0.10, 1.28, 0.84], B.tBlack, fx, 4.15, hz + wz);
                             const shutterTilt = ((i + h + wIdx) % 2 === 0) ? 0.19 : -0.14;
-                            bPut(g, 'box', [0.12, 1.20, 0.42], B.gBlue, fx - s * 0.04, 3.25, hz + wz - 0.46, 0, shutterTilt);
+                            bPut(g, 'box', [0.12, 1.24, 0.42], B.gBlue, fx - s * 0.04, 4.15, hz + wz - 0.46, 0, shutterTilt);
                             if ((i + wIdx) % 3 !== 0) {
-                                bPut(g, 'box', [0.12, 1.18, 0.42], B.gBlue, fx - s * 0.04, 1.45, hz + wz + 0.46, 0, -shutterTilt * 0.8);
+                                bPut(g, 'box', [0.12, 1.22, 0.42], B.gBlue, fx - s * 0.04, 1.55, hz + wz + 0.46, 0, -shutterTilt * 0.8);
+                            }
+                            if (hasThirdFloor) {
+                                bPut(g, 'box', [0.10, 1.12, 0.78], B.tBlack, fx, 6.45, hz + wz);
+                                bPut(g, 'box', [0.12, 1.10, 0.40], B.gBlue, fx - s * 0.04, 6.45, hz + wz + 0.44, 0, -shutterTilt * 0.6);
                             }
                         });
 
-                        // Balcon colonial en bois/fer rouillé légèrement incliné + cascades de bougainvilliers & touffes d'herbe dans les fissures
-                        const balcTilt = ((i + si) % 2 === 0) ? (s * 0.045) : 0;
-                        bPut(g, 'box', [1.05, 0.16, 4.6], matTrunk, fx - s * 0.46, 2.52, hz, 0, balcTilt);
-                        bPut(g, 'box', [0.09, 0.56, 4.6], B.mudDark, fx - s * 0.94, 2.84, hz, 0, balcTilt);
+                        // Long balcon colonial en bois/fer rouillé + bougainvilliers grimpants
+                        const balcTilt = ((i + si) % 2 === 0) ? (s * 0.042) : 0;
+                        bPut(g, 'box', [1.10, 0.17, 4.8], matTrunk, fx - s * 0.48, 3.18, hz, 0, balcTilt);
+                        bPut(g, 'box', [0.09, 0.60, 4.8], B.mudDark, fx - s * 0.98, 3.52, hz, 0, balcTilt);
                         for (let k = 0; k < 3; k++) {
-                            bPut(g, 'sph', [0.58 + (k % 2) * 0.16], B.bougain, fx - s * 0.55, 3.1 + (k % 2) * 0.42, hz - 1.4 + k * 1.4);
+                            bPut(g, 'sph', [0.60 + (k % 2) * 0.18], B.bougain, fx - s * 0.56, 3.8 + (k % 2) * 0.48, hz - 1.45 + k * 1.45);
                         }
-                        // Mousse / végétation sauvage poussant au pied des murs délabrés
-                        bPut(g, 'sph', [0.52], B.fGreen, fx - s * 0.25, 0.42, hz + (h === 0 ? 3.6 : -3.6));
                     }
-                    // Muret de ruelle éboulé en basalte & vieille lanterne coloniale penchée
-                    bPut(g, 'cyl', [0.09, 0.12, 3.1, 5], B.tBlack, s * 9.25, 1.75, -1.5 + si * 3.0, 0, -s * 0.05);
-                    bPut(g, 'box', [0.38, 0.48, 0.38], B.lantern, s * 9.35, 3.45, -1.5 + si * 3.0);
+
+                    // Arbres feuillus & grands cocotiers entre les bâtisses et le long de la ruelle en sable !
+                    if ((i + si) % 2 === 0) {
+                        const cPalm = createPolishedCubicPalm(6.2 + (i % 3) * 0.55);
+                        cPalm.position.set(s * 10.4, 0.22, si ? 0.3 : -0.3);
+                        cPalm.rotation.z = -s * 0.11; // Cocotier légèrement penché vers la ruelle ensablée
+                        g.add(cPalm);
+                        tree(s * 16.6, si ? -5.8 : 5.8, 4.8, 3.9);
+                    } else {
+                        tree(s * 10.7, si ? -0.2 : 0.2, 4.5, 3.7);
+                        const courtyardPalm = createPolishedCubicPalm(6.8);
+                        courtyardPalm.position.set(s * 16.2, 0.22, si ? 5.6 : -5.6);
+                        courtyardPalm.rotation.z = -s * 0.08;
+                        g.add(courtyardPalm);
+                    }
+
+                    // Vieille lanterne coloniale & quelques dalles de basalte bordant le pied des façades
+                    bPut(g, 'cyl', [0.09, 0.12, 3.3, 5], B.tBlack, s * 9.25, 1.85, -2.2 + si * 4.4, 0, -s * 0.04);
+                    bPut(g, 'box', [0.38, 0.48, 0.38], B.lantern, s * 9.35, 3.65, -2.2 + si * 4.4);
                 });
 
             } else if (zid === 'SN_GOREE_SLAVE_RUINS') {
-                // Anciennes zones d'esclaves et bâtisses historiques en pierre/ocre abandonnées au cœur d'une verdure sauvage reprenant ses droits
-                bank(B.fGreen);
+                // Anciennes zones d'esclaves et hautes bâtisses historiques en pierre/ocre abandonnées au cœur des arbres, cocotiers et de la verdure sauvage
+                bank(B.sandDark);
                 [-1, 1].forEach((s, si) => {
                     const rz = si ? 1.6 : -1.8;
-                    const rx = s * 14.2;
+                    const rx = s * 14.3;
 
                     if ((i + si) % 2 === 0) {
-                        // Cour historique inspirée de la Maison des Esclaves abandonnée : façade ocre-rose érodée, soubassement en basalte sombre à cellules grillagées, double escalier incurvé & arche centrale
-                        bPut(g, 'box', [6.2, 2.5, 11.4], B.spire, rx, 1.45, rz); // Rez-de-chaussée massif en basalte sombre
-                        bPut(g, 'box', [5.8, 2.4, 9.6], (i % 2 === 0) ? B.gTerra : B.gOchre, rx + s * 0.2, 3.85, rz); // Étage colonial partiellement ruiné
-                        // Brèche de mur écroulé en haut
-                        bPut(g, 'box', [2.8, 1.1, 3.4], B.stone, rx - s * 1.2, 4.85, rz - 2.4);
+                        // Haute cour historique abandonnée (~6.8m de haut) : rez-de-chaussée massif en basalte sombre + grand étage colonial ocre/terre cuite partiellement ruiné
+                        bPut(g, 'box', [6.3, 2.9, 11.4], B.spire, rx, 1.65, rz);
+                        bPut(g, 'box', [5.9, 3.6, 9.8], (i % 2 === 0) ? B.gTerra : B.gOchre, rx + s * 0.2, 4.85, rz);
+                        bPut(g, 'box', [6.15, 0.42, 7.4], B.gRoof, rx + s * 0.2, 6.82, rz + 0.9);
+                        bPut(g, 'box', [2.9, 1.25, 3.5], B.stone, rx - s * 1.2, 6.25, rz - 2.6);
 
-                        const frontX = rx - s * 3.15;
-                        // Porte sombre centrale & soupiraux à barreaux rouillés
-                        bPut(g, 'box', [0.16, 2.05, 1.55], B.tBlack, frontX, 1.25, rz);
+                        const frontX = rx - s * 3.20;
+                        bPut(g, 'box', [0.16, 2.25, 1.60], B.tBlack, frontX, 1.35, rz);
                         [-3.4, 3.4].forEach((cz) => {
-                            bPut(g, 'box', [0.16, 0.95, 1.05], B.tBlack, frontX, 1.35, rz + cz);
-                            bPut(g, 'box', [0.20, 0.95, 0.08], B.steel, frontX - s * 0.04, 1.35, rz + cz - 0.25);
-                            bPut(g, 'box', [0.20, 0.95, 0.08], B.steel, frontX - s * 0.04, 1.35, rz + cz + 0.25);
+                            bPut(g, 'box', [0.16, 1.05, 1.08], B.tBlack, frontX, 1.45, rz + cz);
+                            bPut(g, 'box', [0.20, 1.05, 0.08], B.steel, frontX - s * 0.04, 1.45, rz + cz - 0.25);
+                            bPut(g, 'box', [0.20, 1.05, 0.08], B.steel, frontX - s * 0.04, 1.45, rz + cz + 0.25);
+                            // Hautes baies coloniales abandonnées à l'étage
+                            bPut(g, 'box', [0.14, 1.45, 0.92], B.tBlack, frontX + s * 0.15, 4.75, rz + cz * 0.72);
                         });
 
-                        // Double escalier en fer-à-cheval en pierre patinée montant vers la galerie abandonnée
+                        // Double escalier en fer-à-cheval en pierre patinée
                         [-1, 1].forEach((stDir) => {
-                            for (let st = 0; st < 4; st++) {
-                                const stepY = 0.55 + st * 0.52;
-                                const stepZ = rz + stDir * (3.8 - st * 0.72);
-                                const stepX = frontX - s * (0.65 + Math.sin((st / 3) * Math.PI) * 0.55);
-                                bPut(g, 'box', [1.15, 0.55, 0.95], B.cliffDark, stepX, stepY, stepZ);
+                            for (let st = 0; st < 5; st++) {
+                                const stepY = 0.55 + st * 0.54;
+                                const stepZ = rz + stDir * (4.0 - st * 0.65);
+                                const stepX = frontX - s * (0.65 + Math.sin((st / 4) * Math.PI) * 0.58);
+                                bPut(g, 'box', [1.18, 0.56, 0.96], B.cliffDark, stepX, stepY, stepZ);
                             }
                         });
                     } else {
-                        // Ruines d'anciens murs d'enceinte et arches de basalte/brique à ciel ouvert envahies par la végétation
-                        bPut(g, 'box', [1.15, 3.4, 10.6], B.spire, rx - s * 1.8, 1.85, rz);
-                        bPut(g, 'box', [0.18, 2.3, 2.2], B.tBlack, rx - s * 2.4, 1.35, rz - 2.2);
-                        bPut(g, 'box', [0.18, 2.3, 2.2], B.tBlack, rx - s * 2.4, 1.35, rz + 2.4);
-                        // Blocs de pierre éboulés au sol
-                        bPut(g, 'box', [1.4, 0.85, 1.6], B.stone, s * 10.8, 0.55, rz - 3.2, 0.3, s * 0.14);
-                        bPut(g, 'box', [1.1, 0.68, 1.2], B.spire, s * 11.4, 0.48, rz + 3.6, -0.25, 0);
+                        // Hauts pans de murs d'enceinte et arches historiques en basalte/ocre (~5.2m) à ciel ouvert envahis par les arbres et cocotiers
+                        bPut(g, 'box', [1.25, 4.9, 10.8], B.spire, rx - s * 1.8, 2.60, rz);
+                        bPut(g, 'box', [0.20, 2.8, 2.3], B.tBlack, rx - s * 2.45, 1.60, rz - 2.3);
+                        bPut(g, 'box', [0.20, 2.8, 2.3], B.tBlack, rx - s * 2.45, 1.60, rz + 2.4);
+                        bPut(g, 'box', [1.45, 0.90, 1.65], B.stone, s * 10.8, 0.55, rz - 3.2, 0.3, s * 0.14);
+                        bPut(g, 'box', [1.15, 0.72, 1.25], B.spire, s * 11.4, 0.48, rz + 3.6, -0.25, 0);
                     }
 
-                    // Verdure abondante ayant envahi les lieux : grands arbres feuillus, buissons épais, lianes tombantes & herbes sauvages
-                    tree(s * 11.6, rz + (si ? -6.2 : 6.2), 4.5, 4.0);
-                    tree(s * 17.8, rz + (si ? 4.5 : -4.5), 5.2, 4.4);
+                    // Verdure abondante, grands arbres feuillus ET cocotiers élancés au milieu des vestiges !
+                    tree(s * 11.5, rz + (si ? -6.3 : 6.3), 4.9, 4.2);
+                    tree(s * 18.0, rz + (si ? 4.6 : -4.6), 5.6, 4.6);
+                    const ruinPalm = createPolishedCubicPalm(6.4 + (si * 0.6));
+                    ruinPalm.position.set(s * 12.2, 0.25, rz + (si ? 5.4 : -5.4));
+                    ruinPalm.rotation.z = -s * 0.09;
+                    g.add(ruinPalm);
+
                     for (let v = -2; v <= 2; v++) {
-                        bPut(g, 'sph', [0.95 + (Math.abs(v) % 2) * 0.35], (v % 2 === 0) ? B.fGreen : matForestLush, s * (10.6 + (Math.abs(v) % 2) * 1.4), 0.75, v * 4.2);
-                        // Lianes et mousses grimpant directement sur les vieilles pierres
-                        bPut(g, 'box', [0.24, 2.35, 0.32], matForestLush, rx - s * 3.12, 2.45, rz + v * 1.9);
+                        bPut(g, 'sph', [0.98 + (Math.abs(v) % 2) * 0.38], (v % 2 === 0) ? B.fGreen : matForestLush, s * (10.6 + (Math.abs(v) % 2) * 1.4), 0.78, v * 4.2);
+                        bPut(g, 'box', [0.26, 2.85, 0.34], matForestLush, rx - s * 3.16, 2.75, rz + v * 1.9);
                     }
-                    if (m2 === si) baobab(s * 19.5, -rz * 2.0, 0.95);
+                    if (m2 === si) baobab(s * 19.8, -rz * 2.0, 1.02);
                 });
 
             } else if (zid === 'SN_GOREE_SAND_BEACH') {
-                // Plage de sable de Gorée : on roule directement sur le sable au ras des vagues de l'océan (à gauche), pirogues colorées garées sur la plage et d'autres naviguant au loin !
-                // Côté gauche (Océan) : plage humide en pente douce plongeant directement dans l'écume à fleur de roue (aucun muret béton !)
+                // Plage de sable de Gorée : route en sable parsemée de quelques dalles au ras de l'océan, pirogues garées & au large, cocotiers, arbres côtiers et hautes maisons coloniales en retrait !
                 const wetSlope = bPut(g, 'box', [7.2, 0.34, 22.8], B.sandDark, -11.4, -0.46, 0, 0, 0.16);
                 const surfFoamNear = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 22.8), matSeaFoam);
                 surfFoamNear.rotation.x = -Math.PI / 2;
@@ -11432,42 +11457,56 @@ function initGame() {
                 surfFoamMid.position.set(-14.6 - (i % 2) * 0.35, -1.55, 0);
                 g.add(surfFoamNear, surfFoamMid);
 
-                // Pirogues de pêcheurs colorées GARÉES directement sur le sable (au bord de l'eau à gauche ET tirées au sec à droite !)
-                // Côté droit : large plage de sable doré avec pirogues stationnées, filets de pêche, rames, cocotiers & façades coloniales côtières en retrait
-                bPut(g, 'box', [26.0, 0.44, 22.8], B.sand, 21.5, 0.14, 0);
+                // Large plage de sable doré à droite avec pirogues stationnées, grands cocotiers, arbres côtiers & hautes maisons coloniales face à la mer
+                bPut(g, 'box', [28.0, 0.44, 22.8], B.sand, 22.5, 0.14, 0);
                 const parkedRight1 = createSenegalBeachPirogueMesh(i * 2);
-                parkedRight1.position.set(12.4 + (i % 2) * 1.1, 0.28, -4.4);
+                parkedRight1.position.set(12.4 + (i % 2) * 1.1, 0.28, -4.6);
                 parkedRight1.rotation.y = -0.38 + (i % 3) * 0.18;
                 g.add(parkedRight1);
 
+                // Cocotiers penchés vers l'océan & arbre côtier ombragé sur chaque segment
+                const beachCoconut1 = createPolishedCubicPalm(6.1 + (i % 3) * 0.5);
+                beachCoconut1.position.set(10.8 + (i % 2) * 0.9, 0.24, 6.2);
+                beachCoconut1.rotation.z = 0.13;
+                g.add(beachCoconut1);
+                palm(17.4, -6.4, 6.6);
+                tree(18.6, 0.8 + (i % 2) * 2.2, 4.6, 3.8);
+
                 if (i % 2 === 0) {
                     const parkedRight2 = createSenegalBeachPirogueMesh(i * 2 + 3);
-                    parkedRight2.position.set(14.8, 0.30, 4.6);
+                    parkedRight2.position.set(14.8, 0.30, 3.6);
                     parkedRight2.rotation.y = 0.42;
-                    // Rondins de bois sous la coque + casiers & séchoir à filets
-                    bPut(g, 'cyl', [0.16, 0.16, 2.4, 6], matTrunk, 14.8, 0.26, 3.4, 0, Math.PI / 2);
-                    bPut(g, 'cyl', [0.16, 0.16, 2.4, 6], matTrunk, 14.8, 0.26, 5.8, 0, Math.PI / 2);
+                    bPut(g, 'cyl', [0.16, 0.16, 2.4, 6], matTrunk, 14.8, 0.26, 2.4, 0, Math.PI / 2);
+                    bPut(g, 'cyl', [0.16, 0.16, 2.4, 6], matTrunk, 14.8, 0.26, 4.8, 0, Math.PI / 2);
                     g.add(parkedRight2);
 
-                    // Pirogue échouée / garée sur le sable mouillé juste au bord des vagues côté gauche !
                     const parkedShoreLeft = createSenegalBeachPirogueMesh(i + 4);
                     parkedShoreLeft.position.set(-11.3, -0.34, 3.2);
                     parkedShoreLeft.rotation.y = 1.15;
                     parkedShoreLeft.rotation.z = 0.12;
                     g.add(parkedShoreLeft);
-                } else {
-                    // Séchoir à filets de pêcheurs & cocotiers penchés sur la plage de Gorée
-                    bPut(g, 'cyl', [0.10, 0.12, 2.5, 5], matTrunk, 11.4, 1.35, 2.2);
-                    bPut(g, 'cyl', [0.10, 0.12, 2.5, 5], matTrunk, 11.4, 1.35, 6.4);
-                    bPut(g, 'box', [0.08, 1.35, 4.2], B.indigo, 11.4, 1.65, 4.3);
-                    palm(16.2, -1.5, 4.9);
-                    // Maison coloniale ocre patinée en arrière-plan de la plage
-                    bPut(g, 'box', [5.2, 3.9, 6.6], (i % 3 === 0) ? B.gOchre : B.gPink, 21.5, 2.15, 2.0);
-                    bPut(g, 'box', [5.5, 0.45, 6.9], B.gRoof, 21.5, 4.32, 2.0);
-                }
-                palm(17.8, 6.8, 4.6);
 
-                // Pirogues de pêcheurs colorées AU LOIN sur l'océan (à voiles colorées, sillage d'écume, à différentes distances au large !)
+                    // Haute bâtisse coloniale côtière (6.6m) dominant l'arrière-plage
+                    bPut(g, 'box', [5.6, 6.4, 7.6], B.gTerra, 22.8, 3.4, -2.2);
+                    bPut(g, 'box', [5.9, 0.48, 7.9], B.gRoof, 22.8, 6.84, -2.2);
+                    bPut(g, 'box', [1.0, 0.16, 4.6], matTrunk, 19.6, 3.4, -2.2);
+                } else {
+                    bPut(g, 'cyl', [0.10, 0.12, 2.5, 5], matTrunk, 11.4, 1.35, 1.2);
+                    bPut(g, 'cyl', [0.10, 0.12, 2.5, 5], matTrunk, 11.4, 1.35, 5.2);
+                    bPut(g, 'box', [0.08, 1.35, 4.0], B.indigo, 11.4, 1.65, 3.2);
+                    palm(15.6, -2.0, 5.8);
+                    // Haute maison coloniale ocre/rose (7.2m) à volets bleus et balcon face à l'océan
+                    const beachWallMat = (i % 3 === 0) ? B.gOchre : B.gPink;
+                    bPut(g, 'box', [5.6, 7.0, 7.4], beachWallMat, 22.2, 3.7, 2.2);
+                    bPut(g, 'box', [5.95, 0.48, 7.7], B.gRoof, 22.2, 7.44, 2.2);
+                    bPut(g, 'box', [1.05, 0.16, 4.8], matTrunk, 19.0, 3.6, 2.2);
+                    [-1.6, 1.6].forEach((wz) => {
+                        bPut(g, 'box', [0.12, 1.25, 0.78], B.gBlue, 19.35, 4.45, 2.2 + wz);
+                        bPut(g, 'box', [0.12, 1.20, 0.78], B.gBlue, 19.35, 1.75, 2.2 + wz);
+                    });
+                }
+
+                // Pirogues de pêcheurs colorées AU LOIN sur l'océan
                 const farBoatNear = createSenegalBeachPirogueMesh(i + 1);
                 farBoatNear.position.set(-25.5 - (i % 3) * 5.5, -1.82, -4.5 + (i % 2) * 7.0);
                 farBoatNear.rotation.y = (i % 2 === 0) ? 0.18 : -0.22;
@@ -11646,9 +11685,9 @@ function initGame() {
             { id: 'CM_RHUMSIKI_NEEDLES', label: '🗿 RHUMSIKI • AIGUILLES BASALTIQUES, EUPHORBES & CASES MAFA', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'SN_BAOL_SAHEL_BAOBAB', label: '🌳 BAOL SAHÉLIEN • BAOBABS GÉANTS, CASES PEULES & ARACHIDES', surface: 'dirt', minDay: 4, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'SN_LAC_ROSE_SALT', label: '🩷 LAC ROSE • EAU ROSE, PYRAMIDES DE SEL & DUNES', surface: 'dirt', minDay: 7, showOcean: false, showMamelles: false, showBridges: false },
-            { id: 'SN_GOREE_COLONIAL', label: '🏚️ RUELLES DE GORÉE • BÂTISSES COLONIALES COLORÉES & DÉLABRÉES', surface: 'slabs', minDay: 7, showOcean: false, showMamelles: false, showBridges: false },
-            { id: 'SN_GOREE_SLAVE_RUINS', label: '🌿 VESTIGES HISTORIQUES ABANDONNÉS DANS LA VERDURE', surface: 'slabs', minDay: 12, showOcean: false, showMamelles: false, showBridges: false },
-            { id: 'SN_GOREE_SAND_BEACH', label: '🏖️ PLAGE DE GORÉE • SABLE DORÉ, OCÉAN & PIROGUES COLORÉES', surface: 'dirt', minDay: 12, showOcean: true, showMamelles: false, showBridges: false },
+            { id: 'SN_GOREE_COLONIAL', label: '🏚️ RUELLES EN SABLE DE GORÉE • HAUTES BÂTISSES COLONIALES & COCOTIERS', surface: 'dirt', minDay: 12, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'SN_GOREE_SLAVE_RUINS', label: '🌿 VESTIGES HISTORIQUES DE GORÉE • ARBRES, COCOTIERS & SABLE', surface: 'dirt', minDay: 12, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'SN_GOREE_SAND_BEACH', label: '🏖️ PLAGE DE GORÉE • SABLE DORÉ, COCOTIERS & PIROGUES COLORÉES', surface: 'dirt', minDay: 12, showOcean: true, showMamelles: false, showBridges: false },
             { id: 'CAMPAGNE_DIRT', label: '🌾 PISTE EN TERRE BATTUE & RELIEFS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: true, showBridges: false },
             { id: 'VILLAGE_SLABS', label: '🧱 QUARTIER PAVÉ EN DALLES', surface: 'slabs', minDay: 4, showOcean: false, showMamelles: false, showBridges: false }
         ];
@@ -13691,22 +13730,30 @@ function initGame() {
             if (slice.userData.petalCarpetGroup) {
                 slice.userData.petalCarpetGroup.visible = false;
             }
+            if (slice.userData.goreeSandSlabsGroup) {
+                slice.userData.goreeSandSlabsGroup.visible = false;
+            }
 
             if (surfaceType === 'dirt') {
                 const isGoreeSandBeach = (curZoneId === 'SN_GOREE_SAND_BEACH');
-                const isRedLateriteCountry = !isGoreeSandBeach && (activeCountryId === 'COTE_DIVOIRE' || activeCountryId === 'GUINEE');
-                const isOchreSahelCountry = !isGoreeSandBeach && (activeCountryId === 'MALI' || activeCountryId === 'BURKINA');
-                const isDarkVolcanicCountry = !isGoreeSandBeach && (activeCountryId === 'CAMEROUN' || activeCountryId === 'GHANA');
-                slice.userData.roadMesh.material = isGoreeSandBeach
+                const isGoreeIslandZone = (isGoreeSandBeach || curZoneId === 'SN_GOREE_COLONIAL' || curZoneId === 'SN_GOREE_SLAVE_RUINS');
+                const isRedLateriteCountry = !isGoreeIslandZone && (activeCountryId === 'COTE_DIVOIRE' || activeCountryId === 'GUINEE');
+                const isOchreSahelCountry = !isGoreeIslandZone && (activeCountryId === 'MALI' || activeCountryId === 'BURKINA');
+                const isDarkVolcanicCountry = !isGoreeIslandZone && (activeCountryId === 'CAMEROUN' || activeCountryId === 'GHANA');
+                slice.userData.roadMesh.material = isGoreeIslandZone
                     ? BIOME_MATS.sand
                     : (isRedLateriteCountry ? matLateriteRed : (isOchreSahelCountry ? matSudanoAdobe : (isDarkVolcanicCountry ? matDirtRut : matDirtRoad)));
-                slice.userData.curbL.material = isGoreeSandBeach ? BIOME_MATS.sandDark : (isRedLateriteCountry ? matSudanoDarkClay : matDirtRut);
-                slice.userData.curbR.material = isGoreeSandBeach ? BIOME_MATS.sand : (isRedLateriteCountry ? matSudanoDarkClay : matDirtRut);
+                // Bordures : sable humide sur la plage, ou sable bordé de quelques pierres anciennes par intermittence dans les ruelles de Gorée
+                const goreeCurbMat = (!isGoreeSandBeach && (idx % 4 === 0)) ? matStoneCurb : BIOME_MATS.sandDark;
+                slice.userData.curbL.material = isGoreeIslandZone ? goreeCurbMat : (isRedLateriteCountry ? matSudanoDarkClay : matDirtRut);
+                slice.userData.curbR.material = isGoreeIslandZone ? (isGoreeSandBeach ? BIOME_MATS.sand : goreeCurbMat) : (isRedLateriteCountry ? matSudanoDarkClay : matDirtRut);
                 const isAridDesertMali = (activeCountryId === 'MALI' || curZoneId === 'ML_DESERT_DUNES' || curZoneId === 'ML_DJENNE_MUD_MOSQUE' || curZoneId === 'ML_DOGON_CLIFF');
-                const hideVergeGrass = (isAridDesertMali || isGoreeSandBeach);
+                const hideVergeGrass = (isAridDesertMali || isGoreeSandBeach || curZoneId === 'SN_GOREE_COLONIAL');
                 const vergeBlockMats = hideVergeGrass
                     ? BIOME_MATS.sand
-                    : ((isWoodedForest || isRedLateriteCountry || isDarkVolcanicCountry) ? matsMcBlockForest : matsMcBlockMeadow);
+                    : ((curZoneId === 'SN_GOREE_SLAVE_RUINS')
+                        ? BIOME_MATS.sandDark
+                        : ((isWoodedForest || isRedLateriteCountry || isDarkVolcanicCountry) ? matsMcBlockForest : matsMcBlockMeadow));
                 slice.userData.sideL.material = isGoreeSandBeach ? BIOME_MATS.sandDark : vergeBlockMats;
                 slice.userData.sideR.material = vergeBlockMats;
                 slice.userData.dashes.visible = false;
@@ -13714,6 +13761,10 @@ function initGame() {
                 slice.userData.dirtDetails.visible = !isGoreeSandBeach;
                 slice.userData.hideVergeGrass = hideVergeGrass;
                 if (slice.userData.vergeGrassInst) slice.userData.vergeGrassInst.visible = !hideVergeGrass;
+                if (slice.userData.goreeSandSlabsGroup) {
+                    // Route principalement en sable parsemée de quelques dalles çà et là sur tout Gorée (et un peu plus clairsemées sur la plage)
+                    slice.userData.goreeSandSlabsGroup.visible = isGoreeIslandZone && (!isGoreeSandBeach || (idx % 2 === 0));
+                }
                 if (slice.userData.railCrossingGroup) slice.userData.railCrossingGroup.visible = false;
             } else if (surfaceType === 'slabs') {
                 slice.userData.roadMesh.material = (idx % 2 === 0) ? matSlabRoad : matSlabAlt;
@@ -14069,6 +14120,38 @@ function initGame() {
             }
             slice.add(petalCarpetGroup);
 
+            // Variété 4 sur la route (Île de Gorée J12-13) : QUELQUES DALLES ANCIENNES ÉPARSES AFFLEURANT ÇÀ ET LÀ DANS LE SABLE !
+            const goreeSandSlabsGroup = new THREE.Group();
+            goreeSandSlabsGroup.visible = false;
+            // ~2 tranches sur 3 portent 1 à 3 vieilles dalles de pierre/basalte à demi enfouies dans le sable (1 tranche sur 3 reste 100% sable pur)
+            if (i % 3 !== 1) {
+                const slabCountHere = (i % 5 === 0) ? 3 : ((i % 2 === 0) ? 2 : 1);
+                const goreeSlabMats = [matSlabRoad, matSlabAlt, matStoneCurb, BIOME_MATS.stone];
+                for (let gs = 0; gs < slabCountHere; gs++) {
+                    const hr1 = vHash(i * 13 + gs * 7, gs + 5, 509);
+                    const hr2 = vHash(gs * 17 + 3, i * 9 + 1, 547);
+                    const sw = 1.15 + (hr1 * 0.95);
+                    const sd = 0.88 + (hr2 * 0.72);
+                    const sx = (hr1 - 0.5) * 8.6;
+                    const sz = (hr2 - 0.5) * (SLICE_LEN - 1.15);
+                    const sMat = goreeSlabMats[(i + gs) % goreeSlabMats.length];
+                    const stoneSlab = new THREE.Mesh(new THREE.BoxGeometry(sw, 0.055, sd), sMat);
+                    stoneSlab.position.set(sx, 0.022, sz);
+                    stoneSlab.rotation.y = (hr1 - 0.5) * 0.22;
+                    stoneSlab.receiveShadow = true;
+                    goreeSandSlabsGroup.add(stoneSlab);
+                    // Petite dalle jumelle juxtaposée par endroits (vestige de vieux pavage colonial sous le sable)
+                    if (gs === 0 && (i % 4 === 0)) {
+                        const twinSlab = new THREE.Mesh(new THREE.BoxGeometry(sw * 0.78, 0.05, sd * 0.86), goreeSlabMats[(i + 2) % goreeSlabMats.length]);
+                        twinSlab.position.set(sx + (sx > 0 ? -sw * 0.94 : sw * 0.94), 0.020, sz + 0.14);
+                        twinSlab.rotation.y = (hr2 - 0.5) * 0.18;
+                        twinSlab.receiveShadow = true;
+                        goreeSandSlabsGroup.add(twinSlab);
+                    }
+                }
+            }
+            slice.add(goreeSandSlabsGroup);
+
             const railCrossingGroup = null;
 
             slice.userData = {
@@ -14089,6 +14172,7 @@ function initGame() {
                 tallGrassRoadGroup: tallGrassRoadGroup,
                 streamFordRoadGroup: streamFordRoadGroup,
                 petalCarpetGroup: petalCarpetGroup,
+                goreeSandSlabsGroup: goreeSandSlabsGroup,
                 isFordSlice: isFordSlice,
                 isFordCoreWater: isFordCoreWater,
                 hasActiveFordWater: false
@@ -17657,7 +17741,7 @@ function initGame() {
             if (row.userData.cityLandmarksByCountry) {
                 const allowCityMonument = (
                     !isWoodenWaterBridge && !isAnyDjilorCustom && !isWidePlains && !isAnyCoveredForest && !isForestStreams && !isRuralMarket && !isScenicLakes && !isAbjBridge && !isSkyscraperCBD && !isDakarBeach &&
-                    !isCurrentStageRural(activeCountryId, currentDay) && !(activeCountryId === 'SENEGAL' && currentDay < 11)
+                    !isCurrentStageRural(activeCountryId, currentDay) && !(activeCountryId === 'SENEGAL' && (currentDay < 11 || currentDay === 12 || currentDay === 13))
                 );
                 for (const cid in row.userData.cityLandmarksByCountry) {
                     row.userData.cityLandmarksByCountry[cid].visible = (allowCityMonument && cid === activeCountryId);
@@ -23758,6 +23842,311 @@ function initGame() {
             return getActiveRivalOnRoad() !== null;
         }
 
+        // =====================================================================
+        // OBSTACLES DE L'ÎLE DE GORÉE (v159) : charrettes à âne, vélos, motos, tricycles & petits taxis
+        // =====================================================================
+        const matDonkeyGrey  = new THREE.MeshLambertMaterial({ color: 0x8b8f99 });
+        const matDonkeyLight = new THREE.MeshLambertMaterial({ color: 0xd9d6cf });
+        const matDonkeyDark  = new THREE.MeshLambertMaterial({ color: 0x4a4d57 });
+        const matCartWoodG   = new THREE.MeshLambertMaterial({ color: 0xa16227 });
+        const matCartWoodD   = new THREE.MeshLambertMaterial({ color: 0x6b3f17 });
+        const matHayG        = new THREE.MeshLambertMaterial({ color: 0xd9b24a });
+        const matBarrelBlueG = new THREE.MeshLambertMaterial({ color: 0x2563eb });
+        const matBikeFrameCols = [0xdc2626, 0x2563eb, 0x16a34a, 0xf59e0b, 0x111827];
+        const GOREE_OUTFITS = [0xf97316, 0x0284c7, 0x16a34a, 0x9333ea, 0xec4899, 0xeab308, 0x0d9488, 0xdc2626, 0xf8fafc];
+
+        function createDonkeyCartObstacleMesh(lane, inJam = false) {
+            const group = new THREE.Group();
+            const rig = new THREE.Group();      // décalé pour centrer l'attelage sur son origine
+            rig.position.z = 0.35;
+            group.add(rig);
+            const A = (m) => { rig.add(m); return m; };
+            const bx = (w, h, d, mat, x, y, z, rx, ry, rz) => {
+                const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+                m.position.set(x, y, z);
+                if (rx) m.rotation.x = rx; if (ry) m.rotation.y = ry; if (rz) m.rotation.z = rz;
+                return A(m);
+            };
+
+            // ---- L'âne (face avant vers -z) ----
+            const donkeyZ = -1.75;
+            bx(0.62, 0.68, 1.35, matDonkeyGrey, 0, 1.08, donkeyZ);                  // corps
+            bx(0.50, 0.38, 0.70, matDonkeyLight, 0, 0.84, donkeyZ - 0.1);            // ventre clair
+            bx(0.34, 0.60, 0.40, matDonkeyGrey, 0, 1.45, donkeyZ - 0.78, 0.45, 0, 0);  // cou
+            bx(0.34, 0.36, 0.56, matDonkeyGrey, 0, 1.68, donkeyZ - 1.06, 0.25, 0, 0);  // tête
+            bx(0.26, 0.22, 0.26, matDonkeyLight, 0, 1.58, donkeyZ - 1.36, 0.25, 0, 0); // museau
+            bx(0.07, 0.07, 0.07, matBlack, -0.14, 1.78, donkeyZ - 0.95);             // yeux
+            bx(0.07, 0.07, 0.07, matBlack, 0.14, 1.78, donkeyZ - 0.95);
+            bx(0.09, 0.36, 0.12, matDonkeyGrey, -0.10, 2.0, donkeyZ - 0.90, -0.15, 0, -0.18); // oreilles
+            bx(0.09, 0.36, 0.12, matDonkeyGrey, 0.10, 2.0, donkeyZ - 0.90, -0.15, 0, 0.18);
+            bx(0.10, 0.30, 0.55, matDonkeyDark, 0, 1.64, donkeyZ - 0.62, 0.45, 0, 0);  // crinière
+            bx(0.10, 0.10, 0.50, matDonkeyDark, 0, 1.0, donkeyZ + 0.86, 0.5, 0, 0);    // queue
+            bx(0.66, 0.08, 0.14, matBrightRed, 0, 1.30, donkeyZ - 0.05);             // sangle rouge
+            bx(0.54, 0.34, 0.30, matLeatherBrown, 0, 1.52, donkeyZ - 0.52);          // collier d'attelage
+            bx(0.22, 0.16, 0.30, matBurlapSack, 0, 1.40, donkeyZ - 0.2);             // pompon
+            // 4 pattes articulées (pivot à la hanche, animées dans la boucle de jeu)
+            const legs = [];
+            [[-0.2, -0.55], [0.2, -0.55], [-0.2, 0.55], [0.2, 0.55]].forEach((lp, i) => {
+                const pivot = new THREE.Group();
+                pivot.position.set(lp[0], 0.78, donkeyZ + lp[1]);
+                const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.55, 0.18), matDonkeyGrey);
+                thigh.position.y = -0.27;
+                const hoof = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.22), matBlack);
+                hoof.position.y = -0.60;
+                pivot.add(thigh, hoof);
+                pivot.userData.phase = (i % 2 === 0 ? 0 : Math.PI) + (i > 1 ? Math.PI * 0.5 : 0);
+                legs.push(pivot);
+                A(pivot);
+            });
+
+            // ---- Brancards ----
+            bx(0.07, 0.07, 2.6, matCartWoodD, -0.42, 1.0, -0.55, -0.03);
+            bx(0.07, 0.07, 2.6, matCartWoodD, 0.42, 1.0, -0.55, -0.03);
+
+            // ---- Plateau de la charrette ----
+            bx(1.46, 0.14, 1.9, matCartWoodG, 0, 0.84, 0.85);
+            bx(0.08, 0.32, 1.9, matCartWoodD, -0.74, 1.04, 0.85);
+            bx(0.08, 0.32, 1.9, matCartWoodD, 0.74, 1.04, 0.85);
+            bx(1.46, 0.32, 0.08, matCartWoodD, 0, 1.04, 1.80);
+            bx(1.46, 0.28, 0.08, matCartWoodD, 0, 1.02, -0.10);
+            // essieu + 2 grandes roues en bois
+            bx(1.7, 0.08, 0.08, matCartWoodD, 0, 0.58, 0.95);
+            const wheels = [];
+            [-0.88, 0.88].forEach(wx => {
+                const w = new THREE.Group();
+                w.position.set(wx, 0.58, 0.95);
+                const tire = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.06, 6, 18), matBlack);
+                tire.rotation.y = Math.PI / 2;
+                const rim = new THREE.Mesh(new THREE.TorusGeometry(0.50, 0.04, 6, 16), matCartWoodD);
+                rim.rotation.y = Math.PI / 2;
+                const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.16, 8), matCartWoodD);
+                hub.rotation.z = Math.PI / 2;
+                w.add(tire, rim, hub);
+                for (let s = 0; s < 4; s++) {
+                    const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.0, 0.05), matCartWoodD);
+                    spoke.rotation.x = (s / 4) * Math.PI;
+                    w.add(spoke);
+                }
+                wheels.push(w);
+                A(w);
+            });
+
+            // ---- Chargement varié ----
+            const load = Math.floor(Math.random() * 4);
+            if (load === 0) {            // sacs d'arachide / riz
+                for (let i = 0; i < 6; i++) {
+                    const sk = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.30, 0.52, 10), i % 2 ? matBurlapSack : matRiceSackWhite);
+                    sk.position.set(-0.36 + (i % 2) * 0.72, 1.28 + Math.floor(i / 4) * 0.5, 0.85 + (Math.floor(i / 2) % 2) * 0.7);
+                    A(sk);
+                }
+            } else if (load === 1) {     // fûts d'eau bleus
+                for (let i = 0; i < 4; i++) {
+                    const br = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 0.85, 12), matBarrelBlueG);
+                    br.position.set(-0.36 + (i % 2) * 0.72, 1.40, 0.45 + Math.floor(i / 2) * 0.85);
+                    A(br);
+                    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.08, 12), matSilver);
+                    band.position.set(br.position.x, 1.50, br.position.z);
+                    A(band);
+                }
+            } else if (load === 2) {     // grosse botte de foin / herbe
+                const hay = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.95, 1.5), matHayG);
+                hay.position.set(0, 1.45, 0.95);
+                A(hay);
+                bx(1.34, 0.07, 1.54, matRopeTie, 0, 1.55, 0.95);
+                bx(1.34, 0.07, 1.54, matRopeTie, 0, 1.25, 0.95);
+            } else {                     // caisses de poisson / mangues + bâche
+                for (let i = 0; i < 4; i++) bx(0.62, 0.40, 0.62, matCrateWood, -0.34 + (i % 2) * 0.68, 1.22, 0.5 + Math.floor(i / 2) * 0.8);
+                for (let i = 0; i < 2; i++) bx(0.60, 0.38, 0.60, matYellow, -0.34 + i * 0.68, 1.62, 0.9);
+            }
+
+            // ---- Charretier assis à l'avant du plateau ----
+            const skin = skinPalette[Math.floor(Math.random() * skinPalette.length)];
+            const shirtMat = getSharedLambertColorMat(GOREE_OUTFITS[Math.floor(Math.random() * GOREE_OUTFITS.length)]);
+            const driver = new THREE.Group();
+            const dTorso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.62, 0.36), shirtMat);
+            dTorso.position.set(0.0, 1.45, 0.05);
+            const dLegs = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.2, 0.6), matLeatherBrown);
+            dLegs.position.set(0, 1.04, -0.1);
+            const dHead = new THREE.Mesh(
+                new THREE.BoxGeometry(0.40, 0.40, 0.40),
+                buildMinecraftHeadMaterials('neutral', skin.hex, '#111827', 'pz')
+            );
+            dHead.position.set(0, 1.97, 0.05);
+            const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.04, 14), matHayG);
+            hatBrim.position.set(0, 2.2, 0.05);
+            const hatTop = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.2, 12), matHayG);
+            hatTop.position.set(0, 2.3, 0.05);
+            const rein = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 1.9), matRopeTie);
+            rein.position.set(0.2, 1.42, -0.9);
+            rein.rotation.x = 0.10;
+            driver.add(dTorso, dLegs, dHead, hatBrim, hatTop, rein);
+            A(driver);
+
+            const spd = inJam ? (0.09 + Math.random() * 0.04) : (0.09 + Math.random() * 0.06);
+            group.userData = {
+                type: 'donkey_cart',
+                lane: lane,
+                width: 1.95,
+                length: 4.6,
+                speed: spd,
+                inJam: inJam,
+                crashLabel: 'CHARRETTE & ÂNE PERCUTÉS !',
+                animLegs: legs,
+                animWheels: wheels,
+                blinkPhase: Math.random() * Math.PI * 2
+            };
+            return group;
+        }
+
+        function createBicycleObstacleMesh(lane, inJam = false) {
+            const group = new THREE.Group();
+            const frameMat = getSharedLambertColorMat(matBikeFrameCols[Math.floor(Math.random() * matBikeFrameCols.length)]);
+            const bx = (w, h, d, mat, x, y, z, rx, ry, rz) => {
+                const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+                m.position.set(x, y, z);
+                if (rx) m.rotation.x = rx; if (ry) m.rotation.y = ry; if (rz) m.rotation.z = rz;
+                group.add(m);
+                return m;
+            };
+            const mkWheel = (z) => {
+                const w = new THREE.Group();
+                w.position.set(0, 0.42, z);
+                const tire = new THREE.Mesh(new THREE.TorusGeometry(0.40, 0.045, 6, 18), matBlack);
+                tire.rotation.y = Math.PI / 2;
+                const rim = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.02, 6, 16), matSilver);
+                rim.rotation.y = Math.PI / 2;
+                w.add(tire, rim);
+                for (let s = 0; s < 3; s++) {
+                    const sp = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.68, 0.02), matSilver);
+                    sp.rotation.x = (s / 3) * Math.PI;
+                    w.add(sp);
+                }
+                group.add(w);
+                return w;
+            };
+            const wheelF = mkWheel(-0.80);
+            const wheelR = mkWheel(0.80);
+            // cadre : tube supérieur, tube diagonal, bases arrière, fourche
+            bx(0.06, 0.06, 1.15, frameMat, 0, 0.95, 0.05);
+            bx(0.06, 0.06, 1.0, frameMat, 0, 0.66, -0.15, -0.62, 0, 0);
+            bx(0.05, 0.05, 0.9, frameMat, 0, 0.62, 0.52, 0.42, 0, 0);
+            bx(0.05, 0.62, 0.05, frameMat, 0, 0.72, 0.58);
+            bx(0.05, 0.62, 0.05, matSilver, 0, 0.72, -0.76, -0.2, 0, 0);
+            bx(0.50, 0.05, 0.05, matBlack, 0, 1.06, -0.72);          // guidon
+            bx(0.22, 0.07, 0.40, matBlack, 0, 1.06, 0.55);           // selle
+            // porte-bagages + chargement (bidon jaune / panier de poissons / sac)
+            bx(0.40, 0.04, 0.55, matSilver, 0, 0.92, 0.98);
+            const loadKind = Math.floor(Math.random() * 3);
+            if (loadKind === 0) {
+                bx(0.34, 0.42, 0.34, matYellow, 0, 1.15, 0.98);
+            } else if (loadKind === 1) {
+                const bk = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.20, 0.32, 10), matCrateWood);
+                bk.position.set(0, 1.12, 0.98);
+                group.add(bk);
+            } else {
+                const sk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.55, 10), matBurlapSack);
+                sk.position.set(0, 1.22, 0.98);
+                sk.rotation.x = 1.2;
+                group.add(sk);
+            }
+            // pédalier + jambes animées
+            const crank = new THREE.Group();
+            crank.position.set(0, 0.42, 0.18);
+            const pedL = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.04, 0.04), matBlack);
+            crank.add(pedL);
+            group.add(crank);
+
+            // cycliste (buste penché)
+            const skin = skinPalette[Math.floor(Math.random() * skinPalette.length)];
+            const shirtMat = getSharedLambertColorMat(GOREE_OUTFITS[Math.floor(Math.random() * GOREE_OUTFITS.length)]);
+            const rider = new THREE.Group();
+            const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.62, 0.30), shirtMat);
+            torso.position.set(0, 1.58, 0.28);
+            torso.rotation.x = -0.32;
+            const head = new THREE.Mesh(
+                new THREE.BoxGeometry(0.36, 0.36, 0.36),
+                buildMinecraftHeadMaterials('neutral', skin.hex, '#111827', 'pz')
+            );
+            head.position.set(0, 2.02, 0.12);
+            const cap = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.12, 0.42), Math.random() > 0.5 ? matBrightRed : matWhite);
+            cap.position.set(0, 2.24, 0.12);
+            const armL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.8), shirtMat);
+            armL.position.set(-0.22, 1.35, -0.28);
+            armL.rotation.x = 0.35;
+            const armR = armL.clone();
+            armR.position.x = 0.22;
+            // jambes : 2 pivots à la hanche
+            const legPivots = [];
+            [-0.13, 0.13].forEach((lx, i) => {
+                const p = new THREE.Group();
+                p.position.set(lx, 1.12, 0.52);
+                const l = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.72, 0.16), matLeatherBrown);
+                l.position.y = -0.34;
+                p.add(l);
+                p.userData.phase = i * Math.PI;
+                legPivots.push(p);
+                rider.add(p);
+            });
+            rider.add(torso, head, cap, armL, armR);
+            group.add(rider);
+
+            const spd = inJam ? (0.10 + Math.random() * 0.04) : (0.13 + Math.random() * 0.08);
+            group.userData = {
+                type: 'bicycle',
+                lane: lane,
+                width: 0.85,
+                length: 2.1,
+                speed: spd,
+                inJam: inJam,
+                crashLabel: 'CYCLISTE PERCUTÉ !',
+                animLegs: legPivots,
+                animWheels: [wheelF, wheelR],
+                animCrank: crank,
+                blinkPhase: Math.random() * Math.PI * 2
+            };
+            return group;
+        }
+
+        function createSmallTaxiObstacleMesh(lane, inJam = false) {
+            // Petit taxi de ruelle (gabarit réduit ~0.84 du taxi de ville)
+            const t = createDakarTaxiMesh(lane, inJam);
+            t.scale.set(0.84, 0.84, 0.84);
+            if (t.userData) {
+                if (typeof t.userData.width === 'number') t.userData.width *= 0.86;
+                if (typeof t.userData.length === 'number') t.userData.length *= 0.86;
+                t.userData.speed = (inJam ? 0.12 : 0.17) + Math.random() * 0.07;
+                t.userData.crashLabel = 'PETIT TAXI PERCUTÉ !';
+            }
+            return t;
+        }
+
+        // Mélange d'obstacles de l'île de Gorée : charrettes (âne), vélos, motos, tricycles, petits taxis
+        function createGoreeRoadVehicle(lane, inJam = false) {
+            const r = Math.random();
+            if (r < 0.30) return enableShadowCast(createDonkeyCartObstacleMesh(lane, inJam));
+            if (r < 0.48) return enableShadowCast(createBicycleObstacleMesh(lane, inJam));
+            if (r < 0.66) return enableShadowCast(createMototaxiObstacleMesh(lane));
+            if (r < 0.84) return enableShadowCast(createTricycleObstacleMesh(lane, inJam));
+            return enableShadowCast(createSmallTaxiObstacleMesh(lane, inJam));
+        }
+
+        // Animation (pattes, roues, pédalier) appelée à chaque image pour les obstacles de Gorée
+        function animateGoreeObstacle(obs, nowMs) {
+            const ud = obs.userData;
+            if (!ud || !(ud.animLegs || ud.animWheels)) return;
+            const ph = nowMs * 0.011 + (ud.blinkPhase || 0);
+            if (ud.animLegs) {
+                const amp = (ud.type === 'bicycle') ? 0.7 : 0.38;
+                for (let i = 0; i < ud.animLegs.length; i++) {
+                    ud.animLegs[i].rotation.x = Math.sin(ph + (ud.animLegs[i].userData.phase || 0)) * amp;
+                }
+            }
+            if (ud.animWheels) {
+                for (let i = 0; i < ud.animWheels.length; i++) ud.animWheels[i].rotation.x = -nowMs * 0.0035;
+            }
+            if (ud.animCrank) ud.animCrank.rotation.x = ph;
+        }
+
         function createRandomRoadVehicle(lane, inJam = false) {
             const effRivalDay = (activeCountryId === 'SENEGAL') ? currentDay : Math.max(currentDay, 11);
             const rProf = getRivalAggressionProfile();
@@ -23766,6 +24155,7 @@ function initGame() {
                 rivalSpawnCooldown = rProf.nextCooldownMin + Math.random() * rProf.nextCooldownSpan;
                 return enableShadowCast(createRivalCarRapideMesh(lane, false));
             }
+            if (typeof isGoreeIslandActiveNow === 'function' && isGoreeIslandActiveNow()) return createGoreeRoadVehicle(lane, inJam);
             const pick = Math.random();
             if (pick < 0.24) return enableShadowCast(createDakarTaxiMesh(lane, inJam));
             if (pick < 0.56) return enableShadowCast(createCivilianCarMesh(lane, inJam));
@@ -26856,8 +27246,9 @@ function initGame() {
             const startSide = Math.random() > 0.5 ? -1 : 1;
             const crossDir = -startSide;
 
-            // Alternance équilibrée entre les 5 grandes familles : Femme, Homme, Enfant, Vieux/Vieille, Animal (Mouton blanc, Chèvre crème, Zébu blanc) !
-            const kindIdx = (crossingArchetypeCursor + Math.floor(Math.random() * 2)) % 5;
+            // Alternance équilibrée entre les familles (sur l'Île de Gorée : uniquement des piétons humains 0..3, jamais de bétail !)
+            const maxArchetypes = (typeof isGoreeIslandActiveNow === 'function' && isGoreeIslandActiveNow()) ? 4 : 5;
+            const kindIdx = (crossingArchetypeCursor + Math.floor(Math.random() * 2)) % maxArchetypes;
             crossingArchetypeCursor = (crossingArchetypeCursor + 1) % 5;
 
             const lightMainMat = getSharedLambertColorMat(CROSSING_LIGHT_OUTFIT_HEX[Math.floor(Math.random() * CROSSING_LIGHT_OUTFIT_HEX.length)]);
@@ -27103,13 +27494,23 @@ function initGame() {
         // =========================================================================
         let parkedUrbanRowCooldown = 10.0 + Math.random() * 6.0;
 
+        function isGoreeIslandActiveNow() {
+            if (activeCountryId === 'SENEGAL' && (currentDay === 12 || currentDay === 13)) return true;
+            if (!activeSceneryZone) return false;
+            const zid = activeSceneryZone.id;
+            return (zid === 'SN_GOREE_COLONIAL' || zid === 'SN_GOREE_SLAVE_RUINS' || zid === 'SN_GOREE_SAND_BEACH');
+        }
+
         function isRuralForHerdCluster() {
+            // Jamais d'obstacle troupeau sur l'île de Gorée !
+            if (isGoreeIslandActiveNow()) return false;
             if (isCurrentStageRural(activeCountryId, currentDay)) return true;
             if (!activeSceneryZone) return false;
             return activeSceneryZone.surface === 'dirt';
         }
 
         function isUrbanCityForParkedCars() {
+            if (isGoreeIslandActiveNow()) return false;
             if (isRuralForHerdCluster()) return false;
             if (!activeSceneryZone) return false;
             const surf = activeSceneryZone.surface;
@@ -27252,18 +27653,34 @@ function initGame() {
                 herdGroup.add(beast);
             }
 
-            // Berger peul posté côté accotement extérieur (hors de la voie centrale !) veillant sur le troupeau
+            // Orientation vers l'avant de la route (-Z) pour que les bêtes et le berger marchent dans le sens de leur déplacement à pied !
+            herdGroup.children.forEach((ch) => {
+                ch.rotation.y += Math.PI;
+            });
+
+            // Berger peul marchant à pied à côté du bloc de troupeau côté accotement extérieur (hors de la voie centrale !)
             const shepherd = buildFulaniShepherdSubMesh();
             shepherd.position.set(sideSign * 1.48, 0, 0.35);
-            shepherd.rotation.y = -sideSign * 0.55;
+            shepherd.rotation.y = Math.PI - sideSign * 0.28;
             herdGroup.add(shepherd);
+
+            // Vitesse à pied réaliste (~4 à 5 km/h vers l'avant : bien plus lente qu'une voiture mais clairement en marche !)
+            const walkForwardSpeed = 0.055 + Math.random() * 0.018;
+            const animBeasts = herdGroup.children.slice();
+            animBeasts.forEach((node, idxN) => {
+                node.userData.baseLocalY = node.position.y;
+                node.userData.baseRotZ = node.rotation.z;
+                node.userData.strideOffset = idxN * 1.15 + Math.random() * 0.7;
+            });
 
             herdGroup.userData = {
                 type: 'parked_car',
                 crashLabel: isSheep ? 'TROUPEAU DE MOUTONS PERCUTÉ !' : 'TROUPEAU DE BŒUFS PERCUTÉ !',
                 isParked: true,
                 isHerdAnimal: true,
-                speed: 0,
+                speed: walkForwardSpeed,
+                herdWalkPhase: Math.random() * Math.PI * 2,
+                herdAnimNodes: animBeasts,
                 inJam: false,
                 lane: herdLaneX,
                 width: 2.20,
@@ -27271,7 +27688,9 @@ function initGame() {
             };
 
             enableShadowCast(herdGroup);
-            freezeStaticSubtree(herdGroup);
+            // Fige uniquement les sous-maillages internes de chaque bête tout en gardant chaque bête animable pour son pas de marche !
+            const topSet = new Set(animBeasts);
+            freezeStaticSubtree(herdGroup, topSet);
             return herdGroup;
         }
 
@@ -27325,21 +27744,32 @@ function initGame() {
             const singleLaneX = (Math.random() < 0.5) ? lanes[0] : lanes[2];
 
             if (isRuralHerd) {
-                // En zone rurale : un vrai troupeau dense et consistant (5 à 9 bêtes serrées + berger) sur une seule voie extérieure !
+                // En zone rurale (hors Gorée) : les troupeaux se déplacent à vitesse à pied et sont TOUJOURS composés d'au moins 2 ou 3 blocs !
+                const herdBlocksCount = 2 + (Math.random() < 0.45 ? 1 : 0); // Toujours 2 ou 3 blocs !
                 const herdSpecies = Math.random() < 0.5 ? 'ox' : 'sheep';
-                const herdObs = createRuralHerdAnimalMesh(singleLaneX, herdSpecies);
-                herdObs.userData.onDetour = false;
-                herdObs.position.set(
-                    getRoadCurveX(baseZ) + herdObs.userData.lane,
-                    getRoadElevationY(baseZ),
-                    baseZ
-                );
-                scene.add(herdObs);
-                obstacles.push(herdObs);
+                const commonWalkSpeed = 0.056 + Math.random() * 0.016; // Même allure à pied pour que le convoi de 2-3 blocs garde sa cohésion
+                const alternateSecondBlock = Math.random() < 0.38; // Parfois les 2-3 blocs s'étirent sur la même voie, parfois alternent gauche/droite avec grand espacement libre !
 
-                // Réduit nettement les apparitions rapprochées de groupes statiques
-                parkedUrbanRowCooldown = 22.0 + Math.random() * 11.0;
-                obsSpawnTimer = -1.2;
+                for (let hb = 0; hb < herdBlocksCount; hb++) {
+                    const blockLaneX = (alternateSecondBlock && hb % 2 === 1)
+                        ? (singleLaneX === lanes[0] ? lanes[2] : lanes[0])
+                        : singleLaneX;
+                    const blockSpacing = alternateSecondBlock ? (18.5 + Math.random() * 3.5) : (14.2 + Math.random() * 3.0);
+                    const blockZ = baseZ - hb * blockSpacing;
+                    const herdObs = createRuralHerdAnimalMesh(blockLaneX, herdSpecies);
+                    herdObs.userData.speed = commonWalkSpeed;
+                    herdObs.userData.onDetour = false;
+                    herdObs.position.set(
+                        getRoadCurveX(blockZ) + herdObs.userData.lane,
+                        getRoadElevationY(blockZ),
+                        blockZ
+                    );
+                    scene.add(herdObs);
+                    obstacles.push(herdObs);
+                }
+
+                parkedUrbanRowCooldown = 23.0 + Math.random() * 10.0;
+                obsSpawnTimer = -1.5;
                 return true;
             }
 
@@ -27986,7 +28416,7 @@ function initGame() {
             // Uniquement dans les grandes villes / capitales (pas dans les étapes de brousse/village)
             if (activeCountryId === 'SENEGAL') {
                 if (cityId === 'GOREE' || currentDay === 12 || currentDay === 13) {
-                    return { id: 'GOREE_MEMORIAL', label: '🗿 MÉMORIAL DU CASTEL • ÎLE DE GORÉE' };
+                    return { id: 'GOREE_SLAVE_STATUE', label: '🗽 STATUE DE LA LIBÉRATION DES ESCLAVES • GORÉE', humanScale: true };
                 }
                 if (currentDay >= 11 || cityId === 'DAKAR' || cityId === 'DAKAR_ARRIVEE' || cityUpper.indexOf('DAKAR') !== -1) {
                     return { id: 'DAKAR_MILLENAIRE', label: '🏛️ PORTE DU TROISIÈME MILLÉNAIRE • DAKAR' };
@@ -28055,226 +28485,422 @@ function initGame() {
         }
 
         function createBigCityYMonumentMesh(cfg) {
-            // Hauteur du Car Rapide ~ 2.85 m (3.4 m avec bagages).
-            // Avec monumentalScale = 1.82, chaque monument culmine entre ~22 m et ~27 m de haut
-            // (soit 6.5x à 8x la hauteur du car — largement supérieur au minimum de 3.5x !)
-            // tout en reposant proprement au cœur de l'îlot central du carrefour Y (large de ~22 m à s = 70 m).
+            // Monuments de carrefour en Y — version v159 : plus détaillés, aux couleurs de chaque pays,
+            // avec socle commun amélioré (bandeau drapeau, lampadaires, massifs) et silhouettes reconnaissables.
             const mg = new THREE.Group();
-            const matMarble  = getMonumentFarVisibleMat(0xf5f0e6, 0x26231d);
-            const matOchre   = getMonumentFarVisibleMat(0xe09f50, 0x2b1a08);
-            const matTerra   = getMonumentFarVisibleMat(0xc25934, 0x260d05);
-            const matBronze  = getMonumentFarVisibleMat(0x785a46, 0x1c130d);
-            const matSteel   = getMonumentFarVisibleMat(0x7c8ea6, 0x151c26);
-            const matPlinth  = getMonumentFarVisibleMat(0x334155, 0x0b111e);
-            const matGold    = getMonumentFarVisibleMat(0xfacc15, 0x5c3e04);
-            const matEmerald = getMonumentFarVisibleMat(0x16a34a, 0x052e16);
-            const matBlueMon = getMonumentFarVisibleMat(0x1d4ed8, 0x09194d);
-            const matOrangeM = getMonumentFarVisibleMat(0xf97316, 0x431407);
-            const matStarBlk = getMonumentFarVisibleMat(0x090d16, 0x000000);
-            const matFlame   = getMonumentFarVisibleMat(0xfde047, 0xd97706);
+            const FM = getMonumentFarVisibleMat;
+            const matMarble  = FM(0xf5f0e6, 0x26231d);
+            const matOchre   = FM(0xe09f50, 0x2b1a08);
+            const matTerra   = FM(0xc25934, 0x260d05);
+            const matBronze  = FM(0x785a46, 0x1c130d);
+            const matBronzeL = FM(0xa0764f, 0x2a1b0e);
+            const matSteel   = FM(0x7c8ea6, 0x151c26);
+            const matPlinth  = FM(0x334155, 0x0b111e);
+            const matGold    = FM(0xfacc15, 0x5c3e04);
+            const matEmerald = FM(0x16a34a, 0x052e16);
+            const matRed     = FM(0xdc2626, 0x3b0707);
+            const matBlueMon = FM(0x1d4ed8, 0x09194d);
+            const matOrangeM = FM(0xf97316, 0x431407);
+            const matStarBlk = FM(0x090d16, 0x000000);
+            const matFlame   = FM(0xfde047, 0xd97706);
+            const matFlameR  = FM(0xef4444, 0x7f1d1d);
+            const matFlameO  = FM(0xfb923c, 0x9a3412);
+            const matDark    = FM(0x1f2937, 0x05070a);
+            const matLeaf    = FM(0x2f8f3a, 0x0a2a10);
+            const matLamp    = FM(0xfff3b0, 0xffd54a);
 
-            // Grand socle rond-point monumental étagé à 3 degrés + couronne lumineuse dorée
-            const base0 = new THREE.Mesh(new THREE.CylinderGeometry(5.1, 5.6, 0.75, 20), matPlinth);
-            base0.position.y = 0.38;
-            const base1 = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.7, 0.75, 20), matMarble);
-            base1.position.y = 1.10;
-            const base2 = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.8, 0.68, 20), matOchre);
-            base2.position.y = 1.78;
-            const goldRing = new THREE.Mesh(new THREE.CylinderGeometry(3.62, 3.62, 0.22, 20), matGold);
-            goldRing.position.y = 2.16;
-            mg.add(base0, base1, base2, goldRing);
-
-            if (cfg.id === 'DOUALA_DEIDO') {
-                // DOUALA : Monument de Deido ("La Nouvelle Liberté" au rond-point Deido : colosse métallique brandissant le grand globe)
-                const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 2.25, 3.4, 14), matMarble);
-                ped.position.y = 3.85;
-                const legL = new THREE.Mesh(new THREE.BoxGeometry(0.72, 3.2, 0.72), matSteel);
-                legL.position.set(-0.72, 6.9, 0);
-                legL.rotation.z = 0.12;
-                const legR = new THREE.Mesh(new THREE.BoxGeometry(0.72, 2.9, 0.72), matBronze);
-                legR.position.set(0.78, 6.75, 0.25);
-                legR.rotation.z = -0.18;
-                const torso = new THREE.Mesh(new THREE.BoxGeometry(2.05, 3.4, 1.30), matSteel);
-                torso.position.set(0, 9.85, 0);
-                const chestScrap = new THREE.Mesh(new THREE.BoxGeometry(2.25, 1.4, 1.42), matBronze);
-                chestScrap.position.set(0, 10.25, 0);
-                const head = new THREE.Mesh(new THREE.SphereGeometry(0.78, 12, 10), matSteel);
-                head.position.set(0, 12.25, 0);
-                const armL = new THREE.Mesh(new THREE.BoxGeometry(0.55, 3.3, 0.55), matBronze);
-                armL.position.set(-1.55, 12.2, 0);
-                armL.rotation.z = 0.42;
-                const armR = new THREE.Mesh(new THREE.BoxGeometry(0.55, 3.3, 0.55), matSteel);
-                armR.position.set(1.55, 12.2, 0);
-                armR.rotation.z = -0.42;
-                const globeRing = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.28, 10, 24), matGold);
-                globeRing.position.set(0, 15.15, 0);
-                const globeCross = new THREE.Mesh(new THREE.TorusGeometry(2.10, 0.18, 8, 22), matSteel);
-                globeCross.position.set(0, 15.15, 0);
-                globeCross.rotation.y = Math.PI / 2;
-                mg.add(ped, legL, legR, torso, chestScrap, head, armL, armR, globeRing, globeCross);
-
-            } else if (cfg.id === 'YAOUNDE_SPIRALE') {
-                // YAOUNDÉ : Spirale de la Réunification (grande tour conique en double hélice montante)
-                const core = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 2.05, 13.4, 14), matMarble);
-                core.position.y = 8.8;
-                mg.add(core);
-                const turns = 28;
-                for (let s = 0; s < turns; s++) {
-                    const t = s / (turns - 1);
-                    const ang = t * Math.PI * 4.5;
-                    const rad = 3.15 * (1.0 - t * 0.75) + 0.38;
-                    const y = 2.4 + t * 12.6;
-                    [0, Math.PI].forEach((phase, pIdx) => {
-                        const stepBlock = new THREE.Mesh(
-                            new THREE.BoxGeometry(1.08 * (1.05 - t * 0.42), 0.68, 1.48 * (1.05 - t * 0.42)),
-                            pIdx === 0 ? matMarble : matOchre
-                        );
-                        stepBlock.position.set(Math.cos(ang + phase) * rad, y, Math.sin(ang + phase) * rad);
-                        stepBlock.rotation.y = -(ang + phase);
-                        stepBlock.rotation.z = 0.28;
-                        mg.add(stepBlock);
-                    });
+            // ---------- Helpers ----------
+            const put = (geo, mat, x, y, z, rx, ry, rz) => {
+                const m = new THREE.Mesh(geo, mat);
+                m.position.set(x || 0, y || 0, z || 0);
+                if (rx) m.rotation.x = rx;
+                if (ry) m.rotation.y = ry;
+                if (rz) m.rotation.z = rz;
+                mg.add(m);
+                return m;
+            };
+            const cyl = (rt, rb, h, seg, mat, x, y, z) => put(new THREE.CylinderGeometry(rt, rb, h, seg), mat, x, y, z);
+            const box = (w, h, d, mat, x, y, z, rx, ry, rz) => put(new THREE.BoxGeometry(w, h, d), mat, x, y, z, rx, ry, rz);
+            const ball = (r, mat, x, y, z, sx, sy, sz) => {
+                const m = put(new THREE.SphereGeometry(r, 14, 10), mat, x, y, z);
+                if (sx !== undefined) m.scale.set(sx, sy, sz);
+                return m;
+            };
+            const star = (outerR, innerR, depth, mat, x, y, z) => {
+                const sh = new THREE.Shape();
+                for (let i = 0; i < 10; i++) {
+                    const r = (i % 2 === 0) ? outerR : innerR;
+                    const a = Math.PI / 2 + i * Math.PI / 5;
+                    if (i === 0) sh.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+                    else sh.lineTo(Math.cos(a) * r, Math.sin(a) * r);
                 }
-                const spireTop = new THREE.Mesh(new THREE.SphereGeometry(0.78, 12, 10), matGold);
-                spireTop.position.y = 15.65;
-                mg.add(spireTop);
+                sh.closePath();
+                const geo = new THREE.ExtrudeGeometry(sh, { depth: depth, bevelEnabled: false });
+                geo.translate(0, 0, -depth / 2);
+                return put(geo, mat, x, y, z);
+            };
+            const lathe = (pts, mat, x, y, z, seg) => put(
+                new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), seg || 20), mat, x, y, z
+            );
+            const ring = (R, tube, mat, x, y, z, flat) => put(new THREE.TorusGeometry(R, tube, 8, 28), mat, x, y, z, flat ? Math.PI / 2 : 0);
 
-            } else if (cfg.id === 'ABIDJAN_AKWABA') {
-                // ABIDJAN : Statue Akwaba monumentale (silhouette Akan géante aux bras grands ouverts)
-                const ped = new THREE.Mesh(new THREE.BoxGeometry(3.6, 3.1, 3.0), matMarble);
-                ped.position.y = 3.7;
-                const pedBand = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.48, 3.2), matOrangeM);
-                pedBand.position.y = 4.65;
-                const robe = new THREE.Mesh(new THREE.CylinderGeometry(1.08, 1.65, 5.8, 14), matBronze);
-                robe.position.y = 8.1;
-                const collar = new THREE.Mesh(new THREE.CylinderGeometry(1.32, 1.32, 0.42, 14), matGold);
-                collar.position.y = 10.95;
-                const head = new THREE.Mesh(new THREE.SphereGeometry(0.98, 12, 10), matBronze);
-                head.scale.set(0.92, 1.24, 0.92);
-                head.position.y = 12.2;
-                for (let r = 0; r < 3; r++) {
-                    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.76 - r * 0.15, 0.84 - r * 0.15, 0.38, 10), r === 1 ? matGold : matBronze);
-                    ring.position.y = 13.4 + r * 0.38;
-                    mg.add(ring);
+            // =====================================================================
+            // GORÉE : Mémorial de la libération — statue à taille humaine (3x le car)
+            // =====================================================================
+            if (cfg.id === 'GOREE_SLAVE_STATUE') {
+                // Parterre de basalte + sable : anneau de roches volcaniques
+                cyl(2.35, 2.5, 0.18, 22, matOchre, 0, 0.09, 0);
+                for (let i = 0; i < 12; i++) {
+                    const a = (i / 12) * Math.PI * 2;
+                    box(0.52 + (i % 3) * 0.1, 0.30 + (i % 2) * 0.12, 0.44, matPlinth,
+                        Math.cos(a) * 2.25, 0.28, Math.sin(a) * 2.25, 0, -a, 0);
                 }
-                [-1, 1].forEach((side) => {
-                    const arm = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.64, 0.66), matBronze);
-                    arm.position.set(side * 2.35, 10.45, 0.25);
-                    arm.rotation.z = side * 0.24;
-                    arm.rotation.y = -side * 0.16;
-                    const bracelet = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.76, 0.78), matGold);
-                    bracelet.position.set(side * 3.68, 10.82, 0.48);
-                    mg.add(arm, bracelet);
-                });
-                mg.add(ped, pedBand, robe, collar, head);
+                // Chaînes brisées posées au sol
+                for (let i = 0; i < 10; i++) {
+                    const a = 0.4 + (i / 10) * Math.PI * 1.45;
+                    ring(0.13, 0.036, i % 2 ? matSteel : matGold, Math.cos(a) * 1.9, 0.24, Math.sin(a) * 1.9, true).rotation.z = a;
+                }
+                // Socle étagé en basalte + brique ocre
+                cyl(1.85, 2.10, 0.42, 18, matPlinth, 0, 0.39, 0);
+                cyl(1.35, 1.60, 0.72, 16, matTerra, 0, 0.96, 0);
+                cyl(1.40, 1.40, 0.10, 16, matGold, 0, 1.36, 0);
+                box(0.98, 0.34, 0.12, matGold, 0, 0.98, 1.44);
 
-            } else if (cfg.id === 'DAKAR_MILLENAIRE') {
-                // DAKAR : Porte du Troisième Millénaire (triple arche monumentale ocre/terre cuite face à la route)
-                const portalSpecs = [
-                    { x: 0,     w: 5.4, h: 12.0, d: 1.75, r: 1.80, mat: matOchre },
-                    { x: -3.45, w: 2.9, h: 8.5,  d: 1.48, r: 1.02, mat: matTerra },
-                    { x:  3.45, w: 2.9, h: 8.5,  d: 1.48, r: 1.02, mat: matTerra }
-                ];
-                portalSpecs.forEach((p) => {
-                    const pGrp = new THREE.Group();
-                    const colW = (p.w - p.r * 1.72) * 0.5;
-                    const pL = new THREE.Mesh(new THREE.BoxGeometry(colW, p.h, p.d), p.mat);
-                    pL.position.set(-(p.w * 0.5 - colW * 0.5), p.h * 0.5 + 2.15, 0);
-                    const pR = pL.clone();
-                    pR.position.x = (p.w * 0.5 - colW * 0.5);
-                    const lintelH = p.h * 0.34;
-                    const lintel = new THREE.Mesh(new THREE.BoxGeometry(p.w, lintelH, p.d), p.mat);
-                    lintel.position.set(0, 2.15 + p.h - lintelH * 0.5, 0);
-                    const cornice = new THREE.Mesh(new THREE.BoxGeometry(p.w + 0.5, 0.5, p.d + 0.36), matMarble);
-                    cornice.position.set(0, 2.15 + p.h + 0.25, 0);
-                    const oculus = new THREE.Mesh(new THREE.TorusGeometry(p.r, 0.30, 10, 22), matGold);
-                    oculus.position.set(0, 2.15 + p.h * 0.55, 0);
-                    pGrp.add(pL, pR, lintel, cornice, oculus);
-                    pGrp.position.x = p.x;
-                    mg.add(pGrp);
-                });
-
-            } else if (cfg.id === 'BAMAKO_AL_QOODS') {
-                // BAMAKO : Monument Al Qoods (grand sanctuaire octogonal à frise bleue & dôme d'or monumental)
-                const octBase = new THREE.Mesh(new THREE.CylinderGeometry(3.65, 3.65, 4.6, 8), matMarble);
-                octBase.position.y = 4.45;
-                const blueFrieze = new THREE.Mesh(new THREE.CylinderGeometry(3.74, 3.74, 1.45, 8), matBlueMon);
-                blueFrieze.position.y = 6.15;
-                const drum = new THREE.Mesh(new THREE.CylinderGeometry(2.48, 2.60, 2.8, 14), matOchre);
-                drum.position.y = 8.15;
-                const goldenDome = new THREE.Mesh(new THREE.SphereGeometry(2.58, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), matGold);
-                goldenDome.position.y = 9.45;
-                const finial = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.18, 2.2, 8), matGold);
-                finial.position.y = 12.9;
-                const crescent = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.11, 8, 16, Math.PI * 1.35), matGold);
-                crescent.position.y = 14.2;
-                crescent.rotation.z = Math.PI * 0.82;
-                mg.add(octBase, blueFrieze, drum, goldenDome, finial, crescent);
-
-            } else if (cfg.id === 'ACCRA_BLACK_STAR') {
-                // ACCRA : Black Star Gate monumental
-                const legL = new THREE.Mesh(new THREE.BoxGeometry(1.72, 8.8, 2.0), matMarble);
-                legL.position.set(-2.25, 6.55, 0);
-                const legR = legL.clone();
-                legR.position.x = 2.25;
-                const archTop = new THREE.Mesh(new THREE.BoxGeometry(6.8, 2.4, 2.2), matMarble);
-                archTop.position.set(0, 11.75, 0);
-                const crown = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.95, 1.8), matGold);
-                crown.position.set(0, 13.4, 0);
-                const blackStar = new THREE.Mesh(new THREE.OctahedronGeometry(1.55, 0), matStarBlk);
-                blackStar.scale.set(1.15, 1.15, 0.42);
-                blackStar.position.set(0, 15.2, 0);
-                mg.add(legL, legR, archTop, crown, blackStar);
-
-            } else if (cfg.id === 'OUAGA_HEROS') {
-                // OUAGADOUGOU : Monument des Héros Nationaux
-                [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([sx, sz]) => {
-                    const pil = new THREE.Mesh(new THREE.BoxGeometry(0.98, 11.8, 0.98), matTerra);
-                    pil.position.set(sx * 1.38, 7.95, sz * 1.38);
-                    pil.rotation.z = sx * 0.09;
-                    pil.rotation.x = -sz * 0.09;
-                    mg.add(pil);
-                });
-                const bowl = new THREE.Mesh(new THREE.CylinderGeometry(2.45, 1.05, 1.85, 14), matGold);
-                bowl.position.y = 13.8;
-                const flame = new THREE.Mesh(new THREE.ConeGeometry(1.15, 2.8, 10), matFlame);
-                flame.position.y = 15.95;
-                mg.add(bowl, flame);
-
-            } else if (cfg.id === 'GOREE_MEMORIAL') {
-                // GORÉE : Grand Mémorial du Castel de Gorée
-                const bastion = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.45, 4.2, 14), matTerra);
-                bastion.position.y = 4.25;
-                const rim = new THREE.Mesh(new THREE.CylinderGeometry(3.18, 3.18, 0.46, 14), matOchre);
-                rim.position.y = 6.45;
-                const figL = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.76, 5.2, 10), matBronze);
-                figL.position.set(-0.72, 9.1, 0);
-                figL.rotation.z = -0.12;
-                const figR = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.76, 5.2, 10), matBronze);
-                figR.position.set(0.72, 9.1, 0);
-                figR.rotation.z = 0.12;
-                const embraceArch = new THREE.Mesh(new THREE.TorusGeometry(1.48, 0.28, 8, 20, Math.PI), matGold);
-                embraceArch.position.set(0, 11.8, 0);
-                const topBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.58, 10, 8), matFlame);
-                topBeacon.position.set(0, 13.7, 0);
-                mg.add(bastion, rim, figL, figR, embraceArch, topBeacon);
-
-            } else {
-                // CONAKRY / YAMOUSSOUKRO : Grand obélisque monumental & anneaux
-                const obelisk = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 1.55, 12.2, 4), matMarble);
-                obelisk.position.y = 8.25;
-                obelisk.rotation.y = Math.PI / 4;
-                const cap = new THREE.Mesh(new THREE.ConeGeometry(0.92, 2.2, 4), matGold);
-                cap.position.y = 15.45;
-                cap.rotation.y = Math.PI / 4;
-                const ring = new THREE.Mesh(new THREE.TorusGeometry(2.35, 0.24, 8, 20), matEmerald);
-                ring.position.y = 6.4;
-                ring.rotation.x = Math.PI / 2;
-                mg.add(obelisk, cap, ring);
+                // Statue : sous-groupe pour garder les proportions fidèles, posé sur le socle
+                const st = new THREE.Group();
+                st.position.y = 0.40;
+                const sp = (geo, mat, x, y, z, rx, ry, rz) => {
+                    const m = new THREE.Mesh(geo, mat);
+                    m.position.set(x, y, z);
+                    if (rx) m.rotation.x = rx; if (ry) m.rotation.y = ry; if (rz) m.rotation.z = rz;
+                    st.add(m);
+                    return m;
+                };
+                // Femme (gauche) : robe drapée en lathe, torse, tête, foulard
+                sp(new THREE.LatheGeometry([[0.20, 0], [0.42, 0.10], [0.46, 0.5], [0.36, 1.0], [0.30, 1.3]].map(p => new THREE.Vector2(p[0], p[1])), 14), matBronzeL, -0.26, 1.14, 0.06);
+                sp(new THREE.CylinderGeometry(0.28, 0.26, 0.86, 10), matBronzeL, -0.24, 2.75, 0.06, 0, 0, -0.10);
+                sp(new THREE.SphereGeometry(0.24, 10, 8), matBronzeL, -0.20, 3.36, 0.10);
+                sp(new THREE.BoxGeometry(0.50, 0.16, 0.50), matTerra, -0.20, 3.52, 0.10);
+                sp(new THREE.BoxGeometry(0.68, 0.18, 0.18), matBronzeL, 0.04, 2.95, 0.20, 0, 0, 0.18);
+                // Homme (droite) : jambes, pagne, torse, tête
+                sp(new THREE.CylinderGeometry(0.15, 0.14, 1.18, 8), matBronze, 0.14, 1.72, -0.02);
+                sp(new THREE.CylinderGeometry(0.15, 0.14, 1.18, 8), matBronze, 0.42, 1.72, 0.04);
+                sp(new THREE.CylinderGeometry(0.34, 0.36, 0.42, 10), matOchre, 0.28, 2.26, 0.01);
+                sp(new THREE.CylinderGeometry(0.36, 0.28, 1.02, 10), matBronze, 0.26, 2.90, 0.0);
+                sp(new THREE.SphereGeometry(0.26, 10, 8), matBronze, 0.25, 3.60, 0.04);
+                // Bras levés + fers brisés + chaînes pendantes
+                sp(new THREE.CylinderGeometry(0.11, 0.13, 1.12, 8), matBronze, -0.08, 3.84, 0.04, 0, 0, 0.34);
+                sp(new THREE.CylinderGeometry(0.11, 0.13, 1.16, 8), matBronze, 0.64, 3.88, 0.04, 0, 0, -0.36);
+                sp(new THREE.CylinderGeometry(0.15, 0.15, 0.14, 10), matGold, -0.26, 4.34, 0.04, 0, 0, 0.34);
+                sp(new THREE.CylinderGeometry(0.15, 0.15, 0.14, 10), matGold, 0.84, 4.38, 0.04, 0, 0, -0.36);
+                for (let cl = 0; cl < 4; cl++) {
+                    const mL = sp(new THREE.TorusGeometry(0.11, 0.032, 6, 12), cl % 2 === 0 ? matGold : matSteel, -0.34 - cl * 0.08, 4.22 - cl * 0.17, 0.06);
+                    mL.rotation.y = (cl % 2) * (Math.PI / 2);
+                    const mR = sp(new THREE.TorusGeometry(0.11, 0.032, 6, 12), cl % 2 === 0 ? matGold : matSteel, 0.92 + cl * 0.08, 4.26 - cl * 0.17, 0.06);
+                    mR.rotation.y = (cl % 2) * (Math.PI / 2);
+                }
+                mg.add(st);
+                // Échelle x2.0 -> ~8.9 m = 3x la hauteur du Car Rapide
+                mg.scale.set(2.0, 2.0, 2.0);
+                return mg;
             }
 
-            // Échelle monumentale globale : ~25m à 29m de haut (~8x la hauteur du Car Rapide, base ~18m tenant parfaitement dans l'îlot central de 22m à s = 70m !)
-            mg.scale.set(1.68, 1.78, 1.68);
+            // =====================================================================
+            // SOCLE COMMUN DES GRANDS MONUMENTS : étagé + bandeau aux couleurs du drapeau
+            // =====================================================================
+            const FLAGS = {
+                SENEGAL:      [0x16a34a, 0xfacc15, 0xdc2626],
+                COTE_DIVOIRE: [0xf97316, 0xf8fafc, 0x16a34a],
+                CAMEROUN:     [0x16a34a, 0xdc2626, 0xfacc15],
+                MALI:         [0x16a34a, 0xfacc15, 0xdc2626],
+                GUINEE:       [0xdc2626, 0xfacc15, 0x16a34a],
+                BURKINA:      [0xdc2626, 0xfacc15, 0x16a34a],
+                GHANA:        [0xdc2626, 0xfacc15, 0x16a34a]
+            };
+            const flagHex = FLAGS[activeCountryId] || FLAGS.SENEGAL;
+
+            cyl(5.1, 5.6, 0.75, 28, matPlinth, 0, 0.38, 0);
+            cyl(4.2, 4.7, 0.75, 28, matMarble, 0, 1.10, 0);
+            // Bandeau tricolore (3 tambours empilés)
+            flagHex.forEach((hx, i) => {
+                cyl(3.62, 3.70, 0.23, 28, FM(hx, 0x0a0a0a), 0, 1.35 + i * 0.23, 0);
+            });
+            cyl(3.45, 3.62, 0.18, 28, matGold, 0, 2.15, 0);
+
+            // Marches d'accès (4 volées) sur les axes
+            for (let k = 0; k < 4; k++) {
+                const a = k * Math.PI / 2 + Math.PI / 4;
+                box(1.7, 0.18, 0.9, matMarble, Math.cos(a) * 5.0, 0.84, Math.sin(a) * 5.0, 0, -a + Math.PI / 2, 0);
+            }
+            // Lampadaires (4) : mât + globe lumineux
+            for (let k = 0; k < 4; k++) {
+                const a = k * Math.PI / 2;
+                const lx = Math.cos(a) * 4.75, lz = Math.sin(a) * 4.75;
+                cyl(0.07, 0.10, 1.9, 8, matDark, lx, 1.7, lz);
+                ball(0.24, matLamp, lx, 2.78, lz);
+            }
+            // Massif de verdure tout autour du socle
+            for (let k = 0; k < 18; k++) {
+                const a = (k / 18) * Math.PI * 2;
+                ball(0.42, k % 3 === 0 ? matEmerald : matLeaf, Math.cos(a) * 5.75, 0.38, Math.sin(a) * 5.75, 1, 0.8, 1);
+            }
+
+            const Y0 = 2.25; // niveau du sommet du socle
+
+            if (cfg.id === 'DOUALA_DEIDO') {
+                // DOUALA : « La Nouvelle Liberté » — colosse en ferraille brandissant le globe
+                cyl(2.35, 2.65, 0.6, 8, matPlinth, 0, Y0 + 0.3, 0);
+                cyl(1.75, 2.25, 3.0, 12, matMarble, 0, Y0 + 2.1, 0);
+                cyl(1.85, 1.85, 0.3, 12, matGold, 0, Y0 + 3.7, 0);
+                // jambes en pas de marche
+                box(0.78, 3.4, 0.78, matSteel, -0.78, Y0 + 5.6, 0, 0, 0, 0.10);
+                box(0.78, 3.2, 0.78, matBronze, 0.82, Y0 + 5.5, 0.30, -0.18, 0, -0.16);
+                box(0.9, 0.35, 1.3, matDark, -0.9, Y0 + 3.95, 0.25);
+                box(0.9, 0.35, 1.3, matDark, 0.95, Y0 + 3.95, 0.55);
+                // bassin + ceinture + torse en plaques
+                box(1.9, 0.6, 1.2, matBronze, 0, Y0 + 7.4, 0);
+                box(2.2, 3.1, 1.35, matSteel, 0, Y0 + 9.1, 0);
+                box(2.4, 1.2, 1.5, matBronze, 0, Y0 + 9.5, 0);
+                for (let i = 0; i < 4; i++) box(0.5, 0.28, 1.4, matRed, -0.75 + i * 0.5, Y0 + 8.6, 0.05);
+                box(3.3, 0.7, 1.3, matSteel, 0, Y0 + 10.75, 0);
+                ball(0.80, matBronze, 0, Y0 + 11.9, 0, 1, 1.15, 1);
+                // deux bras dressés qui soutiennent le globe
+                box(0.58, 3.5, 0.58, matBronze, -1.55, Y0 + 12.4, 0, 0, 0, -0.16);
+                box(0.58, 3.5, 0.58, matSteel, 1.55, Y0 + 12.4, 0, 0, 0, 0.16);
+                // chaînes brisées aux poignets
+                for (let i = 0; i < 3; i++) {
+                    ring(0.17, 0.05, i % 2 ? matSteel : matGold, -1.95, Y0 + 11.9 - i * 0.32, 0, false).rotation.y = i * 1.2;
+                    ring(0.17, 0.05, i % 2 ? matSteel : matGold, 1.95, Y0 + 11.9 - i * 0.32, 0, false).rotation.y = i * 1.2;
+                }
+                // Globe terrestre : sphère + méridiens + équateur + continents stylisés
+                ball(2.0, matBlueMon, 0, Y0 + 15.7, 0);
+                ring(2.08, 0.12, matGold, 0, Y0 + 15.7, 0, true);
+                ring(2.08, 0.09, matSteel, 0, Y0 + 15.7, 0, false);
+                ring(2.08, 0.09, matSteel, 0, Y0 + 15.7, 0, false).rotation.y = Math.PI / 2;
+                ball(0.95, matEmerald, 1.0, Y0 + 16.2, 1.5, 1, 0.8, 0.5);
+                ball(0.75, matEmerald, -1.2, Y0 + 15.0, 1.3, 1, 0.9, 0.5);
+                ball(0.60, matEmerald, 0.2, Y0 + 14.7, -1.8, 1, 0.8, 0.5);
+
+            } else if (cfg.id === 'YAOUNDE_SPIRALE') {
+                // YAOUNDÉ : Spirale de la Réunification — double hélice aux couleurs du Cameroun, couronnée de l'étoile
+                cyl(2.7, 3.0, 0.5, 20, matPlinth, 0, Y0 + 0.25, 0);
+                cyl(0.55, 1.9, 14.0, 16, matMarble, 0, Y0 + 7.5, 0);
+                for (let i = 0; i < 4; i++) ring(1.45 - i * 0.28, 0.1, matGold, 0, Y0 + 2.5 + i * 3.1, 0, true);
+                const turns = 54;
+                for (let s = 0; s < turns; s++) {
+                    const t = s / (turns - 1);
+                    const ang = t * Math.PI * 5.0;
+                    const rad = 3.25 * (1.0 - t * 0.78) + 0.35;
+                    const y = Y0 + 0.9 + t * 13.0;
+                    const k = 1.05 - t * 0.45;
+                    [0, Math.PI].forEach((phase, p) => {
+                        const mat = p === 0 ? ((s % 3 === 0) ? matEmerald : (s % 3 === 1 ? matRed : matGold)) : matMarble;
+                        box(0.78 * k, 0.5, 1.28 * k, mat,
+                            Math.cos(ang + phase) * rad, y, Math.sin(ang + phase) * rad, 0.0, -(ang + phase), 0.26);
+                    });
+                }
+                cyl(0.25, 0.25, 1.5, 8, matGold, 0, Y0 + 15.3, 0);
+                star(1.35, 0.55, 0.45, matGold, 0, Y0 + 17.1, 0);
+
+            } else if (cfg.id === 'ABIDJAN_AKWABA') {
+                // ABIDJAN : Akwaba — silhouette Akan aux bras ouverts, pagne en bandes kente, couronne solaire
+                cyl(2.25, 2.55, 0.7, 12, matPlinth, 0, Y0 + 0.35, 0);
+                box(3.8, 2.7, 3.2, matMarble, 0, Y0 + 2.05, 0);
+                box(4.0, 0.42, 3.4, matOrangeM, 0, Y0 + 3.55, 0);
+                box(4.0, 0.22, 3.4, matGold, 0, Y0 + 0.8, 0);
+                // robe : profil tourné
+                lathe([[0.01, 0], [1.75, 0], [1.55, 1.2], [1.25, 2.6], [1.02, 4.2], [0.92, 5.3], [0.96, 5.7]], matBronze, 0, Y0 + 3.8, 0, 20);
+                // bandes de kente
+                [[0.55, 1.68, matGold], [1.15, 1.58, matEmerald], [1.75, 1.40, matRed], [2.40, 1.27, matGold], [3.10, 1.14, matOrangeM]].forEach(b => {
+                    cyl(b[1] + 0.02, b[1] + 0.02, 0.2, 20, b[2], 0, Y0 + 3.8 + b[0], 0);
+                });
+                // épaules, bras ouverts (2 segments) + mains
+                box(2.5, 0.55, 1.0, matBronze, 0, Y0 + 9.2, 0);
+                [-1, 1].forEach(sd => {
+                    box(1.9, 0.52, 0.55, matBronzeL, sd * 1.85, Y0 + 9.6, 0.15, 0, -sd * 0.12, sd * 0.38);
+                    box(1.8, 0.46, 0.50, matBronzeL, sd * 3.45, Y0 + 10.45, 0.30, 0, -sd * 0.18, sd * 0.52);
+                    cyl(0.30, 0.30, 0.5, 10, matGold, sd * 2.55, Y0 + 9.95, 0.22, 0).rotation.z = sd * 1.0;
+                    box(0.62, 0.62, 0.30, matBronzeL, sd * 4.45, Y0 + 11.1, 0.38);
+                    for (let f = 0; f < 4; f++) box(0.10, 0.5, 0.12, matBronzeL, sd * 4.45 + (f - 1.5) * 0.15, Y0 + 11.6, 0.38);
+                });
+                // cou, colliers de perles, visage
+                cyl(0.38, 0.45, 0.65, 10, matBronze, 0, Y0 + 9.8, 0);
+                [matGold, matRed, matEmerald, matOrangeM].forEach((m, i) => ring(0.95 - i * 0.08, 0.10, m, 0, Y0 + 9.0 - i * 0.18, 0.05, true));
+                ball(0.98, matBronze, 0, Y0 + 11.1, 0, 0.92, 1.24, 0.92);
+                box(0.18, 0.12, 0.10, matDark, -0.32, Y0 + 11.4, 0.88);
+                box(0.18, 0.12, 0.10, matDark, 0.32, Y0 + 11.4, 0.88);
+                box(0.50, 0.14, 0.10, matRed, 0, Y0 + 10.75, 0.88);
+                // coiffe étagée + disque solaire à rayons
+                for (let r = 0; r < 3; r++) cyl(0.76 - r * 0.15, 0.84 - r * 0.15, 0.36, 10, r === 1 ? matGold : matBronze, 0, Y0 + 12.25 + r * 0.36, 0);
+                cyl(1.7, 1.7, 0.16, 24, matGold, 0, Y0 + 12.6, -0.55).rotation.x = Math.PI / 2;
+                for (let r = 0; r < 12; r++) {
+                    const a = (r / 12) * Math.PI * 2;
+                    box(0.20, 0.62, 0.14, matGold, Math.cos(a) * 2.1, Y0 + 12.6 + Math.sin(a) * 2.1, -0.55, 0, 0, a - Math.PI / 2);
+                }
+
+            } else if (cfg.id === 'DAKAR_MILLENAIRE') {
+                // DAKAR : Porte du Troisième Millénaire — triple arche latérite, soleil rayonnant, parvis à gradins
+                box(10.8, 0.4, 3.6, matMarble, 0, Y0 + 0.2, 0.0);
+                box(9.4, 0.3, 3.0, matOchre, 0, Y0 + 0.55, 0.0);
+                const specs = [
+                    { x: 0,     w: 5.6, h: 12.5, d: 1.85, r: 1.85, mat: matOchre, alt: matTerra },
+                    { x: -3.7,  w: 3.0, h: 8.6,  d: 1.55, r: 1.05, mat: matTerra, alt: matOchre },
+                    { x:  3.7,  w: 3.0, h: 8.6,  d: 1.55, r: 1.05, mat: matTerra, alt: matOchre }
+                ];
+                specs.forEach(p => {
+                    const colW = (p.w - p.r * 1.75) * 0.5;
+                    const baseY = Y0 + 0.7;
+                    [-1, 1].forEach(sd => {
+                        const cx = sd * (p.w * 0.5 - colW * 0.5) + p.x;
+                        box(colW, p.h, p.d, p.mat, cx, baseY + p.h * 0.5, 0);
+                        // bandes de latérite horizontales
+                        for (let b = 0; b < 5; b++) box(colW + 0.08, 0.22, p.d + 0.08, p.alt, cx, baseY + 1.2 + b * (p.h / 5.5), 0);
+                    });
+                    const lintelH = p.h * 0.34;
+                    box(p.w, lintelH, p.d, p.mat, p.x, baseY + p.h - lintelH * 0.5, 0);
+                    box(p.w + 0.55, 0.5, p.d + 0.4, matMarble, p.x, baseY + p.h + 0.25, 0);
+                    // frise de losanges
+                    const nD = Math.max(4, Math.round(p.w * 1.2));
+                    for (let d = 0; d < nD; d++) box(0.32, 0.32, 0.18, matGold, p.x - p.w * 0.5 + (d + 0.5) * (p.w / nD), baseY + p.h - lintelH * 0.5, p.d * 0.5 + 0.05, 0, 0, Math.PI / 4);
+                    // oculus doré
+                    ring(p.r, 0.30, matGold, p.x, baseY + p.h * 0.56, 0, false);
+                    ring(p.r * 0.55, 0.16, matRed, p.x, baseY + p.h * 0.56, 0, false);
+                });
+                // Soleil rayonnant sur l'arche centrale
+                const sunY = Y0 + 0.7 + 12.5 + 1.9;
+                cyl(1.15, 1.15, 0.3, 24, matGold, 0, sunY, 0).rotation.x = Math.PI / 2;
+                for (let r = 0; r < 14; r++) {
+                    const a = (r / 14) * Math.PI;
+                    box(0.20, 1.3, 0.22, matGold, Math.cos(a) * 1.9, sunY + Math.sin(a) * 1.9, 0, 0, 0, a - Math.PI / 2);
+                }
+
+            } else if (cfg.id === 'BAMAKO_AL_QOODS') {
+                // BAMAKO : sanctuaire octogonal d'inspiration soudano-sahélienne, dôme d'or, 4 minarets à torons
+                cyl(3.85, 4.05, 0.5, 8, matPlinth, 0, Y0 + 0.25, 0);
+                cyl(3.65, 3.65, 4.6, 8, matMarble, 0, Y0 + 2.8, 0);
+                // arcs aveugles + torons (poutres de banco)
+                for (let i = 0; i < 8; i++) {
+                    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+                    const nx = Math.cos(a), nz = Math.sin(a);
+                    box(1.25, 2.2, 0.16, matDark, nx * 3.38, Y0 + 2.1, nz * 3.38, 0, -a + Math.PI / 2, 0);
+                    ball(0.62, matDark, nx * 3.38, Y0 + 3.2, nz * 3.38, 1, 0.9, 0.12).rotation.y = -a + Math.PI / 2;
+                    box(0.16, 0.16, 0.9, matBronze, nx * 3.9, Y0 + 4.5, nz * 3.9, 0, -a + Math.PI / 2, 0);
+                }
+                cyl(3.74, 3.74, 1.2, 8, matBlueMon, 0, Y0 + 5.7, 0);
+                cyl(3.76, 3.76, 0.22, 8, matGold, 0, Y0 + 6.4, 0);
+                cyl(2.55, 2.70, 2.6, 16, matOchre, 0, Y0 + 7.7, 0);
+                for (let i = 0; i < 8; i++) {
+                    const a = (i / 8) * Math.PI * 2;
+                    box(0.45, 1.0, 0.14, matDark, Math.cos(a) * 2.6, Y0 + 7.7, Math.sin(a) * 2.6, 0, -a + Math.PI / 2, 0);
+                }
+                // dôme à bulbe doré
+                lathe([[0.01, 0], [2.6, 0], [2.85, 0.7], [2.5, 1.7], [1.5, 2.7], [0.6, 3.5], [0.18, 4.1], [0.01, 4.3]], matGold, 0, Y0 + 9.0, 0, 22);
+                cyl(0.08, 0.14, 1.8, 8, matGold, 0, Y0 + 14.0, 0);
+                put(new THREE.TorusGeometry(0.50, 0.12, 8, 18, Math.PI * 1.35), matGold, 0, Y0 + 15.3, 0, 0, 0, Math.PI * 0.82);
+                // quatre minarets d'angle
+                [Math.PI / 4, 3 * Math.PI / 4, 5 * Math.PI / 4, 7 * Math.PI / 4].forEach(a => {
+                    const mx = Math.cos(a) * 4.5, mz = Math.sin(a) * 4.5;
+                    cyl(0.50, 0.68, 8.6, 10, matOchre, mx, Y0 + 4.3, mz);
+                    cyl(0.62, 0.62, 0.22, 10, matBlueMon, mx, Y0 + 7.5, mz);
+                    cyl(0.62, 0.50, 0.5, 10, matGold, mx, Y0 + 8.7, mz);
+                    put(new THREE.ConeGeometry(0.55, 1.5, 10), matGold, mx, Y0 + 9.65, mz);
+                    for (let t = 0; t < 4; t++) box(0.14, 0.14, 1.5, matBronze, mx, Y0 + 2.2 + t * 1.6, mz, 0, a, 0);
+                });
+
+            } else if (cfg.id === 'ACCRA_BLACK_STAR') {
+                // ACCRA : Black Star Gate — portique aux bandes rouge-or-vert, grande étoile noire cerclée d'or
+                box(10.4, 0.5, 3.4, matPlinth, 0, Y0 + 0.25, 0);
+                [-1, 1].forEach(sd => {
+                    const px = sd * 2.75;
+                    box(2.2, 1.0, 2.5, matMarble, px, Y0 + 1.0, 0);
+                    // pilier bandé rouge / or / vert + noir
+                    box(1.7, 3.0, 2.0, matRed, px, Y0 + 3.0, 0);
+                    box(1.7, 3.0, 2.0, matGold, px, Y0 + 6.0, 0);
+                    box(1.7, 3.0, 2.0, matEmerald, px, Y0 + 9.0, 0);
+                    box(1.78, 0.24, 2.08, matStarBlk, px, Y0 + 4.5, 0);
+                    box(1.78, 0.24, 2.08, matStarBlk, px, Y0 + 7.5, 0);
+                    box(2.1, 0.5, 2.4, matMarble, px, Y0 + 10.75, 0);
+                });
+                // poutre transversale + arc + frise
+                box(7.6, 2.4, 2.3, matMarble, 0, Y0 + 12.2, 0);
+                box(7.8, 0.5, 2.5, matGold, 0, Y0 + 13.6, 0);
+                box(7.8, 0.4, 2.5, matGold, 0, Y0 + 10.95, 0);
+                for (let i = 0; i < 9; i++) box(0.4, 0.4, 0.14, i % 2 ? matRed : matEmerald, -3.2 + i * 0.8, Y0 + 12.2, 1.2, 0, 0, Math.PI / 4);
+                // Étoile : couronne dorée + étoile noire
+                star(3.1, 1.25, 0.9, matGold, 0, Y0 + 17.0, 0);
+                star(2.65, 1.06, 1.15, matStarBlk, 0, Y0 + 17.0, 0);
+                box(0.9, 1.9, 0.9, matMarble, 0, Y0 + 14.8, 0);
+
+            } else if (cfg.id === 'OUAGA_HEROS') {
+                // OUAGADOUGOU : Monument des Héros Nationaux — 4 piliers qui se rejoignent, vasque et flamme à 3 langues, étoile
+                cyl(2.2, 2.6, 0.7, 4, matPlinth, 0, Y0 + 0.35, 0).rotation.y = Math.PI / 4;
+                [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([sx, sz]) => {
+                    const pil = box(1.05, 12.2, 1.05, matTerra, sx * 1.55, Y0 + 6.6, sz * 1.55, -sz * 0.07, 0, sx * 0.07);
+                    // lances à la base de chaque pilier
+                    put(new THREE.ConeGeometry(0.42, 1.3, 4), matGold, sx * 2.2, Y0 + 1.2, sz * 2.2).rotation.y = Math.PI / 4;
+                    box(1.12, 0.28, 1.12, matGold, sx * 1.15, Y0 + 11.2, sz * 1.15);
+                });
+                [3.2, 6.4, 9.6].forEach((h, i) => {
+                    cyl(2.45 - i * 0.28, 2.45 - i * 0.28, 0.20, 4, i % 2 ? matGold : matRed, 0, Y0 + h, 0).rotation.y = Math.PI / 4;
+                });
+                // vasque
+                lathe([[0.4, 0], [1.2, 0.25], [2.2, 1.2], [2.5, 1.9], [2.2, 1.9], [1.1, 0.9], [0.01, 0.6]], matGold, 0, Y0 + 12.6, 0, 20);
+                // flamme en 3 couches
+                put(new THREE.ConeGeometry(1.55, 3.6, 10), matFlameR, 0, Y0 + 16.2, 0);
+                put(new THREE.ConeGeometry(1.15, 3.0, 10), matFlameO, 0, Y0 + 16.5, 0);
+                put(new THREE.ConeGeometry(0.72, 2.3, 10), matFlame, 0, Y0 + 16.8, 0);
+                star(0.62, 0.26, 0.2, matGold, 0, Y0 + 19.2, 0);
+
+            } else if (cfg.id === 'YAKRO_BELIER') {
+                // YAMOUSSOUKRO : basilique Notre-Dame de la Paix — colonnade, tambour, grand dôme et croix dorée
+                cyl(4.0, 4.2, 0.6, 24, matMarble, 0, Y0 + 0.3, 0);
+                cyl(3.7, 3.7, 0.3, 24, matGold, 0, Y0 + 0.75, 0);
+                for (let i = 0; i < 16; i++) {
+                    const a = (i / 16) * Math.PI * 2;
+                    cyl(0.26, 0.30, 4.0, 10, matMarble, Math.cos(a) * 3.35, Y0 + 3.0, Math.sin(a) * 3.35);
+                    cyl(0.36, 0.30, 0.22, 10, matGold, Math.cos(a) * 3.35, Y0 + 5.1, Math.sin(a) * 3.35);
+                }
+                cyl(3.7, 3.7, 0.5, 24, matOchre, 0, Y0 + 5.45, 0);
+                cyl(3.0, 3.0, 2.2, 24, matMarble, 0, Y0 + 6.8, 0);
+                for (let i = 0; i < 12; i++) {
+                    const a = (i / 12) * Math.PI * 2;
+                    box(0.45, 1.1, 0.12, matBlueMon, Math.cos(a) * 3.0, Y0 + 6.9, Math.sin(a) * 3.0, 0, -a + Math.PI / 2, 0);
+                }
+                cyl(3.2, 3.2, 0.3, 24, matGold, 0, Y0 + 8.05, 0);
+                lathe([[0.01, 0], [3.0, 0], [3.1, 0.5], [2.6, 1.9], [1.7, 3.0], [0.8, 3.7], [0.3, 4.1], [0.01, 4.3]], matMarble, 0, Y0 + 8.1, 0, 26);
+                cyl(0.5, 0.65, 0.9, 10, matGold, 0, Y0 + 12.6, 0);
+                box(0.22, 2.6, 0.22, matGold, 0, Y0 + 14.2, 0);
+                box(1.3, 0.22, 0.22, matGold, 0, Y0 + 14.9, 0);
+
+            } else {
+                // CONAKRY (Monument du 22 Novembre) : obélisque tricolore rouge-or-vert, 4 pylônes, flamme & étoile
+                cyl(2.1, 2.5, 0.6, 4, matPlinth, 0, Y0 + 0.3, 0).rotation.y = Math.PI / 4;
+                [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([sx, sz]) => {
+                    box(0.62, 3.4, 0.62, matMarble, sx * 2.1, Y0 + 2.3, sz * 2.1);
+                    put(new THREE.ConeGeometry(0.46, 0.8, 4), matGold, sx * 2.1, Y0 + 4.4, sz * 2.1).rotation.y = Math.PI / 4;
+                });
+                const segs = [
+                    { rb: 1.6, rt: 1.35, h: 4.2, m: matRed },
+                    { rb: 1.35, rt: 1.05, h: 4.2, m: matGold },
+                    { rb: 1.05, rt: 0.72, h: 4.2, m: matEmerald }
+                ];
+                let yy = Y0 + 0.6;
+                segs.forEach(s => {
+                    const c = cyl(s.rt, s.rb, s.h, 4, s.m, 0, yy + s.h / 2, 0);
+                    c.rotation.y = Math.PI / 4;
+                    yy += s.h;
+                    cyl(s.rt + 0.12, s.rt + 0.12, 0.2, 4, matMarble, 0, yy, 0).rotation.y = Math.PI / 4;
+                });
+                put(new THREE.ConeGeometry(0.74, 1.8, 4), matGold, 0, yy + 1.0, 0).rotation.y = Math.PI / 4;
+                put(new THREE.ConeGeometry(0.5, 1.5, 8), matFlameO, 0, yy + 2.6, 0);
+                put(new THREE.ConeGeometry(0.3, 1.1, 8), matFlame, 0, yy + 2.8, 0);
+                ring(2.4, 0.2, matEmerald, 0, Y0 + 7.0, 0, true);
+            }
+
+            // Échelle auto : chaque monument culmine à ~29 m max (≈ 8-10x le Car Rapide) et tient dans l'îlot central du carrefour Y
+            const bb = new THREE.Box3().setFromObject(mg);
+            const sc = Math.min(1.68, 29.5 / Math.max(10, bb.max.y));
+            mg.scale.set(sc, sc, sc);
             return mg;
         }
 
@@ -28313,10 +28939,14 @@ function initGame() {
             const curSurf = activeSceneryZone.surface;
             const isDirtZone = (curSurf === 'dirt');
             const isSlabsZone = (curSurf === 'slabs');
-            const isGoreeBeachFork = (activeSceneryZone && activeSceneryZone.id === 'SN_GOREE_SAND_BEACH');
+            const isGoreeIslandFork = Boolean(activeSceneryZone && (
+                activeSceneryZone.id === 'SN_GOREE_COLONIAL' ||
+                activeSceneryZone.id === 'SN_GOREE_SLAVE_RUINS' ||
+                activeSceneryZone.id === 'SN_GOREE_SAND_BEACH'
+            ));
 
             // Détermine dès l'apparition à l'horizon si ce carrefour Y porte le grand monument unique de la ville
-            const pendingMonCfg = (!cityYMonumentSpawnedToday && (!isDirtZone || isGoreeBeachFork))
+            const pendingMonCfg = (!cityYMonumentSpawnedToday && (!isDirtZone || isGoreeIslandFork))
                 ? resolveBigCityYMonumentConfig()
                 : null;
             const spawnForkZ = pendingMonCfg ? -295.0 : -244.0;
@@ -28325,7 +28955,7 @@ function initGame() {
 
             carrefourObj = new THREE.Group();
             const resolveSurfMat = (s) => {
-                if (isGoreeBeachFork) return BIOME_MATS.sand;
+                if (isGoreeIslandFork) return BIOME_MATS.sand;
                 if (s === 'bridge_wood') return matWoodDeckLight;
                 if (s === 'dirt') {
                     if (activeCountryId === 'COTE_DIVOIRE' || activeCountryId === 'GUINEE') return matLateriteRed;
@@ -28336,10 +28966,10 @@ function initGame() {
                 return matAsphalt;
             };
             const branchRoadMat = resolveSurfMat(curSurf);
-            const curbA = isGoreeBeachFork ? BIOME_MATS.sandDark : (isDirtZone ? matDirtRut : (isSlabsZone ? matStoneCurb : matBrightRed));
-            const curbB = isGoreeBeachFork ? BIOME_MATS.sand : (isDirtZone ? matDirtRut : (isSlabsZone ? matSlabJoint : matStoneCurb));
-            const isMaliAridFork = (isDirtZone && (activeCountryId === 'MALI' || isGoreeBeachFork));
-            const walkMat = isDirtZone ? (isMaliAridFork ? BIOME_MATS.sand : matsMcBlockMeadow) : (curSurf === 'bridge_wood' ? matWoodHandrail : matSidewalk);
+            const curbA = isGoreeIslandFork ? BIOME_MATS.sandDark : (isDirtZone ? matDirtRut : (isSlabsZone ? matStoneCurb : matBrightRed));
+            const curbB = isGoreeIslandFork ? matStoneCurb : (isDirtZone ? matDirtRut : (isSlabsZone ? matSlabJoint : matStoneCurb));
+            const isMaliAridFork = (isDirtZone && activeCountryId === 'MALI');
+            const walkMat = isGoreeIslandFork ? BIOME_MATS.sand : (isDirtZone ? (isMaliAridFork ? BIOME_MATS.sand : matsMcBlockMeadow) : (curSurf === 'bridge_wood' ? matWoodHandrail : matSidewalk));
 
             // 1. Nappe d'évasement courbe commune (s = -2 .. 50 m) : aucun interstice entre les 2 routes !
             const flareMesh = new THREE.Mesh(_sharedYForkFlareGeo, branchRoadMat);
@@ -28347,6 +28977,27 @@ function initGame() {
             flareMesh.position.set(0, -0.004, 0);
             flareMesh.receiveShadow = true;
             carrefourObj.add(flareMesh);
+
+            // Sur Gorée : quelques dalles anciennes éparses affleurant dans le sable du carrefour en Y !
+            if (isGoreeIslandFork) {
+                const forkSlabMats = [matSlabRoad, matSlabAlt, matStoneCurb, BIOME_MATS.stone];
+                for (let fs = 6; fs <= 118; fs += 14) {
+                    const spHere = getYForkSpreadAtS(fs);
+                    [-1, 1].forEach((bSide, bIdx) => {
+                        if ((fs + bIdx * 7) % 3 === 1) return;
+                        const slabX = (fs < 36)
+                            ? (bSide * (1.8 + (fs % 5) * 0.55))
+                            : (bSide * spHere + ((fs + bIdx) % 3 - 1) * 1.65);
+                        const fSlab = new THREE.Mesh(
+                            new THREE.BoxGeometry(1.45 + (bIdx * 0.35), 0.055, 1.10 + ((fs % 3) * 0.25)),
+                            forkSlabMats[(fs + bIdx) % forkSlabMats.length]
+                        );
+                        fSlab.position.set(slabX, 0.024, -fs);
+                        fSlab.rotation.y = (bSide * 0.14);
+                        carrefourObj.add(fSlab);
+                    });
+                }
+            }
 
             // 2. Zone d'approche et flèches au sol sur LES DEUX ROUTES (montrant clairement les 2 choix possibles !)
             const greenZoneMat = new THREE.MeshBasicMaterial({
@@ -28413,8 +29064,9 @@ function initGame() {
                 cityYMonumentSpawnedToday = true;
                 spawnedCityMonumentHere = true;
                 const monMesh = createBigCityYMonumentMesh(pendingMonCfg);
-                // Placé à s = 70 m au cœur du large terre-plein central (~22 m de large entre les deux voies courbes)
-                monMesh.position.set(0, 0.36, -70.0);
+                // Statue de Gorée à 3x la hauteur du car (~8.9 m) placée à -59.5 m sur l'îlot ; grands monuments de capitales (3.5x..8x) à -70.0 m
+                const monS = pendingMonCfg.humanScale ? -59.5 : -70.0;
+                monMesh.position.set(0, 0.36, monS);
                 carrefourObj.add(monMesh);
                 showFloatingGain(pendingMonCfg.label, '#fde047');
             }
@@ -28486,7 +29138,24 @@ function initGame() {
                             outTree.position.set(sideS * (sp + 12.2), 0.08, -sDec);
                             carrefourObj.add(outTree);
                         }
-                        if ((sDec + sIdx * 19) % 38 === 10) {
+                        if (isGoreeIslandFork) {
+                            const outPalmG = createPolishedCubicPalm(6.2 + (sIdx * 0.5));
+                            outPalmG.position.set(sideS * (sp + 10.6), 0.08, -sDec + 5.5);
+                            outPalmG.rotation.z = -sideS * 0.09;
+                            carrefourObj.add(outPalmG);
+                            if ((sDec + sIdx * 19) % 38 === 10) {
+                                const gHouse = new THREE.Group();
+                                const ghH = 6.6 + (sIdx * 0.9);
+                                const ghBody = new THREE.Mesh(new THREE.BoxGeometry(5.4, ghH, 7.2), (sIdx === 0) ? BIOME_MATS.gOchre : BIOME_MATS.gPink);
+                                ghBody.position.y = ghH * 0.5;
+                                const ghRoof = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.46, 7.5), BIOME_MATS.gRoof);
+                                ghRoof.position.y = ghH + 0.22;
+                                gHouse.add(ghBody, ghRoof);
+                                gHouse.position.set(sideS * (sp + 16.8), 0.08, -sDec - 4);
+                                gHouse.rotation.y = -sideS * slopeYaw;
+                                carrefourObj.add(gHouse);
+                            }
+                        } else if ((sDec + sIdx * 19) % 38 === 10) {
                             const outHut = createHutMesh(sIdx === 0);
                             outHut.position.set(sideS * (sp + 17.0), 0.08, -sDec - 5);
                             outHut.rotation.y = -sideS * (0.35 + slopeYaw);
@@ -32374,6 +33043,8 @@ function initGame() {
                     obs.userData.tailR.material = blinkOn ? matEmissiveYellow : (obs.userData.isParked ? matDarkRed : matEmissiveRed);
                 }
 
+                if (obs.userData.animLegs || obs.userData.animWheels) animateGoreeObstacle(obs, now);
+
                 if (obs.userData.type === 'police' && obs.userData.sirenRed && obs.userData.sirenBlue) {
                     const flashRed = Math.sin(now * 0.018 + obs.userData.sirenPhase) > 0;
                     obs.userData.sirenRed.material = flashRed ? matEmissiveRed : matDarkRed;
@@ -32408,6 +33079,17 @@ function initGame() {
                             if (obs.userData.legBL) obs.userData.legBL.rotation.x = 0;
                             if (obs.userData.legBR) obs.userData.legBR.rotation.x = 0;
                         }
+                    }
+                } else if (obs.userData.isHerdAnimal && Array.isArray(obs.userData.herdAnimNodes)) {
+                    // Animation naturelle de marche à pied des bêtes et du berger de chaque bloc de troupeau
+                    obs.userData.herdWalkPhase = (obs.userData.herdWalkPhase || 0) + delta * 6.4;
+                    const ph = obs.userData.herdWalkPhase;
+                    const nodes = obs.userData.herdAnimNodes;
+                    for (let ni = 0; ni < nodes.length; ni++) {
+                        const nd = nodes[ni];
+                        const st = ph + (nd.userData.strideOffset || 0);
+                        nd.position.y = (nd.userData.baseLocalY || 0) + Math.abs(Math.sin(st)) * 0.085;
+                        nd.rotation.z = (nd.userData.baseRotZ || 0) + Math.sin(st) * 0.045;
                     }
                 }
 
@@ -32510,7 +33192,7 @@ function initGame() {
                             continue;
                         }
                     } else if (isLaneOccupiedBySplitTrackAtZ(obs.userData.lane || 0, obs.position.z, 22.0)) {
-                        if (obs.userData.speed && obs.userData.speed !== 0 && oType !== 'police') {
+                        if (obs.userData.speed && obs.userData.speed !== 0 && oType !== 'police' && !obs.userData.isParked && !obs.userData.isHerdAnimal) {
                             // Le véhicule se rabat naturellement vers la voie centrale libre avant la bifurcation/reconnexion !
                             obs.userData.targetSafeLane = 0;
                         } else {
@@ -33128,7 +33810,7 @@ function initGame() {
                             gameOver(obs.userData.crashLabel || 'ACCIDENT !');
                             return;
                         } else {
-                            gameOver('ACCIDENT !');
+                            gameOver(obs.userData.crashLabel || 'ACCIDENT !');
                             return;
                         }
                     }
