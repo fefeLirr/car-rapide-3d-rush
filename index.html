@@ -20116,8 +20116,11 @@ function initGame() {
 
         // Constantes & État du jeu
         const MOTORBOY_SALARY = 500;
-        function getDayDuration(day) {
+        function getDayDuration(day, countryId = activeCountryId) {
             const d = Math.max(1, Number(day) || 1);
+            if (isScheduledLineDayForCountry(countryId, d)) {
+                return 120; // 2 min (120s) lors des journées à lignes spécifiques
+            }
             const steps = Math.min(7, d - 1); // 0 au Jour 1 (50s) -> 7 au Jour 8+ (80s = 1min20)
             return Math.round(50 + (30 * steps) / 7);
         }
@@ -28029,7 +28032,7 @@ function initGame() {
                 }
                 playDay = cmSelectedDay;
                 html += `<div class="cm-day-grid">${chips}</div>`;
-                html += `<div class="cm-info">🎯 Objectif : <strong>${getDayTarget(playDay).toLocaleString('fr-FR')} F</strong> • ⏱️ ${formatTimeText(getDayDuration(playDay))}${(maxDayReached + 1 >= range.from && maxDayReached + 1 <= range.to) ? `<br>🔒 Le jour ${maxDayReached + 1} se débloque en poursuivant la carrière (bouton « Jour suivant » du garage).` : ''}</div>`;
+                html += `<div class="cm-info">🎯 Objectif : <strong>${getDayTarget(playDay).toLocaleString('fr-FR')} F</strong> • ⏱️ ${formatTimeText(getDayDuration(playDay, cmCountryId))}${(maxDayReached + 1 >= range.from && maxDayReached + 1 <= range.to) ? `<br>🔒 Le jour ${maxDayReached + 1} se débloque en poursuivant la carrière (bouton « Jour suivant » du garage).` : ''}</div>`;
                 playLabel = `▶ JOUER LE JOUR ${playDay} • ${city.name.toUpperCase()}`;
             } else {
                 const p = getCityProgress(cmCountryId);
@@ -28046,7 +28049,7 @@ function initGame() {
                 } else {
                     progHtml = `✅ Ville maîtrisée • ${clears} journée${clears > 1 ? 's' : ''} réussie${clears > 1 ? 's' : ''}`;
                 }
-                html += `<div class="cm-info">${progHtml}<div style="margin-top:5px;">🎯 Objectif : <strong>${getDayTarget(playDay).toLocaleString('fr-FR')} F</strong> • ⏱️ ${formatTimeText(getDayDuration(playDay))}</div></div>`;
+                html += `<div class="cm-info">${progHtml}<div style="margin-top:5px;">🎯 Objectif : <strong>${getDayTarget(playDay).toLocaleString('fr-FR')} F</strong> • ⏱️ ${formatTimeText(getDayDuration(playDay, cmCountryId))}</div></div>`;
                 playLabel = `▶ JOUER À ${city.name.toUpperCase()}`;
             }
 
