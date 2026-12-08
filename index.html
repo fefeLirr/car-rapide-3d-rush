@@ -3840,7 +3840,7 @@
                 <p>Pour toute question relative au jeu, signalement de bug, demande concernant vos données de sauvegarde cloud ou question sur nos mentions légales et partenariats :</p>
                 <ul>
                     <li><strong>Studio éditeur :</strong> Wakiba Games Studio</li>
-                    <li><strong>E-mail de contact &amp; support :</strong> <a href="mailto:contact@carrapidrush3d.com" style="color:#fde047; text-decoration:underline;">contact@carrapidrush3d.com</a></li>
+                    <li><strong>E-mail de contact &amp; support :</strong> <a href="mailto:wakibareads@gmail.com" style="color:#fde047; text-decoration:underline;">wakibareads@gmail.com</a></li>
                     <li><strong>Version actuelle du moteur 3D :</strong> v1.1 (Build WebGL Three.js optimisé mobile &amp; ordinateur)</li>
                 </ul>
             </article>
@@ -3855,7 +3855,7 @@
         <h2>Fonctionnalités principales</h2>
         <p>Embarquez et déposez vos passagers à l'heure, évitez les embouteillages et nids-de-poule, négociez les virages en U en dérapage contrôlé, personnalisez votre véhicule dans le garage 3D avec des fresques tribales et hissez-vous au sommet du classement des chauffeurs africains.</p>
         <h2>Politique de confidentialité</h2>
-        <p>Ce site utilise le stockage local du navigateur pour enregistrer votre progression gratuite ainsi que Google AdSense (cookies publicitaires tiers personnalisables sur google.com/settings/ads) pour financer l'accès gratuit au jeu. Contact : contact@carrapidrush3d.com.</p>
+        <p>Ce site utilise le stockage local du navigateur pour enregistrer votre progression gratuite ainsi que Google AdSense (cookies publicitaires tiers personnalisables sur google.com/settings/ads) pour financer l'accès gratuit au jeu. Contact : wakibareads@gmail.com.</p>
     </main>
 </noscript>
 
@@ -7210,6 +7210,214 @@ function initGame() {
             }
         };
 
+        // Thèmes musicaux RURAUX dédiés pour les 7 pays (instruments acoustiques de brousse, savane & forêt, distincts des thèmes urbains)
+        const COUNTRY_RURAL_MUSIC_THEMES = {
+            SENEGAL: {
+                bpm: 84, subdiv: 4, swing: 0.07,
+                bassNotes: [
+                    98.00, 0, 0, 146.83, 0, 0, 130.81, 0,
+                    98.00, 0, 0, 164.81, 146.83, 0, 0, 0,
+                    110.00, 0, 0, 146.83, 0, 0, 164.81, 0,
+                    130.81, 0, 146.83, 0, 98.00, 0, 0, 0
+                ],
+                leadNotes: [
+                    392.00, 0, 440.00, 0, 493.88, 587.33, 0, 493.88,
+                    440.00, 0, 392.00, 0, 329.63, 0, 0, 0,
+                    587.33, 0, 493.88, 440.00, 0, 392.00, 440.00, 0,
+                    329.63, 0, 392.00, 0, 293.66, 0, 0, 0
+                ],
+                eveningLeadNotes: [
+                    293.66, 0, 0, 392.00, 0, 0, 329.63, 0,
+                    293.66, 0, 0, 246.94, 0, 0, 0, 0,
+                    329.63, 0, 0, 392.00, 0, 0, 440.00, 0,
+                    392.00, 0, 329.63, 0, 293.66, 0, 0, 0
+                ],
+                rhythmNotes: [293.66, 0, 0, 0, 392.00, 0, 0, 0, 329.63, 0, 0, 0, 392.00, 0, 0, 0],
+                chordPad: [196.00, 246.94, 293.66],
+                eveningPad: [146.83, 196.00, 246.94],
+                percPattern: [2, 0, 0, 1, 0, 0, 3, 0, 2, 0, 0, 0, 1, 0, 0, 0],
+                shakerPattern: [1, 0, 0, 1, 1, 0, 0, 2],
+                bellPattern: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+                timbre: 'kora', eveningTimbre: 'fouta_flute', rhythmTimbre: 'ngoni', padTimbre: 'kora', percStyle: 'calabash'
+            },
+            COTE_DIVOIRE: {
+                bpm: 86, subdiv: 4, swing: 0.06,
+                bassNotes: [
+                    110.00, 0, 0, 164.81, 0, 130.81, 146.83, 0,
+                    110.00, 0, 0, 196.00, 164.81, 0, 0, 0,
+                    130.81, 0, 0, 164.81, 196.00, 0, 164.81, 0,
+                    146.83, 0, 130.81, 0, 110.00, 0, 0, 0
+                ],
+                leadNotes: [
+                    440.00, 523.25, 0, 659.25, 0, 587.33, 523.25, 0,
+                    440.00, 0, 392.00, 440.00, 0, 0, 0, 0,
+                    523.25, 0, 587.33, 659.25, 0, 523.25, 440.00, 0,
+                    392.00, 440.00, 0, 329.63, 440.00, 0, 0, 0
+                ],
+                eveningLeadNotes: [
+                    329.63, 0, 0, 440.00, 0, 0, 392.00, 0,
+                    329.63, 0, 0, 261.63, 0, 0, 0, 0,
+                    293.66, 0, 0, 392.00, 0, 0, 440.00, 0,
+                    392.00, 0, 329.63, 0, 220.00, 0, 0, 0
+                ],
+                rhythmNotes: [329.63, 0, 440.00, 0, 0, 0, 392.00, 0, 329.63, 0, 392.00, 0, 0, 0, 329.63, 0],
+                chordPad: [220.00, 261.63, 329.63],
+                eveningPad: [164.81, 220.00, 261.63],
+                percPattern: [2, 0, 1, 0, 0, 1, 3, 0, 2, 0, 0, 1, 3, 0, 0, 0],
+                shakerPattern: [1, 0, 2, 0, 1, 0, 0, 1],
+                bellPattern: [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+                timbre: 'balafon', eveningTimbre: 'kora', rhythmTimbre: 'kora', padTimbre: 'kora', percStyle: 'djembe'
+            },
+            MALI: {
+                bpm: 78, subdiv: 4, swing: 0.07,
+                bassNotes: [
+                    82.41, 0, 0, 123.47, 0, 0, 110.00, 0,
+                    82.41, 0, 0, 146.83, 123.47, 0, 0, 0,
+                    98.00, 0, 0, 123.47, 0, 0, 110.00, 0,
+                    98.00, 0, 82.41, 0, 82.41, 0, 0, 0
+                ],
+                leadNotes: [
+                    329.63, 0, 392.00, 493.88, 0, 440.00, 392.00, 0,
+                    329.63, 0, 293.66, 0, 329.63, 0, 0, 0,
+                    493.88, 0, 440.00, 392.00, 0, 329.63, 293.66, 0,
+                    246.94, 0, 293.66, 0, 329.63, 0, 0, 0
+                ],
+                eveningLeadNotes: [
+                    246.94, 0, 0, 329.63, 0, 0, 293.66, 0,
+                    246.94, 0, 0, 196.00, 0, 0, 0, 0,
+                    220.00, 0, 0, 293.66, 0, 0, 329.63, 0,
+                    293.66, 0, 246.94, 0, 164.81, 0, 0, 0
+                ],
+                rhythmNotes: [246.94, 0, 0, 0, 329.63, 0, 0, 0, 293.66, 0, 0, 0, 246.94, 0, 0, 0],
+                chordPad: [164.81, 246.94, 329.63],
+                eveningPad: [164.81, 196.00, 246.94],
+                percPattern: [2, 0, 0, 0, 1, 0, 3, 0, 2, 0, 0, 1, 0, 0, 0, 0],
+                shakerPattern: [1, 0, 0, 0, 1, 0, 0, 1],
+                bellPattern: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                timbre: 'fouta_flute', eveningTimbre: 'fouta_flute', rhythmTimbre: 'ngoni', padTimbre: 'kora', percStyle: 'calabash'
+            },
+            GUINEE: {
+                bpm: 84, subdiv: 4, swing: 0.06,
+                bassNotes: [
+                    130.81, 0, 0, 196.00, 0, 0, 174.61, 0,
+                    130.81, 0, 0, 164.81, 146.83, 0, 0, 0,
+                    110.00, 0, 0, 164.81, 0, 0, 196.00, 0,
+                    174.61, 0, 146.83, 0, 130.81, 0, 0, 0
+                ],
+                leadNotes: [
+                    523.25, 0, 587.33, 659.25, 0, 783.99, 659.25, 0,
+                    587.33, 0, 523.25, 0, 392.00, 0, 0, 0,
+                    659.25, 0, 587.33, 523.25, 0, 440.00, 392.00, 0,
+                    440.00, 0, 523.25, 0, 392.00, 0, 0, 0
+                ],
+                eveningLeadNotes: [
+                    392.00, 0, 0, 523.25, 0, 0, 440.00, 0,
+                    392.00, 0, 0, 329.63, 0, 0, 0, 0,
+                    349.23, 0, 0, 440.00, 0, 0, 523.25, 0,
+                    440.00, 0, 392.00, 0, 261.63, 0, 0, 0
+                ],
+                rhythmNotes: [261.63, 0, 0, 392.00, 0, 0, 329.63, 0, 261.63, 0, 0, 392.00, 0, 0, 329.63, 0],
+                chordPad: [261.63, 329.63, 392.00],
+                eveningPad: [196.00, 261.63, 329.63],
+                percPattern: [2, 0, 0, 1, 2, 0, 3, 0, 0, 1, 2, 0, 3, 0, 0, 0],
+                shakerPattern: [1, 0, 1, 0, 2, 0, 0, 1],
+                bellPattern: [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+                timbre: 'kora', eveningTimbre: 'kora', rhythmTimbre: 'fouta_flute', padTimbre: 'kora', percStyle: 'calabash'
+            },
+            BURKINA: {
+                bpm: 82, subdiv: 4, swing: 0.06,
+                bassNotes: [
+                    98.00, 0, 0, 146.83, 116.54, 0, 130.81, 0,
+                    98.00, 0, 0, 174.61, 146.83, 0, 0, 0,
+                    116.54, 0, 0, 146.83, 174.61, 0, 146.83, 0,
+                    130.81, 0, 116.54, 0, 98.00, 0, 0, 0
+                ],
+                leadNotes: [
+                    392.00, 0, 466.16, 587.33, 0, 523.25, 466.16, 0,
+                    392.00, 0, 349.23, 0, 392.00, 0, 0, 0,
+                    587.33, 0, 523.25, 466.16, 0, 392.00, 349.23, 0,
+                    293.66, 0, 349.23, 0, 392.00, 0, 0, 0
+                ],
+                eveningLeadNotes: [
+                    293.66, 0, 0, 392.00, 0, 0, 349.23, 0,
+                    293.66, 0, 0, 233.08, 0, 0, 0, 0,
+                    261.63, 0, 0, 349.23, 0, 0, 392.00, 0,
+                    349.23, 0, 293.66, 0, 196.00, 0, 0, 0
+                ],
+                rhythmNotes: [293.66, 0, 392.00, 0, 0, 0, 349.23, 0, 293.66, 0, 349.23, 0, 0, 0, 293.66, 0],
+                chordPad: [196.00, 293.66, 349.23],
+                eveningPad: [196.00, 233.08, 293.66],
+                percPattern: [2, 0, 0, 1, 3, 0, 0, 0, 2, 0, 1, 0, 3, 0, 0, 0],
+                shakerPattern: [1, 0, 0, 2, 1, 0, 0, 0],
+                bellPattern: [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                timbre: 'fouta_flute', eveningTimbre: 'fouta_flute', rhythmTimbre: 'balafon', padTimbre: 'kora', percStyle: 'calabash'
+            },
+            GHANA: {
+                bpm: 84, subdiv: 4, swing: 0.06,
+                bassNotes: [
+                    130.81, 0, 0, 196.00, 0, 164.81, 174.61, 0,
+                    130.81, 0, 0, 196.00, 164.81, 0, 0, 0,
+                    146.83, 0, 0, 196.00, 0, 0, 164.81, 0,
+                    174.61, 0, 146.83, 0, 130.81, 0, 0, 0
+                ],
+                leadNotes: [
+                    523.25, 0, 659.25, 0, 587.33, 523.25, 440.00, 0,
+                    392.00, 0, 440.00, 523.25, 0, 0, 0, 0,
+                    659.25, 0, 587.33, 523.25, 0, 440.00, 392.00, 0,
+                    440.00, 523.25, 0, 392.00, 523.25, 0, 0, 0
+                ],
+                eveningLeadNotes: [
+                    392.00, 0, 0, 523.25, 0, 0, 440.00, 0,
+                    392.00, 0, 0, 329.63, 0, 0, 0, 0,
+                    349.23, 0, 0, 440.00, 0, 0, 523.25, 0,
+                    440.00, 0, 392.00, 0, 261.63, 0, 0, 0
+                ],
+                rhythmNotes: [329.63, 0, 392.00, 0, 0, 523.25, 0, 0, 329.63, 0, 440.00, 0, 0, 392.00, 0, 0],
+                chordPad: [261.63, 329.63, 392.00],
+                eveningPad: [196.00, 261.63, 329.63],
+                percPattern: [2, 0, 0, 1, 0, 0, 3, 0, 2, 0, 1, 0, 0, 0, 3, 0],
+                shakerPattern: [1, 0, 2, 0, 0, 1, 1, 0],
+                bellPattern: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+                timbre: 'kora', eveningTimbre: 'kora', rhythmTimbre: 'balafon', padTimbre: 'kora', percStyle: 'calabash'
+            },
+            CAMEROUN: {
+                bpm: 86, subdiv: 4, swing: 0.06,
+                bassNotes: [
+                    110.00, 0, 0, 164.81, 130.81, 0, 146.83, 0,
+                    110.00, 0, 0, 196.00, 164.81, 0, 0, 0,
+                    130.81, 0, 0, 174.61, 164.81, 0, 146.83, 0,
+                    130.81, 0, 146.83, 0, 110.00, 0, 0, 0
+                ],
+                leadNotes: [
+                    440.00, 0, 523.25, 659.25, 0, 587.33, 523.25, 0,
+                    440.00, 0, 392.00, 0, 440.00, 0, 0, 0,
+                    659.25, 0, 587.33, 523.25, 0, 440.00, 392.00, 0,
+                    329.63, 0, 392.00, 440.00, 0, 0, 0, 0
+                ],
+                eveningLeadNotes: [
+                    329.63, 0, 0, 440.00, 0, 0, 392.00, 0,
+                    329.63, 0, 0, 261.63, 0, 0, 0, 0,
+                    293.66, 0, 0, 392.00, 0, 0, 440.00, 0,
+                    392.00, 0, 329.63, 0, 220.00, 0, 0, 0
+                ],
+                rhythmNotes: [329.63, 0, 0, 440.00, 0, 523.25, 0, 0, 329.63, 0, 0, 392.00, 0, 440.00, 0, 0],
+                chordPad: [220.00, 261.63, 329.63],
+                eveningPad: [164.81, 220.00, 261.63],
+                percPattern: [2, 0, 1, 0, 0, 1, 3, 0, 2, 0, 0, 1, 3, 0, 0, 0],
+                shakerPattern: [1, 0, 2, 0, 1, 0, 0, 2],
+                bellPattern: [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+                timbre: 'balafon', eveningTimbre: 'fouta_flute', rhythmTimbre: 'ngoni', padTimbre: 'kora', percStyle: 'djembe'
+            }
+        };
+
+        // Mélodies de guitare acoustique jouées en direct par le client Griot lorsqu'il est dans le car (en ratios harmoniques sur la fondamentale du thème actif)
+        const GRIOT_GUITAR_RATIOS = [
+            1.0, 1.25, 1.5, 2.0, 1.5, 1.25, 1.125, 1.5,
+            2.0, 0,    2.25, 2.0, 1.5, 1.25, 1.0,   0,
+            1.5, 1.875, 2.0, 2.5, 2.0, 1.875, 1.5,  1.25,
+            1.5, 1.25, 1.125, 1.0, 1.5, 0,   2.0,   0
+        ];
+
         // Duel Rival : Basse lourde & musclée (Sub-808 + Slap Afro-Trap / Sabar) qui fait monter l'adrénaline (120 BPM)
         const RIVAL_DUEL_THEME = {
             bpm: 120,
@@ -7616,6 +7824,14 @@ function initGame() {
                     filt.frequency.value = freq * 1.5;
                     filt.Q.value = 1.4;
                     attack = 0.007;
+                } else if (timbre === 'griot_guitar') {
+                    osc.type = 'sawtooth';
+                    filt.type = 'lowpass';
+                    filt.frequency.setValueAtTime(Math.min(3400, freq * 4.2), startTime);
+                    filt.frequency.exponentialRampToValueAtTime(Math.max(420, freq * 1.35), startTime + effDur * 0.85);
+                    filt.Q.value = 1.75;
+                    effDur = duration * 1.15;
+                    attack = 0.005;
                 } else if (timbre === 'highlife_guitar') {
                     osc.type = 'triangle';
                     filt.type = 'lowpass';
@@ -7658,6 +7874,18 @@ function initGame() {
                     hg.connect(musicBus);
                     harm.start(startTime);
                     harm.stop(startTime + effDur * 0.56);
+                } else if (timbre === 'griot_guitar') {
+                    const bodyOsc = audioCtx.createOscillator();
+                    const bg = audioCtx.createGain();
+                    bodyOsc.type = 'triangle';
+                    bodyOsc.frequency.setValueAtTime(freq * 1.003, startTime);
+                    bg.gain.setValueAtTime(0.0006, startTime);
+                    bg.gain.linearRampToValueAtTime(vol * 0.65, startTime + 0.006);
+                    bg.gain.exponentialRampToValueAtTime(0.0004, startTime + effDur * 0.95);
+                    bodyOsc.connect(bg);
+                    bg.connect(musicBus);
+                    bodyOsc.start(startTime);
+                    bodyOsc.stop(startTime + effDur + 0.02);
                 } else if (timbre === 'rival_bass') {
                     // Double renfort de basse : Sub-grave profond (sine) + Harmonique punchy (triangle x2) audible même sur haut-parleur mobile !
                     const subOsc = audioCtx.createOscillator();
@@ -8298,16 +8526,24 @@ function initGame() {
                 typeof isGameOver !== 'undefined' && !isGameOver &&
                 typeof hasActiveRivalOnRoad === 'function' && hasActiveRivalOnRoad()
             );
-            const musicStateKey = hairpinDriftOn ? 'HAIRPIN_DRIFT' : (rivalDuelOn ? 'RIVAL_DUEL' : activeCountryId);
+            const isRuralMusicZone = Boolean(
+                (typeof isCurrentStageRural === 'function' && isCurrentStageRural(activeCountryId, currentDay)) ||
+                (env && env.surfaceKind === 'dirt')
+            );
+            const zoneMusicModeTag = isRuralMusicZone ? 'RURAL' : 'URBAN';
+            const musicStateKey = hairpinDriftOn
+                ? 'HAIRPIN_DRIFT'
+                : (rivalDuelOn ? 'RIVAL_DUEL' : `${activeCountryId}_${zoneMusicModeTag}`);
             if (updateSoundscape._lastCountry !== musicStateKey) {
                 updateSoundscape._lastCountry = musicStateKey;
                 musicStep = 0;
                 musicBarCycle = 0;
                 musicNextTime = now + 0.025;
             }
+            const countryThemeBank = isRuralMusicZone ? COUNTRY_RURAL_MUSIC_THEMES : COUNTRY_MUSIC_THEMES;
             const theme = hairpinDriftOn
                 ? HAIRPIN_DRIFT_THEME
-                : (rivalDuelOn ? RIVAL_DUEL_THEME : (COUNTRY_MUSIC_THEMES[activeCountryId] || COUNTRY_MUSIC_THEMES.SENEGAL));
+                : (rivalDuelOn ? RIVAL_DUEL_THEME : (countryThemeBank[activeCountryId] || COUNTRY_MUSIC_THEMES[activeCountryId] || COUNTRY_MUSIC_THEMES.SENEGAL));
             const effEvening = (hairpinDriftOn || rivalDuelOn) ? 0 : eveningBlend;
             const feverTempoMult = (isPlayingActive && feverActiveTime > 0) ? 1.08 : 1.0;
 
@@ -8380,6 +8616,18 @@ function initGame() {
                     const leadTimbre = (isEveningMode && theme.eveningTimbre) ? theme.eveningTimbre : theme.timbre;
                     const leadDur = stepDur * (isEveningMode ? 3.2 : 2.1);
                     playCulturalNote(lNote, leadDur, leadTimbre, 0.078 * musicVolMult, hitTime, effEvening);
+                }
+                // Mélodies de guitare acoustique en direct tant qu'un client Griot est à bord du car !
+                if (isPlayingActive && typeof griotTipBonusActive !== 'undefined' && griotTipBonusActive && !isGameOver) {
+                    const gRatio = GRIOT_GUITAR_RATIOS[musicStep % GRIOT_GUITAR_RATIOS.length];
+                    if (gRatio > 0) {
+                        const rootFreq = (theme.chordPad && theme.chordPad[0]) ? theme.chordPad[0] * 2.0 : 523.25;
+                        const gFreq = Math.min(1320, rootFreq * gRatio * driftPitchBoost);
+                        playCulturalNote(gFreq, stepDur * 2.35, 'griot_guitar', 0.108 * musicVolMult, hitTime, effEvening * 0.4);
+                        if ((musicStep % 4) === 0) {
+                            playCulturalNote(gFreq * 0.5, stepDur * 2.8, 'griot_guitar', 0.060 * musicVolMult, hitTime + 0.014, effEvening * 0.4);
+                        }
+                    }
                 }
                 if (rNote > 0 && effEvening < 0.75) {
                     playCulturalNote(rNote, stepDur * 1.5, theme.rhythmTimbre || 'afro_pluck', 0.045 * (1 - effEvening * 0.7) * musicVolMult, hitTime, effEvening);
@@ -22263,10 +22511,10 @@ function initGame() {
                 targetLoggerLane: lane,
                 width: 2.28,
                 length: 6.70,
-                speed: 0.12, // Avance lentement pour que le joueur esquive ses billes et le dépasse
-                swerveTimer: 1.25 + Math.random() * 1.0,
-                logDropTimer: 1.75 + Math.random() * 0.85,
-                logsRemaining: 5,
+                speed: 0.44, // Allure soutenue pour prolonger la poursuite avant dépassement
+                swerveTimer: 1.05 + Math.random() * 0.85,
+                logDropTimer: 0.45,
+                logsRemaining: 7,
                 logMeshes: logMeshes,
                 beaconL: beaconL,
                 beaconR: beaconR,
@@ -26322,17 +26570,27 @@ function initGame() {
 
         function spawnObstacle() {
             if (isCarrefourSpawnBlocked() || isTrafficJamActive) return;
-            if (crazyLoggerCooldown <= 0 && canSpawnCrazyLoggingTruck() && Math.random() < 0.24) {
-                crazyLoggerCooldown = 36.0 + Math.random() * 22.0; // Apparition éparse
+            if (crazyLoggerCooldown <= 0 && canSpawnCrazyLoggingTruck() && Math.random() < 0.28) {
+                crazyLoggerCooldown = 34.0 + Math.random() * 20.0; // Apparition éparse
                 const startLane = lanes[Math.floor(Math.random() * lanes.length)];
                 const loggerObs = createCrazyLoggingTruckMesh(startLane);
-                const farZ = -244; // Apparaît bien au loin sur la piste rurale
+                const farZ = -310; // Apparaît très loin en amont pour laisser ses billes agir avant la rencontre
                 loggerObs.position.set(getRoadCurveX(farZ) + startLane, getRoadElevationY(farZ), farZ);
                 scene.add(loggerObs);
                 obstacles.push(loggerObs);
-                obsSpawnTimer = -1.25;
+
+                // Pré-largue immédiatement 2 billes de bois déjà en train de rouler vers le joueur sur la piste !
+                const shuffledLanes = lanes.slice().sort(() => Math.random() - 0.5);
+                [-192, -246].forEach((preZ, idx) => {
+                    const preLane = shuffledLanes[idx % shuffledLanes.length];
+                    const preLog = createDroppedTimberLogObstacle(preLane, preZ);
+                    scene.add(preLog);
+                    obstacles.push(preLog);
+                });
+
+                obsSpawnTimer = -1.35;
                 sfxTrafficHorn();
-                showFloatingGain('🪵⚠️ GRUMIER FOU AU LOIN ! ESQUIVEZ LES BILLES !', '#fb923c');
+                showFloatingGain('🪵⚠️ BILLES DE BOIS EN APPROCHE ! GRUMIER DEVANT !', '#fb923c');
                 return;
             }
             if (parkedUrbanRowCooldown <= 0 && Math.random() < 0.667) {
@@ -26543,17 +26801,21 @@ function initGame() {
                         cGroup.add(specialHalo, headBasin, footSack);
                     } else {
                         specialRole = 'griot';
-                        // Tambour tama/djembé en bandoulière + anneau émeraude festif
+                        // Guitare acoustique en bandoulière + anneau émeraude festif
                         specialHalo = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.07, 8, 20), matEmissiveGreen);
                         specialHalo.rotation.x = Math.PI / 2;
                         specialHalo.position.y = 0.10;
-                        const djembe = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.13, 0.48, 8), matTrunk);
-                        djembe.rotation.z = 0.45;
-                        djembe.position.set(-side * 0.36, 1.08, 0.28);
-                        const drumSkin = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.06, 8), matWhite);
-                        drumSkin.rotation.z = 0.45;
-                        drumSkin.position.set(-side * 0.46, 1.28, 0.28);
-                        cGroup.add(specialHalo, djembe, drumSkin);
+                        const guitarGrp = new THREE.Group();
+                        const gBody = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.29, 0.12, 12), matOrange);
+                        gBody.rotation.x = Math.PI / 2;
+                        const gHole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.13, 10), matBlack);
+                        gHole.rotation.x = Math.PI / 2;
+                        const gNeck = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.56, 0.06), matTrunk);
+                        gNeck.position.set(0, 0.42, 0);
+                        guitarGrp.add(gBody, gHole, gNeck);
+                        guitarGrp.rotation.z = -side * 0.52;
+                        guitarGrp.position.set(-side * 0.22, 1.06, 0.30);
+                        cGroup.add(specialHalo, guitarGrp);
                     }
                 }
 
@@ -30553,12 +30815,12 @@ function initGame() {
 
                     // Chute régulière de billes de bois derrière le grumier tant qu'il est devant le joueur
                     obs.userData.logDropTimer -= delta;
-                    if (obs.userData.logDropTimer <= 0 && obs.userData.logsRemaining > 0 && obs.position.z > -205 && obs.position.z < -26) {
-                        obs.userData.logDropTimer = 2.0 + Math.random() * 1.05;
+                    if (obs.userData.logDropTimer <= 0 && obs.userData.logsRemaining > 0 && obs.position.z > -305 && obs.position.z < -22) {
+                        obs.userData.logDropTimer = 1.45 + Math.random() * 0.85;
                         obs.userData.logsRemaining--;
                         if (Array.isArray(obs.userData.logMeshes)) {
-                            const remIdx = obs.userData.logMeshes.length - 1 - (4 - obs.userData.logsRemaining);
-                            if (obs.userData.logMeshes[remIdx]) obs.userData.logMeshes[remIdx].visible = false;
+                            const hideIdx = Math.max(0, Math.min(obs.userData.logMeshes.length - 1, obs.userData.logsRemaining));
+                            if (obs.userData.logMeshes[hideIdx]) obs.userData.logMeshes[hideIdx].visible = false;
                         }
                         let snapLane = lanes[0];
                         let bestDist = Infinity;
@@ -31417,8 +31679,13 @@ function initGame() {
                                     showFloatingGain(`🧺 MAMA DU MARCHÉ (${seatsTaken} PL.) : +160F À L’ARRÊT !`, '#fb923c');
                                 } else if (sRole === 'griot') {
                                     griotTipBonusActive = true;
-                                    playTone(523.25, 783.99, 0.18, 'triangle', 0.09, 0.05);
-                                    showFloatingGain('🪘 GRIOT À BORD : AMBIANCE +40% SUR LA DÉPOSE !', '#4ade80');
+                                    if (audioCtx && !isAudioMuted) {
+                                        const tNow = audioCtx.currentTime;
+                                        [392.00, 493.88, 587.33, 783.99].forEach((gf, gi) => {
+                                            playCulturalNote(gf, 0.34, 'griot_guitar', 0.11, tNow + gi * 0.055, 0);
+                                        });
+                                    }
+                                    applyTimeBonus(2, '🎸 GRIOT À BORD : +2s & GUITARE LIVE (+40% DÉPOSE) !');
                                 } else {
                                     const comboTag = pickupComboCount >= 3 ? ` • 🔥×${pickupComboCount}` : '';
                                     const label = isRaining ? `+${pickupFare} FCFA (🌧️+10F)${comboTag}` : `+${pickupFare} FCFA${comboTag}`;
@@ -31454,7 +31721,7 @@ function initGame() {
                             triggerRandomMotorboyCelebration(2.5);
                             spawnCelebrationSparks(carRapide.position.x, carRapide.position.y + 0.6, carRapide.position.z, 0x4ade80);
 
-                            const extraTag = hadGriot ? ' (🪘GRIOT +40%)' : (hadMama ? ' (🧺MAMA +160F)' : '');
+                            const extraTag = hadGriot ? ' (🎸GRIOT +40%)' : (hadMama ? ' (🧺MAMA +160F)' : '');
                             showFloatingGain(droppedPax > 1 ? `✅ ${droppedPax} CLIENTS DÉPOSÉS !` : '✅ CLIENT DÉPOSÉ !', '#4ade80');
                             setTimeout(() => { showFloatingGain(`+${bonus} FCFA${extraTag} !`, '#4ade80'); }, 450);
                             if (vipRushActive) completeVipRushChallenge('ARRÊT');
