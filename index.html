@@ -3576,108 +3576,69 @@
     </div>
 </div>
 
-<!-- Fenêtre de Félicitations & Bilan Statistique de Fin de Journée -->
+<!-- Bilan épuré de Fin de Journée -->
 <div id="day-summary-overlay" class="overlay">
-    <div class="summary-modal">
-        <div style="display:inline-block; background:#16a34a; color:#fff; font-weight:700; font-size:0.8rem; padding:4px 14px; border-radius:999px; margin-bottom:8px; border:2px solid #fff;">
-            🎉 JOURNÉE <span id="sum-day">1</span> • <span id="sum-location">DJILOR</span> TERMINÉE !
+    <div class="summary-modal" style="max-width: 360px; padding: 16px 14px;">
+        <div style="font-size: 0.76rem; font-weight: 800; color: #4ade80; letter-spacing: 0.5px; margin-bottom: 4px;">
+            JOUR <span id="sum-day">1</span> • <span id="sum-location">DJILOR</span>
         </div>
-        <h2 class="arcade-title" style="font-size: 1.95rem; color: #fde047; margin: 0 0 4px 0; text-shadow: 2.5px 2.5px 0 #000;">FÉLICITATIONS <span id="sum-driver-name">CHAUFFEUR</span> !</h2>
-        <p id="sum-praise-text" style="font-size: 0.94rem; color: #4ade80; font-weight: 700; margin: 0 0 12px 0;">
-            Chauffeur d'élite !
-        </p>
+        <h2 class="arcade-title" style="font-size: 1.65rem; color: #fde047; margin: 0 0 10px 0;">BRAVO <span id="sum-driver-name">CHAUFFEUR</span> !</h2>
 
-        <div style="background: linear-gradient(180deg, rgba(250, 204, 21, 0.16) 0%, rgba(15, 23, 42, 0.92) 100%); border: 3px solid #facc15; border-radius: 18px; padding: 12px 14px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-            <div style="text-align: left;">
-                <div style="font-size: 0.72rem; color: #cbd5e1; font-weight: 700; letter-spacing: 0.5px;">NOTATION CADENCE (CLIENTS / MIN)</div>
-                <div style="font-size: 1.35rem; font-weight: 700; color: #ffffff; margin: 2px 0;">
-                    <span id="sum-ratio-val" style="color: #38bdf8;">0.0</span> <span style="font-size: 0.85rem; color: #cbd5e1;">clients / min</span>
-                </div>
-                <div id="sum-stars" style="font-size: 1.15rem; letter-spacing: 2px;">⭐⭐⭐⭐⭐</div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(15, 23, 42, 0.88); border: 2px solid #334155; border-radius: 16px; padding: 10px 12px; margin-bottom: 10px;">
+            <div style="text-align: left; display: flex; flex-direction: column; gap: 4px;">
+                <div style="font-size: 1.15rem; font-weight: 800; color: #fde047;">💰 <span id="sum-score">0</span> FCFA</div>
+                <div style="font-size: 0.86rem; font-weight: 700; color: #4ade80;">✅ <span id="sum-dropped-count">0</span> clients déposés</div>
+                <div id="sum-stars" style="font-size: 0.98rem; letter-spacing: 1.5px;">⭐⭐⭐⭐⭐</div>
             </div>
-            <div id="sum-rank-badge" class="rank-badge-pop" style="width: 68px; height: 68px; border-radius: 18px; background: linear-gradient(135deg, #facc15 0%, #f97316 100%); border: 3.5px solid #ffffff; box-shadow: 0 5px 0 #000; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0;">
-                <span style="font-size: 0.6rem; font-weight: 700; color: #111827; line-height: 1;">RANG</span>
-                <span id="sum-rank-letter" class="arcade-title" style="font-size: 2.3rem; color: #111827; line-height: 1;">S</span>
+            <div id="sum-rank-badge" class="rank-badge-pop" style="width: 58px; height: 58px; border-radius: 15px; background: linear-gradient(135deg, #facc15 0%, #f97316 100%); border: 2.5px solid #ffffff; box-shadow: 0 4px 0 #000; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0;">
+                <span style="font-size: 0.55rem; font-weight: 800; color: #111827; line-height: 1;">RANG</span>
+                <span id="sum-rank-letter" class="arcade-title" style="font-size: 1.95rem; color: #111827; line-height: 1;">S</span>
             </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px;">
-            <div class="stat-box" style="border-color: #38bdf8;">
-                <div style="font-size: 0.72rem; color: #94a3b8; font-weight: 700;">🙋 CLIENTS PORTÉS</div>
-                <div style="font-size: 1.35rem; font-weight: 700; color: #38bdf8; margin-top: 2px;">
-                    <span id="sum-clients-count">0</span> <span style="font-size: 0.8rem; color: #cbd5e1;">passagers</span>
-                </div>
-            </div>
-            <div class="stat-box" style="border-color: #4ade80;">
-                <div style="font-size: 0.72rem; color: #94a3b8; font-weight: 700;">✅ CLIENTS DÉPOSÉS</div>
-                <div style="font-size: 1.35rem; font-weight: 700; color: #4ade80; margin-top: 2px;">
-                    <span id="sum-dropped-count">0</span> <span style="font-size: 0.8rem; color: #cbd5e1;">arrivés</span>
-                </div>
-            </div>
-            <div class="stat-box" style="border-color: #facc15;">
-                <div style="font-size: 0.72rem; color: #94a3b8; font-weight: 700;">💰 RECETTE DU JOUR</div>
-                <div style="font-size: 1.2rem; font-weight: 700; color: #fde047; margin-top: 2px;">
-                    <span id="sum-score">0</span> <span style="font-size: 0.75rem;">FCFA</span>
-                </div>
-            </div>
-            <div class="stat-box" style="border-color: #a78bfa;">
-                <div style="font-size: 0.72rem; color: #94a3b8; font-weight: 700;">⏱️ TEMPS DE COURSE</div>
-                <div style="font-size: 1.2rem; font-weight: 700; color: #c4b5fd; margin-top: 2px;">
-                    <span id="sum-duration">2:00</span>
-                </div>
-            </div>
-        </div>
+        <span id="sum-praise-text" style="display:none;"></span>
+        <span id="sum-ratio-val" style="display:none;">0.0</span>
+        <span id="sum-clients-count" style="display:none;">0</span>
+        <span id="sum-duration" style="display:none;">0:00</span>
+        <div id="sum-contracts" style="display:none;"></div>
+        <div id="sum-badges" style="display:none;"></div>
 
-        <div id="sum-contracts" style="display: none; margin-bottom: 10px; text-align: left; background: rgba(15, 23, 42, 0.88); border: 2px solid #38bdf8; border-radius: 14px; padding: 8px 10px;"></div>
-        <div id="sum-badges" style="display: none; margin-bottom: 12px; text-align: left; background: rgba(15, 23, 42, 0.85); border: 2px solid #facc15; border-radius: 14px; padding: 8px 10px;"></div>
+        <button type="button" id="btn-summary-badges" class="btn-badges-link" style="display: none; width: 100%; margin: 0 0 8px 0;">
+            🏅 BADGES
+        </button>
 
-        <div style="display: grid; grid-template-columns: 1fr 1.25fr; gap: 9px; align-items: stretch;">
-            <button id="btn-summary-replay" class="btn-arcade" style="padding: 12px 8px; font-size: 0.95rem; background: #334155; color: #fde047; border-color: #facc15;">
-                ↻ REJOUER LA JOURNÉE
+        <div style="display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px;">
+            <button id="btn-summary-replay" class="btn-arcade" style="padding: 11px 8px; font-size: 0.88rem; background: #334155; color: #fde047; border-color: #94a3b8;">
+                ↻ REJOUER
             </button>
-            <button id="btn-summary-finish" class="btn-arcade" style="padding: 12px 10px; font-size: 1.02rem; background: #4ade80; color: #052e16;">
-                TERMINER LA JOURNÉE (GARAGE) ▶
+            <button id="btn-summary-finish" class="btn-arcade" style="padding: 11px 10px; font-size: 0.96rem; background: #4ade80; color: #052e16;">
+                GARAGE ▶
             </button>
         </div>
     </div>
 </div>
 
-<!-- Menu Garage Prestige 3D Pivotable (Car & Motorboy), Carte d'Afrique (Jour 11+), Fresques Tribales, Véhicules & Épargne -->
+<!-- Menu Garage épuré -->
 <div id="day-complete" class="overlay">
-    <div class="garage-modal">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 4px; flex-wrap: wrap;">
-            <span style="background: #16a34a; color: #fff; font-size: 0.7rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1.5px solid #fff;">JOUR <span id="dc-completed-day">1</span> OK</span>
-            <button id="btn-open-badges" class="btn-arcade" style="padding: 3px 10px; font-size: 0.76rem; background: linear-gradient(180deg, #fb923c, #ea580c); color: #fff; border-width: 1.8px; border-radius: 999px;">🏅 BADGES</button>
-            <span style="background: #0f172a; color: #fde047; font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1.5px solid #facc15;">💳 DISPO : <strong id="dc-total-funds">0</strong> F</span>
+    <div class="garage-modal" style="max-width: 410px; padding: 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px;">
+            <h2 class="arcade-title" style="font-size: 1.28rem; color: #4ade80; margin: 0;">GARAGE • <span id="dc-location-banner" style="color: #fde047;">🇸🇳 DJILOR</span></h2>
+            <span style="background: #0f172a; color: #fde047; font-size: 0.74rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; border: 1.5px solid #facc15;"><strong id="dc-total-funds">0</strong> F</span>
         </div>
 
-        <h2 class="arcade-title" style="font-size: 1.38rem; color: #4ade80; margin: 0 0 5px 0;">GARAGE • <span id="dc-location-banner" style="color: #fde047;">🇸🇳 DJILOR</span></h2>
+        <span id="dc-completed-day" style="display:none;">1</span>
+        <span id="dc-score" style="display:none;">0</span>
+        <span id="dc-savings" style="display:none;">0</span>
+        <span id="dc-fuel" style="display:none;">100%</span>
+        <button id="btn-open-badges" style="display:none;"></button>
 
-        <!-- Vue 3D interactive pivotable à 360° du Car et du Motorboy -->
-        <div id="garage-3d-viewport" title="Glissez pour faire pivoter le Car et le Motorboy en 3D">
-            <div style="position: absolute; top: 6px; left: 8px; right: 8px; display: flex; justify-content: space-between; pointer-events: none; font-size: 0.66rem; text-shadow: 1px 1px 0 #000;">
-                <span id="garage-veh-badge" style="background: rgba(15,23,42,0.78); border: 1px solid #38bdf8; color: #38bdf8; padding: 2px 7px; border-radius: 999px; font-weight: 700;">🚐 Car Rapide (6 pl.)</span>
-                <span id="garage-fare-badge" style="background: rgba(15,23,42,0.78); border: 1px solid #4ade80; color: #4ade80; padding: 2px 7px; border-radius: 999px; font-weight: 700;">💵 Tarif : 25 F/client</span>
+        <!-- Vue 3D agrandie du Car & Motorboy -->
+        <div id="garage-3d-viewport" style="height: 186px; margin-bottom: 6px;" title="Glissez pour pivoter en 3D">
+            <div style="position: absolute; top: 6px; left: 8px; right: 8px; display: flex; justify-content: space-between; pointer-events: none; font-size: 0.64rem; text-shadow: 1px 1px 0 #000;">
+                <span id="garage-veh-badge" style="background: rgba(15,23,42,0.78); border: 1px solid #38bdf8; color: #38bdf8; padding: 2px 7px; border-radius: 999px; font-weight: 700;">🚐 Car Rapide</span>
+                <span id="garage-fare-badge" style="background: rgba(15,23,42,0.78); border: 1px solid #4ade80; color: #4ade80; padding: 2px 7px; border-radius: 999px; font-weight: 700;">25 F/client</span>
             </div>
-            <div style="position: absolute; bottom: 5px; left: 8px; right: 8px; display: flex; justify-content: space-between; pointer-events: none; font-size: 0.66rem; color: #cbd5e1; text-shadow: 1px 1px 0 #000;">
-                <span style="background: rgba(15,23,42,0.7); padding: 1px 7px; border-radius: 999px;">🔄 Glissez pour pivoter à 360°</span>
-                <span id="motorboy-status-tag" style="color: #fde047; font-weight: 700;">🧑🏾‍🔧 Motorboy en attente</span>
-            </div>
-        </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr 0.85fr; gap: 5px; margin: 7px 0;">
-            <div style="background: rgba(0,0,0,0.45); border: 1.5px solid #facc15; border-radius: 11px; padding: 5px 6px;">
-                <div style="font-size: 0.62rem; color: #cbd5e1;">💰 CAISSE JOUR</div>
-                <div style="font-size: 0.92rem; font-weight: 700; color: #fde047;"><span id="dc-score">0</span> F</div>
-            </div>
-            <div style="background: rgba(0,0,0,0.45); border: 1.5px solid #38bdf8; border-radius: 11px; padding: 5px 6px;">
-                <div style="font-size: 0.62rem; color: #cbd5e1;">🏦 ÉPARGNE</div>
-                <div style="font-size: 0.92rem; font-weight: 700; color: #38bdf8;"><span id="dc-savings">0</span> F</div>
-            </div>
-            <div style="background: rgba(0,0,0,0.45); border: 1.5px solid #4ade80; border-radius: 11px; padding: 5px 6px;">
-                <div style="font-size: 0.62rem; color: #cbd5e1;">⛽ ESSENCE</div>
-                <div style="font-size: 0.92rem; font-weight: 700; color: #4ade80;"><span id="dc-fuel">100%</span></div>
-            </div>
+            <span id="motorboy-status-tag" style="display:none;"></span>
         </div>
 
         <div id="motorboy-pay-box" style="background: rgba(234, 88, 12, 0.22); border: 2px solid #fb923c; border-radius: 13px; padding: 7px 9px; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
@@ -3691,12 +3652,12 @@
         </div>
 
         <div class="garage-tabs">
-            <button class="garage-tab-btn active" data-tab="panel-mech">🔧 MÉCANIQUE</button>
-            <button class="garage-tab-btn" data-tab="panel-paint">🎨 FRESQUES TRIBALES</button>
-            <button class="garage-tab-btn" data-tab="panel-vehicles">🚐 VÉHICULES</button>
+            <button type="button" class="garage-tab-btn" data-tab="panel-mech">🔧 MÉCANIQUE</button>
+            <button type="button" class="garage-tab-btn" data-tab="panel-paint">🎨 FRESQUES</button>
+            <button type="button" class="garage-tab-btn" data-tab="panel-vehicles">🚐 VÉHICULES</button>
         </div>
 
-        <div id="panel-mech" class="garage-panel active">
+        <div id="panel-mech" class="garage-panel">
             <div class="upgrade-card" style="border-color: #f472b6;">
                 <div>
                     <div style="font-size: 0.8rem; font-weight: 700; color: #fff;">💺 Sièges & Tenue Motorboy <span style="color: #f472b6; font-size: 0.72rem;" id="upg-comfort-lvl">Niv. 0/10</span></div>
@@ -4263,8 +4224,10 @@ function initGame() {
             { id: 'CASAMANCE',    name: 'Casamance',         icon: '💦', stage: 'rural_town', fromDay: 3,  toDay: 4,    color: '#22c55e', blurb: 'Forêts denses, ruisseaux & gués' },
             { id: 'SALY_SALOUM',  name: 'Saly & Saloum',     icon: '🏖️', stage: 'rural_town', fromDay: 5,  toDay: 6,    color: '#38bdf8', blurb: 'Côte balnéaire, plages & bolongs' },
             { id: 'TOUBA',        name: 'Touba',             icon: '🕌', stage: 'regional',   fromDay: 7,  toDay: 8,    color: '#10b981', blurb: 'Esplanades pavées & Grande Mosquée' },
-            { id: 'THIES',        name: 'Thiès & Gorée',     icon: '🏛️', stage: 'suburban',   fromDay: 9,  toDay: 10,   color: '#f59e0b', blurb: 'Cité du Rail, jardins & maisons ocre' },
-            { id: 'DAKAR',        name: 'Dakar',             icon: '🏙️', stage: 'metropolis', fromDay: 11, toDay: null, color: '#0ea5e9', blurb: 'Capitale atlantique (quartiers rotatifs 2j)' }
+            { id: 'THIES',        name: 'Thiès',             icon: '🏛️', stage: 'suburban',   fromDay: 9,  toDay: 10,   color: '#f59e0b', blurb: 'Cité du Rail, jardins & avenues pavées' },
+            { id: 'DAKAR_ARRIVEE',name: 'Dakar • Plateau',   icon: '🏙️', stage: 'metropolis', fromDay: 11, toDay: 11,   color: '#0ea5e9', blurb: 'Arrivée à Dakar & ouverture de l’Afrique' },
+            { id: 'GOREE',        name: 'Île de Gorée',      icon: '🏝️', stage: 'suburban',   fromDay: 12, toDay: 13,   color: '#f97316', blurb: 'Ruelles coloniales patinées, vestiges & plage de sable' },
+            { id: 'DAKAR',        name: 'Grand Dakar',       icon: '🌊', stage: 'metropolis', fromDay: 14, toDay: null, color: '#0284c7', blurb: 'Capitale atlantique (quartiers rotatifs 2j)' }
         ];
 
         // Chaque pays progresse par paliers de 2 jours avec un biome radicalement différent à chaque étape (savane -> forêt/rivières -> balnéaire/lacustre -> cités historiques -> métropole à rotation 2j) !
@@ -4278,8 +4241,8 @@ function initGame() {
                 { id: 'CI_ABIDJAN', name: 'Abidjan',       icon: '🏙️', stage: 'metropolis', color: '#f97316', blurb: 'Métropole lagunaire (quartiers rotatifs 2j)' }
             ],
             MALI: [
-                { id: 'ML_SIBY',       name: 'Siby & Djenné', icon: '🌾', stage: 'rural',      color: '#84cc16', blurb: 'Savane sahélienne, banco & dromadaires' },
-                { id: 'ML_BANDIAGARA', name: 'Bandiagara',    icon: '🧗', stage: 'rural_town', color: '#d97706', blurb: 'Falaises Dogon, ruisseaux & greniers' },
+                { id: 'ML_SIBY',       name: 'Désert & Djenné', icon: '🏜️', stage: 'rural',      color: '#d97706', blurb: 'Désert aride, dunes ocre, banco & chameaux' },
+                { id: 'ML_BANDIAGARA', name: 'Bandiagara Aride', icon: '🧗', stage: 'rural_town', color: '#b45309', blurb: 'Falaises sèches, regs rocailleux & greniers' },
                 { id: 'ML_SEGOU',      name: 'Ségou-Fleuve',  icon: '🛶', stage: 'rural_town', color: '#38bdf8', blurb: 'Berges du Niger, pontons & pirogues' },
                 { id: 'ML_SIKASSO',    name: 'Sikasso',       icon: '🌿', stage: 'regional',   color: '#22c55e', blurb: 'Cité verte, vergers & esplanades pavées' },
                 { id: 'ML_BAMAKO',     name: 'Bamako',        icon: '🏙️', stage: 'metropolis', color: '#ef4444', blurb: 'Capitale du Niger (quartiers rotatifs 2j)' }
@@ -5041,15 +5004,16 @@ function initGame() {
         }
 
         function renderSummaryBadges() {
+            const btn = document.getElementById('btn-summary-badges');
             const el = document.getElementById('sum-badges');
-            if (!el) return;
-            if (!badgesEarnedThisDay.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
-            el.style.display = 'block';
-            el.innerHTML = '<div style="font-size: 0.72rem; color: #94a3b8; font-weight: 700; margin-bottom: 2px;">🏅 NOUVEAUX BADGES</div>' +
-                badgesEarnedThisDay.map(id => {
-                    const b = BADGES.find(x => x.id === id);
-                    return b ? `<span class="sum-badge-chip"><span style="font-size:1.05rem;">${b.icon}</span>${b.name}</span>` : '';
-                }).join('');
+            if (el) { el.style.display = 'none'; el.innerHTML = ''; }
+            if (!btn) return;
+            if (!badgesEarnedThisDay.length) {
+                btn.style.display = 'none';
+                return;
+            }
+            btn.style.display = 'block';
+            btn.innerText = `🏅 BADGES (${badgesEarnedThisDay.length} NOUVEAU${badgesEarnedThisDay.length > 1 ? 'X' : ''})`;
         }
 
         function renderBadgesUI() {
@@ -6232,10 +6196,26 @@ function initGame() {
                     {
                         biomeId: 'SN_THIES_COLONIAL_RAIL',
                         fromDay: 9, toDay: 10,
-                        cityId: 'THIES', cityName: 'Thiès & Gorée',
-                        subtitle: 'Cité du Rail, Maisons Coloniales Ocre & Jardins',
-                        toast: '🏛️ THIÈS & GORÉE • RAIL, JARDINS & MAISONS OCRE (J9-10)',
-                        zones: ['SN_GOREE_COLONIAL', 'THIES_CITY', 'THIES_GARDENS', 'THIES_PLATEAU_FALAISE']
+                        cityId: 'THIES', cityName: 'Thiès',
+                        subtitle: 'Cité du Rail, Avenues Pavées, Falaises & Jardins',
+                        toast: '🏛️ THIÈS • CITÉ DU RAIL, JARDINS & PLATEAU (J9-10)',
+                        zones: ['THIES_CITY', 'THIES_GARDENS', 'THIES_PLATEAU_FALAISE']
+                    },
+                    {
+                        biomeId: 'SN_DAKAR_ARRIVEE_J11',
+                        fromDay: 11, toDay: 11,
+                        cityId: 'DAKAR', cityName: 'Dakar • Plateau CBD',
+                        subtitle: 'Entrée Triomphale à Dakar, Gratte-Ciels & Corniche',
+                        toast: '🏙️ DAKAR (J11) • CAPITALE ATLANTIQUE & VOIE EXPRESS',
+                        zones: ['SKYSCRAPER_CBD', 'CORNICHE', 'VDN', 'URBAN']
+                    },
+                    {
+                        biomeId: 'SN_GOREE_ISLAND',
+                        fromDay: 12, toDay: 13,
+                        cityId: 'GOREE', cityName: 'Île de Gorée',
+                        subtitle: 'Ruelles Coloniales Délabrées, Vestiges dans la Verdure & Plage de Sable',
+                        toast: '🏝️ ÎLE DE GORÉE (J12-13) • BÂTISSES PATINÉES, VESTIGES & PLAGE À PIROGUES',
+                        zones: ['SN_GOREE_COLONIAL', 'SN_GOREE_SLAVE_RUINS', 'SN_GOREE_SAND_BEACH']
                     }
                 ],
                 urbanLoop: [
@@ -6258,7 +6238,7 @@ function initGame() {
                         cityId: 'DAKAR', cityName: 'Dakar • Médina',
                         subtitle: 'Ruelles Populaires, Fresques Murales & Marchés',
                         toast: '🏘️ DAKAR MÉDINA • RUELLES ANIMÉES & ARCHITECTURE OCRE',
-                        zones: ['DAKAR_ALLEYS', 'SN_GOREE_COLONIAL', 'THIES_GARDENS']
+                        zones: ['DAKAR_ALLEYS', 'URBAN', 'THIES_GARDENS']
                     }
                 ]
             },
@@ -6294,24 +6274,24 @@ function initGame() {
                 urbanLoop: [
                     {
                         biomeId: 'CI_ABIDJAN_PONTS_LAGUNE',
-                        cityId: 'CI_ABIDJAN', cityName: 'Abidjan • Lagune & Ponts',
-                        subtitle: 'Grand Pont à Haubans HKB, Échangeurs & Lagune Ébrié',
-                        toast: '🌉 ABIDJAN • PONT À HAUBANS & RIVES LAGUNAIRES',
-                        zones: ['ABIDJAN_NEW_BRIDGE', 'ABIDJAN_LAGUNE', 'CI_ABIDJAN_MAQUIS_CORNICHE']
+                        cityId: 'CI_ABIDJAN', cityName: 'Abidjan • Grand Nouveau Pont',
+                        subtitle: 'Grand Nouveau Pont à Haubans, Immeuble Pyramide & Lagune Ébrié',
+                        toast: '🌉 ABIDJAN • GRAND NOUVEAU PONT & SKYLINE LA PYRAMIDE',
+                        zones: ['ABIDJAN_NEW_BRIDGE', 'ABIDJAN_LAGUNE', 'SKYSCRAPER_CBD', 'CI_ABIDJAN_MAQUIS_CORNICHE']
                     },
                     {
                         biomeId: 'CI_ABIDJAN_PLATEAU_TOURS',
-                        cityId: 'CI_ABIDJAN', cityName: 'Abidjan • Le Plateau',
-                        subtitle: 'Tours du Plateau, Voies Express & Boulevards',
-                        toast: '🏙️ ABIDJAN PLATEAU • GRATTE-CIELS & AUTOPONTS',
-                        zones: ['SKYSCRAPER_CBD', 'VDN', 'URBAN']
+                        cityId: 'CI_ABIDJAN', cityName: 'Abidjan • Le Plateau & Pont',
+                        subtitle: 'Immeuble La Pyramide, Grand Nouveau Pont & Tours du Plateau',
+                        toast: '🏙️ ABIDJAN PLATEAU • LA PYRAMIDE & GRAND NOUVEAU PONT',
+                        zones: ['SKYSCRAPER_CBD', 'ABIDJAN_NEW_BRIDGE', 'VDN', 'URBAN']
                     },
                     {
                         biomeId: 'CI_ABIDJAN_TREICHVILLE',
-                        cityId: 'CI_ABIDJAN', cityName: 'Abidjan • Treichville',
-                        subtitle: 'Quartiers Populaires, Arcades & Ruelles Animées',
-                        toast: '🏘️ ABIDJAN TREICHVILLE • ARCADES & MARCHÉS',
-                        zones: ['DAKAR_ALLEYS', 'CI_BOUAKE_MARKET_ARCADES', 'VILLAGE_SLABS']
+                        cityId: 'CI_ABIDJAN', cityName: 'Abidjan • Treichville & Pont',
+                        subtitle: 'Maquis de Treichville, Grand Nouveau Pont & Arcades',
+                        toast: '🌉 ABIDJAN • TREICHVILLE, LAGUNE & GRAND NOUVEAU PONT',
+                        zones: ['CI_ABIDJAN_MAQUIS_CORNICHE', 'ABIDJAN_NEW_BRIDGE', 'DAKAR_ALLEYS', 'CI_BOUAKE_MARKET_ARCADES']
                     }
                 ]
             },
@@ -6320,13 +6300,13 @@ function initGame() {
                 byCity: {
                     ML_SIBY: {
                         biomeId: 'ML_SAHEL_BANCO',
-                        toast: '🌾 SIBY & DJENNÉ • SAVANE SAHÉLIENNE & TERRE CRUE',
-                        zones: ['ML_DJENNE_MUD_MOSQUE', 'RURAL_WIDE_PLAINS', 'SN_BAOL_SAHEL_BAOBAB', 'RURAL_LOCAL_MARKET']
+                        toast: '🏜️ DÉSERT DU MALI • DUNES ARIDES, SÉCHERESSE & TERRE CRUE',
+                        zones: ['ML_DESERT_DUNES', 'ML_DJENNE_MUD_MOSQUE']
                     },
                     ML_BANDIAGARA: {
-                        biomeId: 'ML_FALAISES_RUISSEAUX',
-                        toast: '🧗 BANDIAGARA • FALAISES DOGON & VALLÉES VERDOYANTES',
-                        zones: ['ML_DOGON_CLIFF', 'RURAL_FOREST_STREAMS', 'RURAL_FOREST_FORD', 'THIES_PLATEAU_FALAISE']
+                        biomeId: 'ML_DESERT_FALAISES',
+                        toast: '🏜️ BANDIAGARA ARIDE • FALAISES SÈCHES & DÉSERT ROCAILLEUX',
+                        zones: ['ML_DOGON_CLIFF', 'ML_DESERT_DUNES', 'ML_DJENNE_MUD_MOSQUE']
                     },
                     ML_SEGOU: {
                         biomeId: 'ML_RIVES_NIGER',
@@ -6552,10 +6532,10 @@ function initGame() {
                         preferredZones: rotateZonesForSecondDay(fixedStage.zones, isDay2)
                     };
                 }
-                // Dakar J11+ : change automatiquement de quartier urbain tous les 2 jours (J11-12 -> CBD, J13-14 -> Corniche, J15-16 -> Médina...)
-                const pairIdx = Math.floor((d - 11) / BIOME_MAX_CONSECUTIVE_DAYS);
+                // Grand Dakar J14+ (après J11 Dakar Plateau et J12-13 Île de Gorée) : change de quartier urbain tous les 2 jours
+                const pairIdx = Math.floor(Math.max(0, d - 14) / BIOME_MAX_CONSECUTIVE_DAYS);
                 const uStage = sched.urbanLoop[pairIdx % sched.urbanLoop.length];
-                const isDay2 = ((d - 11) % BIOME_MAX_CONSECUTIVE_DAYS) === 1;
+                const isDay2 = (Math.max(0, d - 14) % BIOME_MAX_CONSECUTIVE_DAYS) === 1;
                 return {
                     countryId: 'SENEGAL',
                     flag: '🇸🇳',
@@ -9162,7 +9142,7 @@ function initGame() {
         const initWidth = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 800);
         const initHeight = Math.max(240, window.innerHeight || document.documentElement.clientHeight || 600);
 
-        const camera = new THREE.PerspectiveCamera(BASE_FOV, initWidth / initHeight, 0.5, 500);
+        const camera = new THREE.PerspectiveCamera(BASE_FOV, initWidth / initHeight, 0.5, 650);
         camera.position.set(0, CAM_POS_Y, CAM_POS_Z);
         camera.lookAt(0, CAM_LOOK_Y, CAM_LOOK_Z);
 
@@ -10905,7 +10885,8 @@ function initGame() {
         // Chaque pays a désormais ses propres décors, sols et silhouettes : on ne les retrouve nulle part ailleurs !
         // =========================================================================
         const COUNTRY_BIOME_ZONES = {
-            ML_DJENNE_MUD_MOSQUE:   { country: 'MALI',     greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['buttes', 'savanna', 'lone_peaks'] },
+            ML_DESERT_DUNES:        { country: 'MALI',     greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['buttes', 'lone_peaks'] },
+            ML_DJENNE_MUD_MOSQUE:   { country: 'MALI',     greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['buttes', 'lone_peaks'] },
             ML_DOGON_CLIFF:         { country: 'MALI',     greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['buttes', 'lone_peaks'] },
             GN_FOUTA_WATERFALLS:    { country: 'GUINEE',   greenFlank: true,  urbanFlank: false, leftSea: false, horizon: ['mountains', 'buttes', 'ridges'] },
             GN_BAUXITE_COAST:       { country: 'GUINEE',   greenFlank: false, urbanFlank: false, leftSea: true,  horizon: ['ocean', 'lone_peaks'] },
@@ -10917,7 +10898,9 @@ function initGame() {
             CM_RHUMSIKI_NEEDLES:    { country: 'CAMEROUN', greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['mountains', 'lone_peaks', 'buttes'] },
             SN_BAOL_SAHEL_BAOBAB:   { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['savanna', 'buttes', 'lone_peaks'] },
             SN_LAC_ROSE_SALT:       { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['savanna', 'lone_peaks'] },
-            SN_GOREE_COLONIAL:      { country: 'SENEGAL',  greenFlank: false, urbanFlank: true,  leftSea: false, horizon: ['city', 'lone_peaks', 'ridges'] }
+            SN_GOREE_COLONIAL:      { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['ocean', 'lone_peaks'] },
+            SN_GOREE_SLAVE_RUINS:   { country: 'SENEGAL',  greenFlank: true,  urbanFlank: false, leftSea: false, horizon: ['forest', 'ocean', 'lone_peaks'] },
+            SN_GOREE_SAND_BEACH:    { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: true,  horizon: ['ocean', 'lone_peaks'] }
         };
 
 
@@ -10970,14 +10953,19 @@ function initGame() {
             g.visible = false;
             const B = BIOME_MATS;
             const bank = (mat, sides) => (sides || [-1, 1]).forEach(s => bPut(g, 'box', [26, 0.42, 22.8], mat, s * 22, 0.14, 0));
-            const baobab = (x, z, sc) => {
+            const baobab = (x, z, sc, leafless) => {
                 const t = new THREE.Group();
                 bPut(t, 'cyl', [1.0, 1.5, 4.2, 9], B.baoTrunk, 0, 2.1, 0);
                 for (let k = 0; k < 5; k++) {
                     const a = k * 1.2566;
                     const br = bPut(t, 'box', [0.34, 1.9, 0.34], B.baoTrunk, Math.cos(a) * 0.9, 4.7, Math.sin(a) * 0.9);
                     br.rotation.z = Math.cos(a) * 0.55; br.rotation.x = Math.sin(a) * 0.55;
-                    bPut(t, 'sph', [0.85], B.baoLeaf, Math.cos(a) * 1.6, 5.7, Math.sin(a) * 1.6);
+                    if (!leafless) {
+                        bPut(t, 'sph', [0.85], B.baoLeaf, Math.cos(a) * 1.6, 5.7, Math.sin(a) * 1.6);
+                    } else {
+                        const twig = bPut(t, 'box', [0.16, 1.05, 0.16], B.baoTrunk, Math.cos(a) * 1.55, 5.65, Math.sin(a) * 1.55);
+                        twig.rotation.z = Math.cos(a) * 0.92; twig.rotation.x = Math.sin(a) * 0.92;
+                    }
                 }
                 t.scale.setScalar(sc || 1); t.position.set(x, 0.25, z); g.add(t);
             };
@@ -10999,7 +10987,39 @@ function initGame() {
             };
             const m3 = i % 3, m2 = i % 2;
 
-            if (zid === 'ML_DJENNE_MUD_MOSQUE') {
+            if (zid === 'ML_DESERT_DUNES') {
+                // Désert aride du Mali : grandes dunes de sable brûlant, regs rocailleux, troncs secs sans feuillage, caravanes de dromadaires & ruines de pisé
+                bank(m2 === 0 ? B.sand : B.sandDark);
+                [-1, 1].forEach((s, si) => {
+                    const z = si ? 3.4 : -3.4;
+                    const dune1 = bPut(g, 'sph', [7.8], B.sand, s * 21.5, -2.1, z * 1.1);
+                    dune1.scale.set(1.75, 0.58, 1.35);
+                    const dune2 = bPut(g, 'sph', [5.6], B.sandDark, s * 15.2, -1.6, -z * 1.25);
+                    dune2.scale.set(1.45, 0.46, 1.25);
+
+                    // Rochers érodés et dalles de grès sec craquelé
+                    bPut(g, 'box', [2.8, 1.15, 2.2], B.cliffLight, s * 12.6, 0.65, z * 0.7, 0.35 * s, 0.08 * s);
+                    bPut(g, 'box', [1.7, 0.75, 1.5], B.mudDark, s * 11.4, 0.48, -z * 0.9, -0.25 * s, 0);
+
+                    if (m3 === 0) {
+                        // Arbre mort blanchi par la sécheresse (zéro feuille verte)
+                        bPut(g, 'cyl', [0.16, 0.32, 3.4, 6], B.baoTrunk, s * 13.4, 1.85, -z * 0.4, 0, s * 0.12);
+                        bPut(g, 'box', [0.14, 1.45, 0.14], B.baoTrunk, s * (13.4 + 0.45), 2.85, -z * 0.4, 0, -s * 0.72);
+                        bPut(g, 'box', [0.12, 1.15, 0.12], B.baoTrunk, s * (13.4 - 0.38), 2.55, -z * 0.4 + 0.3, 0.4, s * 0.68);
+                        if (si === 0) camel(s * 16.5, z + 2.2, s > 0 ? Math.PI * 0.85 : 0.2);
+                    } else if (m3 === 1) {
+                        // Petit campement nomade / muret coupe-vent en banco sec & jarres d'eau
+                        bPut(g, 'box', [3.6, 1.55, 0.45], B.mud, s * 13.8, 0.95, z);
+                        bPut(g, 'cone', [2.2, 1.35, 4], B.thatch, s * 15.0, 1.55, z - 2.0, Math.PI / 4);
+                        bPut(g, 'sph', [0.46], B.cliffOchre, s * 12.1, 0.58, z + 1.1);
+                    } else {
+                        // Caravane du désert + baobab squelettique entièrement effeuillé
+                        camel(s * 13.0, -2.0 + si * 2.5, s > 0 ? Math.PI : 0);
+                        camel(s * 15.4, 2.4 + si * 1.5, s > 0 ? Math.PI : 0);
+                        if (si === 1) baobab(s * 18.2, -4.2, 0.92, true);
+                    }
+                });
+            } else if (zid === 'ML_DJENNE_MUD_MOSQUE') {
                 // Djenné : grande mosquée de terre crue à tours-torons & œufs d'autruche, sable doré, baobabs, chameaux
                 bank(B.sand);
                 [-1, 1].forEach((s, si) => {
@@ -11018,7 +11038,7 @@ function initGame() {
                         });
                         for (let k = 0; k < 5; k++) bPut(g, 'box', [0.5, 1.2, 0.5], B.mud, x + s * 1.2, 6.5, z - 2.6 + k * 1.3);
                     } else if (m3 === 1) {
-                        baobab(s * 16.0, z + s * 1.6, 1.15 + (si * 0.2));
+                        baobab(s * 16.0, z + s * 1.6, 1.15 + (si * 0.2), true);
                         bPut(g, 'box', [4.2, 2.8, 4.0], B.mud, s * 12.8, 1.65, -z);
                         bPut(g, 'box', [4.5, 0.4, 4.3], B.mudDark, s * 12.8, 3.2, -z);
                         for (let k = 0; k < 3; k++) bPut(g, 'box', [0.2, 0.9, 0.2], matTrunk, s * 12.8 - 1.8, 3.6, -z - 1.4 + k * 1.4);
@@ -11047,7 +11067,7 @@ function initGame() {
                     bPut(g, 'box', [4.6, 0.55, 4.6], B.thatch, tx, 3.0, tz);
                     bPut(g, 'box', [4.2, 0.45, 4.2], B.mudDark, tx, 3.5, tz);
                     bPut(g, 'box', [0.1, 1.6, 1.3], B.indigo, tx - s * 1.75, 1.9, tz);
-                    if (m2 === 0) baobab(s * 14.8, 7.5 - si * 3, 0.85);
+                    if (m2 === 0) baobab(s * 14.8, 7.5 - si * 3, 0.85, true);
                 });
             } else if (zid === 'GN_FOUTA_WATERFALLS') {
                 // Fouta-Djalon : mesas de grès rouge à sommet vert, chutes d'eau, bassins turquoise, pins de Dalaba & orangers
@@ -11295,30 +11315,174 @@ function initGame() {
                 bPut(g, 'box', [5.5, 3.2, 6.5], B.mud, 15.8, 1.85, 4 - m2 * 6);
                 bPut(g, 'box', [5.8, 0.4, 6.8], B.salt, 15.8, 3.6, 4 - m2 * 6);
             } else if (zid === 'SN_GOREE_COLONIAL') {
-                // Style Gorée / Saint-Louis : maisons coloniales ocre, rose & terre cuite, volets bleus, balcons, bougainvilliers & lanternes
+                // Ruelles étroites de Gorée entre bâtisses coloniales colorées et délabrées (enduits écaillés, pierres apparentes, volets de travers, balcons penchés, bougainvilliers & herbes folles)
                 bank(B.sandDark);
-                const wallSet = [B.gOchre, B.gTerra, B.gPink, matWhite, B.gOchre, B.gTerra];
+                const wallSet = [B.gOchre, B.gTerra, B.gPink, B.tWhite, B.gOchre, B.gTerra];
                 [-1, 1].forEach((s, si) => {
                     for (let h = 0; h < 2; h++) {
-                        const hz = -5.5 + h * 11 + si * 1.5, hx = s * 13.8;
+                        const hz = -5.6 + h * 11.2 + (si ? 0.8 : -0.8);
+                        const hx = s * (12.1 + ((i + h) % 2) * 0.65); // Plus proche pour un vrai effet ruelle de Gorée !
                         const wm = wallSet[(i * 2 + h + si) % 6];
-                        bPut(g, 'box', [5.4, 4.2, 5.2], wm, hx, 2.35, hz);
-                        bPut(g, 'box', [5.8, 0.5, 5.6], B.gRoof, hx, 4.7, hz);
-                        const fx = hx - s * 2.75;
-                        [-1.4, 1.4].forEach(wz => {
-                            bPut(g, 'box', [0.1, 1.2, 0.75], B.gBlue, fx, 1.4, hz + wz);
-                            bPut(g, 'box', [0.1, 1.2, 0.75], B.gBlue, fx, 3.3, hz + wz);
+                        const bldgH = 4.1 + ((i + h + si) % 3) * 0.65;
+                        bPut(g, 'box', [5.2, bldgH, 8.8], wm, hx, 0.22 + bldgH * 0.5, hz);
+
+                        // Toiture coloniale en tuiles vieillies / partiellement affaissée ou brèche d'angle délabrée
+                        const isBrokenRoof = ((i + h + si) % 3 === 1);
+                        bPut(g, 'box', [5.5, 0.44, isBrokenRoof ? 6.8 : 9.1], B.gRoof, hx, 0.22 + bldgH + 0.20, isBrokenRoof ? (hz - 0.8) : hz, 0, isBrokenRoof ? (s * 0.03) : 0);
+                        if (isBrokenRoof) {
+                            // Charpente en bois nu visible & pan de mur supérieur ébréché
+                            bPut(g, 'box', [4.8, 0.22, 0.22], matTrunk, hx, 0.22 + bldgH + 0.15, hz + 3.1, 0, s * 0.08);
+                            bPut(g, 'box', [2.2, 0.95, 2.0], B.stone, hx - s * 1.1, 0.22 + bldgH - 0.15, hz + 3.1);
+                        }
+
+                        const fx = hx - s * 2.64;
+                        // Plaques d'enduit tombé laissant apparaître la brique rouge / pierre de basalte sombre + fissures
+                        bPut(g, 'box', [0.12, 1.35, 1.85], (h % 2 === 0) ? B.cliffDark : B.spire, fx, 1.15, hz + (si ? -2.1 : 2.1));
+                        bPut(g, 'box', [0.11, 0.85, 1.25], B.stone, fx, 2.95, hz + (si ? 2.4 : -2.2));
+                        bPut(g, 'box', [0.55, 0.42, 8.9], B.mudDark, hx - s * 2.42, 0.42, hz); // Soubassement humide érodé par le sel marin
+
+                        // Fenêtres sombres & volets coloniaux bleus/verts patinés (certains de travers ou un battant manquant !)
+                        [-2.2, 2.2].forEach((wz, wIdx) => {
+                            bPut(g, 'box', [0.10, 1.22, 0.82], B.tBlack, fx, 1.45, hz + wz);
+                            bPut(g, 'box', [0.10, 1.22, 0.82], B.tBlack, fx, 3.25, hz + wz);
+                            const shutterTilt = ((i + h + wIdx) % 2 === 0) ? 0.19 : -0.14;
+                            bPut(g, 'box', [0.12, 1.20, 0.42], B.gBlue, fx - s * 0.04, 3.25, hz + wz - 0.46, 0, shutterTilt);
+                            if ((i + wIdx) % 3 !== 0) {
+                                bPut(g, 'box', [0.12, 1.18, 0.42], B.gBlue, fx - s * 0.04, 1.45, hz + wz + 0.46, 0, -shutterTilt * 0.8);
+                            }
                         });
-                        bPut(g, 'box', [0.9, 0.16, 3.4], matTrunk, fx - s * 0.4, 2.6, hz);
-                        bPut(g, 'box', [0.08, 0.5, 3.4], matTrunk, fx - s * 0.82, 2.9, hz);
-                        for (let k = 0; k < 4; k++) bPut(g, 'sph', [0.55 + (k % 2) * 0.12], B.bougain, fx - s * 0.5, 3.0 + (k % 2) * 0.45, hz - 1.3 + k * 0.9);
-                        bPut(g, 'sph', [0.9], B.bougain, hx - s * 1.0, 4.9, hz + 1.2);
+
+                        // Balcon colonial en bois/fer rouillé légèrement incliné + cascades de bougainvilliers & touffes d'herbe dans les fissures
+                        const balcTilt = ((i + si) % 2 === 0) ? (s * 0.045) : 0;
+                        bPut(g, 'box', [1.05, 0.16, 4.6], matTrunk, fx - s * 0.46, 2.52, hz, 0, balcTilt);
+                        bPut(g, 'box', [0.09, 0.56, 4.6], B.mudDark, fx - s * 0.94, 2.84, hz, 0, balcTilt);
+                        for (let k = 0; k < 3; k++) {
+                            bPut(g, 'sph', [0.58 + (k % 2) * 0.16], B.bougain, fx - s * 0.55, 3.1 + (k % 2) * 0.42, hz - 1.4 + k * 1.4);
+                        }
+                        // Mousse / végétation sauvage poussant au pied des murs délabrés
+                        bPut(g, 'sph', [0.52], B.fGreen, fx - s * 0.25, 0.42, hz + (h === 0 ? 3.6 : -3.6));
                     }
-                    bPut(g, 'cyl', [0.09, 0.11, 3.2, 5], matBlack, s * 9.6, 1.85, -1 + si * 2);
-                    bPut(g, 'box', [0.4, 0.5, 0.4], B.lantern, s * 9.6, 3.6, -1 + si * 2);
-                    if (m3 === 0 && si === 0) baobab(-17.4, 6.5, 0.8);
-                    if (m3 === 1 && si === 1) bPut(g, 'box', [2.4, 0.7, 2.4], B.gBlue, 10.6, 0.6, 7);
+                    // Muret de ruelle éboulé en basalte & vieille lanterne coloniale penchée
+                    bPut(g, 'cyl', [0.09, 0.12, 3.1, 5], B.tBlack, s * 9.25, 1.75, -1.5 + si * 3.0, 0, -s * 0.05);
+                    bPut(g, 'box', [0.38, 0.48, 0.38], B.lantern, s * 9.35, 3.45, -1.5 + si * 3.0);
                 });
+
+            } else if (zid === 'SN_GOREE_SLAVE_RUINS') {
+                // Anciennes zones d'esclaves et bâtisses historiques en pierre/ocre abandonnées au cœur d'une verdure sauvage reprenant ses droits
+                bank(B.fGreen);
+                [-1, 1].forEach((s, si) => {
+                    const rz = si ? 1.6 : -1.8;
+                    const rx = s * 14.2;
+
+                    if ((i + si) % 2 === 0) {
+                        // Cour historique inspirée de la Maison des Esclaves abandonnée : façade ocre-rose érodée, soubassement en basalte sombre à cellules grillagées, double escalier incurvé & arche centrale
+                        bPut(g, 'box', [6.2, 2.5, 11.4], B.spire, rx, 1.45, rz); // Rez-de-chaussée massif en basalte sombre
+                        bPut(g, 'box', [5.8, 2.4, 9.6], (i % 2 === 0) ? B.gTerra : B.gOchre, rx + s * 0.2, 3.85, rz); // Étage colonial partiellement ruiné
+                        // Brèche de mur écroulé en haut
+                        bPut(g, 'box', [2.8, 1.1, 3.4], B.stone, rx - s * 1.2, 4.85, rz - 2.4);
+
+                        const frontX = rx - s * 3.15;
+                        // Porte sombre centrale & soupiraux à barreaux rouillés
+                        bPut(g, 'box', [0.16, 2.05, 1.55], B.tBlack, frontX, 1.25, rz);
+                        [-3.4, 3.4].forEach((cz) => {
+                            bPut(g, 'box', [0.16, 0.95, 1.05], B.tBlack, frontX, 1.35, rz + cz);
+                            bPut(g, 'box', [0.20, 0.95, 0.08], B.steel, frontX - s * 0.04, 1.35, rz + cz - 0.25);
+                            bPut(g, 'box', [0.20, 0.95, 0.08], B.steel, frontX - s * 0.04, 1.35, rz + cz + 0.25);
+                        });
+
+                        // Double escalier en fer-à-cheval en pierre patinée montant vers la galerie abandonnée
+                        [-1, 1].forEach((stDir) => {
+                            for (let st = 0; st < 4; st++) {
+                                const stepY = 0.55 + st * 0.52;
+                                const stepZ = rz + stDir * (3.8 - st * 0.72);
+                                const stepX = frontX - s * (0.65 + Math.sin((st / 3) * Math.PI) * 0.55);
+                                bPut(g, 'box', [1.15, 0.55, 0.95], B.cliffDark, stepX, stepY, stepZ);
+                            }
+                        });
+                    } else {
+                        // Ruines d'anciens murs d'enceinte et arches de basalte/brique à ciel ouvert envahies par la végétation
+                        bPut(g, 'box', [1.15, 3.4, 10.6], B.spire, rx - s * 1.8, 1.85, rz);
+                        bPut(g, 'box', [0.18, 2.3, 2.2], B.tBlack, rx - s * 2.4, 1.35, rz - 2.2);
+                        bPut(g, 'box', [0.18, 2.3, 2.2], B.tBlack, rx - s * 2.4, 1.35, rz + 2.4);
+                        // Blocs de pierre éboulés au sol
+                        bPut(g, 'box', [1.4, 0.85, 1.6], B.stone, s * 10.8, 0.55, rz - 3.2, 0.3, s * 0.14);
+                        bPut(g, 'box', [1.1, 0.68, 1.2], B.spire, s * 11.4, 0.48, rz + 3.6, -0.25, 0);
+                    }
+
+                    // Verdure abondante ayant envahi les lieux : grands arbres feuillus, buissons épais, lianes tombantes & herbes sauvages
+                    tree(s * 11.6, rz + (si ? -6.2 : 6.2), 4.5, 4.0);
+                    tree(s * 17.8, rz + (si ? 4.5 : -4.5), 5.2, 4.4);
+                    for (let v = -2; v <= 2; v++) {
+                        bPut(g, 'sph', [0.95 + (Math.abs(v) % 2) * 0.35], (v % 2 === 0) ? B.fGreen : matForestLush, s * (10.6 + (Math.abs(v) % 2) * 1.4), 0.75, v * 4.2);
+                        // Lianes et mousses grimpant directement sur les vieilles pierres
+                        bPut(g, 'box', [0.24, 2.35, 0.32], matForestLush, rx - s * 3.12, 2.45, rz + v * 1.9);
+                    }
+                    if (m2 === si) baobab(s * 19.5, -rz * 2.0, 0.95);
+                });
+
+            } else if (zid === 'SN_GOREE_SAND_BEACH') {
+                // Plage de sable de Gorée : on roule directement sur le sable au ras des vagues de l'océan (à gauche), pirogues colorées garées sur la plage et d'autres naviguant au loin !
+                // Côté gauche (Océan) : plage humide en pente douce plongeant directement dans l'écume à fleur de roue (aucun muret béton !)
+                const wetSlope = bPut(g, 'box', [7.2, 0.34, 22.8], B.sandDark, -11.4, -0.46, 0, 0, 0.16);
+                const surfFoamNear = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 22.8), matSeaFoam);
+                surfFoamNear.rotation.x = -Math.PI / 2;
+                surfFoamNear.position.set(-12.2 + (i % 2) * 0.45, -0.88, 0);
+                const surfFoamMid = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 22.8), matSeaFoam);
+                surfFoamMid.rotation.x = -Math.PI / 2;
+                surfFoamMid.position.set(-14.6 - (i % 2) * 0.35, -1.55, 0);
+                g.add(surfFoamNear, surfFoamMid);
+
+                // Pirogues de pêcheurs colorées GARÉES directement sur le sable (au bord de l'eau à gauche ET tirées au sec à droite !)
+                // Côté droit : large plage de sable doré avec pirogues stationnées, filets de pêche, rames, cocotiers & façades coloniales côtières en retrait
+                bPut(g, 'box', [26.0, 0.44, 22.8], B.sand, 21.5, 0.14, 0);
+                const parkedRight1 = createSenegalBeachPirogueMesh(i * 2);
+                parkedRight1.position.set(12.4 + (i % 2) * 1.1, 0.28, -4.4);
+                parkedRight1.rotation.y = -0.38 + (i % 3) * 0.18;
+                g.add(parkedRight1);
+
+                if (i % 2 === 0) {
+                    const parkedRight2 = createSenegalBeachPirogueMesh(i * 2 + 3);
+                    parkedRight2.position.set(14.8, 0.30, 4.6);
+                    parkedRight2.rotation.y = 0.42;
+                    // Rondins de bois sous la coque + casiers & séchoir à filets
+                    bPut(g, 'cyl', [0.16, 0.16, 2.4, 6], matTrunk, 14.8, 0.26, 3.4, 0, Math.PI / 2);
+                    bPut(g, 'cyl', [0.16, 0.16, 2.4, 6], matTrunk, 14.8, 0.26, 5.8, 0, Math.PI / 2);
+                    g.add(parkedRight2);
+
+                    // Pirogue échouée / garée sur le sable mouillé juste au bord des vagues côté gauche !
+                    const parkedShoreLeft = createSenegalBeachPirogueMesh(i + 4);
+                    parkedShoreLeft.position.set(-11.3, -0.34, 3.2);
+                    parkedShoreLeft.rotation.y = 1.15;
+                    parkedShoreLeft.rotation.z = 0.12;
+                    g.add(parkedShoreLeft);
+                } else {
+                    // Séchoir à filets de pêcheurs & cocotiers penchés sur la plage de Gorée
+                    bPut(g, 'cyl', [0.10, 0.12, 2.5, 5], matTrunk, 11.4, 1.35, 2.2);
+                    bPut(g, 'cyl', [0.10, 0.12, 2.5, 5], matTrunk, 11.4, 1.35, 6.4);
+                    bPut(g, 'box', [0.08, 1.35, 4.2], B.indigo, 11.4, 1.65, 4.3);
+                    palm(16.2, -1.5, 4.9);
+                    // Maison coloniale ocre patinée en arrière-plan de la plage
+                    bPut(g, 'box', [5.2, 3.9, 6.6], (i % 3 === 0) ? B.gOchre : B.gPink, 21.5, 2.15, 2.0);
+                    bPut(g, 'box', [5.5, 0.45, 6.9], B.gRoof, 21.5, 4.32, 2.0);
+                }
+                palm(17.8, 6.8, 4.6);
+
+                // Pirogues de pêcheurs colorées AU LOIN sur l'océan (à voiles colorées, sillage d'écume, à différentes distances au large !)
+                const farBoatNear = createSenegalBeachPirogueMesh(i + 1);
+                farBoatNear.position.set(-25.5 - (i % 3) * 5.5, -1.82, -4.5 + (i % 2) * 7.0);
+                farBoatNear.rotation.y = (i % 2 === 0) ? 0.18 : -0.22;
+                const sailColors = [B.gold, B.kRed, B.kGreen, B.orange, B.gBlue];
+                bPut(farBoatNear, 'box', [0.12, 3.8, 0.12], matTrunk, 0, 2.2, -0.3);
+                bPut(farBoatNear, 'box', [2.4, 2.5, 0.10], sailColors[i % sailColors.length], 0, 2.6, -0.35, 0.2);
+                g.add(farBoatNear);
+
+                const farBoatHorizon = createSenegalBeachPirogueMesh(i + 3);
+                farBoatHorizon.scale.setScalar(1.18);
+                farBoatHorizon.position.set(-46.0 - (i % 4) * 7.5, -1.86, 4.0 - (i % 2) * 8.0);
+                farBoatHorizon.rotation.y = (i % 2 === 0) ? -0.15 : 0.25;
+                bPut(farBoatHorizon, 'box', [0.14, 4.2, 0.14], matTrunk, 0, 2.4, -0.3);
+                bPut(farBoatHorizon, 'box', [2.7, 2.8, 0.10], sailColors[(i + 2) % sailColors.length], 0, 2.85, -0.35, -0.2);
+                g.add(farBoatHorizon);
             }
             return g;
         }
@@ -11469,7 +11633,8 @@ function initGame() {
             { id: 'CI_BOUAKE_MARKET_ARCADES', label: '🛍️ BOUAKÉ • GALERIES À ARCADES, MAQUIS & COTON', surface: 'slabs', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'CI_YAKRO_BASILICA_BOULEVARD', label: '🏛️ YAMOUSSOUKRO • AVENUE ROYALE, CAÏMANS & BASILIQUE', surface: 'asphalt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'CI_ABIDJAN_MAQUIS_CORNICHE', label: '🌴 ABIDJAN • MAQUIS DE TREICHVILLE, COCOTIERS & LAGUNE', surface: 'asphalt', minDay: 1, showOcean: true, showMamelles: false, showBridges: false },
-            { id: 'ML_DJENNE_MUD_MOSQUE', label: '🕌 DJENNÉ • MOSQUÉE DE TERRE CRUE, CHAMEAUX & BAOBABS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'ML_DESERT_DUNES', label: '🏜️ DÉSERT DU MALI • DUNES OCRE, SÉCHERESSE & CARAVANES', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'ML_DJENNE_MUD_MOSQUE', label: '🕌 DJENNÉ ARIDE • TERRE CRUE, SABLE SEC & DROMADAIRES', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'ML_DOGON_CLIFF', label: '🧗 PAYS DOGON • FALAISE DE BANDIAGARA & GRENIERS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'GN_FOUTA_WATERFALLS', label: '💧 FOUTA-DJALON • MESAS ROUGES, CHUTES & PINS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'GN_BAUXITE_COAST', label: '⚓ CÔTE DE BAUXITE • CONVOYEURS, CARGOS & PALMIERS', surface: 'asphalt', minDay: 1, showOcean: true, showMamelles: false, showBridges: false },
@@ -11481,7 +11646,9 @@ function initGame() {
             { id: 'CM_RHUMSIKI_NEEDLES', label: '🗿 RHUMSIKI • AIGUILLES BASALTIQUES, EUPHORBES & CASES MAFA', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'SN_BAOL_SAHEL_BAOBAB', label: '🌳 BAOL SAHÉLIEN • BAOBABS GÉANTS, CASES PEULES & ARACHIDES', surface: 'dirt', minDay: 4, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'SN_LAC_ROSE_SALT', label: '🩷 LAC ROSE • EAU ROSE, PYRAMIDES DE SEL & DUNES', surface: 'dirt', minDay: 7, showOcean: false, showMamelles: false, showBridges: false },
-            { id: 'SN_GOREE_COLONIAL', label: '🏛️ RUELLE COLONIALE • MAISONS OCRE, VOLETS BLEUS & BOUGAINVILLIERS', surface: 'slabs', minDay: 7, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'SN_GOREE_COLONIAL', label: '🏚️ RUELLES DE GORÉE • BÂTISSES COLONIALES COLORÉES & DÉLABRÉES', surface: 'slabs', minDay: 7, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'SN_GOREE_SLAVE_RUINS', label: '🌿 VESTIGES HISTORIQUES ABANDONNÉS DANS LA VERDURE', surface: 'slabs', minDay: 12, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'SN_GOREE_SAND_BEACH', label: '🏖️ PLAGE DE GORÉE • SABLE DORÉ, OCÉAN & PIROGUES COLORÉES', surface: 'dirt', minDay: 12, showOcean: true, showMamelles: false, showBridges: false },
             { id: 'CAMPAGNE_DIRT', label: '🌾 PISTE EN TERRE BATTUE & RELIEFS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: true, showBridges: false },
             { id: 'VILLAGE_SLABS', label: '🧱 QUARTIER PAVÉ EN DALLES', surface: 'slabs', minDay: 4, showOcean: false, showMamelles: false, showBridges: false }
         ];
@@ -11567,8 +11734,9 @@ function initGame() {
             CI_BOUAKE_MARKET_ARCADES:    ['CI_KONG_SUDANO', 'SKYSCRAPER_CBD', 'CI_YAKRO_BASILICA_BOULEVARD'],
             CI_YAKRO_BASILICA_BOULEVARD: ['SKYSCRAPER_CBD', 'CI_BOUAKE_MARKET_ARCADES', 'CI_ABIDJAN_MAQUIS_CORNICHE'],
             CI_ABIDJAN_MAQUIS_CORNICHE:  ['ABIDJAN_NEW_BRIDGE', 'SKYSCRAPER_CBD', 'ABIDJAN_LAGUNE'],
-            ML_DJENNE_MUD_MOSQUE:        ['ML_DOGON_CLIFF', 'RURAL_WIDE_PLAINS', 'WOODEN_WATER_BRIDGE', 'RURAL_SCENIC_LAKES', 'THIES_GARDENS', 'VILLAGE_SLABS'],
-            ML_DOGON_CLIFF:              ['ML_DJENNE_MUD_MOSQUE', 'THIES_PLATEAU_FALAISE', 'RURAL_WIDE_PLAINS', 'VILLAGE_SLABS'],
+            ML_DESERT_DUNES:             ['ML_DJENNE_MUD_MOSQUE', 'ML_DOGON_CLIFF'],
+            ML_DJENNE_MUD_MOSQUE:        ['ML_DESERT_DUNES', 'ML_DOGON_CLIFF', 'WOODEN_WATER_BRIDGE', 'VILLAGE_SLABS'],
+            ML_DOGON_CLIFF:              ['ML_DESERT_DUNES', 'ML_DJENNE_MUD_MOSQUE', 'VILLAGE_SLABS'],
             GN_FOUTA_WATERFALLS:         ['RURAL_FOREST_STREAMS', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_FORD', 'THIES_GARDENS', 'VILLAGE_SLABS'],
             GN_BAUXITE_COAST:            ['WOODEN_WATER_BRIDGE', 'CORNICHE', 'SKYSCRAPER_CBD', 'VILLAGE_SLABS', 'URBAN'],
             BF_TIEBELE_PAINTED:          ['BF_BANFORA_DOMES', 'RURAL_WIDE_PLAINS', 'RURAL_LOCAL_MARKET', 'VILLAGE_SLABS', 'THIES_GARDENS', 'URBAN'],
@@ -11579,7 +11747,9 @@ function initGame() {
             CM_RHUMSIKI_NEEDLES:         ['CM_MOUNT_PLANTATION', 'DJILOR_RURAL', 'CAMPAGNE_DIRT', 'VILLAGE_SLABS'],
             SN_BAOL_SAHEL_BAOBAB:        ['TOUBA_RURAL_OUTSKIRTS', 'TOUBA_ESPLANADE', 'TOUBA_PAVED_PALMS', 'RURAL_WIDE_PLAINS', 'RURAL_LOCAL_MARKET', 'DJILOR_RURAL'],
             SN_LAC_ROSE_SALT:            ['THIES_PLATEAU_FALAISE', 'SN_BAOL_SAHEL_BAOBAB', 'CAMPAGNE_DIRT', 'THIES_GARDENS', 'VILLAGE_SLABS'],
-            SN_GOREE_COLONIAL:           ['DAKAR_ALLEYS', 'THIES_CITY', 'VILLAGE_SLABS', 'URBAN', 'DAKAR_BEACH', 'CORNICHE', 'SKYSCRAPER_CBD'],
+            SN_GOREE_COLONIAL:           ['SN_GOREE_SLAVE_RUINS', 'SN_GOREE_SAND_BEACH', 'DAKAR_ALLEYS', 'THIES_CITY', 'VILLAGE_SLABS'],
+            SN_GOREE_SLAVE_RUINS:        ['SN_GOREE_SAND_BEACH', 'SN_GOREE_COLONIAL'],
+            SN_GOREE_SAND_BEACH:         ['SN_GOREE_COLONIAL', 'SN_GOREE_SLAVE_RUINS', 'CORNICHE', 'DAKAR_BEACH'],
             CAMPAGNE_DIRT:               ['VILLAGE_SLABS', 'RURAL_WOODED_FOREST', 'THIES_PLATEAU_FALAISE', 'THIES_GARDENS'],
             VILLAGE_SLABS:               ['DAKAR_ALLEYS', 'THIES_GARDENS', 'TOUBA_PAVED_PALMS', 'URBAN']
         };
@@ -12088,7 +12258,7 @@ function initGame() {
 
         function canShowDakarMonument() {
             if (screenMode === 'playing' && typeof hairpinState !== 'undefined' && hairpinState.active) return false;
-            return (activeCountryId === 'SENEGAL' && currentDay >= 11) || screenMode !== 'playing';
+            return (activeCountryId === 'SENEGAL' && currentDay >= 11 && currentDay !== 12 && currentDay !== 13) || screenMode !== 'playing';
         }
 
         function spawnRandomRenaissanceMonument(isInitialDemo = false) {
@@ -13523,21 +13693,27 @@ function initGame() {
             }
 
             if (surfaceType === 'dirt') {
-                const isRedLateriteCountry = (activeCountryId === 'COTE_DIVOIRE' || activeCountryId === 'GUINEE');
-                const isOchreSahelCountry = (activeCountryId === 'MALI' || activeCountryId === 'BURKINA');
-                const isDarkVolcanicCountry = (activeCountryId === 'CAMEROUN' || activeCountryId === 'GHANA');
-                slice.userData.roadMesh.material = isRedLateriteCountry
-                    ? matLateriteRed
-                    : (isOchreSahelCountry ? matSudanoAdobe : (isDarkVolcanicCountry ? matDirtRut : matDirtRoad));
-                slice.userData.curbL.material = isRedLateriteCountry ? matSudanoDarkClay : matDirtRut;
-                slice.userData.curbR.material = isRedLateriteCountry ? matSudanoDarkClay : matDirtRut;
-                const vergeBlockMats = (isWoodedForest || isRedLateriteCountry || isDarkVolcanicCountry) ? matsMcBlockForest : matsMcBlockMeadow;
-                slice.userData.sideL.material = vergeBlockMats;
+                const isGoreeSandBeach = (curZoneId === 'SN_GOREE_SAND_BEACH');
+                const isRedLateriteCountry = !isGoreeSandBeach && (activeCountryId === 'COTE_DIVOIRE' || activeCountryId === 'GUINEE');
+                const isOchreSahelCountry = !isGoreeSandBeach && (activeCountryId === 'MALI' || activeCountryId === 'BURKINA');
+                const isDarkVolcanicCountry = !isGoreeSandBeach && (activeCountryId === 'CAMEROUN' || activeCountryId === 'GHANA');
+                slice.userData.roadMesh.material = isGoreeSandBeach
+                    ? BIOME_MATS.sand
+                    : (isRedLateriteCountry ? matLateriteRed : (isOchreSahelCountry ? matSudanoAdobe : (isDarkVolcanicCountry ? matDirtRut : matDirtRoad)));
+                slice.userData.curbL.material = isGoreeSandBeach ? BIOME_MATS.sandDark : (isRedLateriteCountry ? matSudanoDarkClay : matDirtRut);
+                slice.userData.curbR.material = isGoreeSandBeach ? BIOME_MATS.sand : (isRedLateriteCountry ? matSudanoDarkClay : matDirtRut);
+                const isAridDesertMali = (activeCountryId === 'MALI' || curZoneId === 'ML_DESERT_DUNES' || curZoneId === 'ML_DJENNE_MUD_MOSQUE' || curZoneId === 'ML_DOGON_CLIFF');
+                const hideVergeGrass = (isAridDesertMali || isGoreeSandBeach);
+                const vergeBlockMats = hideVergeGrass
+                    ? BIOME_MATS.sand
+                    : ((isWoodedForest || isRedLateriteCountry || isDarkVolcanicCountry) ? matsMcBlockForest : matsMcBlockMeadow);
+                slice.userData.sideL.material = isGoreeSandBeach ? BIOME_MATS.sandDark : vergeBlockMats;
                 slice.userData.sideR.material = vergeBlockMats;
                 slice.userData.dashes.visible = false;
                 slice.userData.slabJoints.visible = false;
-                slice.userData.dirtDetails.visible = true;
-                if (slice.userData.vergeGrassInst) slice.userData.vergeGrassInst.visible = true;
+                slice.userData.dirtDetails.visible = !isGoreeSandBeach;
+                slice.userData.hideVergeGrass = hideVergeGrass;
+                if (slice.userData.vergeGrassInst) slice.userData.vergeGrassInst.visible = !hideVergeGrass;
                 if (slice.userData.railCrossingGroup) slice.userData.railCrossingGroup.visible = false;
             } else if (surfaceType === 'slabs') {
                 slice.userData.roadMesh.material = (idx % 2 === 0) ? matSlabRoad : matSlabAlt;
@@ -13709,7 +13885,7 @@ function initGame() {
                 slice.userData.curbR.visible = !hideInnerRight;
                 slice.userData.sideR.visible = !hideInnerRight;
                 if (slice.userData.vergeGrassInst) {
-                    slice.userData.vergeGrassInst.visible = !inForkSpan && (slice.userData.surfaceType === 'dirt');
+                    slice.userData.vergeGrassInst.visible = !inForkSpan && (slice.userData.surfaceType === 'dirt') && !slice.userData.hideVergeGrass;
                 }
             } else {
                 slice.visible = true;
@@ -13718,7 +13894,7 @@ function initGame() {
                 slice.userData.sideL.visible = true;
                 slice.userData.sideR.visible = true;
                 if (slice.userData.vergeGrassInst) {
-                    slice.userData.vergeGrassInst.visible = (slice.userData.surfaceType === 'dirt');
+                    slice.userData.vergeGrassInst.visible = (slice.userData.surfaceType === 'dirt') && !slice.userData.hideVergeGrass;
                 }
             }
         }
@@ -14807,6 +14983,72 @@ function initGame() {
                 if (trackWin) windowMeshes.push(gm);
             });
             parentGrp.add(gFront, gSide1, gSide2);
+        }
+
+
+        // Immeuble emblématique "La Pyramide" du Plateau à Abidjan (silhouette brutaliste en pyramide étagée + noyau vertical + nervures béton)
+        function createAbidjanPyramideLandmarkMesh(scaleFactor = 1.0) {
+            const pg = new THREE.Group();
+            const matConcreteLight = getSharedLambertColorMat(0xd9d2c5);
+            const matConcreteRib   = getSharedLambertColorMat(0xb8afa0);
+            const matDarkCore      = getSharedLambertColorMat(0x3b4252);
+            const matDeepGlass     = getSharedLambertColorMat(0x1e3a5f);
+            const matAbjAccent     = getSharedLambertColorMat(0xea580c);
+
+            // Socle commercial à colonnade (galerie rez-de-chaussée du Plateau)
+            const podium = new THREE.Mesh(new THREE.BoxGeometry(10.8, 2.2, 10.8), matDarkCore);
+            podium.position.y = 1.1;
+            const podiumSlab = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.45, 11.4), matConcreteLight);
+            podiumSlab.position.y = 2.35;
+            pg.add(podium, podiumSlab);
+            for (let c = -4.2; c <= 4.21; c += 2.8) {
+                [-5.45, 5.45].forEach((fz) => {
+                    const pil = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.2, 0.45), matConcreteLight);
+                    pil.position.set(c, 1.1, fz);
+                    pg.add(pil);
+                });
+            }
+
+            // Gradins pyramidaux emblématiques (9 paliers trapézoïdaux resserrés vers le sommet avec baies vitrées sombres en retrait)
+            const numSteps = 9;
+            let curY = 2.6;
+            for (let st = 0; st < numSteps; st++) {
+                const t = st / (numSteps - 1);
+                const w = 10.6 - t * 6.8;
+                const h = 1.85;
+                const glassBox = new THREE.Mesh(new THREE.BoxGeometry(w * 0.90, h * 0.76, w * 0.90), matDeepGlass);
+                glassBox.position.y = curY + h * 0.46;
+                const terraceSlab = new THREE.Mesh(
+                    new THREE.BoxGeometry(w, 0.44, w),
+                    (st === numSteps - 1) ? matAbjAccent : matConcreteLight
+                );
+                terraceSlab.position.y = curY + h * 0.88;
+                pg.add(glassBox, terraceSlab);
+                curY += h;
+            }
+
+            // 4 grandes arêtes/poutres obliques en béton brut reliant la base au sommet de La Pyramide
+            [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([sx, sz]) => {
+                const spine = new THREE.Mesh(new THREE.BoxGeometry(0.55, 17.6, 0.55), matConcreteRib);
+                spine.position.set(sx * 3.45, 11.0, sz * 3.45);
+                spine.rotation.z = sx * 0.195;
+                spine.rotation.x = -sz * 0.195;
+                pg.add(spine);
+            });
+
+            // Tour-noyau d'ascenseur verticale en béton strié flanquant le sommet pyramidal + mât
+            const coreTower = new THREE.Mesh(new THREE.BoxGeometry(2.6, 21.8, 2.6), matConcreteRib);
+            coreTower.position.set(-1.1, 11.2, -1.1);
+            const coreCap = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.65, 2.9), matAbjAccent);
+            coreCap.position.set(-1.1, 22.3, -1.1);
+            const mast = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.4, 0.22), matSilver);
+            mast.position.set(-1.1, 24.2, -1.1);
+            const beacon = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.46), matEmissiveRed);
+            beacon.position.set(-1.1, 26.0, -1.1);
+            pg.add(coreTower, coreCap, mast, beacon);
+
+            if (scaleFactor !== 1.0) pg.scale.setScalar(scaleFactor);
+            return pg;
         }
 
         function createModernAfricanSkyscraper(styleIdx = 0, sideSign = 1, trackWin = true) {
@@ -16696,9 +16938,18 @@ function initGame() {
                 abjBridgeBothSidesGroup.add(bateauBus);
             }
             if (i % 2 === 1) {
-                const distSky = createModernAfricanSkyscraper(i, 1, true);
-                distSky.position.set(54.0 + (i % 3) * 6.5, -1.9, (i % 3 - 1) * 4.0);
+                const distSky = (i % 6 === 1)
+                    ? createAbidjanPyramideLandmarkMesh(1.32)
+                    : createModernAfricanSkyscraper(i, 1, true);
+                distSky.position.set((i % 6 === 1) ? 44.0 : (54.0 + (i % 3) * 6.5), -1.9, (i % 3 - 1) * 4.0);
+                if (i % 6 === 1) distSky.userData.onlyCoteDIvoire = true;
                 abjBridgeBothSidesGroup.add(distSky);
+            }
+            if (i % 6 === 4) {
+                const pyrLeft = createAbidjanPyramideLandmarkMesh(1.25);
+                pyrLeft.position.set(-46.0, -1.9, 0);
+                pyrLeft.userData.onlyCoteDIvoire = true;
+                abjBridgeBothSidesGroup.add(pyrLeft);
             }
 
             if (i % 3 === 1) {
@@ -16753,6 +17004,13 @@ function initGame() {
                 const backTowerL = createModernAfricanSkyscraper(i * 5 + 1, -1, false);
                 backTowerL.position.set(-28.5, 0, 5.4);
                 skyscrapersBothSidesGroup.add(backTowerL);
+            }
+            if (i % 4 === 2) {
+                const abjPyrCbd = createAbidjanPyramideLandmarkMesh(1.05);
+                abjPyrCbd.position.set((i % 8 === 2) ? 26.5 : -26.5, 0, -2.5);
+                abjPyrCbd.visible = false;
+                abjPyrCbd.userData.onlyCoteDIvoire = true;
+                skyscrapersBothSidesGroup.add(abjPyrCbd);
             }
 
             [-9.8, 9.8].forEach((sx, sIdx) => {
@@ -17060,6 +17318,12 @@ function initGame() {
             coconutPalmL.position.set(-9.6, 0.5, -3.5);
             coconutPalmL.rotation.z = 0.16;
             ciAbidjanMaquisGroup.add(lagPromenade, lagRailPost, coconutPalmL);
+            if (i % 5 === 2) {
+                // Panorama du Plateau de l'autre côté de la lagune Ébrié : l'immeuble La Pyramide !
+                const lagPyramid = createAbidjanPyramideLandmarkMesh(1.28);
+                lagPyramid.position.set(-48.0, -1.85, 0);
+                ciAbidjanMaquisGroup.add(lagPyramid);
+            }
 
             if (i % 2 === 0) {
                 const sotraBoat = new THREE.Group();
@@ -17308,11 +17572,26 @@ function initGame() {
             if (row.userData.forestStreamBothSidesGroup) row.userData.forestStreamBothSidesGroup.visible = isForestStreams;
             if (row.userData.ruralMarketBothSidesGroup) row.userData.ruralMarketBothSidesGroup.visible = isRuralMarket;
             if (row.userData.scenicLakeBothSidesGroup) row.userData.scenicLakeBothSidesGroup.visible = isScenicLakes;
-            if (row.userData.abjBridgeBothSidesGroup) row.userData.abjBridgeBothSidesGroup.visible = isAbjBridge;
+            if (row.userData.abjBridgeBothSidesGroup) {
+                row.userData.abjBridgeBothSidesGroup.visible = isAbjBridge;
+                if (isAbjBridge) {
+                    const isCI = (activeCountryId === 'COTE_DIVOIRE');
+                    row.userData.abjBridgeBothSidesGroup.children.forEach((ch) => {
+                        if (ch && ch.userData && ch.userData.onlyCoteDIvoire) ch.visible = isCI;
+                    });
+                }
+            }
             const isBigMetropolis = !isCurrentStageRural(activeCountryId, currentDay) && ((activeCountryId === 'SENEGAL' && currentDay >= 11) || (activeCountryId !== 'SENEGAL' && activeCityIndex >= 3));
             const showMetroTowersMix = isBigMetropolis && ((zoneId === 'VDN' && rIdx % 2 === 1) || (zoneId === 'ABIDJAN_LAGUNE' && rIdx % 3 === 0));
             if (row.userData.skyscrapersBothSidesGroup) {
-                row.userData.skyscrapersBothSidesGroup.visible = (isSkyscraperCBD || showMetroTowersMix);
+                const showSky = (isSkyscraperCBD || showMetroTowersMix);
+                row.userData.skyscrapersBothSidesGroup.visible = showSky;
+                if (showSky) {
+                    const isCI = (activeCountryId === 'COTE_DIVOIRE');
+                    row.userData.skyscrapersBothSidesGroup.children.forEach((ch) => {
+                        if (ch && ch.userData && ch.userData.onlyCoteDIvoire) ch.visible = isCI;
+                    });
+                }
             }
             if (showMetroTowersMix) {
                 row.userData.cityRightGroup.visible = false;
@@ -17363,7 +17642,7 @@ function initGame() {
                 row.userData.leftLakeWaterGroup.visible = isScenicLakes;
             }
             if (row.userData.urbanFarFlanksRightOnlyGroup) {
-                row.userData.urbanFarFlanksRightOnlyGroup.visible = isLeftSeaZone;
+                row.userData.urbanFarFlanksRightOnlyGroup.visible = (isLeftSeaZone && zoneId !== 'SN_GOREE_SAND_BEACH');
             }
             if (row.userData.urbanFarFlanksBothGroup) {
                 row.userData.urbanFarFlanksBothGroup.visible = (!isRuralFlankZone && !isLeftSeaZone && !isScenicLakes && !isDjilorJetty && !isWoodenWaterBridge && !isAbjBridge && !(isCountryBiome && !biomeCfg.urbanFlank));
@@ -17405,7 +17684,7 @@ function initGame() {
             if (isGlideSequenceBlockingRoadEvents()) return false;
             if (splitTrackState.active || splitTrackState.committed || Math.abs(playerTrackElevOffset) > 0.15) return false;
             // Uniquement dans les grandes métropoles (Dakar Jour 11+ au Sénégal, ou étapes urbaines 4-5 ailleurs — jamais dans les villes rurales !)
-            if (activeCountryId === 'SENEGAL' && currentDay < 11) return false;
+            if (activeCountryId === 'SENEGAL' && (currentDay < 11 || currentDay === 12 || currentDay === 13)) return false;
             if (activeCountryId !== 'SENEGAL' && activeCityIndex < 3) return false;
             if (!activeSceneryZone) return false;
             // Jamais sur piste rurale en terre battue ni sur le tablier du pont à haubans sur l'eau
@@ -18480,11 +18759,17 @@ function initGame() {
                     );
                     midBlockOut.position.set(25.5, -8.8, -0.8);
 
-                    // 3e plan de skyline lointaine sobre (x ~ 46m)
+                    // 3e plan de skyline lointaine sobre (x ~ 46m) + Immeuble La Pyramide en panorama à Abidjan
                     const farTowerOut = createModernAfricanSkyscraper(s * 3 + 1, -1, false);
                     farTowerOut.scale.set(0.92, 0.95, 0.92);
                     farTowerOut.position.set(46.0 + (s % 3) * 4.5, -8.8, 0.8);
                     grpUpCityOut.add(bldgOut, palmOut, midBlockOut, farTowerOut);
+                    if (s % 6 === 2) {
+                        const viaductPyr = createAbidjanPyramideLandmarkMesh(1.12);
+                        viaductPyr.position.set(36.0, -8.8, -1.2);
+                        viaductPyr.userData.onlyCoteDIvoire = true;
+                        grpUpCityOut.add(viaductPyr);
+                    }
 
                     const bldgIn = (s % 4 === 2)
                         ? createModernAfricanSkyscraper(s * 2 + 3, 1, false)
@@ -19262,7 +19547,7 @@ function initGame() {
             }
             if (inCarrefourPhase && carrefourObj && forkSpatialActive) {
                 const sRow = (roadDistance - row.position.z) - forkSpatialStartU;
-                const insideYBranches = (carrefourObj.position.z > -245) && (sRow > 2.0 && sRow < 133.0);
+                const insideYBranches = (carrefourObj.position.z > -305) && (sRow > 2.0 && sRow < 133.0);
                 row.visible = !insideYBranches;
             } else {
                 row.visible = true;
@@ -19366,7 +19651,8 @@ function initGame() {
             }
             if (inCarrefourPhase && carrefourObj) {
                 const distToJunction = Math.abs(bridge.position.z - carrefourObj.position.z);
-                bridge.visible = distToJunction > 85;
+                const clearRadius = (carrefourObj.userData && carrefourObj.userData.hasMonument) ? 240 : 85;
+                bridge.visible = distToJunction > clearRadius;
             } else {
                 bridge.visible = true;
             }
@@ -19711,7 +19997,7 @@ function initGame() {
 
             const isRuralLake = (zoneObj.id === 'RURAL_SCENIC_LAKES' || zoneObj.id === 'DJILOR_SINE_SALOUM_JETTY' || zoneObj.id === 'WOODEN_WATER_BRIDGE');
             if (goreeIslandGroup) {
-                goreeIslandGroup.visible = (!isRuralLake && activeCountryId === 'SENEGAL' && currentDay >= 11);
+                goreeIslandGroup.visible = (!isRuralLake && activeCountryId === 'SENEGAL' && currentDay >= 11 && currentDay !== 12 && currentDay !== 13);
             }
             if (mamellesLighthouseGroup) {
                 mamellesLighthouseGroup.visible = (activeCountryId === 'SENEGAL');
@@ -19730,7 +20016,7 @@ function initGame() {
                 mamellesHorizonGroup.position.y = mamellesTargetY;
                 mamellesHorizonGroup.visible = zoneObj.showMamelles;
                 roadsideProps.forEach(row => applyZoneStyleToRow(row, zoneObj.id));
-                roadSlices.forEach(slice => applySurfaceStyleToSlice(slice, zoneObj.surface));
+                roadSlices.forEach(slice => applySurfaceStyleToSlice(slice, zoneObj.surface, zoneObj.id));
             } else {
                 if (zoneObj.showOcean) oceanHorizonGroup.visible = true;
                 if (zoneObj.showMamelles) mamellesHorizonGroup.visible = true;
@@ -19789,6 +20075,7 @@ function initGame() {
             'SN_SAVANE_SECHE',
             'CI_SAVANE_SOUDANAISE',
             'ML_SAHEL_BANCO',
+            'ML_DESERT_FALAISES',
             'GN_SAVANE_PLATEAUX',
             'BF_SAVANE_KASSENA',
             'GH_SAVANE_NORD',
@@ -19798,7 +20085,7 @@ function initGame() {
             'SN_BAOL_SAHEL_BAOBAB', 'DJILOR_RURAL', 'RURAL_WIDE_PLAINS',
             'DJILOR_BOUGAINVILLEA_LODGE', 'DJILOR_VILLAGE_HIGH_STREET', 'DJILOR_AERODROME_POUT',
             'TOUBA_RURAL_OUTSKIRTS', 'THIES_PLATEAU_FALAISE', 'CAMPAGNE_DIRT',
-            'CI_KONG_SUDANO', 'ML_DJENNE_MUD_MOSQUE', 'ML_DOGON_CLIFF',
+            'CI_KONG_SUDANO', 'ML_DESERT_DUNES', 'ML_DJENNE_MUD_MOSQUE', 'ML_DOGON_CLIFF',
             'BF_TIEBELE_PAINTED', 'CM_RHUMSIKI_NEEDLES', 'RURAL_LOCAL_MARKET'
         ]);
         const WET_FOREST_OR_WATER_ZONE_IDS = new Set([
@@ -26154,6 +26441,9 @@ function initGame() {
 
             screenMode = 'playing';
             uiLayerEl.style.display = 'flex';
+            if (mode !== 'revive') {
+                cityYMonumentSpawnedToday = false;
+            }
             const tagEl = document.getElementById('hud-driver-tag');
             if (tagEl) tagEl.innerText = (driverName || 'CHAUFFEUR').toUpperCase();
 
@@ -27682,6 +27972,312 @@ function initGame() {
             return grp;
         }
 
+
+        let cityYMonumentSpawnedToday = false;
+
+        function resolveBigCityYMonumentConfig() {
+            const locCtx = (typeof getLocationContextForDay === 'function')
+                ? getLocationContextForDay(currentDay, activeCountryId)
+                : null;
+            if (!locCtx) return null;
+            const cityId = String(locCtx.cityId || '').toUpperCase();
+            const cityUpper = String(locCtx.cityName || '').toUpperCase();
+
+            // Uniquement dans les grandes villes / capitales (pas dans les étapes de brousse/village)
+            if (activeCountryId === 'SENEGAL') {
+                if (cityId === 'GOREE' || currentDay === 12 || currentDay === 13) {
+                    return { id: 'GOREE_MEMORIAL', label: '🗿 MÉMORIAL DU CASTEL • ÎLE DE GORÉE' };
+                }
+                if (currentDay >= 11 || cityId === 'DAKAR' || cityId === 'DAKAR_ARRIVEE' || cityUpper.indexOf('DAKAR') !== -1) {
+                    return { id: 'DAKAR_MILLENAIRE', label: '🏛️ PORTE DU TROISIÈME MILLÉNAIRE • DAKAR' };
+                }
+                return null;
+            }
+            if (activeCountryId === 'COTE_DIVOIRE') {
+                if (cityId === 'CI_ABIDJAN' || cityUpper.indexOf('ABIDJAN') !== -1) {
+                    return { id: 'ABIDJAN_AKWABA', label: '🗿 STATUE AKWABA • ABIDJAN' };
+                }
+                if (cityId === 'CI_YAKRO' || cityUpper.indexOf('YAMOUSSOUKRO') !== -1) {
+                    return { id: 'YAKRO_BELIER', label: '🏛️ MONUMENT DE YAMOUSSOUKRO' };
+                }
+                return null;
+            }
+            if (activeCountryId === 'CAMEROUN') {
+                if (cityId === 'CM_YAOUNDE' || cityUpper.indexOf('YAOUND') !== -1) {
+                    return { id: 'YAOUNDE_SPIRALE', label: '🌀 SPIRALE DE LA RÉUNIFICATION • YAOUNDÉ' };
+                }
+                if (cityId === 'CM_DOUALA' || cityUpper.indexOf('DOUALA') !== -1) {
+                    return { id: 'DOUALA_DEIDO', label: '🗽 MONUMENT DE DEIDO • DOUALA' };
+                }
+                return null;
+            }
+            if (activeCountryId === 'MALI') {
+                if (cityId === 'ML_BAMAKO' || cityUpper.indexOf('BAMAKO') !== -1) {
+                    return { id: 'BAMAKO_AL_QOODS', label: '🕌 MONUMENT AL QOODS • BAMAKO' };
+                }
+                return null;
+            }
+            if (activeCountryId === 'GUINEE') {
+                if (cityId === 'GN_CONAKRY' || cityUpper.indexOf('CONAKRY') !== -1) {
+                    return { id: 'CONAKRY_22NOV', label: '🏛️ MONUMENT DU 22 NOVEMBRE • CONAKRY' };
+                }
+                return null;
+            }
+            if (activeCountryId === 'BURKINA') {
+                if (cityId === 'BF_OUAGA' || cityUpper.indexOf('OUAGA') !== -1) {
+                    return { id: 'OUAGA_HEROS', label: '🔥 MONUMENT DES HÉROS NATIONAUX • OUAGA' };
+                }
+                return null;
+            }
+            if (activeCountryId === 'GHANA') {
+                if (cityId === 'GH_ACCRA' || cityUpper.indexOf('ACCRA') !== -1) {
+                    return { id: 'ACCRA_BLACK_STAR', label: '⭐ BLACK STAR GATE • ACCRA' };
+                }
+                return null;
+            }
+            return null;
+        }
+
+        const _monumentNoFogMatPool = new Map();
+        function getMonumentFarVisibleMat(hex, emissiveHex = 0x000000) {
+            const key = hex + '_' + emissiveHex;
+            let mt = _monumentNoFogMatPool.get(key);
+            if (!mt) {
+                mt = new THREE.MeshLambertMaterial({
+                    color: hex,
+                    emissive: emissiveHex,
+                    fog: false // Toujours net et visible de très loin à l'horizon avant d'arriver au carrefour Y !
+                });
+                mt.__protectedShared = true;
+                _monumentNoFogMatPool.set(key, mt);
+            }
+            return mt;
+        }
+
+        function createBigCityYMonumentMesh(cfg) {
+            // Hauteur du Car Rapide ~ 2.85 m (3.4 m avec bagages).
+            // Avec monumentalScale = 1.82, chaque monument culmine entre ~22 m et ~27 m de haut
+            // (soit 6.5x à 8x la hauteur du car — largement supérieur au minimum de 3.5x !)
+            // tout en reposant proprement au cœur de l'îlot central du carrefour Y (large de ~22 m à s = 70 m).
+            const mg = new THREE.Group();
+            const matMarble  = getMonumentFarVisibleMat(0xf5f0e6, 0x26231d);
+            const matOchre   = getMonumentFarVisibleMat(0xe09f50, 0x2b1a08);
+            const matTerra   = getMonumentFarVisibleMat(0xc25934, 0x260d05);
+            const matBronze  = getMonumentFarVisibleMat(0x785a46, 0x1c130d);
+            const matSteel   = getMonumentFarVisibleMat(0x7c8ea6, 0x151c26);
+            const matPlinth  = getMonumentFarVisibleMat(0x334155, 0x0b111e);
+            const matGold    = getMonumentFarVisibleMat(0xfacc15, 0x5c3e04);
+            const matEmerald = getMonumentFarVisibleMat(0x16a34a, 0x052e16);
+            const matBlueMon = getMonumentFarVisibleMat(0x1d4ed8, 0x09194d);
+            const matOrangeM = getMonumentFarVisibleMat(0xf97316, 0x431407);
+            const matStarBlk = getMonumentFarVisibleMat(0x090d16, 0x000000);
+            const matFlame   = getMonumentFarVisibleMat(0xfde047, 0xd97706);
+
+            // Grand socle rond-point monumental étagé à 3 degrés + couronne lumineuse dorée
+            const base0 = new THREE.Mesh(new THREE.CylinderGeometry(5.1, 5.6, 0.75, 20), matPlinth);
+            base0.position.y = 0.38;
+            const base1 = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.7, 0.75, 20), matMarble);
+            base1.position.y = 1.10;
+            const base2 = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.8, 0.68, 20), matOchre);
+            base2.position.y = 1.78;
+            const goldRing = new THREE.Mesh(new THREE.CylinderGeometry(3.62, 3.62, 0.22, 20), matGold);
+            goldRing.position.y = 2.16;
+            mg.add(base0, base1, base2, goldRing);
+
+            if (cfg.id === 'DOUALA_DEIDO') {
+                // DOUALA : Monument de Deido ("La Nouvelle Liberté" au rond-point Deido : colosse métallique brandissant le grand globe)
+                const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 2.25, 3.4, 14), matMarble);
+                ped.position.y = 3.85;
+                const legL = new THREE.Mesh(new THREE.BoxGeometry(0.72, 3.2, 0.72), matSteel);
+                legL.position.set(-0.72, 6.9, 0);
+                legL.rotation.z = 0.12;
+                const legR = new THREE.Mesh(new THREE.BoxGeometry(0.72, 2.9, 0.72), matBronze);
+                legR.position.set(0.78, 6.75, 0.25);
+                legR.rotation.z = -0.18;
+                const torso = new THREE.Mesh(new THREE.BoxGeometry(2.05, 3.4, 1.30), matSteel);
+                torso.position.set(0, 9.85, 0);
+                const chestScrap = new THREE.Mesh(new THREE.BoxGeometry(2.25, 1.4, 1.42), matBronze);
+                chestScrap.position.set(0, 10.25, 0);
+                const head = new THREE.Mesh(new THREE.SphereGeometry(0.78, 12, 10), matSteel);
+                head.position.set(0, 12.25, 0);
+                const armL = new THREE.Mesh(new THREE.BoxGeometry(0.55, 3.3, 0.55), matBronze);
+                armL.position.set(-1.55, 12.2, 0);
+                armL.rotation.z = 0.42;
+                const armR = new THREE.Mesh(new THREE.BoxGeometry(0.55, 3.3, 0.55), matSteel);
+                armR.position.set(1.55, 12.2, 0);
+                armR.rotation.z = -0.42;
+                const globeRing = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.28, 10, 24), matGold);
+                globeRing.position.set(0, 15.15, 0);
+                const globeCross = new THREE.Mesh(new THREE.TorusGeometry(2.10, 0.18, 8, 22), matSteel);
+                globeCross.position.set(0, 15.15, 0);
+                globeCross.rotation.y = Math.PI / 2;
+                mg.add(ped, legL, legR, torso, chestScrap, head, armL, armR, globeRing, globeCross);
+
+            } else if (cfg.id === 'YAOUNDE_SPIRALE') {
+                // YAOUNDÉ : Spirale de la Réunification (grande tour conique en double hélice montante)
+                const core = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 2.05, 13.4, 14), matMarble);
+                core.position.y = 8.8;
+                mg.add(core);
+                const turns = 28;
+                for (let s = 0; s < turns; s++) {
+                    const t = s / (turns - 1);
+                    const ang = t * Math.PI * 4.5;
+                    const rad = 3.15 * (1.0 - t * 0.75) + 0.38;
+                    const y = 2.4 + t * 12.6;
+                    [0, Math.PI].forEach((phase, pIdx) => {
+                        const stepBlock = new THREE.Mesh(
+                            new THREE.BoxGeometry(1.08 * (1.05 - t * 0.42), 0.68, 1.48 * (1.05 - t * 0.42)),
+                            pIdx === 0 ? matMarble : matOchre
+                        );
+                        stepBlock.position.set(Math.cos(ang + phase) * rad, y, Math.sin(ang + phase) * rad);
+                        stepBlock.rotation.y = -(ang + phase);
+                        stepBlock.rotation.z = 0.28;
+                        mg.add(stepBlock);
+                    });
+                }
+                const spireTop = new THREE.Mesh(new THREE.SphereGeometry(0.78, 12, 10), matGold);
+                spireTop.position.y = 15.65;
+                mg.add(spireTop);
+
+            } else if (cfg.id === 'ABIDJAN_AKWABA') {
+                // ABIDJAN : Statue Akwaba monumentale (silhouette Akan géante aux bras grands ouverts)
+                const ped = new THREE.Mesh(new THREE.BoxGeometry(3.6, 3.1, 3.0), matMarble);
+                ped.position.y = 3.7;
+                const pedBand = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.48, 3.2), matOrangeM);
+                pedBand.position.y = 4.65;
+                const robe = new THREE.Mesh(new THREE.CylinderGeometry(1.08, 1.65, 5.8, 14), matBronze);
+                robe.position.y = 8.1;
+                const collar = new THREE.Mesh(new THREE.CylinderGeometry(1.32, 1.32, 0.42, 14), matGold);
+                collar.position.y = 10.95;
+                const head = new THREE.Mesh(new THREE.SphereGeometry(0.98, 12, 10), matBronze);
+                head.scale.set(0.92, 1.24, 0.92);
+                head.position.y = 12.2;
+                for (let r = 0; r < 3; r++) {
+                    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.76 - r * 0.15, 0.84 - r * 0.15, 0.38, 10), r === 1 ? matGold : matBronze);
+                    ring.position.y = 13.4 + r * 0.38;
+                    mg.add(ring);
+                }
+                [-1, 1].forEach((side) => {
+                    const arm = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.64, 0.66), matBronze);
+                    arm.position.set(side * 2.35, 10.45, 0.25);
+                    arm.rotation.z = side * 0.24;
+                    arm.rotation.y = -side * 0.16;
+                    const bracelet = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.76, 0.78), matGold);
+                    bracelet.position.set(side * 3.68, 10.82, 0.48);
+                    mg.add(arm, bracelet);
+                });
+                mg.add(ped, pedBand, robe, collar, head);
+
+            } else if (cfg.id === 'DAKAR_MILLENAIRE') {
+                // DAKAR : Porte du Troisième Millénaire (triple arche monumentale ocre/terre cuite face à la route)
+                const portalSpecs = [
+                    { x: 0,     w: 5.4, h: 12.0, d: 1.75, r: 1.80, mat: matOchre },
+                    { x: -3.45, w: 2.9, h: 8.5,  d: 1.48, r: 1.02, mat: matTerra },
+                    { x:  3.45, w: 2.9, h: 8.5,  d: 1.48, r: 1.02, mat: matTerra }
+                ];
+                portalSpecs.forEach((p) => {
+                    const pGrp = new THREE.Group();
+                    const colW = (p.w - p.r * 1.72) * 0.5;
+                    const pL = new THREE.Mesh(new THREE.BoxGeometry(colW, p.h, p.d), p.mat);
+                    pL.position.set(-(p.w * 0.5 - colW * 0.5), p.h * 0.5 + 2.15, 0);
+                    const pR = pL.clone();
+                    pR.position.x = (p.w * 0.5 - colW * 0.5);
+                    const lintelH = p.h * 0.34;
+                    const lintel = new THREE.Mesh(new THREE.BoxGeometry(p.w, lintelH, p.d), p.mat);
+                    lintel.position.set(0, 2.15 + p.h - lintelH * 0.5, 0);
+                    const cornice = new THREE.Mesh(new THREE.BoxGeometry(p.w + 0.5, 0.5, p.d + 0.36), matMarble);
+                    cornice.position.set(0, 2.15 + p.h + 0.25, 0);
+                    const oculus = new THREE.Mesh(new THREE.TorusGeometry(p.r, 0.30, 10, 22), matGold);
+                    oculus.position.set(0, 2.15 + p.h * 0.55, 0);
+                    pGrp.add(pL, pR, lintel, cornice, oculus);
+                    pGrp.position.x = p.x;
+                    mg.add(pGrp);
+                });
+
+            } else if (cfg.id === 'BAMAKO_AL_QOODS') {
+                // BAMAKO : Monument Al Qoods (grand sanctuaire octogonal à frise bleue & dôme d'or monumental)
+                const octBase = new THREE.Mesh(new THREE.CylinderGeometry(3.65, 3.65, 4.6, 8), matMarble);
+                octBase.position.y = 4.45;
+                const blueFrieze = new THREE.Mesh(new THREE.CylinderGeometry(3.74, 3.74, 1.45, 8), matBlueMon);
+                blueFrieze.position.y = 6.15;
+                const drum = new THREE.Mesh(new THREE.CylinderGeometry(2.48, 2.60, 2.8, 14), matOchre);
+                drum.position.y = 8.15;
+                const goldenDome = new THREE.Mesh(new THREE.SphereGeometry(2.58, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), matGold);
+                goldenDome.position.y = 9.45;
+                const finial = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.18, 2.2, 8), matGold);
+                finial.position.y = 12.9;
+                const crescent = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.11, 8, 16, Math.PI * 1.35), matGold);
+                crescent.position.y = 14.2;
+                crescent.rotation.z = Math.PI * 0.82;
+                mg.add(octBase, blueFrieze, drum, goldenDome, finial, crescent);
+
+            } else if (cfg.id === 'ACCRA_BLACK_STAR') {
+                // ACCRA : Black Star Gate monumental
+                const legL = new THREE.Mesh(new THREE.BoxGeometry(1.72, 8.8, 2.0), matMarble);
+                legL.position.set(-2.25, 6.55, 0);
+                const legR = legL.clone();
+                legR.position.x = 2.25;
+                const archTop = new THREE.Mesh(new THREE.BoxGeometry(6.8, 2.4, 2.2), matMarble);
+                archTop.position.set(0, 11.75, 0);
+                const crown = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.95, 1.8), matGold);
+                crown.position.set(0, 13.4, 0);
+                const blackStar = new THREE.Mesh(new THREE.OctahedronGeometry(1.55, 0), matStarBlk);
+                blackStar.scale.set(1.15, 1.15, 0.42);
+                blackStar.position.set(0, 15.2, 0);
+                mg.add(legL, legR, archTop, crown, blackStar);
+
+            } else if (cfg.id === 'OUAGA_HEROS') {
+                // OUAGADOUGOU : Monument des Héros Nationaux
+                [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([sx, sz]) => {
+                    const pil = new THREE.Mesh(new THREE.BoxGeometry(0.98, 11.8, 0.98), matTerra);
+                    pil.position.set(sx * 1.38, 7.95, sz * 1.38);
+                    pil.rotation.z = sx * 0.09;
+                    pil.rotation.x = -sz * 0.09;
+                    mg.add(pil);
+                });
+                const bowl = new THREE.Mesh(new THREE.CylinderGeometry(2.45, 1.05, 1.85, 14), matGold);
+                bowl.position.y = 13.8;
+                const flame = new THREE.Mesh(new THREE.ConeGeometry(1.15, 2.8, 10), matFlame);
+                flame.position.y = 15.95;
+                mg.add(bowl, flame);
+
+            } else if (cfg.id === 'GOREE_MEMORIAL') {
+                // GORÉE : Grand Mémorial du Castel de Gorée
+                const bastion = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.45, 4.2, 14), matTerra);
+                bastion.position.y = 4.25;
+                const rim = new THREE.Mesh(new THREE.CylinderGeometry(3.18, 3.18, 0.46, 14), matOchre);
+                rim.position.y = 6.45;
+                const figL = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.76, 5.2, 10), matBronze);
+                figL.position.set(-0.72, 9.1, 0);
+                figL.rotation.z = -0.12;
+                const figR = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.76, 5.2, 10), matBronze);
+                figR.position.set(0.72, 9.1, 0);
+                figR.rotation.z = 0.12;
+                const embraceArch = new THREE.Mesh(new THREE.TorusGeometry(1.48, 0.28, 8, 20, Math.PI), matGold);
+                embraceArch.position.set(0, 11.8, 0);
+                const topBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.58, 10, 8), matFlame);
+                topBeacon.position.set(0, 13.7, 0);
+                mg.add(bastion, rim, figL, figR, embraceArch, topBeacon);
+
+            } else {
+                // CONAKRY / YAMOUSSOUKRO : Grand obélisque monumental & anneaux
+                const obelisk = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 1.55, 12.2, 4), matMarble);
+                obelisk.position.y = 8.25;
+                obelisk.rotation.y = Math.PI / 4;
+                const cap = new THREE.Mesh(new THREE.ConeGeometry(0.92, 2.2, 4), matGold);
+                cap.position.y = 15.45;
+                cap.rotation.y = Math.PI / 4;
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(2.35, 0.24, 8, 20), matEmerald);
+                ring.position.y = 6.4;
+                ring.rotation.x = Math.PI / 2;
+                mg.add(obelisk, cap, ring);
+            }
+
+            // Échelle monumentale globale : ~25m à 29m de haut (~8x la hauteur du Car Rapide, base ~18m tenant parfaitement dans l'îlot central de 22m à s = 70m !)
+            mg.scale.set(1.68, 1.78, 1.68);
+            return mg;
+        }
+
         function triggerCarrefour() {
             if (isTrafficJamActive) {
                 stopTrafficJamWave();
@@ -27714,16 +28310,22 @@ function initGame() {
                 }
             }
 
-            const spawnForkZ = -244.0;
+            const curSurf = activeSceneryZone.surface;
+            const isDirtZone = (curSurf === 'dirt');
+            const isSlabsZone = (curSurf === 'slabs');
+            const isGoreeBeachFork = (activeSceneryZone && activeSceneryZone.id === 'SN_GOREE_SAND_BEACH');
+
+            // Détermine dès l'apparition à l'horizon si ce carrefour Y porte le grand monument unique de la ville
+            const pendingMonCfg = (!cityYMonumentSpawnedToday && (!isDirtZone || isGoreeBeachFork))
+                ? resolveBigCityYMonumentConfig()
+                : null;
+            const spawnForkZ = pendingMonCfg ? -295.0 : -244.0;
             forkSpatialActive = true;
             forkSpatialStartU = roadDistance - spawnForkZ;
 
             carrefourObj = new THREE.Group();
-            const curSurf = activeSceneryZone.surface;
-            const isDirtZone = (curSurf === 'dirt');
-            const isSlabsZone = (curSurf === 'slabs');
-
             const resolveSurfMat = (s) => {
+                if (isGoreeBeachFork) return BIOME_MATS.sand;
                 if (s === 'bridge_wood') return matWoodDeckLight;
                 if (s === 'dirt') {
                     if (activeCountryId === 'COTE_DIVOIRE' || activeCountryId === 'GUINEE') return matLateriteRed;
@@ -27734,9 +28336,10 @@ function initGame() {
                 return matAsphalt;
             };
             const branchRoadMat = resolveSurfMat(curSurf);
-            const curbA = isDirtZone ? matDirtRut : (isSlabsZone ? matStoneCurb : matBrightRed);
-            const curbB = isDirtZone ? matDirtRut : (isSlabsZone ? matSlabJoint : matStoneCurb);
-            const walkMat = isDirtZone ? matsMcBlockMeadow : (curSurf === 'bridge_wood' ? matWoodHandrail : matSidewalk);
+            const curbA = isGoreeBeachFork ? BIOME_MATS.sandDark : (isDirtZone ? matDirtRut : (isSlabsZone ? matStoneCurb : matBrightRed));
+            const curbB = isGoreeBeachFork ? BIOME_MATS.sand : (isDirtZone ? matDirtRut : (isSlabsZone ? matSlabJoint : matStoneCurb));
+            const isMaliAridFork = (isDirtZone && (activeCountryId === 'MALI' || isGoreeBeachFork));
+            const walkMat = isDirtZone ? (isMaliAridFork ? BIOME_MATS.sand : matsMcBlockMeadow) : (curSurf === 'bridge_wood' ? matWoodHandrail : matSidewalk);
 
             // 1. Nappe d'évasement courbe commune (s = -2 .. 50 m) : aucun interstice entre les 2 routes !
             const flareMesh = new THREE.Mesh(_sharedYForkFlareGeo, branchRoadMat);
@@ -27786,20 +28389,35 @@ function initGame() {
             roundedCurbMesh.position.set(0, 0.01, 0);
             roundedCurbMesh.receiveShadow = true;
 
-            const islandSurfaceMat = isDirtZone ? matSavannaGrass : matVoxelPlazaMosaic;
+            const islandSurfaceMat = isDirtZone ? (isMaliAridFork ? BIOME_MATS.sandDark : matSavannaGrass) : matVoxelPlazaMosaic;
             const roundedIslandMesh = new THREE.Mesh(_sharedYForkRoundedIslandGeo, islandSurfaceMat);
             roundedIslandMesh.rotation.x = -Math.PI / 2;
             roundedIslandMesh.position.set(0, 0.01, 0);
             roundedIslandMesh.receiveShadow = true;
             carrefourObj.add(roundedCurbMesh, roundedIslandMesh);
 
-            // Massif circulaire fleuri & balises lumineuses disposées en ARC DE CERCLE sur le nez arrondi
+            // Massif circulaire & balises lumineuses disposées en ARC DE CERCLE sur le nez arrondi
             const nosePlanterRing = new THREE.Mesh(new THREE.CylinderGeometry(2.35, 2.55, 0.28, 20), matThiesBrick);
             nosePlanterRing.position.set(0, 0.48, -Y_FORK_NOSE_CENTER_S - 0.6);
-            const noseBushDome = new THREE.Mesh(new THREE.SphereGeometry(2.05, 16, 12), matForestLush);
+            const noseBushDome = new THREE.Mesh(
+                new THREE.SphereGeometry(2.05, 16, 12),
+                isMaliAridFork ? BIOME_MATS.cliffLight : matForestLush
+            );
             noseBushDome.scale.set(1.0, 0.52, 1.0);
             noseBushDome.position.set(0, 0.72, -Y_FORK_NOSE_CENTER_S - 0.6);
             carrefourObj.add(nosePlanterRing, noseBushDome);
+
+            // Monument emblématique géant de grande ville au carrefour en Y (1 seule apparition par journée, visible de très loin !)
+            let spawnedCityMonumentHere = false;
+            if (pendingMonCfg) {
+                cityYMonumentSpawnedToday = true;
+                spawnedCityMonumentHere = true;
+                const monMesh = createBigCityYMonumentMesh(pendingMonCfg);
+                // Placé à s = 70 m au cœur du large terre-plein central (~22 m de large entre les deux voies courbes)
+                monMesh.position.set(0, 0.36, -70.0);
+                carrefourObj.add(monMesh);
+                showFloatingGain(pendingMonCfg.label, '#fde047');
+            }
 
             for (let bi = -2; bi <= 2; bi++) {
                 const ang = -Math.PI * 0.5 + bi * 0.34;
@@ -27813,27 +28431,37 @@ function initGame() {
                 carrefourObj.add(bollard);
             }
 
-            // Panneau directionnel central sur l'arrondi indiquant la bonne branche (vert) et l'autre branche
-            const signPoleL = new THREE.Mesh(new THREE.BoxGeometry(0.20, 3.1, 0.20), matRailIron);
-            signPoleL.position.set(-1.5, 1.85, -Y_FORK_NOSE_CENTER_S - 1.2);
-            const signPoleR = new THREE.Mesh(new THREE.BoxGeometry(0.20, 3.1, 0.20), matRailIron);
-            signPoleR.position.set(1.5, 1.85, -Y_FORK_NOSE_CENTER_S - 1.2);
-            const medianSignFrame = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.48, 0.16), matSilver);
-            medianSignFrame.position.set(0, 3.05, -Y_FORK_NOSE_CENTER_S - 1.15);
-            const medianSignGood = new THREE.Mesh(new THREE.BoxGeometry(2.42, 1.24, 0.20), matSignHighwayGreen);
-            medianSignGood.position.set(carrefourDirection * 1.24, 3.05, -Y_FORK_NOSE_CENTER_S - 1.12);
-            const medianSignAlt = new THREE.Mesh(new THREE.BoxGeometry(2.42, 1.24, 0.20), matSoberSlate);
-            medianSignAlt.position.set(-carrefourDirection * 1.24, 3.05, -Y_FORK_NOSE_CENTER_S - 1.12);
+            // Panneau directionnel sur l'arrondi (abaissé en pupitre bas à y = 1.45m quand un grand monument trône derrière pour dégager 100% la vue !)
+            const medSignY = spawnedCityMonumentHere ? 1.48 : 3.05;
+            const medPoleH = spawnedCityMonumentHere ? 1.55 : 3.10;
+            const signPoleL = new THREE.Mesh(new THREE.BoxGeometry(0.20, medPoleH, 0.20), matRailIron);
+            signPoleL.position.set(-1.5, medPoleH * 0.5 + 0.30, -Y_FORK_NOSE_CENTER_S - 1.2);
+            const signPoleR = new THREE.Mesh(new THREE.BoxGeometry(0.20, medPoleH, 0.20), matRailIron);
+            signPoleR.position.set(1.5, medPoleH * 0.5 + 0.30, -Y_FORK_NOSE_CENTER_S - 1.2);
+            const medianSignFrame = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.32, 0.16), matSilver);
+            medianSignFrame.position.set(0, medSignY, -Y_FORK_NOSE_CENTER_S - 1.15);
+            const medianSignGood = new THREE.Mesh(new THREE.BoxGeometry(2.42, 1.12, 0.20), matSignHighwayGreen);
+            medianSignGood.position.set(carrefourDirection * 1.24, medSignY, -Y_FORK_NOSE_CENTER_S - 1.12);
+            const medianSignAlt = new THREE.Mesh(new THREE.BoxGeometry(2.42, 1.12, 0.20), matSoberSlate);
+            medianSignAlt.position.set(-carrefourDirection * 1.24, medSignY, -Y_FORK_NOSE_CENTER_S - 1.12);
 
             const medChevGood = new THREE.Mesh(sharedCrispArrowGeo, matArrowNeonGold);
             medChevGood.rotation.z = (carrefourDirection === -1) ? (Math.PI * 0.74) : (Math.PI * 0.26);
-            medChevGood.scale.set(0.76, 0.76, 0.65);
-            medChevGood.position.set(carrefourDirection * 1.24, 3.05, -Y_FORK_NOSE_CENTER_S - 0.96);
+            medChevGood.scale.set(0.72, 0.72, 0.65);
+            medChevGood.position.set(carrefourDirection * 1.24, medSignY, -Y_FORK_NOSE_CENTER_S - 0.96);
 
             carrefourObj.add(signPoleL, signPoleR, medianSignFrame, medianSignGood, medianSignAlt, medChevGood);
 
-            // Arbres / Palmiers au cœur du large terre-plein central (s = 60 .. 118 m)
+            // Arbres / Palmiers (ou rochers désertiques au Mali rural) au cœur du terre-plein central (s = 62 .. 108 m)
             [62, 84, 108].forEach((sMed, idxM) => {
+                if (spawnedCityMonumentHere) return; // Terre-plein central entièrement dédié au monument géant pour une perspective royale !
+                if (isMaliAridFork) {
+                    const dryRock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.45 + (idxM % 2) * 0.45, 0), BIOME_MATS.cliffLight);
+                    dryRock.scale.set(1.25, 0.72, 1.1);
+                    dryRock.position.set((idxM % 2 === 0 ? -1 : 1) * (idxM === 0 ? 0 : 2.4), 0.85, -sMed);
+                    carrefourObj.add(dryRock);
+                    return;
+                }
                 const centerTree = isDirtZone
                     ? createPolishedCubicTree(4.4 + (idxM % 2) * 0.6, 3.8, matForestDeep, matForestLush, true)
                     : createPolishedCubicPalm(5.0);
@@ -27848,9 +28476,16 @@ function initGame() {
                 const slopeYaw = Math.atan(getYForkSlopeAtS(sDec));
                 [-1, 1].forEach((sideS, sIdx) => {
                     if (isDirtZone) {
-                        const outTree = createPolishedCubicTree(4.2 + ((sDec + sIdx) % 3) * 0.4, 3.5, matForestDeep, matForestLush, true);
-                        outTree.position.set(sideS * (sp + 12.2), 0.08, -sDec);
-                        carrefourObj.add(outTree);
+                        if (isMaliAridFork) {
+                            const outDune = new THREE.Mesh(new THREE.DodecahedronGeometry(2.1 + (sIdx * 0.4), 0), BIOME_MATS.sandDark);
+                            outDune.scale.set(1.8, 0.55, 1.35);
+                            outDune.position.set(sideS * (sp + 13.0), 0.45, -sDec);
+                            carrefourObj.add(outDune);
+                        } else {
+                            const outTree = createPolishedCubicTree(4.2 + ((sDec + sIdx) % 3) * 0.4, 3.5, matForestDeep, matForestLush, true);
+                            outTree.position.set(sideS * (sp + 12.2), 0.08, -sDec);
+                            carrefourObj.add(outTree);
+                        }
                         if ((sDec + sIdx * 19) % 38 === 10) {
                             const outHut = createHutMesh(sIdx === 0);
                             outHut.position.set(sideS * (sp + 17.0), 0.08, -sDec - 5);
@@ -27874,37 +28509,60 @@ function initGame() {
                 });
             }
 
-            // 6. Portique aérien d'entrée (s = 2 m) annonçant clairement les 2 branches du Y
+            // 6. Portique d'entrée (s = 2 m) : ouvert en 2 potences latérales sans poutre centrale lorsqu'un monument géant est présent pour ne jamais masquer sa silhouette de loin !
             const gantryPillarL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 6.6, 0.42), matChrome);
-            gantryPillarL.position.set(-7.2, 3.3, -2.0);
+            gantryPillarL.position.set(-7.6, 3.3, -2.0);
             const gantryPillarR = new THREE.Mesh(new THREE.BoxGeometry(0.42, 6.6, 0.42), matChrome);
-            gantryPillarR.position.set(7.2, 3.3, -2.0);
-            const gantryBeam = new THREE.Mesh(new THREE.BoxGeometry(15.2, 0.42, 0.42), matChrome);
-            gantryBeam.position.set(0, 6.45, -2.0);
+            gantryPillarR.position.set(7.6, 3.3, -2.0);
+            carrefourObj.add(gantryPillarL, gantryPillarR);
 
-            const overheadBoardFrame = new THREE.Mesh(new THREE.BoxGeometry(12.2, 2.15, 0.20), matSilver);
-            overheadBoardFrame.position.set(0, 5.35, -1.82);
-            const overheadGoodPanel = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.85, 0.24), matSignHighwayGreen);
-            overheadGoodPanel.position.set(carrefourDirection * 2.5, 5.35, -1.78);
-            const overheadAltPanel = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.85, 0.24), matSoberSlate);
-            overheadAltPanel.position.set(-carrefourDirection * 3.5, 5.35, -1.78);
-            carrefourObj.add(gantryPillarL, gantryPillarR, gantryBeam, overheadBoardFrame, overheadGoodPanel, overheadAltPanel);
+            let goodPanelCenterX = carrefourDirection * 2.5;
+            if (spawnedCityMonumentHere) {
+                // Deux potences latérales dégagées au centre (couloir central -3.8m..+3.8m 100% ouvert sur le monument géant !)
+                const armL = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.36, 0.36), matChrome);
+                armL.position.set(-5.7, 6.35, -2.0);
+                const armR = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.36, 0.36), matChrome);
+                armR.position.set(5.7, 6.35, -2.0);
+                goodPanelCenterX = carrefourDirection * 5.55;
+                const altPanelCenterX = -carrefourDirection * 5.55;
+                const sideGoodFrame = new THREE.Mesh(new THREE.BoxGeometry(4.1, 2.05, 0.20), matSilver);
+                sideGoodFrame.position.set(goodPanelCenterX, 5.25, -1.82);
+                const sideGoodPanel = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.78, 0.24), matSignHighwayGreen);
+                sideGoodPanel.position.set(goodPanelCenterX, 5.25, -1.78);
+                const sideAltFrame = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.85, 0.20), matSilver);
+                sideAltFrame.position.set(altPanelCenterX, 5.25, -1.82);
+                const sideAltPanel = new THREE.Mesh(new THREE.BoxGeometry(3.3, 1.58, 0.24), matSoberSlate);
+                sideAltPanel.position.set(altPanelCenterX, 5.25, -1.78);
+                carrefourObj.add(armL, armR, sideGoodFrame, sideGoodPanel, sideAltFrame, sideAltPanel);
+            } else {
+                const gantryBeam = new THREE.Mesh(new THREE.BoxGeometry(15.6, 0.42, 0.42), matChrome);
+                gantryBeam.position.set(0, 6.45, -2.0);
+                const overheadBoardFrame = new THREE.Mesh(new THREE.BoxGeometry(12.2, 2.15, 0.20), matSilver);
+                overheadBoardFrame.position.set(0, 5.35, -1.82);
+                const overheadGoodPanel = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.85, 0.24), matSignHighwayGreen);
+                overheadGoodPanel.position.set(carrefourDirection * 2.5, 5.35, -1.78);
+                const overheadAltPanel = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.85, 0.24), matSoberSlate);
+                overheadAltPanel.position.set(-carrefourDirection * 3.5, 5.35, -1.78);
+                carrefourObj.add(gantryBeam, overheadBoardFrame, overheadGoodPanel, overheadAltPanel);
+            }
 
-            // 2 flèches animées lumineuses UNIQUEMENT pour la bonne route (carrefourDirection)
+            // Flèches animées lumineuses UNIQUEMENT pour la bonne route (carrefourDirection)
             const arrowPivots = [];
             const diagRot = (carrefourDirection === -1) ? (Math.PI * 0.74) : (Math.PI * 0.26);
+            const arrowSpacing = spawnedCityMonumentHere ? 0.92 : 1.45;
+            const arrowY = spawnedCityMonumentHere ? 5.25 : 5.35;
             for (let k = 0; k < 2; k++) {
                 const arrowGroup = new THREE.Group();
                 const arrowOutline = new THREE.Mesh(sharedCrispArrowGeo, matArrowNeonGold);
-                arrowOutline.scale.set(1.02, 1.08, 0.85);
+                arrowOutline.scale.set(0.95, 1.02, 0.85);
                 arrowOutline.position.z = -0.03;
                 arrowOutline.rotation.z = diagRot;
                 const arrowCore = new THREE.Mesh(sharedCrispArrowGeo, matArrowNeonGreen);
-                arrowCore.scale.set(0.90, 0.90, 1.0);
+                arrowCore.scale.set(0.84, 0.84, 1.0);
                 arrowCore.rotation.z = diagRot;
                 arrowGroup.add(arrowOutline, arrowCore);
-                const baseArrowX = carrefourDirection * 2.5 + (k === 0 ? -1.45 : 1.45);
-                arrowGroup.position.set(baseArrowX, 5.35, -1.56);
+                const baseArrowX = goodPanelCenterX + (k === 0 ? -arrowSpacing : arrowSpacing);
+                arrowGroup.position.set(baseArrowX, arrowY, -1.56);
                 arrowGroup.userData.baseX = baseArrowX;
                 carrefourObj.add(arrowGroup);
                 arrowPivots.push(arrowGroup);
@@ -27916,6 +28574,7 @@ function initGame() {
             freezeStaticSubtree(carrefourObj, dynNodes);
 
             carrefourObj.userData = {
+                hasMonument: spawnedCityMonumentHere,
                 greenZone: greenZone,
                 arrowPivots: arrowPivots,
                 leftBranchGroup: leftBranchGroup,
@@ -29351,11 +30010,14 @@ function initGame() {
 
         document.querySelectorAll('.garage-tab-btn').forEach(btn => {
             btn.addEventListener('click', () => {
+                const targetPanel = document.getElementById(btn.dataset.tab);
+                const isAlreadyOpen = btn.classList.contains('active') && targetPanel && targetPanel.classList.contains('active');
                 document.querySelectorAll('.garage-tab-btn').forEach(b => b.classList.remove('active'));
                 document.querySelectorAll('.garage-panel').forEach(p => p.classList.remove('active'));
-                btn.classList.add('active');
-                const panel = document.getElementById(btn.dataset.tab);
-                if (panel) panel.classList.add('active');
+                if (!isAlreadyOpen && targetPanel) {
+                    btn.classList.add('active');
+                    targetPanel.classList.add('active');
+                }
             });
         });
 
@@ -29827,6 +30489,8 @@ function initGame() {
 
         document.getElementById('btn-summary-replay').addEventListener('click', () => resetLevel('retryDay'));
         document.getElementById('btn-summary-finish').addEventListener('click', () => openGarageMenu());
+        const btnSummaryBadges = document.getElementById('btn-summary-badges');
+        if (btnSummaryBadges) btnSummaryBadges.addEventListener('click', () => openBadgesOverlay());
 
         function endDay() {
             resetGestureTracking();
@@ -31092,7 +31756,7 @@ function initGame() {
                         applyZoneStyleToRow(row, nextZObj.id);
                     });
                     roadSlices.forEach(slice => {
-                        applySurfaceStyleToSlice(slice, nextZObj.surface);
+                        applySurfaceStyleToSlice(slice, nextZObj.surface, nextZObj.id);
                     });
                 }
 
