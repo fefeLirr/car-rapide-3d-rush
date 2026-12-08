@@ -3585,9 +3585,6 @@
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 4px; flex-wrap: wrap;">
             <span style="background: #16a34a; color: #fff; font-size: 0.7rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1.5px solid #fff;">JOUR <span id="dc-completed-day">1</span> OK</span>
             <button id="btn-open-badges" class="btn-arcade" style="padding: 3px 10px; font-size: 0.76rem; background: linear-gradient(180deg, #fb923c, #ea580c); color: #fff; border-width: 1.8px; border-radius: 999px;">🏅 BADGES</button>
-            <button id="btn-open-africa-map" class="btn-arcade" style="display: none; padding: 3px 10px; font-size: 0.76rem; background: linear-gradient(180deg, #fde047, #f59e0b); color: #111827; border-width: 1.8px; border-radius: 999px;">
-                🌍 CARTE D'AFRIQUE
-            </button>
             <span style="background: #0f172a; color: #fde047; font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1.5px solid #facc15;">💳 DISPO : <strong id="dc-total-funds">0</strong> F</span>
         </div>
 
@@ -3712,6 +3709,9 @@
                 JOUR <span id="dc-next-day">2</span> (<span id="dc-next-target">1100</span>F) ▶
             </button>
         </div>
+        <button id="btn-open-africa-map" class="btn-arcade" style="display: none; width: 100%; margin-top: 9px; padding: 12px 14px; font-size: 1.06rem; background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%); color: #111827; border-width: 2.5px; border-radius: 14px; box-shadow: 0 5px 0 #000, 0 8px 18px rgba(245, 158, 11, 0.38);">
+            🌍 ACCÉDER À LA CARTE D'AFRIQUE
+        </button>
     </div>
 </div>
 
@@ -28597,10 +28597,10 @@ function initGame() {
 
             const mapBtn = document.getElementById('btn-open-africa-map');
             if (mapBtn) {
-                mapBtn.style.display = africaMapUnlocked ? 'inline-block' : 'none';
-                mapBtn.innerText = hasFreshCityUnlock() ? "🌍 CARTE D'AFRIQUE 🆕" : "🌍 CARTE D'AFRIQUE";
-                updateBadgeButtons();
+                mapBtn.style.display = africaMapUnlocked ? 'block' : 'none';
+                mapBtn.innerText = hasFreshCityUnlock() ? "🌍 ACCÉDER À LA CARTE D'AFRIQUE 🆕" : "🌍 ACCÉDER À LA CARTE D'AFRIQUE";
             }
+            updateBadgeButtons();
 
             document.getElementById('garage-veh-badge').innerText = `🚐 ${activeVeh.name} (${activeVeh.capacity} pl.)`;
             document.getElementById('garage-fare-badge').innerText = `💵 Tarif : ${normalFare} F/client`;
