@@ -68,6 +68,22 @@
             box-shadow: inset 0 0 55px rgba(250, 204, 21, 0.35);
         }
         #speed-lines.active { opacity: 1; }
+        #glide-speed-blur {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 4;
+            opacity: 0;
+            transition: opacity 0.24s ease-out;
+            backdrop-filter: blur(2.6px) saturate(1.12);
+            -webkit-backdrop-filter: blur(2.6px) saturate(1.12);
+            -webkit-mask-image: radial-gradient(circle at 50% 53%, transparent 44%, rgba(0, 0, 0, 0.55) 74%, #000000 100%);
+            mask-image: radial-gradient(circle at 50% 53%, transparent 44%, rgba(0, 0, 0, 0.55) 74%, #000000 100%);
+            background: radial-gradient(circle at 50% 53%, transparent 52%, rgba(125, 211, 252, 0.16) 86%, rgba(56, 189, 248, 0.30) 100%);
+        }
+        #glide-speed-blur.active {
+            opacity: 1;
+        }
         #rain-vignette {
             position: fixed;
             inset: 0;
@@ -2225,26 +2241,27 @@
             transform: translate(-50%, -50%);
             width: min(352px, calc(100vw - 26px));
             box-sizing: border-box;
-            background: linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(9, 13, 22, 0.97) 100%);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            border: 3.5px solid #facc15;
-            border-radius: 22px;
-            padding: 9px 14px 10px 14px;
-            box-shadow: 0 7px 0 #000, 0 0 28px rgba(250, 204, 21, 0.68);
+            background: transparent;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            border: none;
+            border-radius: 0;
+            padding: 4px 6px;
+            box-shadow: none;
             z-index: 27;
             pointer-events: none;
             text-align: center;
-            transition: border-color 0.16s ease, box-shadow 0.16s ease;
         }
-        #hairpin-drift-hud.in-zone {
+        #hairpin-drift-hud.in-zone .hairpin-gauge-track {
             border-color: #4ade80;
-            box-shadow: 0 7px 0 #000, 0 0 36px rgba(74, 222, 128, 0.94);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.92), 0 4px 0 #000, 0 0 26px rgba(74, 222, 128, 0.95);
         }
         #hairpin-drift-hud.out-zone {
-            border-color: #ef4444;
-            box-shadow: 0 7px 0 #000, 0 0 40px rgba(239, 68, 68, 0.98);
             animation: udriftHudShake 0.22s ease-in-out infinite alternate;
+        }
+        #hairpin-drift-hud.out-zone .hairpin-gauge-track {
+            border-color: #ef4444;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.92), 0 4px 0 #000, 0 0 30px rgba(239, 68, 68, 0.98);
         }
         @keyframes udriftHudShake {
             from { transform: translate(calc(-50% - 3.5px), -50%); }
@@ -2266,11 +2283,11 @@
         }
         #hairpin-drift-title {
             font-family: var(--font-display);
-            font-size: 0.90rem;
+            font-size: 0.96rem;
             line-height: 1.05;
             letter-spacing: 0.5px;
             color: #fde047;
-            text-shadow: 1.5px 1.5px 0 #000;
+            text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 3px 6px rgba(0,0,0,0.85);
             white-space: nowrap;
         }
         #hairpin-drift-tier {
@@ -2383,19 +2400,19 @@
             box-sizing: border-box;
         }
         .hairpin-edge-label {
-            font-size: 0.66rem;
+            font-size: 0.70rem;
             font-weight: 800;
-            color: #fca5a5;
+            color: #fecaca;
             line-height: 1;
-            text-shadow: 1.5px 1.5px 0 #000;
+            text-shadow: -1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000, 0 2px 5px rgba(0,0,0,0.9);
         }
         #hairpin-drift-sub {
             font-family: var(--font-display);
-            font-size: 0.84rem;
+            font-size: 0.90rem;
             letter-spacing: 0.4px;
             line-height: 1.1;
             color: #4ade80;
-            text-shadow: 1.5px 1.5px 0 #000;
+            text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 2px 6px rgba(0,0,0,0.85);
             white-space: nowrap;
         }
         @media (max-height: 520px) {
@@ -2795,6 +2812,7 @@
 <body>
 <div id="game-container"></div>
 <div id="speed-lines"></div>
+<div id="glide-speed-blur"></div>
 <div id="rain-vignette"></div>
 <div id="penalty-flash"></div>
 <div id="day-outcome-flash"></div>
@@ -4017,6 +4035,7 @@ function initGame() {
         const mbayeDay11Overlay = document.getElementById('mbaye-day11-overlay');
         const africaMapOverlay = document.getElementById('africa-map-overlay');
         const speedLinesEl = document.getElementById('speed-lines');
+        const glideSpeedBlurEl = document.getElementById('glide-speed-blur');
         const rainVignetteEl = document.getElementById('rain-vignette');
         const penaltyFlashEl = document.getElementById('penalty-flash');
         const dayOutcomeFlashEl = document.getElementById('day-outcome-flash');
@@ -4538,6 +4557,10 @@ function initGame() {
             { id: 'replay',        cat: 'voyage',   icon: '🔁', name: 'Retour vers le Passé',    desc: 'Rejoue une ancienne journée depuis la carte.',           stat: 'replays',       goal: 1 },
             // --- Esquive de justesse + bonus & boutique
             { id: 'esquive_justesse', cat: 'route', icon: '😅', name: "Esquive de Justesse", desc: "Évite un obstacle d'un cheveu, sans le toucher.", stat: 'nearMisses', goal: 1 },
+            { id: 'drift_roi',        cat: 'route', icon: '🛞', name: "As du Drift",         desc: "Maîtrise 3 virages en U en drift sans sortir de la route.", stat: 'driftsDone', goal: 3 },
+            { id: 'glide_aigle',      cat: 'route', icon: '🦅', name: "Aigle des Collines",  desc: "Plane sur au moins 110 m d'un seul trait au sommet d'une grande colline.", stat: 'bestGlideMeters', goal: 110 },
+            { id: 'best_drifter',     cat: 'carriere', icon: '🏎️', name: "Meilleur Drifteur", desc: "Maîtrise 10 virages en U en drift sur l'ensemble de ta carrière.", stat: 'driftsDone', goal: 10 },
+            { id: 'best_glider',      cat: 'carriere', icon: '✈️', name: "Meilleur Planeur",  desc: "Réussis 8 grands vols planés au sommet des hautes collines.", stat: 'glidesDone', goal: 8 },
             { id: 'toupaps_first', cat: 'bonus', icon: '📄', name: "Papiers en Règle",    desc: "Active ton premier TOUPAPS.",                    stat: 'toupapsUsed',   goal: 1 },
             { id: 'bonus_hunter',  cat: 'bonus', icon: '🎁', name: "Chasseur de Bonus",   desc: "Ramasse 5 bonus sur la route.",                  stat: 'boostersRoad',  goal: 5 },
             { id: 'gris_save',     cat: 'bonus', icon: '🧿', name: "Porte-Bonheur",       desc: "Un Gris-gris t'évite un accident.",              stat: 'grisSaves',     goal: 1 },
@@ -5504,7 +5527,7 @@ function initGame() {
                 p.userData.ring.rotation.z += delta * 2.6;
                 if (p.userData.innerRing) p.userData.innerRing.rotation.z -= delta * 3.2;
 
-                if (!isTurning && Math.abs(p.position.z - carRapide.position.z) < 2.75 && Math.abs(p.position.x - carRapide.position.x) < 1.85) {
+                if (!isTurning && Math.abs(p.position.z - carRapide.position.z) < (playerIsGliding ? 3.5 : 2.75) && Math.abs(p.position.x - carRapide.position.x) < (playerIsGliding ? 2.15 : 1.85)) {
                     const id = p.userData.boosterId;
                     scene.remove(p);
                     boosterPickups.splice(i, 1);
@@ -8274,6 +8297,29 @@ function initGame() {
             }
         }
 
+        function sfxMotorboyWaouw(power = 1.0) {
+            if (isAudioMuted) return;
+            ensureAudio();
+            const p = Math.min(1.35, Math.max(0.85, power));
+            // Synthèse vocale formantique humaine d'un vrai cri joyeux "WAOUUUW !" du Motorboy :
+            // 1) Attaque labio-vélaire /w/ s'ouvrant grand vers /a/ ("WA-")
+            playHumanVocalSyllable({
+                f0: 168, f0Peak: Math.round(312 * Math.min(1.14, p)), f0End: 298,
+                dur: 0.24, vol: 0.32, delay: 0.02,
+                f1: 310, f1End: 820,
+                f2: 670, f2End: 1320,
+                f3: 2680, breathAmount: 0.22, subMix: 0.30
+            });
+            // 2) Diphtongue exaltée /a/ -> /u:/ ("-AOUUUW !") qui plane dans l'air
+            playHumanVocalSyllable({
+                f0: 302, f0Peak: Math.round(346 * Math.min(1.15, p)), f0End: 212,
+                dur: 0.42, vol: 0.34, delay: 0.19,
+                f1: 790, f1End: 335,
+                f2: 1280, f2End: 700,
+                f3: 2740, breathAmount: 0.18, subMix: 0.32
+            });
+        }
+
         function sfxMotorboyTurn(isGoodTurn) {
             if (isAudioMuted) return;
             ensureAudio();
@@ -9821,7 +9867,8 @@ function initGame() {
                     const cl = volumetricClouds[i];
                     cl.position.x += cl.userData.driftX * delta;
                     cl.position.z += forwardSpeed * 0.16 * delta;
-                    cl.position.y = cl.userData.baseY + Math.sin(now * 0.001 + cl.userData.bobPhase) * 0.5;
+                    const hillSkyLift = Math.max(0, (camY || 0) - 8.5) * 0.78;
+                    cl.position.y = cl.userData.baseY + hillSkyLift + Math.sin(now * 0.001 + cl.userData.bobPhase) * 0.5;
                     if (cl.position.x > 175) cl.position.x = -175;
                     else if (cl.position.x < -175) cl.position.x = 175;
                     if (cl.position.z > -18) cl.position.z = -265;
@@ -12198,25 +12245,64 @@ function initGame() {
             return burst;
         }
 
-        // Dômes de relief "tremplin doux" périodiques (~toutes les 4 à 6s sur route dégagée) :
-        // crête arrondie (+2.9m à +3.5m sur ~80m) parfaitement lisible qui permet au Car Rapide
-        // de décoller pour un léger vol plané selon sa vitesse au franchissement du sommet !
+        // Grandes collines panoramiques RARES & VERTIGINEUSES SANS PLATEAU (~1 tous les 2554 m, soit ~1 à 2 fois max par journée !) :
+        // s'ajoutent par-dessus les ondulations et crêtes existantes sans les remplacer.
+        // 182 m de montée soutenue jusqu'au peak exact (+24.5 m à +28.0 m) puis plongée immédiate sans aucun replat au sommet !
+        const GLIDE_HILL_PERIOD = 2554.14;
+        const GLIDE_HILL_HALF_SPAN = 182.0;
+
+        // Décalage signé par rapport au peak le plus proche : dx < 0 en montée | dx = 0 pile au peak | dx > 0 en descente
+        function getGlideHillSignedDx(u) {
+            const phaseShift = (0.52 - activeCityIndex * 0.85) / 0.00246 + (GLIDE_HILL_PERIOD * 0.25);
+            const shifted = u - phaseShift;
+            const cycleIdx = Math.round(shifted / GLIDE_HILL_PERIOD);
+            return shifted - cycleIdx * GLIDE_HILL_PERIOD;
+        }
+
+        // Indique si une séquence de grande colline / vol plané / réception d'atterrissage est en cours :
+        // met en pause le déclenchement du U-drift et de tous les grands événements routiers jusqu'à la fin complète de l'atterrissage !
+        let playerPostGlideEventGrace = 0; // Court délai de respiration (1.35 s) après l'atterrissage avant reprise des événements
+        function isGlideSequenceBlockingRoadEvents() {
+            if (typeof playerIsGliding !== 'undefined' && (playerIsGliding || playerGlideAirY > 0.02)) return true;
+            if (typeof playerLandingSquash !== 'undefined' && playerLandingSquash > 0.02) return true;
+            if (playerPostGlideEventGrace > 0) return true;
+            // Protège aussi toute l'approche et la montée/descente de la grande colline rare pour qu'un U-drift
+            // ou un carrefour n'apparaisse pas juste devant le peak pendant que le joueur charge son envol !
+            if (typeof activeSceneryZone !== 'undefined' && activeSceneryZone &&
+                activeSceneryZone.id !== 'ABIDJAN_NEW_BRIDGE' && activeSceneryZone.id !== 'WOODEN_WATER_BRIDGE' &&
+                !tunnelActive && !splitTrackActiveFlag && !railCrossingActive && !inCarrefourPhase &&
+                !(typeof hairpinState !== 'undefined' && hairpinState.active)) {
+                const dxNow = getGlideHillSignedDx(roadDistance);
+                // De -235 m avant le peak (pied d'approche) jusqu'à +182 m derrière le peak
+                if (dxNow >= -(GLIDE_HILL_HALF_SPAN + 55.0) && dxNow <= GLIDE_HILL_HALF_SPAN) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         function getGlideCrestElevation(u, safeZ) {
             if (!activeSceneryZone || activeSceneryZone.id === 'ABIDJAN_NEW_BRIDGE' || activeSceneryZone.id === 'WOODEN_WATER_BRIDGE') return 0;
             if (tunnelActive || splitTrackActiveFlag || railCrossingActive) return 0;
             const hpWeight = (typeof hairpinState !== 'undefined' && hairpinState.active) ? Math.max(0, 1.0 - hairpinState.envBlend) : 1.0;
             if (hpWeight <= 0.02) return 0;
-            // Onde porteuse espacée : crée une belle bosse franche tous les ~235 m
-            const carrier = 0.5 + 0.5 * Math.sin(u * 0.0268 + 0.65 + activeCityIndex * 1.15);
-            if (carrier <= 0.54) return 0;
-            const norm = (carrier - 0.54) / 0.46; // 0..1
-            // Profil C2 en cloche douce (pente max ~8.5°, zéro cassure angulaire)
-            const bell = norm * norm * (3 - 2 * norm);
-            const ampMod = 2.85 + 0.65 * (0.5 + 0.5 * Math.cos(u * 0.0061 + 0.9));
-            let dome = bell * bell * ampMod * hpWeight;
+
+            const dx = getGlideHillSignedDx(u);
+            const r = Math.abs(dx) / GLIDE_HILL_HALF_SPAN;
+            if (r >= 1.0) return 0;
+
+            // Sommet vif arrondi (~8 m de rayon d'arrondi au peak) : zéro plateau, grimpe continue jusqu'à dx = 0 et plongée immédiate derrière, avec raccord C2 doux aux pieds !
+            const c = 0.045;
+            const denom = Math.sqrt(1.0 + c * c) - c;
+            const normU = (Math.sqrt(r * r + c * c) - c) / denom;
+            const om = 1.0 - normU;
+            const sharpCrestProfile = (om * om * om) * (1.0 + 1.92 * normU);
+
+            const ampMod = 24.5 + 3.5 * (0.5 + 0.5 * Math.cos(u * 0.0019 + 0.7)); // +24.5 m .. +28.0 m !
+            let dome = sharpCrestProfile * ampMod * hpWeight;
             if (inCarrefourPhase && carrefourObj) {
                 const distToCross = Math.abs(safeZ - carrefourObj.position.z);
-                dome *= Math.min(1, Math.max(0, (distToCross - 40) / 85));
+                dome *= Math.min(1, Math.max(0, (distToCross - 60) / 115));
             }
             return dome;
         }
@@ -12456,6 +12542,7 @@ function initGame() {
             const uDriftUnlocked = (currentDay >= 2 || activeCountryId !== 'SENEGAL');
             if (!uDriftUnlocked) return false;
             if (hairpinState.active || hairpinState.countToday >= 3) return false;
+            if (isGlideSequenceBlockingRoadEvents()) return false;
             if (inCarrefourPhase || isTurning || tunnelActive || splitTrackActiveFlag || isTrafficJamActive || railCrossingActive) return false;
             if (carrefourTimer > (getEffectiveCarrefourPreClear() - 8.0)) return false;
             if (playTime < 24) return false;
@@ -12623,19 +12710,24 @@ function initGame() {
                 return;
             }
 
-            // Séquence dramatique de sortie de route par dérapage après 10s passées hors de la Zone Rouge !
+            // Séquence dramatique de sortie de route par dérapage avec épais nuages de poussière !
             if (hairpinState.skiddingOffRoad) {
                 hairpinState.skidOffElapsed += delta;
-                const p = Math.min(1.0, hairpinState.skidOffElapsed / 0.65);
-                // Déporte franchement la voiture hors du bitume sur le bas-côté (jusqu'à ~11m du centre) avec tête-à-queue
+                const p = Math.min(1.0, hairpinState.skidOffElapsed / 0.68);
+                // Déporte franchement la voiture hors du bitume sur le bas-côté (jusqu'à ~11.5m du centre) avec tête-à-queue dans un mur de poussière !
                 hairpinState.skidLateralOffset = hairpinState.skidDir * (4.8 + p * 6.8);
-                cameraShakeTime = 0.28;
+                cameraShakeTime = 0.36;
                 if (carRapide) {
-                    spawnDriftDustPlume(carRapide, -hairpinState.skidDir, 1.45);
-                    carRapide.rotation.y = -hairpinState.skidDir * (0.55 + p * 1.35);
-                    carRapide.rotation.z = -hairpinState.skidDir * (0.28 + p * 0.42);
+                    spawnDriftDustPlume(carRapide, -hairpinState.skidDir, 1.85);
+                    hairpinState.crashDustAcc = (hairpinState.crashDustAcc || 0) + delta;
+                    if (hairpinState.crashDustAcc >= 0.085) {
+                        hairpinState.crashDustAcc = 0;
+                        spawnDriftCrashDustCloud(carRapide, hairpinState.skidDir, 0.72 + p * 0.45);
+                    }
+                    carRapide.rotation.y = -hairpinState.skidDir * (0.55 + p * 1.45);
+                    carRapide.rotation.z = -hairpinState.skidDir * (0.28 + p * 0.44);
                 }
-                if (hairpinState.skidOffElapsed >= 0.65) {
+                if (hairpinState.skidOffElapsed >= 0.68) {
                     const finalDir = hairpinState.skidDir;
                     uDriftSuccessStreak = Math.max(0, uDriftSuccessStreak - 1);
                     resetHairpinState(false);
@@ -12657,7 +12749,10 @@ function initGame() {
                     }
                     if (carRapide) {
                         carRapide.rotation.z = -finalDir * 0.65;
+                        // Explosion finale massive de nuages de poussière engloutissant le car à l'impact !
+                        spawnDriftCrashDustCloud(carRapide, finalDir, 1.45);
                     }
+                    sfxCrash();
                     gameOver('💥 DÉRAPAGE : SORTIE DE ROUTE !');
                 }
                 return;
@@ -12800,6 +12895,7 @@ function initGame() {
                     if (hairpinState.outOfRedTime >= activeSkidLimit) {
                         hairpinState.skiddingOffRoad = true;
                         hairpinState.skidOffElapsed = 0;
+                        hairpinState.crashDustAcc = 0;
                         if (hairpinHudEl) {
                             hairpinHudEl.style.display = 'none';
                             hairpinHudEl.classList.remove('in-zone', 'out-zone');
@@ -12808,6 +12904,9 @@ function initGame() {
                         if (alertEl && !inCarrefourPhase) {
                             alertEl.innerText = '💥 DÉRAPAGE HORS DE LA ROUTE !';
                             alertEl.style.display = 'block';
+                        }
+                        if (carRapide) {
+                            spawnDriftCrashDustCloud(carRapide, hairpinState.skidDir, 0.95);
                         }
                         sfxCrash();
                         sfxMotorboyTurn(false);
@@ -12843,6 +12942,7 @@ function initGame() {
             if (hairpinState.drifting) {
                 hairpinState.drifting = false;
                 uDriftSuccessStreak++;
+                trackBadge('driftsDone');
                 const earnedDriftBonus = hairpinState.reward || 500;
                 if (hairpinHudEl) {
                     hairpinHudEl.style.display = 'none';
@@ -13448,7 +13548,7 @@ function initGame() {
             slice.rotation.order = 'YXZ';
             slice.rotation.y = Math.atan2(dxSeg, SLICE_LEN);
             slice.rotation.x = Math.atan2(yAhead - yCurr, SLICE_LEN);
-            const segHypot = Math.hypot(dxSeg, SLICE_LEN);
+            const segHypot = Math.hypot(dxSeg, yAhead - yCurr, SLICE_LEN);
             slice.scale.set(1, 1, segHypot / SLICE_LEN);
 
             // Si le joueur est engagé dans la section détachée panoramique à 2 voies (loin de la route principale),
@@ -17163,6 +17263,7 @@ function initGame() {
 
         function canSpawnSparseTunnel() {
             if (screenMode !== 'playing') return false;
+            if (isGlideSequenceBlockingRoadEvents()) return false;
             if (splitTrackState.active || splitTrackState.committed || Math.abs(playerTrackElevOffset) > 0.15) return false;
             // Uniquement dans les grandes métropoles (Dakar Jour 11+ au Sénégal, ou étapes urbaines 4-5 ailleurs — jamais dans les villes rurales !)
             if (activeCountryId === 'SENEGAL' && currentDay < 11) return false;
@@ -17362,6 +17463,7 @@ function initGame() {
 
         function canSpawnSparseRailCrossing() {
             if (screenMode !== 'playing') return false;
+            if (isGlideSequenceBlockingRoadEvents()) return false;
             if (tunnelActive || splitTrackState.active || splitTrackState.committed || Math.abs(playerTrackElevOffset) > 0.15) return false;
             if (inCarrefourPhase || isTurning || isTrafficJamActive) return false;
             if (carrefourTimer > (getEffectiveCarrefourPreClear() - 10)) return false;
@@ -18729,6 +18831,7 @@ function initGame() {
 
         function canSpawnSplitElevation() {
             if (screenMode !== 'playing') return false;
+            if (isGlideSequenceBlockingRoadEvents()) return false;
             if (activeCountryId === 'SENEGAL' && currentDay < 2) return false;
             if (!activeSceneryZone || activeSceneryZone.id === 'ABIDJAN_NEW_BRIDGE' || activeSceneryZone.id === 'WOODEN_WATER_BRIDGE') return false;
             if (tunnelActive || inCarrefourPhase || isTurning || isTrafficJamActive || hairpinState.active) return false;
@@ -18973,7 +19076,8 @@ function initGame() {
             const inTightHairpinCurve = Boolean(hairpinState.active && hairpinState.envBlend > 0.08);
             if (row.userData) {
                 if (row.userData.rowOverheadItems) {
-                    const allowOverhead = !inTightHairpinCurve && !splitTrackState.active && !splitTrackState.committed && (Math.abs(playerTrackElevOffset) < 0.15);
+                    const onGiantGlideHill = getGlideCrestElevation(roadDistance - row.position.z, row.position.z) > 2.2;
+                    const allowOverhead = !inTightHairpinCurve && !onGiantGlideHill && !splitTrackState.active && !splitTrackState.committed && (Math.abs(playerTrackElevOffset) < 0.15);
                     const items = row.userData.rowOverheadItems;
                     for (let oi = 0; oi < items.length; oi++) {
                         items[oi].visible = allowOverhead;
@@ -19115,7 +19219,9 @@ function initGame() {
 
         function updateOverheadBridgeVisibility(bridge) {
             const hideForRampOrDetour = splitTrackState.active || splitTrackState.committed || (Math.abs(playerTrackElevOffset) > 0.15);
-            if (!activeSceneryZone.showBridges || hairpinState.active || isZInsideActiveTunnel(bridge.position.z, 18.0) || hideForRampOrDetour) {
+            const uBridge = roadDistance - bridge.position.z;
+            const onHighGlideHill = getGlideCrestElevation(uBridge, bridge.position.z) > 1.2 || (typeof playerIsGliding !== 'undefined' && playerIsGliding);
+            if (!activeSceneryZone.showBridges || hairpinState.active || isZInsideActiveTunnel(bridge.position.z, 18.0) || hideForRampOrDetour || onHighGlideHill) {
                 bridge.visible = false;
                 return;
             }
@@ -21117,15 +21223,35 @@ function initGame() {
         playerGroundShadow.userData.noShadow = true;
         carRapide.add(playerGroundShadow);
 
-        // État physique du léger vol plané (décollage sur les hauts reliefs selon la vitesse du Car Rapide)
-        let playerGlideAirY = 0;         // Hauteur des roues au-dessus du bitume/latérite (0 = au sol, max ~1.30m)
-        let playerGlideVelY = 0;         // Vitesse verticale en vol plané (m/s)
-        let playerIsGliding = false;     // true pendant un décollage / vol plané
-        let playerGlidePeakY = 0;        // Hauteur max atteinte durant le saut actuel
-        let playerGlideAirTime = 0;      // Durée passée en l'air sur le saut actuel
-        let playerLandingSquash = 0;     // Léger amorti des suspensions à l'atterrissage
-        let playerGlideCooldown = 0;     // Anti-rebond immédiat entre deux crêtes très proches
-        let prevGroundTrackY = null;     // Mémoire de hauteur route pour mesurer la vitesse ascensionnelle réelle
+        // État physique du grand vol plané panoramique (décollage imposant au sommet des collines selon la vitesse du joueur)
+        let playerGlideAirY = 0;          // Hauteur des roues au-dessus de la route (0 = au sol, jusqu'à ~5.6m en grand vol plané !)
+        let playerGlideVelY = 0;          // Vitesse verticale en vol plané (m/s)
+        let playerIsGliding = false;      // true pendant un décollage / vol plané
+        let playerGlidePeakY = 0;         // Hauteur max atteinte durant le vol plané actuel
+        let playerGlideAirTime = 0;       // Durée passée en l'air sur le vol plané actuel
+        let playerGlideStartDist = 0;     // roadDistance au décollage pour mesurer les mètres gagnés en planant !
+        let playerGlidePower = 1.0;       // Puissance du vol plané selon la vitesse au sommet (0.85 .. 1.95)
+        let playerGlideSpeedBoost = 1.0;  // Multiplicateur de survitesse aérienne (fait gagner rapidement des mètres sur la route !)
+        let playerGlideObstaclesCleared = 0; // Nombre d'obstacles survolés sans danger pendant ce vol plané
+        let playerGlideTrailAcc = 0;         // Accumulateur des traînées d'air sous les ailes/roues en plein vol
+        let playerHillClimbBoostCharge = 0;  // Charge accumulée quand le joueur utilise du Boost en grimpant la colline
+        let playerLandingSquash = 0;         // Minuteur normalisé (0..1) de l'animation lourde d'atterrissage
+        let playerLandingImpactPower = 1.0;  // Intensité de l'impact selon la hauteur de chute (1.0 .. 1.95)
+        let playerLandingCamDip = 0;         // Plongée lourde de la caméra au moment où le châssis tape la route
+        let playerLandingFovKick = 0;        // À-coup optique de FOV au toucher des 4 roues
+        let playerGlideCooldown = 0;         // Espacement franc entre deux grands vols planés
+        let prevGroundTrackY = null;         // Mémoire de hauteur route pour suivre la plongée de la colline sous le car
+        let lastGlideBlurActive = false;     // État mis en cache du calque #glide-speed-blur
+        let landingShockwaveMesh = null;     // Anneau d'onde de choc primaire au sol
+        let landingShockwaveInnerMesh = null;// Second anneau interne dense à l'impact
+        let landingShockwaveTimer = 0;
+
+        function setGlideSpeedBlurActive(on) {
+            const flag = Boolean(on);
+            if (flag === lastGlideBlurActive) return;
+            lastGlideBlurActive = flag;
+            if (glideSpeedBlurEl) glideSpeedBlurEl.classList.toggle('active', flag);
+        }
 
         function resetPlayerGlideState() {
             playerGlideAirY = 0;
@@ -21133,26 +21259,174 @@ function initGame() {
             playerIsGliding = false;
             playerGlidePeakY = 0;
             playerGlideAirTime = 0;
+            playerGlideStartDist = 0;
+            playerGlidePower = 1.0;
+            playerGlideSpeedBoost = 1.0;
+            playerGlideObstaclesCleared = 0;
+            playerGlideTrailAcc = 0;
+            playerHillClimbBoostCharge = 0;
             playerLandingSquash = 0;
+            playerLandingImpactPower = 1.0;
+            playerLandingCamDip = 0;
+            playerLandingFovKick = 0;
+            playerPostGlideEventGrace = 0;
             playerGlideCooldown = 0;
             prevGroundTrackY = null;
+            landingShockwaveTimer = 0;
+            if (landingShockwaveMesh) landingShockwaveMesh.visible = false;
+            if (landingShockwaveInnerMesh) landingShockwaveInnerMesh.visible = false;
+            if (carRapide) carRapide.scale.set(1, 1, 1);
+            if (typeof carMotorboyRefs !== 'undefined' && carMotorboyRefs && carMotorboyRefs.waouwSprite) {
+                carMotorboyRefs.waouwSprite.visible = false;
+            }
+            setGlideSpeedBlurActive(false);
         }
 
         function sfxGlideTakeoff(intensity = 1.0) {
             if (isAudioMuted) return;
             ensureAudio();
-            // Souffle aérien ascendant léger et fun au décollage sur une crête
-            playTone(210, 440 * Math.min(1.25, 0.9 + intensity * 0.25), 0.22, 'sine', 0.055, 0, sfxBus);
-            playTone(320, 620, 0.18, 'triangle', 0.038, 0.03, sfxBus);
+            const k = Math.min(1.5, Math.max(0.85, intensity));
+            playTone(195, 585 * k, 0.36, 'sine', 0.085, 0, sfxBus);
+            playTone(295, 780 * k, 0.30, 'triangle', 0.062, 0.035, sfxBus);
+            playTone(440, 990 * k, 0.24, 'sine', 0.045, 0.08, sfxBus);
         }
 
         function sfxGlideLanding(impactStrength = 1.0) {
             if (isAudioMuted) return;
             ensureAudio();
-            const v = Math.min(1.3, Math.max(0.5, impactStrength));
-            // Amortisseur souple ("boum-tch" chaleureux des suspensions)
-            playTone(135, 52, 0.14, 'triangle', 0.075 * v, 0, sfxBus);
-            playTone(82, 38, 0.16, 'sine', 0.065 * v, 0.015, ambienceBus);
+            const v = Math.min(1.85, Math.max(0.95, impactStrength));
+            // 1) Gros impact sub-bass sourd & puissant ("BOUM" de réception de grande hauteur)
+            playTone(175, 34, 0.28, 'triangle', 0.19 * v, 0, sfxBus);
+            playTone(92, 26, 0.34, 'sine', 0.18 * v, 0.005, ambienceBus);
+            // 2) Claquement franc du châssis/butées de suspension + crissement des 4 pneus sur le bitume
+            playTone(760, 290, 0.095, 'sawtooth', 0.052 * v, 0.004, sfxBus);
+            playTone(185, 310, 0.15, 'triangle', 0.062 * v, 0.10, sfxBus);
+            try {
+                if (noiseBuffer && audioCtx) {
+                    const t0 = audioCtx.currentTime;
+                    const nSrc = audioCtx.createBufferSource();
+                    nSrc.buffer = noiseBuffer;
+                    const nFilt = audioCtx.createBiquadFilter();
+                    nFilt.type = 'lowpass';
+                    nFilt.frequency.setValueAtTime(780, t0);
+                    nFilt.frequency.exponentialRampToValueAtTime(110, t0 + 0.32);
+                    const nGain = audioCtx.createGain();
+                    nGain.gain.setValueAtTime(0.001, t0);
+                    nGain.gain.linearRampToValueAtTime(0.165 * v, t0 + 0.014);
+                    nGain.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.34);
+                    nSrc.connect(nFilt);
+                    nFilt.connect(nGain);
+                    nGain.connect(sfxBus || audioCtx.destination);
+                    nSrc.start(t0, Math.random() * 0.5, 0.36);
+                }
+            } catch (e) {}
+            if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                try { navigator.vibrate([42, 24, 28]); } catch (e) {}
+            }
+        }
+
+        function spawnGlideLandingImpactFx(x, y, z, impactPower = 1.2, isDirtSurface = false) {
+            const pwr = Math.min(1.9, Math.max(1.0, impactPower));
+            // 1) Double onde de choc radiale au sol (primaire large + anneau interne dense)
+            if (!landingShockwaveMesh) {
+                const ringGeo = new THREE.RingGeometry(0.90, 1.58, 32);
+                const ringMat = new THREE.MeshBasicMaterial({
+                    color: 0xfef3c7, side: THREE.DoubleSide, transparent: true, opacity: 0.92, depthWrite: false
+                });
+                ringMat.__protectedShared = true;
+                landingShockwaveMesh = new THREE.Mesh(ringGeo, ringMat);
+                landingShockwaveMesh.rotation.x = -Math.PI / 2;
+                landingShockwaveMesh.userData.noShadow = true;
+                scene.add(landingShockwaveMesh);
+
+                const inGeo = new THREE.RingGeometry(0.42, 0.96, 28);
+                const inMat = new THREE.MeshBasicMaterial({
+                    color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.95, depthWrite: false
+                });
+                inMat.__protectedShared = true;
+                landingShockwaveInnerMesh = new THREE.Mesh(inGeo, inMat);
+                landingShockwaveInnerMesh.rotation.x = -Math.PI / 2;
+                landingShockwaveInnerMesh.userData.noShadow = true;
+                scene.add(landingShockwaveInnerMesh);
+            }
+            const isRedLat = (activeCountryId === 'COTE_DIVOIRE' || activeCountryId === 'GUINEE');
+            const isSahel = (activeCountryId === 'MALI' || activeCountryId === 'BURKINA');
+            landingShockwaveMesh.material.color.setHex(isDirtSurface ? (isRedLat ? 0xfb923c : 0xfde68a) : 0xf8fafc);
+            landingShockwaveMesh.position.set(x, y + 0.08, z + 0.15);
+            landingShockwaveMesh.scale.set(1.05, 1.05, 1);
+            landingShockwaveMesh.material.opacity = 0.95;
+            landingShockwaveMesh.visible = true;
+
+            landingShockwaveInnerMesh.material.color.setHex(0xfde047);
+            landingShockwaveInnerMesh.position.set(x, y + 0.09, z + 0.15);
+            landingShockwaveInnerMesh.scale.set(0.75, 0.75, 1);
+            landingShockwaveInnerMesh.material.opacity = 0.95;
+            landingShockwaveInnerMesh.visible = true;
+            landingShockwaveTimer = 0.52;
+
+            // 2) Panache massif de poussière & fumée d'écrasement des 4 pneus
+            let dustLight, dustMid, dustDark, clodColA, clodColB;
+            if (isDirtSurface) {
+                dustLight = isRedLat ? 0xfdba74 : (isSahel ? 0xfef08a : 0xfde68a);
+                dustMid   = isRedLat ? 0xea580c : (isSahel ? 0xf59e0b : 0xd97706);
+                dustDark  = isRedLat ? 0x7c2d12 : 0x78350f;
+                clodColA  = isRedLat ? 0xc2410c : 0xb45309;
+                clodColB  = 0xfde68a;
+            } else {
+                dustLight = 0xffffff;
+                dustMid   = 0xfde68a;
+                dustDark  = 0x94a3b8;
+                clodColA  = 0xf59e0b;
+                clodColB  = 0xe2e8f0;
+            }
+
+            const puffCount = Math.round((ecoBatteryMode ? 14 : (isMobileDevice ? 24 : 34)) * Math.min(1.45, pwr));
+            for (let i = 0; i < puffCount; i++) {
+                const ang = (i / Math.max(1, puffCount)) * Math.PI * 2 + (Math.random() - 0.5) * 0.30;
+                const sideBias = Math.cos(ang);
+                const zBias = Math.sin(ang);
+                const wx = x + sideBias * (0.95 + Math.random() * 0.70);
+                const wz = z + zBias * (1.75 + Math.random() * 0.80);
+                const outSpd = (3.8 + Math.random() * 5.8) * pwr;
+                const cStart = (i % 3 === 0) ? dustLight : dustMid;
+                const cEnd   = (!isDirtSurface && i % 2 === 0) ? 0x64748b : dustDark;
+
+                emitSmokePuff(
+                    wx,
+                    y + 0.14 + Math.random() * 0.30,
+                    wz,
+                    sideBias * outSpd,
+                    (0.85 + Math.random() * 1.95) * pwr,
+                    zBias * outSpd * 0.80 + 2.4,
+                    cStart,
+                    cEnd,
+                    0.66 + Math.random() * 0.42,
+                    (0.72 + Math.random() * 0.42) * pwr,
+                    (2.55 + Math.random() * 1.45) * pwr,
+                    1.35
+                );
+            }
+
+            // 3) Débris / gravillons & étincelles de frottement du châssis projetés latéralement sous le choc !
+            const chipCount = Math.round((ecoBatteryMode ? 10 : 22) * Math.min(1.4, pwr));
+            for (let c = 0; c < chipCount; c++) {
+                const side = (c % 2 === 0 ? -1 : 1);
+                const isSpark = (!isDirtSurface && c % 4 === 0);
+                emitFxParticle(
+                    x + side * (0.85 + Math.random() * 0.75),
+                    y + 0.15 + Math.random() * 0.25,
+                    z + (Math.random() - 0.5) * 3.5,
+                    side * (3.4 + Math.random() * 5.6) * pwr,
+                    (2.4 + Math.random() * 3.6) * pwr,
+                    1.6 + Math.random() * 3.2,
+                    isSpark ? 0xfef08a : ((c % 3 === 0) ? clodColB : clodColA),
+                    0.52 + Math.random() * 0.26,
+                    isSpark ? 0.95 : (0.55 + Math.random() * 0.28),
+                    isSpark ? 0.08 : 0.12,
+                    9.4,
+                    true
+                );
+            }
         }
         let mainVehRefs = buildVehicleBodyMeshes(carRapide, activeVehicleId, false);
             enableShadowCast(carRapide);
@@ -21408,7 +21682,43 @@ function initGame() {
             scarf.position.set(-0.1, 1.50, 0.36);
             scarf.visible = false;
 
-            bodyPivot.add(legL, legR, shoeL, shoeR, torso, vipTie, headGroup, gripArmPivot, waveArmPivot, scarf);
+            // Bulle BD 3D "WAOUW !" au-dessus du Motorboy pendant les grands vols planés !
+            const waouwCanvas = document.createElement('canvas');
+            waouwCanvas.width = 256;
+            waouwCanvas.height = 112;
+            const wCtx = waouwCanvas.getContext('2d');
+            wCtx.fillStyle = '#fde047';
+            wCtx.strokeStyle = '#090d16';
+            wCtx.lineWidth = 8;
+            wCtx.beginPath();
+            wCtx.roundRect ? wCtx.roundRect(14, 10, 228, 68, 28) : wCtx.rect(14, 10, 228, 68);
+            wCtx.fill();
+            wCtx.stroke();
+            // Queue de bulle pointant vers la tête du Motorboy
+            wCtx.beginPath();
+            wCtx.moveTo(86, 76);
+            wCtx.lineTo(68, 102);
+            wCtx.lineTo(114, 76);
+            wCtx.closePath();
+            wCtx.fill();
+            wCtx.stroke();
+            wCtx.font = '900 38px "Lilita One", "Fredoka", sans-serif';
+            wCtx.textAlign = 'center';
+            wCtx.textBaseline = 'middle';
+            wCtx.fillStyle = '#090d16';
+            wCtx.fillText('WAOUW !', 128, 46);
+            const waouwTex = new THREE.CanvasTexture(waouwCanvas);
+            waouwTex.__protectedShared = true;
+            const waouwMat = new THREE.SpriteMaterial({ map: waouwTex, transparent: true, depthTest: false });
+            waouwMat.__protectedShared = true;
+            const waouwSprite = new THREE.Sprite(waouwMat);
+            waouwSprite.position.set(0.55, 2.72, 0);
+            waouwSprite.scale.set(1.55, 0.68, 1);
+            waouwSprite.visible = false;
+            waouwSprite.renderOrder = 12;
+            waouwSprite.userData.noShadow = true;
+
+            bodyPivot.add(legL, legR, shoeL, shoeR, torso, vipTie, headGroup, gripArmPivot, waveArmPivot, scarf, waouwSprite);
             root.add(bodyPivot);
 
             return {
@@ -21419,7 +21729,8 @@ function initGame() {
                 gripArmPivot: gripArmPivot,
                 waveArmPivot: waveArmPivot,
                 vipTie: vipTie,
-                scarf: scarf
+                scarf: scarf,
+                waouwSprite: waouwSprite
             };
         }
 
@@ -21469,6 +21780,17 @@ function initGame() {
                 if (desiredExpr !== currentMotorboyExpression && carMotorboyRefs.headMesh) {
                     currentMotorboyExpression = desiredExpr;
                     setMinecraftHeadExpression(carMotorboyRefs.headMesh, desiredExpr, '#8d5524', '#111827', 'px');
+                }
+
+                if (carMotorboyRefs.waouwSprite) {
+                    const showWaouw = Boolean(typeof playerIsGliding !== 'undefined' && playerIsGliding && playerGlideAirY > 0.20 && playerGlideAirTime < 2.25);
+                    carMotorboyRefs.waouwSprite.visible = showWaouw;
+                    if (showWaouw) {
+                        const popIn = Math.min(1, playerGlideAirTime * 6.5);
+                        const pulse = 1.0 + Math.sin(now * 0.022) * 0.08;
+                        carMotorboyRefs.waouwSprite.scale.set(1.58 * popIn * pulse, 0.70 * popIn * pulse, 1);
+                        carMotorboyRefs.waouwSprite.position.y = 2.72 + Math.sin(now * 0.018) * 0.08;
+                    }
                 }
 
                 const turnLeanZ = Math.max(-0.24, Math.min(0.24, lateralVel * 0.04));
@@ -22504,7 +22826,7 @@ function initGame() {
             if (!CRAZY_LOGGER_COUNTRIES.has(activeCountryId)) return false;
             if (!isCurrentStageRural(activeCountryId, currentDay)) return false;
             if (!activeSceneryZone || activeSceneryZone.surface !== 'dirt') return false;
-            if (tunnelActive || splitTrackState.active || hairpinState.active || inCarrefourPhase || isTurning || isTrafficJamActive) return false;
+            if (tunnelActive || splitTrackState.active || hairpinState.active || inCarrefourPhase || isTurning || isTrafficJamActive || playerIsGliding || playerPostGlideEventGrace > 0) return false;
             if (carrefourTimer > (getEffectiveCarrefourPreClear() - 10.0)) return false;
             for (let i = 0; i < obstacles.length; i++) {
                 const o = obstacles[i];
@@ -23014,7 +23336,7 @@ function initGame() {
             const effRivalDay = (activeCountryId === 'SENEGAL') ? currentDay : Math.max(currentDay, 11);
             const rProf = getRivalAggressionProfile();
             const spawnProb = 0.22 + rProf.aggr * 0.18;
-            if (effRivalDay >= 5 && !inJam && !hairpinState.active && rivalSpawnCooldown <= 0 && !hasActiveRivalOnRoad() && Math.random() < spawnProb) {
+            if (effRivalDay >= 5 && !inJam && !hairpinState.active && !playerIsGliding && playerPostGlideEventGrace <= 0 && rivalSpawnCooldown <= 0 && !hasActiveRivalOnRoad() && Math.random() < spawnProb) {
                 rivalSpawnCooldown = rProf.nextCooldownMin + Math.random() * rProf.nextCooldownSpan;
                 return enableShadowCast(createRivalCarRapideMesh(lane, false));
             }
@@ -24008,6 +24330,85 @@ function initGame() {
                         true
                     );
                 }
+            }
+        }
+
+        function spawnDriftCrashDustCloud(carObj, skidDir = 1, burstScale = 1.0) {
+            if (!carObj) return;
+            const cx = carObj.position.x;
+            const cy = carObj.position.y;
+            const cz = carObj.position.z;
+
+            const curSurf = (typeof activeSceneryZone !== 'undefined' && activeSceneryZone) ? activeSceneryZone.surface : 'asphalt';
+            const isRedLat = (activeCountryId === 'COTE_DIVOIRE' || activeCountryId === 'GUINEE');
+            const isSahel = (activeCountryId === 'MALI' || activeCountryId === 'BURKINA');
+
+            let dustBright, dustMid, dustDeep, clodA, clodB;
+            if (curSurf === 'dirt' || isRedLat) {
+                dustBright = isRedLat ? 0xfb923c : (isSahel ? 0xfde68a : 0xfbbf24);
+                dustMid    = isRedLat ? 0xea580c : (isSahel ? 0xf59e0b : 0xd97706);
+                dustDeep   = isRedLat ? 0x7c2d12 : 0x78350f;
+                clodA      = isRedLat ? 0xc2410c : 0xb45309;
+                clodB      = 0xfde68a;
+            } else {
+                // Sortie de route sur l'accotement sablonneux / terreux : gros nuage ocre-sable + fumée dense de gomme brûlée
+                dustBright = 0xfef3c7;
+                dustMid    = 0xf59e0b;
+                dustDeep   = 0x78350f;
+                clodA      = 0xd97706;
+                clodB      = 0xe2e8f0;
+            }
+
+            const puffTotal = Math.round((ecoBatteryMode ? 12 : (isMobileDevice ? 20 : 28)) * burstScale);
+            for (let i = 0; i < puffTotal; i++) {
+                const ang = (i / Math.max(1, puffTotal)) * Math.PI * 2 + (Math.random() - 0.5) * 0.55;
+                const rad = 0.6 + Math.random() * 2.4 * burstScale;
+                const px = cx + Math.cos(ang) * rad;
+                const pz = cz + Math.sin(ang) * rad * 1.15;
+                const isTireSmoke = (i % 4 === 0);
+                const cStart = isTireSmoke ? 0xf8fafc : (i % 2 === 0 ? dustBright : dustMid);
+                const cEnd   = isTireSmoke ? 0x64748b : dustDeep;
+
+                const speedOut = (2.4 + Math.random() * 5.6) * burstScale;
+                const vx = Math.cos(ang) * speedOut + skidDir * (1.8 + Math.random() * 2.6);
+                const vy = (1.15 + Math.random() * 2.65) * burstScale;
+                const vz = Math.sin(ang) * speedOut * 0.85 + (1.2 + Math.random() * 2.8);
+
+                emitSmokePuff(
+                    px,
+                    cy + 0.18 + Math.random() * 0.75,
+                    pz,
+                    vx,
+                    vy,
+                    vz,
+                    cStart,
+                    cEnd,
+                    (0.82 + Math.random() * 0.58) * Math.min(1.35, 0.85 + burstScale * 0.35),
+                    (0.75 + Math.random() * 0.55) * burstScale,
+                    (2.85 + Math.random() * 1.75) * burstScale,
+                    1.55
+                );
+            }
+
+            // Mottes de terre, graviers et débris projetés en gerbe lors du crash hors-piste
+            const debrisCount = Math.round((ecoBatteryMode ? 8 : 16) * burstScale);
+            for (let d = 0; d < debrisCount; d++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = (3.5 + Math.random() * 6.5) * burstScale;
+                emitFxParticle(
+                    cx + (Math.random() - 0.5) * 2.4,
+                    cy + 0.25 + Math.random() * 0.6,
+                    cz + (Math.random() - 0.5) * 2.8,
+                    Math.cos(ang) * spd + skidDir * 2.2,
+                    2.8 + Math.random() * 4.2 * burstScale,
+                    Math.sin(ang) * spd + 1.5,
+                    (d % 3 === 0) ? clodB : clodA,
+                    0.62 + Math.random() * 0.28,
+                    0.75 + Math.random() * 0.45,
+                    0.14,
+                    8.8,
+                    true
+                );
             }
         }
 
@@ -29375,6 +29776,7 @@ function initGame() {
             trackBadge('gameOvers');
             badgeStats.dayStreak = 0;
             isGameOver = true;
+            if (typeof setGlideSpeedBlurActive === 'function') setGlideSpeedBlurActive(false);
             lastGameOverReason = reason;
             resetGestureTracking();
             clearInputStates();
@@ -29854,8 +30256,9 @@ function initGame() {
             }
 
             if (isGameOver || isPaused) {
+                setGlideSpeedBlurActive(false);
                 updateSoundscape(delta, 0, false);
-                if (pauseReason === 'dayVictoryPending' || endOfDayModalTimerId !== null) {
+                if (isGameOver || pauseReason === 'dayVictoryPending' || endOfDayModalTimerId !== null) {
                     updateFxParticles(delta, 0);
                 }
                 if (pauseReason === 'dayEnd') {
@@ -29982,7 +30385,7 @@ function initGame() {
                     if (trafficJamTimer <= 0 || isCarrefourSpawnBlocked()) {
                         stopTrafficJamWave();
                     }
-                } else if (!isCarrefourSpawnBlocked() && carrefourTimer < (getEffectiveCarrefourPreClear() - 10)) {
+                } else if (!isCarrefourSpawnBlocked() && !isGlideSequenceBlockingRoadEvents() && carrefourTimer < (getEffectiveCarrefourPreClear() - 10)) {
                     trafficJamCooldown -= delta;
                     if (trafficJamCooldown <= 0) {
                         startTrafficJamWave();
@@ -29998,7 +30401,7 @@ function initGame() {
             sandstormMix += (targetSandMix - sandstormMix) * Math.min(1, delta * 1.45);
 
             // Les changements de zones/quartiers s'effectuent désormais de façon cohérente aux Carrefours en T !
-            if (isLineSystemActive() && !inCarrefourPhase) {
+            if (isLineSystemActive() && !inCarrefourPhase && !playerIsGliding) {
                 destSwitchTimer += delta;
                 if (destSwitchTimer >= 30) trySmoothDestinationChange(false);
             }
@@ -30145,7 +30548,7 @@ function initGame() {
             // Vitesse du véhicule identique au Jour 1 sur TOUTES les journées et pendant toute la journée.
             // Seule la gestion des obstacles (cadence, densité, vitesse des autres véhicules via intraDayMult) évolue.
             // --- Mise à jour Jauge Fever, Fenêtre Combo, Défi VIP Pressé & Cooldown Rival ---
-            if (rivalSpawnCooldown > 0 && !hairpinState.active) rivalSpawnCooldown = Math.max(0, rivalSpawnCooldown - delta);
+            if (rivalSpawnCooldown > 0 && !hairpinState.active && !playerIsGliding) rivalSpawnCooldown = Math.max(0, rivalSpawnCooldown - delta);
             if (rivalSidePushLockTimer > 0) rivalSidePushLockTimer = Math.max(0, rivalSidePushLockTimer - delta);
             if (playerLateralShoveTimer > 0) playerLateralShoveTimer = Math.max(0, playerLateralShoveTimer - delta);
             if (rivalRearShoveBoost > 0) rivalRearShoveBoost = Math.max(0, rivalRearShoveBoost - delta * 1.65);
@@ -30227,7 +30630,8 @@ function initGame() {
             const accelSpeedMult = 1.85 + Math.min(MAX_UPGRADE_LEVEL, upgrades.boost) * 0.055;
             const accelFuelBurn = Math.max(3.2, 7.8 - Math.min(MAX_UPGRADE_LEVEL, upgrades.boost) * 0.45);
             const brakeSpeedMult = Math.max(0.18, 0.52 - Math.min(MAX_UPGRADE_LEVEL, upgrades.brakes) * 0.034);
-            const freeSpeedVisual = (feverActiveTime > 0 || draftBoostTime > 0);
+            const glidingFastVisual = (playerIsGliding && playerGlideAirY > 0.65);
+            const freeSpeedVisual = (feverActiveTime > 0 || draftBoostTime > 0 || glidingFastVisual);
 
             if (isAccelerating && fuel > 0) {
                 currentSpeed *= accelSpeedMult;
@@ -30248,7 +30652,8 @@ function initGame() {
                     boostFlameEmitAcc -= emitStep;
                     spawnBoostExhaustSparks(carRapide.position.x, carRapide.position.y, carRapide.position.z, 'accel');
                 }
-                const targetBoostFov = 72 + Math.min(MAX_UPGRADE_LEVEL, upgrades.boost) * 0.85 + (feverActiveTime > 0 ? 3.0 : 0);
+                const glideBoostFov = playerIsGliding ? Math.min(6.5, playerGlideAirY * 1.25) : -playerLandingFovKick;
+                const targetBoostFov = 72 + Math.min(MAX_UPGRADE_LEVEL, upgrades.boost) * 0.85 + (feverActiveTime > 0 ? 3.0 : 0) + glideBoostFov;
                 camera.fov += (targetBoostFov - camera.fov) * 10 * delta;
                 if (Math.abs(camera.fov - lastFovApplied) > 0.04) {
                     lastFovApplied = camera.fov;
@@ -30292,7 +30697,8 @@ function initGame() {
                         spawnIdleExhaustSmoke(carRapide, currentSpeed / Math.max(0.1, baseSpeed));
                     }
                 }
-                const idleTargetFov = BASE_FOV + (draftBoostTime > 0 ? 6.5 : (feverActiveTime > 0 ? 4.8 : 0));
+                const glideExtraFov = playerIsGliding ? Math.min(8.5, playerGlideAirY * 1.65) : 0;
+                const idleTargetFov = BASE_FOV + Math.max(glideExtraFov, (draftBoostTime > 0 ? 6.5 : (feverActiveTime > 0 ? 4.8 : 0))) - playerLandingFovKick;
                 if (Math.abs(camera.fov - idleTargetFov) > 0.02) {
                     camera.fov += (idleTargetFov - camera.fov) * 8 * delta;
                     if (Math.abs(camera.fov - idleTargetFov) <= 0.02) camera.fov = idleTargetFov;
@@ -30318,7 +30724,8 @@ function initGame() {
             }
 
             const shortcutSpeedBonus = (splitTrackState.active && splitTrackState.committed) ? 1.10 : 1.0;
-            const moveZ = currentSpeed * shortcutSpeedBonus * 58 * delta;
+            const activeGlideForwardMult = playerIsGliding ? playerGlideSpeedBoost : 1.0;
+            const moveZ = currentSpeed * shortcutSpeedBonus * activeGlideForwardMult * 58 * delta;
             roadDistance += moveZ;
             updateSparseTunnel(delta, moveZ);
             updateSparseRailCrossing(delta, moveZ, now);
@@ -30583,23 +30990,52 @@ function initGame() {
                 const groundY = baseGroundY + playerTrackElevOffset;
                 const aheadSplitOff = getSplitLaneTargetOffset(currentLane, -4);
                 const aheadY = getRoadElevationY(-4) + (Math.abs(playerTrackElevOffset) > 0.15 || Math.abs(aheadSplitOff) > 0.15 ? aheadSplitOff : 0);
-                const behindSplitOff = getSplitLaneTargetOffset(currentLane, 4);
-                const behindY = getRoadElevationY(4) + (Math.abs(playerTrackElevOffset) > 0.15 || Math.abs(behindSplitOff) > 0.15 ? behindSplitOff : 0);
+                const wideAheadY = getRoadElevationY(-11);
+                const wideBehindY = getRoadElevationY(11);
                 const slopePitch = Math.atan2(aheadY - groundY, 4);
 
                 // =====================================================================
-                // PHYSIQUE ARCADE DE DÉCOLLAGE & VOL PLANÉ SUR LES HAUTS RELIEFS
-                // - Dépend de la courbure convexe au sommet d'une côte ET de la vitesse du car !
-                // - En freinant, le car épouse la route ; à bonne allure / en accélérant,
-                //   il décolle pour un vol plané doux et grisant (~0.6s à 1.15s) sans jamais
-                //   masquer la route ni gêner la prise des clients ou des bonus.
+                // GRAND VOL PLANÉ SANS PLATEAU :
+                // - Charge l'élan quand le joueur utilise du Boost/Fever EN MONTANT la colline (dx < 0)
+                // - Décolle PILE AU PEAK (dx >= -0.5 m) !
+                // - Distance de plané réduite de ~10 % et chute finale franche pour un atterrissage lourd !
                 // =====================================================================
                 if (playerGlideCooldown > 0) playerGlideCooldown = Math.max(0, playerGlideCooldown - delta);
+                if (playerPostGlideEventGrace > 0) playerPostGlideEventGrace = Math.max(0, playerPostGlideEventGrace - delta);
                 if (playerLandingSquash > 0) {
-                    playerLandingSquash = Math.max(0, playerLandingSquash - delta * 6.5);
+                    // Cycle complet de 0.68 s : écrasement profond sur les butées puis rebond lourd de la caisse
+                    playerLandingSquash = Math.max(0, playerLandingSquash - delta * 1.47);
+                }
+                if (playerLandingCamDip > 0.001) {
+                    playerLandingCamDip += (0 - playerLandingCamDip) * Math.min(1, delta * 6.2);
+                } else {
+                    playerLandingCamDip = 0;
+                }
+                if (playerLandingFovKick > 0.01) {
+                    playerLandingFovKick += (0 - playerLandingFovKick) * Math.min(1, delta * 9.0);
+                } else {
+                    playerLandingFovKick = 0;
+                }
+                if (landingShockwaveTimer > 0 && landingShockwaveMesh) {
+                    landingShockwaveTimer = Math.max(0, landingShockwaveTimer - delta);
+                    const swProg = 1.0 - (landingShockwaveTimer / 0.52);
+                    const swScale = 1.05 + swProg * 5.2 * playerLandingImpactPower;
+                    landingShockwaveMesh.scale.set(swScale, swScale, 1);
+                    landingShockwaveMesh.position.z += moveZ;
+                    landingShockwaveMesh.material.opacity = Math.max(0, (1.0 - swProg) * 0.90);
+                    if (landingShockwaveInnerMesh) {
+                        const inScale = 0.75 + swProg * 3.1 * playerLandingImpactPower;
+                        landingShockwaveInnerMesh.scale.set(inScale, inScale, 1);
+                        landingShockwaveInnerMesh.position.z += moveZ;
+                        landingShockwaveInnerMesh.material.opacity = Math.max(0, (1.0 - swProg * 1.15) * 0.92);
+                    }
+                    if (landingShockwaveTimer <= 0) {
+                        landingShockwaveMesh.visible = false;
+                        if (landingShockwaveInnerMesh) landingShockwaveInnerMesh.visible = false;
+                    }
                 }
 
-                const canGlideHere = Boolean(
+                const canStartGlideHere = Boolean(
                     !hairpinState.active &&
                     !inCarrefourPhase &&
                     !forkSpatialActive &&
@@ -30610,101 +31046,212 @@ function initGame() {
                     !wadingInWater &&
                     !(splitTrackState.active && splitTrackState.committed)
                 );
+                // Une fois en l'air, le vol plané NE DOIT JAMAIS ÊTRE COUPÉ (ni par une mare d'eau survolée en dessous, ni par un U-drift) :
+                // il continue normalement jusqu'à son atterrissage complet !
+                const canContinueActiveGlide = Boolean(
+                    !playerInsideTunnel &&
+                    !playerInSubTunnelLane &&
+                    !(splitTrackState.active && splitTrackState.committed)
+                );
 
                 const speedRatioNow = currentSpeed / Math.max(0.1, baseSpeed);
-                const forwardGroundSpeed = (delta > 0 && moveZ > 0) ? (moveZ / delta) : 45.0;
-                // Pente arrière (montée qui précède) vs pente avant (descente qui s'amorce)
-                const slopeBehind = (groundY - behindY) / 4.0;
-                const slopeAhead  = (aheadY - groundY) / 4.0;
-                const crestConvexity = slopeBehind - slopeAhead; // > 0 au franchissement d'un sommet !
+                const hillElevHere = getGlideCrestElevation(roadDistance, 0);
+                const hillSignedDx = getGlideHillSignedDx(roadDistance);
 
-                if (!canGlideHere) {
-                    playerGlideAirY += (0 - playerGlideAirY) * Math.min(1, delta * 14);
+                const inBoostOrFever = Boolean(
+                    !isBraking && (
+                        (isAccelerating && fuel > 0) ||
+                        feverActiveTime > 0 ||
+                        draftBoostTime > 0 ||
+                        toupapsTime > 0
+                    )
+                );
+
+                // Accumule la charge de boost PENDANT LA MONTÉE de la colline (avant le peak : dx < 0)
+                if (canStartGlideHere && !playerIsGliding && hillElevHere > 2.5 && hillSignedDx < 1.5) {
+                    if (inBoostOrFever) {
+                        playerHillClimbBoostCharge = Math.min(1.0, playerHillClimbBoostCharge + delta * 1.85);
+                    } else if (isBraking) {
+                        playerHillClimbBoostCharge = Math.max(0, playerHillClimbBoostCharge - delta * 3.0);
+                    } else {
+                        playerHillClimbBoostCharge = Math.max(0, playerHillClimbBoostCharge - delta * 0.75);
+                    }
+                } else if (!playerIsGliding && hillElevHere <= 0.5) {
+                    playerHillClimbBoostCharge = 0;
+                }
+
+                if (playerIsGliding && !canContinueActiveGlide) {
+                    playerGlideAirY += (0 - playerGlideAirY) * Math.min(1, delta * 10);
                     if (playerGlideAirY < 0.02) playerGlideAirY = 0;
                     playerGlideVelY = 0;
+                    playerGlideSpeedBoost = 1.0;
+                    playerHillClimbBoostCharge = 0;
                     playerIsGliding = false;
-                } else if (!playerIsGliding) {
-                    // Seuil de décollage : à vitesse normale (~1.0x) décolle sur les belles crêtes ;
-                    // en accélération / boost / fever (>1.25x), décolle plus souvent et plane plus loin !
-                    const effectiveLaunchImpulse = crestConvexity * forwardGroundSpeed;
-                    const minSpeedForTakeoff = isBraking ? 99.0 : 0.90;
-                    const launchThreshold = (isAccelerating || feverActiveTime > 0 || draftBoostTime > 0) ? 2.05 : 2.55;
+                } else if (!playerIsGliding && canStartGlideHere) {
+                    // Décollage PILE À PARTIR DU PEAK (dx dans [-0.5 m .. +18 m]) si le joueur avait du Boost en montant !
+                    const crossedExactPeak = (hillElevHere >= 18.0 && hillSignedDx >= -0.5 && hillSignedDx <= 18.0);
+                    const hasClimbBoostAtPeak = (playerHillClimbBoostCharge >= 0.18 && !isBraking) || (inBoostOrFever && hillSignedDx >= -0.5 && hillSignedDx <= 10.0);
 
-                    if (playerGlideCooldown <= 0 &&
-                        speedRatioNow >= minSpeedForTakeoff &&
-                        baseGroundY > 1.15 &&
-                        slopeAhead < -0.015 &&
-                        crestConvexity > 0.032 &&
-                        effectiveLaunchImpulse >= launchThreshold) {
+                    if (playerGlideCooldown <= 0 && crossedExactPeak && hasClimbBoostAtPeak) {
+                        const launchCharge = Math.max(0.35, playerHillClimbBoostCharge);
+                        playerHillClimbBoostCharge = 0;
                         playerIsGliding = true;
                         playerGlideAirTime = 0;
                         playerGlidePeakY = 0;
-                        // Impulsion verticale calibrée selon la vitesse (plafonnée pour garder 100 % de lisibilité)
-                        const speedFactor = Math.min(1.75, Math.max(0.78, (speedRatioNow - 0.55) * 1.15));
-                        playerGlideVelY = Math.min(5.15, (1.85 + effectiveLaunchImpulse * 0.42) * speedFactor);
-                        playerGlideAirY = 0.05;
-                        sfxGlideTakeoff(speedFactor);
-                        if (speedFactor > 1.18 && Math.random() < 0.55) {
-                            triggerRandomMotorboyCelebration(1.3);
+                        playerGlideStartDist = roadDistance;
+                        playerGlideObstaclesCleared = 0;
+                        playerGlideTrailAcc = 0;
+                        playerLandingSquash = 0;
+
+                        const normSpeedFactor = Math.max(0.15, Math.min(1.45, (speedRatioNow - 0.88) / 1.02));
+                        playerGlidePower = 1.05 + normSpeedFactor * 0.88;
+                        // Survitesse horizontale réduite de 10 % pour raccourcir la portée de vol plané de ~10 %
+                        playerGlideSpeedBoost = 1.0 + (0.28 + normSpeedFactor * 0.38) * 0.90;
+
+                        playerGlideVelY = (3.25 + launchCharge * 1.38) * playerGlidePower;
+                        playerGlideVelY = Math.min(7.9, Math.max(3.4, playerGlideVelY));
+                        playerGlideAirY = 0.16;
+
+                        // +50% DE FEVER BOOST DÈS L'ENVOL AU PEAK !
+                        if (feverActiveTime > 0) {
+                            feverActiveTime = Math.min(FEVER_DURATION * 1.45, feverActiveTime + FEVER_DURATION * 0.50);
+                            updateFeverHUD(false);
+                        } else {
+                            addFeverProgress(50);
+                            flashFeverPickupCounter();
                         }
+
+                        sfxGlideTakeoff(playerGlidePower);
+                        sfxMotorboyWaouw(playerGlidePower);
+                        triggerRandomMotorboyCelebration(2.8);
+                        if (typeof triggerBonusLightRays === 'function') {
+                            triggerBonusLightRays(0x38bdf8);
+                        }
+                        showFloatingGain(
+                            playerGlidePower >= 1.45
+                                ? '🦅 MÉGA VOL PLANÉ ! 🔥 +50% FEVER !'
+                                : '🦅 VOL PLANÉ ! 🔥 +50% FEVER !',
+                            '#38bdf8'
+                        );
                     }
                 }
 
-                if (playerIsGliding && canGlideHere) {
+                if (playerIsGliding && canContinueActiveGlide) {
                     playerGlideAirTime += delta;
-                    // Portance aérodynamique ("vol plané") : gravité adoucie quand le car file vite vers l'avant,
-                    // et descente parachute fluide (vitesse de chute plafonnée) après l'apogée !
-                    const glideLiftFactor = Math.min(0.42, Math.max(0.0, (speedRatioNow - 0.85) * 0.34));
-                    const risingGravity = 10.8 * (1.0 - glideLiftFactor * 0.55);
-                    const glidingGravity = 7.4 * (1.0 - glideLiftFactor * 0.65);
-                    const activeGravity = playerGlideVelY >= 0 ? risingGravity : glidingGravity;
+
+                    const liveSpeedBonus = Math.max(0.0, Math.min(1.35, (speedRatioNow - 0.85) / 1.05));
+                    const targetAirSpeedMult = isBraking
+                        ? 1.02
+                        : Math.max(playerGlideSpeedBoost * 0.92, 1.0 + (0.24 + liveSpeedBonus * 0.38) * 0.90);
+                    playerGlideSpeedBoost += (targetAirSpeedMult - playerGlideSpeedBoost) * Math.min(1, delta * 4.5);
+
+                    // Portance calibrée pour -10 % de portée totale + vraie chute accélérée en fin de vol (zéro coussin mou !)
+                    const wingLift = Math.min(0.70, Math.max(0.12, (playerGlidePower - 0.75) * 0.44 + liveSpeedBonus * 0.20));
+                    const upGravity   = 4.95 * (1.0 - wingLift * 0.38);
+                    const downGravity = (isBraking ? 4.8 : 2.28) * (1.0 - wingLift * 0.56);
+                    const activeGravity = playerGlideVelY >= 0 ? upGravity : downGravity;
 
                     playerGlideVelY -= activeGravity * delta;
-                    if (playerGlideVelY < -4.4) playerGlideVelY = -4.4; // Plané doux en descente
-
-                    // Suit la variation du sol : si la route plonge sous le car, la hauteur d'air augmente naturellement !
-                    const groundDropStep = (prevGroundTrackY !== null) ? Math.max(-0.35, prevGroundTrackY - groundY) : 0;
-                    playerGlideAirY += playerGlideVelY * delta + groundDropStep * 0.58;
-
-                    // Plafond doux (~1.38 m max) pour que la caméra, les panneaux et les clients restent parfaitement lisibles
-                    if (playerGlideAirY > 1.38) {
-                        playerGlideAirY = 1.38;
-                        if (playerGlideVelY > 0) playerGlideVelY *= 0.35;
+                    // Suppression de l'amorti coussin d'air près du sol : dans les derniers 1.5 m, la gravité tire franchement le car vers le bitume (-4.35 m/s) pour un vrai choc de réception !
+                    const maxSinkRate = (playerGlideAirY < 1.55 && playerGlideVelY < 0)
+                        ? -4.35
+                        : (isBraking ? -4.2 : -2.72);
+                    if (playerGlideVelY < maxSinkRate) {
+                        playerGlideVelY += (maxSinkRate - playerGlideVelY) * Math.min(1, delta * 8.0);
+                    } else if (playerGlideAirY < 1.35 && playerGlideVelY < -0.5) {
+                        playerGlideVelY -= 4.8 * delta;
                     }
+
+                    const groundDropStep = (prevGroundTrackY !== null) ? Math.max(-0.32, prevGroundTrackY - groundY) : 0;
+                    playerGlideAirY += playerGlideVelY * delta + groundDropStep * 0.91;
+
+                    const dynamicMaxAirY = Math.min(6.65, 3.35 + playerGlidePower * 1.55);
+                    if (playerGlideAirY > dynamicMaxAirY - 0.55 && playerGlideVelY > 0) {
+                        const softCeilRatio = Math.min(1, (playerGlideAirY - (dynamicMaxAirY - 0.55)) / 0.58);
+                        playerGlideVelY *= (1 - softCeilRatio * Math.min(1, delta * 12));
+                    }
+                    if (playerGlideAirY > dynamicMaxAirY) playerGlideAirY = dynamicMaxAirY;
                     if (playerGlideAirY > playerGlidePeakY) playerGlidePeakY = playerGlideAirY;
 
-                    // Atterrissage tout en souplesse sur la route
-                    if (playerGlideAirY <= 0 && playerGlideAirTime > 0.08) {
+                    if (playerGlideAirY > 0.75) {
+                        playerGlideTrailAcc += delta;
+                        const trailStep = ecoBatteryMode ? 0.085 : 0.042;
+                        if (playerGlideTrailAcc >= trailStep) {
+                            playerGlideTrailAcc = 0;
+                            for (let sSide = -1; sSide <= 1; sSide += 2) {
+                                emitSmokePuff(
+                                    carRapide.position.x + sSide * 1.12,
+                                    carRapide.position.y + 0.38,
+                                    carRapide.position.z + 2.15,
+                                    sSide * 0.45, -0.15, 3.6,
+                                    0xe0f2fe, 0x7dd3fc,
+                                    0.34, 0.26, 0.68, 0.25
+                                );
+                            }
+                        }
+                    }
+
+                    // ATTERRISSAGE LOURD & TRÈS IMPACTANT (on sent que le Car Rapide retombe de bien haut !)
+                    if (playerGlideAirY <= 0 && playerGlideAirTime > 0.24) {
                         const peakReached = playerGlidePeakY;
-                        const totalAirSec = playerGlideAirTime;
+                        const impactVel = Math.abs(playerGlideVelY);
+                        const metersFlown = Math.max(15, Math.round(roadDistance - playerGlideStartDist));
+                        const clearedCount = playerGlideObstaclesCleared;
                         playerGlideAirY = 0;
                         playerGlideVelY = 0;
+                        playerGlideSpeedBoost = 1.0;
                         playerIsGliding = false;
-                        playerGlideCooldown = 0.85;
-                        playerLandingSquash = Math.min(0.16, 0.06 + peakReached * 0.08);
-                        sfxGlideLanding(0.65 + peakReached * 0.55);
+                        playerGlideCooldown = 3.5;
+                        playerPostGlideEventGrace = 1.35; // Laisse l'impact d'atterrissage se terminer avant toute reprise d'événement (U-drift, carrefour, tunnel...)
 
-                        if (currentSurfaceUnderWheels === 'dirt' && !isRaining) {
-                            spawnPotholeDust(carRapide.position.x, groundY + 0.12, carRapide.position.z, true);
-                        } else {
-                            spawnDirtWheelTrail(carRapide.position.x - 0.9, groundY + 0.05, carRapide.position.z + 1.4);
-                            spawnDirtWheelTrail(carRapide.position.x + 0.9, groundY + 0.05, carRapide.position.z + 1.4);
-                        }
+                        // Puissance d'impact combinant hauteur maximale atteinte + vitesse verticale de chute au contact
+                        playerLandingImpactPower = Math.min(1.85, Math.max(1.10, 0.85 + peakReached * 0.13 + impactVel * 0.08));
+                        playerLandingSquash = 1.0;
+                        playerLandingCamDip = 0.92 * playerLandingImpactPower; // Franche plongée de caméra sur les amortisseurs !
+                        playerLandingFovKick = 3.2 * playerLandingImpactPower;
+                        cameraShakeTime = Math.max(cameraShakeTime, 0.34 + 0.12 * playerLandingImpactPower);
 
-                        // Petit bonus fun de style pour un beau vol plané appuyé !
-                        if (peakReached >= 0.58 && totalAirSec >= 0.48) {
-                            const glideBonus = peakReached >= 1.02 ? 40 : 25;
-                            score += glideBonus;
+                        sfxGlideLanding(playerLandingImpactPower);
+                        spawnGlideLandingImpactFx(
+                            carRapide.position.x,
+                            groundY,
+                            carRapide.position.z,
+                            playerLandingImpactPower,
+                            currentSurfaceUnderWheels === 'dirt'
+                        );
+
+                        trackBadge('glidesDone');
+                        setBadgeMax('bestGlideMeters', metersFlown);
+
+                        const distBonus = Math.min(220, Math.round((metersFlown * 0.65 + clearedCount * 25) / 5) * 5);
+                        if (distBonus >= 25) {
+                            score += distBonus;
                             updateScoreHUD();
-                            addFeverProgress(peakReached >= 1.02 ? 16 : 10);
-                            spawnCelebrationSparks(carRapide.position.x, groundY + 0.7, carRapide.position.z, 0x38bdf8);
-                            showFloatingGain(`🦅 VOL PLANÉ ! +${glideBonus} F`, '#7dd3fc');
+                            spawnCelebrationSparks(carRapide.position.x, groundY + 0.85, carRapide.position.z, 0x38bdf8);
+                            const clearTag = clearedCount > 0 ? ` • ${clearedCount} OBSTACLE${clearedCount > 1 ? 'S' : ''} SURVOLÉ${clearedCount > 1 ? 'S' : ''}` : '';
+                            showFloatingGain(`💥 +${metersFlown}m PLANÉS${clearTag} (+${distBonus} F)`, '#7dd3fc');
                         }
                     }
                 }
+                setGlideSpeedBlurActive(playerIsGliding && playerGlideAirY > 0.25);
                 prevGroundTrackY = groundY;
 
-                const landingSquashOffset = playerLandingSquash > 0 ? -Math.sin((playerLandingSquash / 0.16) * Math.PI) * 0.11 : 0;
+                // Écrasement lourd du châssis sur ses butées + rebond suspendu réaliste + roulis d'impact :
+                let landingSquashOffset = 0;
+                let landingPitchImpulse = 0;
+                let landingRollJolt = 0;
+                if (playerLandingSquash > 0) {
+                    const tLand = 1.0 - playerLandingSquash; // 0 -> 1 sur ~0.68 s
+                    const dampWave = Math.sin(tLand * Math.PI * 2.35) * Math.exp(-tLand * 2.85);
+                    landingSquashOffset = -dampWave * 0.38 * playerLandingImpactPower;
+                    landingPitchImpulse = -dampWave * 0.175 * playerLandingImpactPower;
+                    landingRollJolt = Math.sin(tLand * Math.PI * 5.0) * Math.exp(-tLand * 4.2) * 0.055 * playerLandingImpactPower;
+                    const squashY = Math.max(0.76, Math.min(1.11, 1.0 - dampWave * 0.185 * playerLandingImpactPower));
+                    const squashXZ = Math.max(0.94, Math.min(1.14, 1.0 + dampWave * 0.105 * playerLandingImpactPower));
+                    carRapide.scale.set(squashXZ, squashY, squashXZ);
+                } else if (carRapide.scale.y !== 1) {
+                    carRapide.scale.set(1, 1, 1);
+                }
                 const effectiveAirOffset = playerGlideAirY + landingSquashOffset;
 
                 const prevX = carRapide.position.x;
@@ -30718,10 +31265,13 @@ function initGame() {
                 carRapide.position.y = groundY + (playerIsGliding ? 0 : bounceOffset) + effectiveAirOffset;
                 carRapide.position.z += (0 - carRapide.position.z) * 8 * delta;
                 if (playerGroundShadow) {
-                    // L'ombre portée reste plaquée sur la chaussée en dessous du car pendant le vol plané (repère visuel ultra-lisible !)
-                    const shadowLocalY = 0.052 - (carRapide.position.y - groundY);
+                    // L'ombre portée reste plaquée tout en bas sur la chaussée pendant le grand vol plané : accentue spectaculairement l'impression d'altitude !
+                    const airGapNow = Math.max(0, carRapide.position.y - groundY);
+                    const shadowLocalY = 0.052 - airGapNow;
                     playerGroundShadow.position.y = Math.min(0.055, shadowLocalY);
                     playerGroundShadow.rotation.z = -(carRapide.rotation.z || 0) * 0.80;
+                    const shScale = Math.max(0.58, 1.0 - airGapNow * 0.068);
+                    playerGroundShadow.scale.set(shScale, 1, shScale);
                 }
 
                 // Game Feel : roulis expressif amplifié quand le Car Rapide est plein à craquer avec bagages sur le toit !
@@ -30739,12 +31289,12 @@ function initGame() {
                 carRapide.rotation.order = 'YXZ';
                 if (!hairpinState.skiddingOffRoad) {
                     carRapide.rotation.y = (prevX - carRapide.position.x) * 0.28 + rainRollWobble * 0.65 + driftYawOffset;
-                    carRapide.rotation.z = dynamicRollExtra - driftTiltOffset;
+                    carRapide.rotation.z = dynamicRollExtra - driftTiltOffset + landingRollJolt;
                 }
                 const targetCarPitch = playerIsGliding
-                    ? Math.max(-0.18, Math.min(0.22, slopePitch * 0.45 + playerGlideVelY * 0.036))
-                    : (slopePitch + (playerLandingSquash > 0 ? -0.045 : 0));
-                carRapide.rotation.x += (targetCarPitch - carRapide.rotation.x) * (playerIsGliding ? 7.5 : 10) * delta;
+                    ? Math.max(-0.10, Math.min(0.22, slopePitch * 0.16 + playerGlideVelY * 0.034 + 0.045))
+                    : (slopePitch + landingPitchImpulse);
+                carRapide.rotation.x += (targetCarPitch - carRapide.rotation.x) * (playerIsGliding ? 5.2 : (playerLandingSquash > 0 ? 18.0 : 9.0)) * delta;
 
                 const lateralVel = delta > 0 ? (carRapide.position.x - prevX) / delta : 0;
                 carRapide.userData.lastLateralVel = lateralVel;
@@ -30763,10 +31313,23 @@ function initGame() {
                 const detLookY = mainLookY + getDetourElevationAtZ(CAM_LOOK_Z);
                 const lookAheadY = mainLookY * (1 - detourCamBlend) + detLookY * detourCamBlend;
 
-                // Compensation douce au sommet des côtes & vols planés : garde une vue plongeante ultra-lisible sur les 3 voies devant le car !
+                // Compensation douce au sommet des côtes & vols planés : désactivée sous toute voûte de raccourci (tunnel, mangrove ou caverne/arbres en surplomb) !
+                const inCoveredShortcutZone = Boolean(
+                    splitTrackState.active &&
+                    splitTrackState.committed &&
+                    (splitTrackState.theme === 'DOWN_TUNNEL' || splitTrackState.theme === 'DOWN_MANGROVE' || splitTrackState.theme === 'DOWN_OLD_ALLEY') &&
+                    splitTrackState.leadZ >= (DETOUR_RAMP_LEN - 48.0) &&
+                    splitTrackState.leadZ <= ((SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN) + 28.0)
+                );
                 const crestDrop = Math.max(0, baseGroundY - farMainY);
-                const glideCamLift = playerGlideAirY * 0.44;
-                const crestSightLift = (!playerInSubTunnelLane && !playerInMangroveWater) ? (Math.min(2.05, crestDrop * 0.31) + glideCamLift) : 0;
+                // Pendant la grande montée de colline (farMainY >> baseGroundY), abaisse légèrement le recul vertical caméra pour accentuer la sensation vertigineuse de grimper un mur !
+                const climbFeelDip = (!playerIsGliding && farMainY > baseGroundY + 1.5)
+                    ? -Math.min(1.45, (farMainY - baseGroundY - 1.5) * 0.18)
+                    : 0;
+                const glideCamLift = playerGlideAirY * 0.72;
+                const crestSightLift = (!playerInSubTunnelLane && !playerInMangroveWater && !inCoveredShortcutZone)
+                    ? (Math.min(3.65, crestDrop * 0.34) + climbFeelDip + glideCamLift - playerLandingCamDip)
+                    : 0;
 
                 // Recul dynamique de la caméra quand le Car Rival est derrière le joueur pour le garder bien visible
                 let rivalBehindCamExtraZ = 0;
@@ -30802,14 +31365,13 @@ function initGame() {
                 const hairpinFollowX = refCenter0 + (carRapide.position.x - refCenter0) * 0.52 + hairpinOuterCamShift;
                 const targetCamFollowX = normalFollowX * (1 - hBlend) + hairpinFollowX * hBlend;
 
-                const inMangroveUnderCanopy = Boolean(playerInMangroveWater && splitTrackState.theme === 'DOWN_MANGROVE');
-                const normalHeightAdj = (inMangroveUnderCanopy ? 0 : ((playerTrackElevOffset > 1.0 ? 0.65 : 0) + crestSightLift + rivalBehindCamExtraY));
+                const normalHeightAdj = (inCoveredShortcutZone ? 0 : ((playerTrackElevOffset > 1.0 ? 0.65 : 0) + crestSightLift + rivalBehindCamExtraY));
                 const hairpinHeightAdj = 2.5 + crestSightLift;
                 const camHeightAdjust = normalHeightAdj * (1 - hBlend) + hairpinHeightAdj * hBlend;
 
-                // Caméra de tunnel (tunnel urbain principal OU tunnel express de raccourci DOWN_TUNNEL) :
-                // 1) Anticipation dès -48 m avant le portail d'entrée pour que la caméra (située à Z = +15 m) soit déjà abaissée sous la voûte avant de franchir le fronton.
-                // 2) Maintien de la position basse jusqu'à ce que la caméra ait intégralement franchi le portail de sortie (tail > camZ + 6 m), puis repositionnement progressif.
+                // Caméra de tunnel & raccourcis couverts (tunnel urbain, DOWN_TUNNEL, caverne/voûte d'arbres DOWN_MANGROVE & arbres en surplomb DOWN_OLD_ALLEY) :
+                // 1) Anticipation dès -48 m avant l'entrée pour que la caméra (située à Z = +15 m) s'abaisse franchement sous les branches/voûtes avant de les franchir.
+                // 2) Maintien de la position basse jusqu'à ce que la caméra ait intégralement franchi la sortie (tail > camZ + 10 m), puis remontée progressive.
                 const tunnelTailNow = tunnelLeadZ - TUNNEL_TOTAL_SPAN;
                 const activeCamBackZ = CAM_POS_Z + rivalBehindCamExtraZ;
                 const inMainTunnelCamZone = Boolean(
@@ -30818,39 +31380,30 @@ function initGame() {
                     tunnelTailNow <= (activeCamBackZ + 6.0)
                 );
 
-                const subTunnelEntryDist = DETOUR_RAMP_LEN - 42.0;
-                const subTunnelExitDist = (SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN) + activeCamBackZ + 8.0;
-                const inSubTunnelCamZone = Boolean(
+                const subTunnelEntryDist = DETOUR_RAMP_LEN - 48.0;
+                const subTunnelExitDist = (SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN) + activeCamBackZ + 10.0;
+                const inSubCoveredShortcutCamZone = Boolean(
                     splitTrackState.active &&
                     splitTrackState.committed &&
-                    splitTrackState.theme === 'DOWN_TUNNEL' &&
+                    (splitTrackState.theme === 'DOWN_TUNNEL' || splitTrackState.theme === 'DOWN_MANGROVE' || splitTrackState.theme === 'DOWN_OLD_ALLEY') &&
                     splitTrackState.leadZ >= subTunnelEntryDist &&
                     splitTrackState.leadZ <= subTunnelExitDist
                 );
+                canopyCamMix += ((inSubCoveredShortcutCamZone ? 1 : 0) - canopyCamMix) * Math.min(1.0, delta * 6.0);
 
-                // Raccourci MANGROVE : même anticipation que le tunnel (la canopée est à ~7.3 m, pile à hauteur de la caméra de base)
-                const inSubMangroveCamZone = Boolean(
-                    splitTrackState.active &&
-                    splitTrackState.committed &&
-                    splitTrackState.theme === 'DOWN_MANGROVE' &&
-                    splitTrackState.leadZ >= subTunnelEntryDist &&
-                    splitTrackState.leadZ <= subTunnelExitDist
-                );
-                canopyCamMix += ((inSubMangroveCamZone ? 1 : 0) - canopyCamMix) * Math.min(1.0, delta * 5.0);
-
-                const tunnelCamTarget = (inMainTunnelCamZone || inSubTunnelCamZone || inSubMangroveCamZone) ? 1 : 0;
-                // Descente franche et rapide avant l'entrée (6.8), remontée douce et naturelle après la sortie complète (2.2)
+                const tunnelCamTarget = (inMainTunnelCamZone || inSubCoveredShortcutCamZone) ? 1 : 0;
                 tunnelCamBlend += (tunnelCamTarget - tunnelCamBlend) * Math.min(1.0, delta * (tunnelCamTarget > tunnelCamBlend ? 6.8 : 2.2));
                 if (tunnelCamBlend < 0.002 && tunnelCamTarget === 0) tunnelCamBlend = 0;
                 const tunnelEase = tunnelCamBlend * tunnelCamBlend * (3 - 2 * tunnelCamBlend);
 
                 const camFollowRate = Math.min(1.0, (forkSpatialActive ? 14.5 : 10.0) * delta);
-                // En tunnel, on annule aussi le recul rivalBehindCamExtraZ/Y pour ne jamais pousser la caméra dans le plafond
+                // En tunnel ou sous voûte d'arbres, on annule 100 % des surélévations (crête / rival) pour ne jamais heurter le plafond végétal ou rocheux
                 const effRivalExtraZ = rivalBehindCamExtraZ * (1 - tunnelEase);
-                const effCamHeightAdjust = camHeightAdjust * (1 - 0.65 * tunnelEase);
-                const camDropY = 3.35 + (2.75 - 3.35) * canopyCamMix;   // tunnel 3.35 m / mangrove 2.75 m
-                const camPullZ = 4.4 + (3.6 - 4.4) * canopyCamMix;      // tunnel 4.4 m / mangrove 3.6 m
-                const targetCamZ = CAM_POS_Z + 3.0 * hBlend + effRivalExtraZ - camPullZ * tunnelEase;
+                const effCamHeightAdjust = camHeightAdjust * (1 - tunnelEase);
+                const camDropY = 3.35;   // Exactement le même abaissement franc de 3.35 m que dans un tunnel (caméra à ~3.95 m, bien sous les branches/voûtes)
+                const camPullZ = 4.4;    // Exactement le même rapprochement avant de 4.4 m que dans un tunnel
+                const glideCamBackZ = (!inCoveredShortcutZone && playerGlideAirY > 0.2) ? Math.min(3.4, playerGlideAirY * 0.68) : 0;
+                const targetCamZ = CAM_POS_Z + 3.0 * hBlend + effRivalExtraZ + glideCamBackZ - camPullZ * tunnelEase;
 
                 camera.position.x += (targetCamFollowX - camera.position.x) * camFollowRate;
                 camera.position.x += shakeX;
@@ -30877,7 +31430,8 @@ function initGame() {
                     smoothedCamLookX += excess * 0.65;
                 }
 
-                const finalLookY = lookAheadY + CAM_LOOK_Y - 0.45 * hBlend - 0.55 * tunnelEase;
+                const glideLookLiftY = (!inCoveredShortcutZone && playerGlideAirY > 0.1) ? (playerGlideAirY * 0.52) : 0;
+                const finalLookY = lookAheadY + CAM_LOOK_Y + glideLookLiftY - 0.45 * hBlend - 0.55 * tunnelEase;
                 const finalLookZ = CAM_LOOK_Z - 14.0 * hBlend;
                 camera.lookAt(smoothedCamLookX, finalLookY, finalLookZ);
             }
@@ -30901,8 +31455,10 @@ function initGame() {
             updateRainParticles(delta, moveZ, camera.position.x, camera.position.y);
             updateSandstormParticles(delta, moveZ, camera.position.x);
 
-            // Relais de décor à mi-parcours entre deux carrefours pour garder des séquences courtes et dynamiques
-            if (!inCarrefourPhase && !isTurning && !hairpinState.active) {
+            const glideBlocksEventsNow = isGlideSequenceBlockingRoadEvents();
+
+            // Relais de décor à mi-parcours entre deux carrefours (en pause pendant un U-drift ou un vol plané)
+            if (!inCarrefourPhase && !isTurning && !hairpinState.active && !glideBlocksEventsNow) {
                 scenerySwitchTimer += delta;
                 const activeCarrefourInt = getEffectiveCarrefourInterval();
                 if (scenerySwitchTimer >= nextSceneryInterval && carrefourTimer < (activeCarrefourInt - 9.5)) {
@@ -30915,10 +31471,10 @@ function initGame() {
                 }
             }
 
-            // Gestion du Carrefour en Y arrondi (en pause pendant un virage hyper serré drift)
-            if (!hairpinState.active && !inCarrefourPhase) carrefourTimer += delta;
+            // Gestion du Carrefour en Y arrondi (en pause pendant un U-drift ou toute séquence de vol plané !)
+            if (!hairpinState.active && !inCarrefourPhase && !glideBlocksEventsNow) carrefourTimer += delta;
             const activeCarrefourInterval = getEffectiveCarrefourInterval();
-            if (carrefourTimer > activeCarrefourInterval && !inCarrefourPhase && !forkSpatialActive && !hairpinState.active) {
+            if (carrefourTimer > activeCarrefourInterval && !inCarrefourPhase && !forkSpatialActive && !hairpinState.active && !glideBlocksEventsNow) {
                 triggerCarrefour();
                 carrefourTimer = 0;
             }
@@ -31482,7 +32038,7 @@ function initGame() {
                     // 3) GAME OVER UNIQUEMENT quand le DEVANT du joueur touche le DERRIÈRE du rival
                     //    (signedZ < -3.05 : le pare-chocs avant du joueur percute l'arrière du rival devant lui, avec chevauchement franc dx < 1.38)
                     // =================================================================
-                    if (obs.userData.type === 'rival_car' && !obs.userData.leaving && dy < 1.65) {
+                    if (obs.userData.type === 'rival_car' && !obs.userData.leaving && !(playerIsGliding && playerGlideAirY >= 1.15) && dy < 1.65) {
                         const hitHalfZ = obs.userData.length / 2 + 1.85;
                         const hitHalfX = obs.userData.width / 2 + 0.92;
                         if (dz < hitHalfZ && dx < hitHalfX) {
@@ -31689,12 +32245,24 @@ function initGame() {
                         }
                     }
 
-                    const maxObsHitDy = obs.userData.type === 'station' ? (1.75 + playerGlideAirY) : 1.65;
-                    if (obs.userData.type !== 'rival_car' && dy < maxObsHitDy && dz < (obs.userData.length / 2 + 1.9) && dx < (obs.userData.width / 2 + 0.88)) {
-                        if (obs.userData.type === 'pothole' && playerIsGliding && playerGlideAirY > 0.55) {
-                            // Fun bonus : en plein vol plané au-dessus de la route, les roues survolent le nid-de-poule sans le toucher !
-                            continue;
+                    // SURVOL AÉRIEN DES OBSTACLES EN VOL PLANÉ : dès que le Car Rapide plane au-dessus de la route (>= 1.10 m),
+                    // il survole sans aucun danger les voitures, barrages, piétons, nids-de-poule et obstacles sur sa trajectoire !
+                    const isFlyingOverGroundObstacle = Boolean(
+                        playerIsGliding &&
+                        obs.userData.type !== 'station' &&
+                        (obs.userData.type === 'pothole' ? playerGlideAirY >= 0.45 : playerGlideAirY >= 1.10)
+                    );
+                    if (isFlyingOverGroundObstacle && !obs.userData.flownOverByGlide &&
+                        dz < (obs.userData.length / 2 + 2.2) && dx < (obs.userData.width / 2 + 1.15)) {
+                        obs.userData.flownOverByGlide = true;
+                        if (obs.userData.type !== 'pothole') {
+                            playerGlideObstaclesCleared++;
+                            playTone(740, 1040, 0.08, 'sine', 0.048, 0, sfxBus);
                         }
+                    }
+
+                    const maxObsHitDy = obs.userData.type === 'station' ? (1.85 + playerGlideAirY) : 1.55;
+                    if (!isFlyingOverGroundObstacle && obs.userData.type !== 'rival_car' && dy < maxObsHitDy && dz < (obs.userData.length / 2 + 1.9) && dx < (obs.userData.width / 2 + 0.88)) {
                         if (obs.userData.type === 'station') {
                             if (fuel < 99 && score > 0) {
                                 const missingRatio = (100 - fuel) / 100;
