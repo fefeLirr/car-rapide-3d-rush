@@ -322,16 +322,24 @@
             }
         }
         #sector-badge {
-            background: rgba(15, 23, 42, 0.86);
-            border: 2px solid #facc15;
-            padding: 4px 12px;
+            background: rgba(15, 23, 42, 0.90);
+            border: 1.8px solid #facc15;
+            border-radius: 11px;
+            padding: 3px 8px;
             font-family: 'Fredoka', sans-serif;
             font-weight: 700;
-            font-size: clamp(0.64rem, 2.9vw, 0.74rem);
+            font-size: clamp(0.58rem, 2.2vw, 0.66rem);
             color: #fef08a;
             text-shadow: 1px 1px 0 #000;
-            letter-spacing: 0.3px;
-            box-shadow: 0 3px 0 #000;
+            letter-spacing: 0.2px;
+            box-shadow: 0 2px 0 #000;
+            max-width: 162px;
+            width: fit-content;
+            box-sizing: border-box;
+            white-space: normal;
+            overflow-wrap: break-word;
+            text-align: right;
+            line-height: 1.15;
         }
         #jam-toast {
             background: linear-gradient(90deg, #dc2626, #ea580c);
@@ -395,58 +403,38 @@
             overflow: hidden;
             text-overflow: ellipsis;
         }
-        #weather-hud {
-            display: none;
-            background: linear-gradient(90deg, #0284c7, #1e3a8a);
-            border: 2px solid #7dd3fc;
-            border-radius: 16px;
-            padding: 3px 10px;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            font-family: 'Fredoka', sans-serif;
-            font-weight: 700;
-            font-size: clamp(0.62rem, 2.7vw, 0.72rem);
-            color: #e0f2fe;
-            text-shadow: 1px 1px 0 #000;
-            box-shadow: 0 3px 0 #000;
-            max-width: 100%;
-            width: fit-content;
-            box-sizing: border-box;
-            white-space: normal;
-            text-align: center;
-            line-height: 1.2;
-            animation: weatherPulse 1.4s infinite alternate;
-        }
-        @keyframes weatherPulse {
-            from { transform: scale(0.98); }
-            to { transform: scale(1.02); }
-        }
+        #weather-hud,
         #weather-banner {
             display: none;
-            position: fixed;
-            top: 24%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: linear-gradient(180deg, #0284c7 0%, #1e3a8a 100%);
-            border: 2.5px solid #bae6fd;
-            border-radius: 16px;
-            padding: 7px 14px;
-            font-family: var(--font-display);
-            font-size: clamp(0.78rem, 3.6vw, 1.06rem);
-            line-height: 1.2;
-            letter-spacing: 0.5px;
-            color: #fde047;
-            text-shadow: 2px 2px 0 #000;
-            box-shadow: 0 5px 0 #000;
-            z-index: 26;
-            pointer-events: none;
+            background: linear-gradient(90deg, rgba(2, 132, 199, 0.92), rgba(30, 58, 138, 0.94));
+            border: 1.8px solid #7dd3fc;
+            border-radius: 11px;
+            padding: 3px 8px;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 4px;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: clamp(0.58rem, 2.2vw, 0.66rem);
+            color: #e0f2fe;
+            text-shadow: 1px 1px 0 #000;
+            box-shadow: 0 2px 0 #000;
+            max-width: 162px;
             width: fit-content;
-            max-width: calc(100vw - 24px);
             box-sizing: border-box;
-            text-align: center;
             white-space: normal;
             overflow-wrap: break-word;
+            text-align: right;
+            line-height: 1.15;
+            pointer-events: none;
+            animation: weatherPulse 1.4s infinite alternate;
+        }
+        #weather-banner {
+            color: #fde047;
+        }
+        @keyframes weatherPulse {
+            from { transform: scale(0.985); }
+            to { transform: scale(1.015); }
         }
         .overlay {
             display: none;
@@ -2517,7 +2505,6 @@
            ZONE CENTRALE DES MESSAGES IMPORTANTS (rival, drift, ligne, VIP...)
            Grand espace libre sous le haut de l'écran, là où le regard tombe en premier
            ===================================================================== */
-        #weather-banner { top: 18.5% !important; }
         #alert-msg {
             top: 21.5% !important;
             font-size: clamp(1.0rem, 4.9vw, 1.5rem) !important;
@@ -2634,13 +2621,6 @@
             text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 3px 0 #000, 0 -2px 0 #000, 2px 0 0 #000, -2px 0 0 #000, 0 0 10px rgba(249, 115, 22, 1), 0 0 24px rgba(249, 115, 22, 0.85), 0 0 42px rgba(220, 38, 38, 0.65) !important;
         }
         #rival-alert-toast .rival-alert-icon { filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.95)) drop-shadow(0 2px 0 #000); }
-        #weather-banner {
-            background: none !important;
-            border: none !important;
-            box-shadow: none !important;
-            padding: 2px 8px !important;
-            text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 3px 0 #000, 0 -2px 0 #000, 2px 0 0 #000, -2px 0 0 #000, 0 0 10px rgba(125, 211, 252, 0.95), 0 0 24px rgba(56, 189, 248, 0.7) !important;
-        }
         #center-stage #destination-toast {
             background: none !important;
             background-color: transparent !important;
@@ -3179,18 +3159,11 @@
     <span id="dest-toast-text">🚐 LIGNE : SANDAGA</span>
 </div>
 </div>
-<!-- Pastilles Éphémères Quartier / Route, Embouteillage & Météo (Haut Centre) -->
+<!-- Pastilles Éphémères Embouteillage & Aspiration (Haut Centre) -->
 <div id="top-center-stack">
-    <div id="sector-badge" class="ephemeral-pill">🇸🇳 DJILOR • VILLAGE DU SINE-SALOUM</div>
     <div id="jam-toast" class="ephemeral-pill">🚦 EMBOUTEILLAGE DEVANT ! FREINEZ</div>
-    <div id="weather-hud">
-        <span>🌧️ PLUIE : +10 F/CLIENT • CHAUSSÉE GLISSANTE</span>
-    </div>
     <div id="draft-pill">💨 ASPIRATION...</div>
 </div>
-
-<!-- Bannière de Changement de Météo -->
-<div id="weather-banner">🌧️ AVERSE ! +10 F/CLIENT (ATTENTION À L'ACCÉLÉRATION)</div>
 
 <div id="ui-layer">
     <div id="hint-accelerate" class="zone-hint-bar">▲ MAINTENIR EN HAUT : ACCÉLÉRER</div>
@@ -3204,7 +3177,7 @@
                     <text x="12" y="15.5" text-anchor="middle" font-size="9" font-weight="900" fill="#713f12" font-family="sans-serif">F</text>
                 </svg>
                 <div style="display: flex; flex-direction: column; gap: 2px;">
-                    <span class="hud-text" style="font-size: 0.88rem; color: #fde047; line-height: 1;"><span id="score">0</span> / <span id="target">1500</span></span>
+                    <span class="hud-text" style="font-size: 0.88rem; color: #fde047; line-height: 1;"><span id="score">0</span> / <span id="target">800</span></span>
                     <div class="bar-bg" style="width: 78px; height: 7px;"><div id="cash-fill" class="bar-fill"></div></div>
                 </div>
             </div>
@@ -3214,7 +3187,7 @@
                     <path d="M6 3h12v3l-4.5 6L18 18v3H6v-3l4.5-6L6 6V3z" fill="#38bdf8" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
                     <path d="M8 5h8v1l-4 5-4-5V5zm4 8l4 5v1H8v-1l4-5z" fill="#fde047"/>
                 </svg>
-                <span class="hud-text" style="font-size: 0.88rem; color: #4ade80;" id="time">2:00</span>
+                <span class="hud-text" style="font-size: 0.88rem; color: #4ade80;" id="time">0:50</span>
             </div>
 
             <div class="hud-row">
@@ -3264,6 +3237,11 @@
                     <span>⏸</span><span>PAUSE</span>
                 </button>
             </div>
+            <div id="sector-badge" class="ephemeral-pill">🇸🇳 DJILOR</div>
+            <div id="weather-hud">
+                <span>🌧️ PLUIE • +10 F/CLIENT</span>
+            </div>
+            <div id="weather-banner">🌧️ AVERSE • +10 F/CLIENT</div>
             <div id="vip-rush-pill" title="Client VIP à bord">
                 <svg id="vip-face-svg" class="vip-face-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
                     <circle cx="32" cy="32" r="29" fill="#8d5524" stroke="#facc15" stroke-width="3.5"/>
@@ -3606,7 +3584,7 @@
                 🏦 ÉPARGNER (<span id="dc-save-amount">0</span>F)
             </button>
             <button id="btn-next-day" class="btn-arcade" style="padding: 9px 7px; font-size: 0.92rem; background: #4ade80; color: #052e16;">
-                JOUR <span id="dc-next-day">2</span> (<span id="dc-next-target">2500</span>F) ▶
+                JOUR <span id="dc-next-day">2</span> (<span id="dc-next-target">1100</span>F) ▶
             </button>
         </div>
     </div>
@@ -3617,7 +3595,7 @@
     <div class="card-modal" style="border-color: #ef4444;">
         <div style="display:inline-block; background:#ef4444; color:#fff; font-weight:700; font-size:0.78rem; padding:3px 12px; border-radius:999px; margin-bottom:8px; border:2px solid #fff;">JOUR <span id="go-day">1</span></div>
         <h2 class="arcade-title" style="font-size: 2.2rem; color: #ef4444; margin: 0 0 8px 0;" id="go-title">CRASH !</h2>
-        <p style="font-size: 1.1rem; margin: 0 0 6px 0; font-weight: 700;">CAISSE DU JOUR : <span id="go-score" style="color: #fde047;">0</span> / <span id="go-target">1500</span> FCFA</p>
+        <p style="font-size: 1.1rem; margin: 0 0 6px 0; font-weight: 700;">CAISSE DU JOUR : <span id="go-score" style="color: #fde047;">0</span> / <span id="go-target">800</span> FCFA</p>
         <p id="go-fuel-note" style="display: none;">Votre carburant de début de journée (<strong id="go-start-fuel" style="color: #60a5fa;">100%</strong>) est restauré.</p>
         <p id="go-continue-note" style="display: none; font-size: 0.85rem; margin: 0 0 12px 0; color: #cbd5e1;"></p>
         <div style="display: flex; flex-direction: column; gap: 10px;">
@@ -12140,7 +12118,7 @@ function initGame() {
             showFloatingGain(dir === -1 ? '⚠️ VIRAGE DANGEREUX À GAUCHE !' : '⚠️ VIRAGE DANGEREUX À DROITE !', '#fde047');
 
             if (sectorBadgeEl && screenMode === 'playing') {
-                sectorBadgeEl.innerText = `🎯 MAINTENEZ L'AIGUILLE DANS LA ZONE VERTE (${profNow.tierLabel}) !`;
+                sectorBadgeEl.innerText = `🎯 ZONE VERTE (${profNow.tierLabel})`;
                 showEphemeralPill(sectorBadgeEl, sectorHideRef, sectorDisplayRef, 3400);
             }
 
@@ -12988,7 +12966,7 @@ function initGame() {
             theme: 'UP_MOUNTAIN',
             peakY: SPLIT_UP_HEIGHT,
             leadZ: -235,             // Position Z mondiale du début (localDist = 0) du raccourci
-            cooldown: 24.1 + Math.random() * 12.9,
+            cooldown: 20.1 + Math.random() * 10.75,
             waterSplashTimer: 0,
             committed: false,        // true dès que le joueur s'engage sur la rampe du raccourci
             subLane: 0,              // 0 = voie gauche du raccourci, 1 = voie droite du raccourci
@@ -18283,7 +18261,7 @@ function initGame() {
             splitTrackState.active = false; splitTrackActiveFlag = false;
             splitTrackState.committed = false;
             splitTrackState.leadZ = -235;
-            splitTrackState.cooldown = shortInitial ? (17.7 + Math.random() * 9.7) : (41.8 + Math.random() * 21.0);
+            splitTrackState.cooldown = shortInitial ? (14.75 + Math.random() * 8.1) : (34.8 + Math.random() * 17.5);
             playerTrackElevOffset = 0;
             playerVerticalVel = 0;
             detourCamBlend = 0;
@@ -18341,6 +18319,7 @@ function initGame() {
 
             for (let i = obstacles.length - 1; i >= 0; i--) {
                 const o = obstacles[i];
+                if (isActivePersistentRival(o)) continue;
                 if (isLaneOccupiedBySplitTrackAtZ(o.userData.lane || 0, o.position.z, 14.0)) {
                     scene.remove(o);
                     obstacles.splice(i, 1);
@@ -18348,7 +18327,7 @@ function initGame() {
             }
 
             if (sectorBadgeEl && screenMode === 'playing') {
-                const arrowHint = sideSign < 0 ? '⬅️ BIFURCATION GAUCHE • ' : '➡️ BIFURCATION DROITE • ';
+                const arrowHint = sideSign < 0 ? '⬅️ BIFURCATION • ' : '➡️ BIFURCATION • ';
                 sectorBadgeEl.innerText = arrowHint + th.label;
                 showEphemeralPill(sectorBadgeEl, sectorHideRef, sectorDisplayRef, 3400);
             }
@@ -18372,7 +18351,7 @@ function initGame() {
                 splitTrackState.cooldown -= delta;
                 if (splitTrackState.cooldown <= 0) {
                     spawnSparseSplitElevation();
-                    splitTrackState.cooldown = 41.8 + Math.random() * 21.0;
+                    splitTrackState.cooldown = 34.8 + Math.random() * 17.5;
                 }
                 return;
             }
@@ -19175,50 +19154,52 @@ function initGame() {
         let weatherHudTimeoutId = null;
         function styleWeatherBannerAndHud(mode) {
             if (mode === 'mist') {
-                weatherHudEl.style.background = 'linear-gradient(90deg, #475569, #334155)';
+                weatherHudEl.style.background = 'linear-gradient(90deg, rgba(71, 85, 105, 0.92), rgba(51, 65, 85, 0.94))';
                 weatherHudEl.style.borderColor = '#cbd5e1';
-                weatherHudEl.innerHTML = '<span>🌫️ BRUME ÉPAISSE • PHARES ALLUMÉS & VISIBILITÉ RÉDUITE</span>';
-                weatherBannerEl.style.background = 'linear-gradient(180deg, #64748b 0%, #334155 100%)';
+                weatherHudEl.innerHTML = '<span>🌫️ BRUME • VISIBILITÉ RÉDUITE</span>';
+                weatherBannerEl.style.background = 'linear-gradient(90deg, rgba(100, 116, 139, 0.94), rgba(51, 65, 85, 0.95))';
                 weatherBannerEl.style.borderColor = '#e2e8f0';
             } else if (mode === 'sandstorm') {
-                weatherHudEl.style.background = 'linear-gradient(90deg, #d97706, #92400e)';
+                weatherHudEl.style.background = 'linear-gradient(90deg, rgba(217, 119, 6, 0.92), rgba(146, 64, 14, 0.95))';
                 weatherHudEl.style.borderColor = '#fde68a';
-                weatherHudEl.innerHTML = '<span>🏜️ TEMPÊTE DE SABLE • VENT D’HARMATTAN & HORIZON OCRE</span>';
-                weatherBannerEl.style.background = 'linear-gradient(180deg, #d97706 0%, #78350f 100%)';
+                weatherHudEl.innerHTML = '<span>🏜️ TEMPÊTE DE SABLE</span>';
+                weatherBannerEl.style.background = 'linear-gradient(90deg, rgba(217, 119, 6, 0.94), rgba(120, 53, 15, 0.95))';
                 weatherBannerEl.style.borderColor = '#fde68a';
             } else {
-                weatherHudEl.style.background = 'linear-gradient(90deg, #0284c7, #1e3a8a)';
+                weatherHudEl.style.background = 'linear-gradient(90deg, rgba(2, 132, 199, 0.92), rgba(30, 58, 138, 0.94))';
                 weatherHudEl.style.borderColor = '#7dd3fc';
-                weatherHudEl.innerHTML = '<span>🌧️ PLUIE : +10 F/CLIENT • CHAUSSÉE GLISSANTE</span>';
-                weatherBannerEl.style.background = 'linear-gradient(180deg, #0284c7 0%, #1e3a8a 100%)';
+                weatherHudEl.innerHTML = '<span>🌧️ PLUIE • +10 F/CLIENT</span>';
+                weatherBannerEl.style.background = 'linear-gradient(90deg, rgba(2, 132, 199, 0.94), rgba(30, 58, 138, 0.95))';
                 weatherBannerEl.style.borderColor = '#bae6fd';
             }
         }
 
         function setRainWeather(active, announce = false) {
             isRaining = active;
-            const cObj = getActiveCountry();
             if (weatherHudTimeoutId !== null) { clearTimeout(weatherHudTimeoutId); weatherHudTimeoutId = null; }
             if (isRaining) {
                 isMisty = false;
                 isSandstorming = false;
                 rainVignetteEl.classList.remove('mist-active', 'sandstorm-active');
                 styleWeatherBannerAndHud('rain');
-                weatherHudEl.style.display = screenMode === 'playing' ? 'flex' : 'none';
-                weatherHudTimeoutId = setTimeout(() => {
-                    weatherHudEl.style.display = 'none';
-                    weatherHudTimeoutId = null;
-                }, 4500);
                 rainVignetteEl.classList.add('active');
                 rainGroup.visible = true;
                 if (announce && screenMode === 'playing') {
-                    weatherBannerEl.innerText = `🌧️ AVERSE À ${cObj.capital.toUpperCase()} ! +10 F/CLIENT`;
-                    weatherBannerEl.style.display = 'block';
+                    weatherHudEl.style.display = 'none';
+                    weatherBannerEl.innerText = '🌧️ AVERSE ! +10 F/CLIENT';
+                    weatherBannerEl.style.display = 'flex';
                     if (weatherBannerTimeoutId !== null) clearTimeout(weatherBannerTimeoutId);
                     weatherBannerTimeoutId = setTimeout(() => {
                         weatherBannerEl.style.display = 'none';
                         weatherBannerTimeoutId = null;
-                    }, 2800);
+                    }, 3200);
+                } else {
+                    weatherBannerEl.style.display = 'none';
+                    weatherHudEl.style.display = screenMode === 'playing' ? 'flex' : 'none';
+                    weatherHudTimeoutId = setTimeout(() => {
+                        weatherHudEl.style.display = 'none';
+                        weatherHudTimeoutId = null;
+                    }, 4000);
                 }
             } else {
                 if (!isMisty && !isSandstorming) weatherHudEl.style.display = 'none';
@@ -19226,9 +19207,9 @@ function initGame() {
                 if (announce && screenMode === 'playing') {
                     styleWeatherBannerAndHud('rain');
                     weatherBannerEl.innerText = isOvercastDay
-                        ? '☁️ LA PLUIE CESSE • CIEL GRIS DOUX'
-                        : (isClearBlueNoSun ? '🌤️ LA PLUIE CESSE • GRAND CIEL BLEU !' : '☀️ LE SOLEIL REVIENT SUR LA ROUTE !');
-                    weatherBannerEl.style.display = 'block';
+                        ? '☁️ FIN DE L’AVERSE'
+                        : (isClearBlueNoSun ? '🌤️ CIEL DÉGAGÉ !' : '☀️ RETOUR DU SOLEIL !');
+                    weatherBannerEl.style.display = 'flex';
                     if (weatherBannerTimeoutId !== null) clearTimeout(weatherBannerTimeoutId);
                     weatherBannerTimeoutId = setTimeout(() => {
                         weatherBannerEl.style.display = 'none';
@@ -19247,27 +19228,30 @@ function initGame() {
                 rainVignetteEl.classList.remove('active', 'sandstorm-active');
                 rainVignetteEl.classList.add('mist-active');
                 styleWeatherBannerAndHud('mist');
-                weatherHudEl.style.display = screenMode === 'playing' ? 'flex' : 'none';
-                weatherHudTimeoutId = setTimeout(() => {
-                    weatherHudEl.style.display = 'none';
-                    weatherHudTimeoutId = null;
-                }, 4500);
                 if (announce && screenMode === 'playing') {
-                    weatherBannerEl.innerText = '🌫️ BANC DE BRUME ! VISIBILITÉ RÉDUITE, ANTICIPEZ !';
-                    weatherBannerEl.style.display = 'block';
+                    weatherHudEl.style.display = 'none';
+                    weatherBannerEl.innerText = '🌫️ BRUME ! VISIBILITÉ RÉDUITE';
+                    weatherBannerEl.style.display = 'flex';
                     if (weatherBannerTimeoutId !== null) clearTimeout(weatherBannerTimeoutId);
                     weatherBannerTimeoutId = setTimeout(() => {
                         weatherBannerEl.style.display = 'none';
                         weatherBannerTimeoutId = null;
-                    }, 2800);
+                    }, 3200);
+                } else {
+                    weatherBannerEl.style.display = 'none';
+                    weatherHudEl.style.display = screenMode === 'playing' ? 'flex' : 'none';
+                    weatherHudTimeoutId = setTimeout(() => {
+                        weatherHudEl.style.display = 'none';
+                        weatherHudTimeoutId = null;
+                    }, 4000);
                 }
             } else {
                 if (!isRaining && !isSandstorming) weatherHudEl.style.display = 'none';
                 rainVignetteEl.classList.remove('mist-active');
                 if (announce && screenMode === 'playing') {
                     styleWeatherBannerAndHud('mist');
-                    weatherBannerEl.innerText = '🌤️ LA BRUME SE DISSIPE • HORIZON DÉGAGÉ !';
-                    weatherBannerEl.style.display = 'block';
+                    weatherBannerEl.innerText = '🌤️ BRUME DISSIPÉE !';
+                    weatherBannerEl.style.display = 'flex';
                     if (weatherBannerTimeoutId !== null) clearTimeout(weatherBannerTimeoutId);
                     weatherBannerTimeoutId = setTimeout(() => {
                         weatherBannerEl.style.display = 'none';
@@ -19288,27 +19272,30 @@ function initGame() {
                 rainVignetteEl.classList.remove('active', 'mist-active');
                 rainVignetteEl.classList.add('sandstorm-active');
                 styleWeatherBannerAndHud('sandstorm');
-                weatherHudEl.style.display = screenMode === 'playing' ? 'flex' : 'none';
-                weatherHudTimeoutId = setTimeout(() => {
-                    weatherHudEl.style.display = 'none';
-                    weatherHudTimeoutId = null;
-                }, 4500);
                 if (announce && screenMode === 'playing') {
-                    weatherBannerEl.innerText = '🏜️ TEMPÊTE DE SABLE ! VENT D’HARMATTAN SUR LA PISTE !';
-                    weatherBannerEl.style.display = 'block';
+                    weatherHudEl.style.display = 'none';
+                    weatherBannerEl.innerText = '🏜️ TEMPÊTE DE SABLE !';
+                    weatherBannerEl.style.display = 'flex';
                     if (weatherBannerTimeoutId !== null) clearTimeout(weatherBannerTimeoutId);
                     weatherBannerTimeoutId = setTimeout(() => {
                         weatherBannerEl.style.display = 'none';
                         weatherBannerTimeoutId = null;
-                    }, 2800);
+                    }, 3200);
+                } else {
+                    weatherBannerEl.style.display = 'none';
+                    weatherHudEl.style.display = screenMode === 'playing' ? 'flex' : 'none';
+                    weatherHudTimeoutId = setTimeout(() => {
+                        weatherHudEl.style.display = 'none';
+                        weatherHudTimeoutId = null;
+                    }, 4000);
                 }
             } else {
                 if (!isRaining && !isMisty) weatherHudEl.style.display = 'none';
                 rainVignetteEl.classList.remove('sandstorm-active');
                 if (announce && screenMode === 'playing') {
                     styleWeatherBannerAndHud('sandstorm');
-                    weatherBannerEl.innerText = '☀️ LA TEMPÊTE DE SABLE S’APAISE !';
-                    weatherBannerEl.style.display = 'block';
+                    weatherBannerEl.innerText = '☀️ VENT DE SABLE APAISÉ !';
+                    weatherBannerEl.style.display = 'flex';
                     if (weatherBannerTimeoutId !== null) clearTimeout(weatherBannerTimeoutId);
                     weatherBannerTimeoutId = setTimeout(() => {
                         weatherBannerEl.style.display = 'none';
@@ -20131,8 +20118,8 @@ function initGame() {
         const MOTORBOY_SALARY = 500;
         function getDayDuration(day) {
             const d = Math.max(1, Number(day) || 1);
-            const steps = Math.min(14, d - 1); // 0 au Jour 1 (45s) -> 14 au Jour 15+ (80s = 1min20)
-            return Math.round(45 + (35 * steps) / 14);
+            const steps = Math.min(7, d - 1); // 0 au Jour 1 (50s) -> 7 au Jour 8+ (80s = 1min20)
+            return Math.round(50 + (30 * steps) / 7);
         }
         let currentDay = 1;
         let currentDayDuration = getDayDuration(1);
@@ -22488,7 +22475,7 @@ function initGame() {
                 aggr: prof.aggr,
                 steerRate: prof.steerRate,
                 clientSeekRange: prof.clientSeekRange,
-                rivalLifetime: 30.0 + Math.random() * 5.0,
+                rivalLifetime: 45.0 + Math.random() * 7.0,
                 spawnedBehind: Boolean(fromBehind),
                 inJam: false,
                 overtaken: Boolean(fromBehind), // S'il vient de derrière, il doit d'abord nous dépasser puis être redoublé pour compter
@@ -24627,6 +24614,7 @@ function initGame() {
                 }
             });
             weatherBannerEl.style.display = 'none';
+            weatherHudEl.style.display = 'none';
             turnButtonsContainer.style.display = 'none';
         }
 
@@ -28749,6 +28737,7 @@ function initGame() {
                 }
             });
             weatherBannerEl.style.display = 'none';
+            weatherHudEl.style.display = 'none';
             turnButtonsContainer.style.display = 'none';
             document.getElementById('go-day').innerText = currentDay;
             document.getElementById('go-title').innerText = reason;
@@ -30470,7 +30459,7 @@ function initGame() {
 
                 // Gestion du timing de présence du Rival (~20s) et de son retour dynamique lorsqu'il est distancé
                 if (obs.userData.type === 'rival_car' && !obs.userData.leaving) {
-                    obs.userData.rivalLifetime = (obs.userData.rivalLifetime !== undefined ? obs.userData.rivalLifetime : 32.0) - delta;
+                    obs.userData.rivalLifetime = (obs.userData.rivalLifetime !== undefined ? obs.userData.rivalLifetime : 46.0) - delta;
                     if ((obs.userData.comebackHornCooldown || 0) > 0) {
                         obs.userData.comebackHornCooldown = Math.max(0, obs.userData.comebackHornCooldown - delta);
                     }
