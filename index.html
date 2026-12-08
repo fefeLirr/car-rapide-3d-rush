@@ -1252,44 +1252,141 @@
         }
 
         /* =========================================================
-           CARTE DES VILLES PAR PAYS (STYLE CANDY CRUSH)
+           MENU COMPACT À 3 BOUTONS (CARTE ÉPURÉE)
+           ========================================================= */
+        .map-menu3 {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            pointer-events: auto;
+        }
+        .map-menu3-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.84);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            color: #f8fafc;
+            border: 2px solid rgba(255, 255, 255, 0.78);
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 700;
+            box-shadow: 0 3px 0 #000;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .map-menu3-btn.active {
+            background: #facc15;
+            color: #111827;
+            border-color: #ffffff;
+        }
+        .map-menu3-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #000;
+        }
+        .map-menu3-popover {
+            display: none;
+            position: absolute;
+            top: calc(max(10px, env(safe-area-inset-top)) + 44px);
+            right: 12px;
+            width: min(320px, calc(100vw - 24px));
+            max-height: 52dvh;
+            overflow-y: auto;
+            background: rgba(15, 23, 42, 0.94);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 2px solid #facc15;
+            border-radius: 16px;
+            padding: 10px 12px;
+            color: #f1f5f9;
+            font-size: 0.75rem;
+            text-align: left;
+            z-index: 12;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72);
+            pointer-events: auto;
+        }
+        .map-menu3-popover.open {
+            display: block;
+        }
+
+        /* =========================================================
+           CARTE DES VILLES PLEIN ÉCRAN & ACCÈS SANS BOX
            ========================================================= */
         #country-map-overlay {
             display: none;
-            background: rgba(9, 14, 26, 0.78);
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            padding: 0 !important;
+            margin: 0;
+            background: #7dd3fc;
             z-index: 84;
-        }
-        .africa-modal.cm-modal {
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
             overflow: hidden;
-            position: relative;
-            padding: 12px 12px 14px 12px;
-            touch-action: pan-y;
         }
-        .cm-topbar { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-        .cm-pill { font-size: 0.68rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1.5px solid #fff; white-space: nowrap; }
-        .cm-pill-gold { background: #facc15; color: #111827; }
-        .cm-pill-sky { background: #0f172a; color: #38bdf8; border-color: #38bdf8; }
-        .cm-title { font-size: 1.4rem; color: #fde047; margin: 0; }
+        .cm-fullscreen-shell {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 22%, #d9f99d 54%, #86efac 100%);
+        }
+        .cm-floating-topbar {
+            position: absolute;
+            top: max(10px, env(safe-area-inset-top));
+            left: 12px;
+            right: 12px;
+            z-index: 11;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            pointer-events: none;
+            flex-wrap: wrap;
+        }
+        .cm-top-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            pointer-events: auto;
+        }
+        .cm-title {
+            font-size: clamp(1.05rem, 3.8vw, 1.35rem);
+            color: #fde047;
+            margin: 0;
+            text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 3px 0 #000;
+            pointer-events: none;
+        }
         .cm-back {
-            font-family: var(--font-display); font-size: 0.78rem; letter-spacing: 0.5px;
-            background: #334155; color: #f8fafc; border: 2px solid #94a3b8; border-radius: 999px;
-            padding: 3px 11px; box-shadow: 0 3px 0 #000; cursor: pointer; white-space: nowrap;
+            font-family: var(--font-display);
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+            background: rgba(15, 23, 42, 0.88);
+            color: #fde047;
+            border: 2px solid #facc15;
+            border-radius: 999px;
+            padding: 5px 12px;
+            box-shadow: 0 3px 0 #000;
+            cursor: pointer;
+            white-space: nowrap;
         }
         .cm-back:active { transform: translateY(2px); box-shadow: 0 1px 0 #000; }
-        #btn-close-country-map { flex: 0 0 auto; }
+
         .cm-scroll {
-            position: relative;
-            flex: 1 1 auto;
-            min-height: 120px;
-            max-height: 44vh;
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
             overflow-y: auto;
             overflow-x: hidden;
-            border: 3px solid #38bdf8;
-            border-radius: 18px;
-            background: #7dd3fc;
+            border: none;
+            border-radius: 0;
+            background: transparent;
             touch-action: pan-y;
             overscroll-behavior: contain;
             -webkit-overflow-scrolling: touch;
@@ -1297,6 +1394,7 @@
         .cm-board {
             position: relative;
             width: 100%;
+            min-height: 100%;
             background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 20%, #d9f99d 52%, #86efac 100%);
         }
         .cm-svg { position: absolute; left: 0; top: 0; pointer-events: none; }
@@ -1312,7 +1410,7 @@
             left: 50%;
             transform: translateX(-50%);
             font-family: var(--font-display);
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             color: #14532d;
             letter-spacing: 1px;
             pointer-events: none;
@@ -1323,7 +1421,7 @@
             background: none;
             border: none;
             padding: 0;
-            width: 100px;
+            width: 104px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -1333,25 +1431,24 @@
         }
         .cm-orb {
             position: relative;
-            width: 64px;
-            height: 64px;
+            width: 66px;
+            height: 66px;
             border-radius: 50%;
             border: 4px solid #fff;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.8rem;
+            font-size: 1.85rem;
             box-shadow: 0 5px 0 rgba(0, 0, 0, 0.45), inset 0 -6px 0 rgba(0, 0, 0, 0.18), inset 0 5px 0 rgba(255, 255, 255, 0.35);
             transition: transform 0.15s ease;
         }
         .cm-node:active .cm-orb { transform: scale(0.94); }
         .cm-node.selected .cm-orb {
-            transform: scale(1.14);
+            transform: scale(1.16);
             border-color: #facc15;
-            box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.6), 0 5px 0 rgba(0, 0, 0, 0.45), inset 0 5px 0 rgba(255, 255, 255, 0.35);
+            box-shadow: 0 0 0 5px rgba(250, 204, 21, 0.62), 0 6px 0 rgba(0, 0, 0, 0.45);
         }
         .cm-node.locked .cm-orb { background: linear-gradient(180deg, #cbd5e1, #64748b) !important; }
-        .cm-node.locked .cm-orb-icon { opacity: 0.9; }
         .cm-node.current .cm-orb { animation: cmPulse 1.4s ease-in-out infinite; }
         @keyframes cmPulse {
             0%, 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.75), 0 5px 0 rgba(0, 0, 0, 0.45); }
@@ -1361,17 +1458,16 @@
         .cm-star-on { color: #facc15; }
         .cm-star-off { color: rgba(15, 23, 42, 0.38); }
         .cm-label {
-            margin-top: 6px;
-            background: rgba(15, 23, 42, 0.9);
-            color: #fff;
-            font-size: 0.72rem;
-            font-weight: 700;
-            padding: 2px 9px;
-            border-radius: 999px;
-            border: 1.5px solid #fff;
+            margin-top: 5px;
+            background: none;
+            color: #ffffff;
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 0 4px;
+            text-shadow: -1.8px -1.8px 0 #000, 1.8px -1.8px 0 #000, -1.8px 1.8px 0 #000, 1.8px 1.8px 0 #000, 0 2.5px 0 #000;
             white-space: nowrap;
         }
-        .cm-node.locked .cm-label { color: #cbd5e1; border-color: #94a3b8; }
+        .cm-node.locked .cm-label { color: #e2e8f0; opacity: 0.85; }
         .cm-car { position: absolute; right: -20px; top: -10px; font-size: 1.4rem; animation: cmBob 0.9s ease-in-out infinite; filter: drop-shadow(0 2px 0 rgba(0,0,0,0.5)); }
         @keyframes cmBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
         .cm-new {
@@ -1379,56 +1475,113 @@
             background: #ef4444; color: #fff; font-size: 0.6rem; font-weight: 800;
             padding: 1px 6px; border-radius: 999px; border: 1.5px solid #fff;
         }
+
+        /* Fiche d'accès à la ville en bas de la map : 100 % SANS BOX & SANS SCROLL */
         .cm-panel {
-            background: rgba(15, 23, 42, 0.95);
-            border: 2px solid #38bdf8;
-            border-radius: 15px;
-            padding: 9px 11px;
-            text-align: left;
-            max-height: 30vh;
-            overflow-y: auto;
-            touch-action: pan-y;
-            flex: 0 1 auto;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: max(14px, env(safe-area-inset-bottom));
+            width: min(410px, calc(100vw - 24px));
+            background: none !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            overflow: visible;
+            max-height: none;
+            pointer-events: none;
         }
-        .cm-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; }
-        .cm-panel-name { font-size: 0.98rem; font-weight: 700; color: #fde047; }
-        .cm-badge { font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
-        .cm-badge-ok { background: rgba(34,197,94,0.22); color: #4ade80; border: 1px solid #4ade80; }
-        .cm-badge-lock { background: rgba(239,68,68,0.22); color: #fca5a5; border: 1px solid #ef4444; }
-        .cm-badge-here { background: #22c55e; color: #052e16; border: 1px solid #fff; }
-        .cm-blurb { font-size: 0.72rem; color: #cbd5e1; margin-bottom: 6px; }
-        .cm-info { font-size: 0.74rem; color: #e2e8f0; background: rgba(2, 6, 23, 0.75); padding: 6px 8px; border-radius: 10px; margin-bottom: 7px; line-height: 1.4; }
-        .cm-day-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; margin-bottom: 8px; }
-        .cm-chip {
+        .cm-frameless-title {
             font-family: var(--font-display);
-            font-size: 0.86rem;
-            padding: 7px 0;
-            border-radius: 11px;
+            font-size: clamp(1.05rem, 4.2vw, 1.32rem);
+            color: #fde047;
+            letter-spacing: 0.6px;
+            text-align: center;
+            line-height: 1.15;
+            text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 3px 0 #000;
+        }
+        .cm-frameless-meta {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #ffffff;
+            text-shadow: -1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000, 0 2px 0 #000;
+            margin-left: 6px;
+        }
+        .cm-day-strip {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 6px;
+            max-width: 100%;
+            overflow-x: auto;
+            padding: 2px 6px 4px 6px;
+            pointer-events: auto;
+            scrollbar-width: none;
+        }
+        .cm-day-strip::-webkit-scrollbar { display: none; }
+        .cm-chip {
+            flex: 0 0 auto;
+            font-family: var(--font-display);
+            font-size: 0.82rem;
+            padding: 5px 12px;
+            border-radius: 999px;
             border: 2px solid #fff;
-            background: linear-gradient(180deg, #38bdf8, #0284c7);
-            color: #082f49;
+            background: rgba(15, 23, 42, 0.85);
+            color: #e0f2fe;
             box-shadow: 0 3px 0 #000;
             cursor: pointer;
         }
-        .cm-chip.selected { background: linear-gradient(180deg, #fde047, #f59e0b); color: #422006; transform: translateY(-2px); }
-        .cm-chip.locked { background: #334155; color: #94a3b8; border-color: #64748b; cursor: not-allowed; box-shadow: none; }
-        .cm-progress { height: 10px; background: #1e293b; border: 1.5px solid #64748b; border-radius: 999px; overflow: hidden; margin: 4px 0 2px 0; }
-        .cm-progress > div { height: 100%; background: linear-gradient(90deg, #4ade80, #facc15); transition: width 0.3s; }
-        .cm-play-btn { width: 100%; padding: 11px 10px; font-size: 1.02rem; background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%); color: #052e16; }
-        .cm-play-btn:disabled { background: #475569; color: #cbd5e1; cursor: not-allowed; opacity: 0.85; }
-        .cm-pay-btn { width: 100%; padding: 9px 10px; font-size: 0.92rem; background: #fb923c; color: #431407; margin-bottom: 6px; }
+        .cm-chip.selected { background: linear-gradient(180deg, #fde047, #f59e0b); color: #422006; transform: translateY(-1px); }
+        .cm-chip.locked { background: rgba(51, 65, 85, 0.8); color: #94a3b8; border-color: #64748b; cursor: not-allowed; box-shadow: none; }
+        .cm-action-row {
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            pointer-events: auto;
+        }
+        .cm-play-btn {
+            flex: 1 1 auto;
+            padding: 12px 16px;
+            font-size: 1.06rem;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+            color: #052e16;
+            box-shadow: 0 5px 0 #000, 0 8px 20px rgba(0, 0, 0, 0.45);
+        }
+        .cm-play-btn:disabled { background: rgba(71, 85, 105, 0.92); color: #cbd5e1; cursor: not-allowed; }
+        .cm-pay-btn {
+            flex: 0 0 auto;
+            padding: 12px 14px;
+            font-size: 0.88rem;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #fb923c, #ea580c);
+            color: #fff;
+            white-space: nowrap;
+        }
         .cm-pay-btn:disabled { background: #475569; color: #cbd5e1; cursor: not-allowed; }
-        .cm-hint { font-size: 0.7rem; color: #fdba74; margin-bottom: 6px; line-height: 1.35; }
+        .cm-progress { height: 9px; background: #1e293b; border: 1.5px solid #64748b; border-radius: 999px; overflow: hidden; margin: 4px 0 2px 0; }
+        .cm-progress > div { height: 100%; background: linear-gradient(90deg, #4ade80, #facc15); transition: width 0.3s; }
+        .cm-pill { font-size: 0.68rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1.5px solid #fff; white-space: nowrap; }
+        .cm-pill-gold { background: #facc15; color: #111827; }
         .cm-toast {
-            position: absolute; left: 50%; top: 56px; transform: translateX(-50%) translateY(-6px);
-            background: #0f172a; color: #fde047; border: 2px solid #facc15; border-radius: 999px;
+            position: absolute; left: 50%; top: 58px; transform: translateX(-50%) translateY(-6px);
+            background: rgba(15, 23, 42, 0.94); color: #fde047; border: 2px solid #facc15; border-radius: 999px;
             font-size: 0.78rem; font-weight: 700; padding: 6px 14px; max-width: 92%; text-align: center;
-            opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 5;
+            opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 15;
         }
         .cm-toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
 
         /* =========================================================
-           CARTE D'AFRIQUE PLEIN ÉCRAN HORS CADRE + CLASSEMENTS TOP 3 / TOP 30
+           CARTE D'AFRIQUE PLEIN ÉCRAN ÉPURÉE + TIROIR TOP 30 SUR DEMANDE
            ========================================================= */
         .africa-fullscreen-shell {
             position: relative;
@@ -1465,7 +1618,7 @@
             top: max(10px, env(safe-area-inset-top));
             left: 12px;
             right: 12px;
-            z-index: 6;
+            z-index: 11;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -1485,52 +1638,52 @@
             border: 2px solid #fff;
             box-shadow: 0 3px 0 #000;
             cursor: pointer;
-            transition: transform 0.1s;
         }
-        .am-net-pill:active { transform: translateY(2px); }
         .am-net-pill.online { background: #16a34a; color: #ffffff; border-color: #bbf7d0; }
         .am-net-pill.offline { background: #475569; color: #fde047; border-color: #facc15; }
         .am-zoom {
             position: absolute;
             right: 12px;
-            top: 62px;
+            bottom: max(18px, env(safe-area-inset-bottom));
             display: flex;
             flex-direction: column;
             gap: 7px;
             z-index: 6;
         }
         .am-zoom button {
-            width: 40px; height: 40px; border-radius: 50%; border: 2px solid #fff;
-            background: rgba(15, 23, 42, 0.92); color: #fde047;
-            font-size: 1.18rem; font-weight: 800; font-family: 'Fredoka', sans-serif;
+            width: 38px; height: 38px; border-radius: 50%; border: 2px solid #fff;
+            background: rgba(15, 23, 42, 0.88); color: #fde047;
+            font-size: 1.12rem; font-weight: 800; font-family: 'Fredoka', sans-serif;
             line-height: 1; box-shadow: 0 3px 0 #000; cursor: pointer;
         }
-        .am-zoom button:active { transform: translateY(2px); box-shadow: 0 1px 0 #000; }
+        /* Accès/déblocage d'un pays sur la carte d'Afrique : SANS BOX */
         #map-selected-detail {
+            display: none;
             position: absolute;
-            left: 12px;
-            bottom: max(12px, env(safe-area-inset-bottom));
-            max-width: min(430px, calc(100% - 24px));
-            z-index: 6;
-            background: rgba(15, 23, 42, 0.90);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            border: 2px solid #38bdf8;
-            border-radius: 16px;
-            padding: 8px 12px;
-            text-align: left;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: max(16px, env(safe-area-inset-bottom));
+            width: min(390px, calc(100% - 96px));
+            z-index: 8;
+            background: none !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0;
+            text-align: center;
         }
         .am-leaderboard-aside {
+            display: none;
             width: 330px;
-            max-width: 38vw;
+            max-width: 40vw;
             height: 100%;
             background: linear-gradient(180deg, rgba(15, 23, 42, 0.97) 0%, rgba(6, 11, 25, 0.99) 100%);
             border-left: 3px solid #facc15;
-            display: flex;
             flex-direction: column;
-            z-index: 7;
+            z-index: 12;
             box-shadow: -8px 0 28px rgba(0, 0, 0, 0.65);
+        }
+        .am-leaderboard-aside.open {
+            display: flex;
         }
         .am-lb-header {
             padding: 12px 12px 8px 12px;
@@ -1549,46 +1702,20 @@
         }
         .am-lb-filter-row::-webkit-scrollbar { display: none; }
         .am-lb-chip {
-            background: #1e293b;
-            color: #cbd5e1;
-            border: 1.5px solid #475569;
-            border-radius: 999px;
-            padding: 3px 9px;
-            font-size: 0.68rem;
-            font-weight: 700;
-            white-space: nowrap;
-            cursor: pointer;
-            font-family: 'Fredoka', sans-serif;
+            background: #1e293b; color: #cbd5e1; border: 1.5px solid #475569;
+            border-radius: 999px; padding: 3px 9px; font-size: 0.68rem; font-weight: 700;
+            white-space: nowrap; cursor: pointer; font-family: 'Fredoka', sans-serif;
         }
-        .am-lb-chip.active {
-            background: #facc15;
-            color: #111827;
-            border-color: #ffffff;
-        }
+        .am-lb-chip.active { background: #facc15; color: #111827; border-color: #ffffff; }
         .am-lb-list {
-            flex: 1 1 auto;
-            min-height: 0;
-            overflow-y: auto;
-            padding: 8px 10px 16px 10px;
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-            touch-action: pan-y;
-            overscroll-behavior: contain;
-            -webkit-overflow-scrolling: touch;
+            flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px 10px 16px 10px;
+            display: flex; flex-direction: column; gap: 5px;
+            touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
         }
         .am-lb-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 7px;
-            padding: 6px 9px;
-            border-radius: 11px;
-            background: rgba(30, 41, 59, 0.74);
-            border: 1.5px solid #334155;
-            font-size: 0.74rem;
-            text-align: left;
-            flex-shrink: 0;
+            display: flex; align-items: center; justify-content: space-between; gap: 7px;
+            padding: 6px 9px; border-radius: 11px; background: rgba(30, 41, 59, 0.74);
+            border: 1.5px solid #334155; font-size: 0.74rem; text-align: left; flex-shrink: 0;
         }
         .am-lb-row.top-1 { background: linear-gradient(90deg, rgba(250, 204, 21, 0.28), rgba(15, 23, 42, 0.92)); border-color: #facc15; }
         .am-lb-row.top-2 { background: linear-gradient(90deg, rgba(226, 232, 240, 0.20), rgba(15, 23, 42, 0.92)); border-color: #cbd5e1; }
@@ -1597,25 +1724,11 @@
         @media (max-width: 760px) {
             .africa-fullscreen-shell { flex-direction: column; }
             .am-leaderboard-aside {
-                width: 100%;
-                max-width: 100%;
-                height: 36dvh;
-                border-left: none;
-                border-top: 3px solid #facc15;
-            }
-            #map-selected-detail {
-                bottom: 8px;
-                left: 8px;
-                right: 58px;
-                max-width: none;
-                padding: 7px 10px;
+                width: 100%; max-width: 100%; height: 42dvh;
+                border-left: none; border-top: 3px solid #facc15;
             }
         }
         .map-pin-node { cursor: pointer; }
-        .cm-stats {
-            display: flex; justify-content: space-between; gap: 6px; font-size: 0.72rem; font-weight: 700; color: #e2e8f0;
-            background: rgba(2, 6, 23, 0.75); border-radius: 10px; padding: 4px 10px; flex: 0 0 auto;
-        }
 
         /* =========================================================
            GAMIFICATION : BADGES
@@ -3030,23 +3143,31 @@
 </div>
 
 <!-- =========================================================
-     3C. MENU INTERACTIF CARTE D'AFRIQUE (DÉBLOQUÉ DÈS LA FIN DU JOUR 11)
+     3C. MENU INTERACTIF CARTE D'AFRIQUE ÉPURÉE (MENU À 3 BOUTONS)
      ========================================================= -->
 <div id="africa-map-overlay" class="overlay">
     <div class="africa-fullscreen-shell">
         <div class="africa-map-stage" id="am-viewport">
             <div class="am-floating-topbar">
-                <button id="btn-close-africa-map" class="btn-arcade" style="padding: 6px 13px; font-size: 0.84rem; background: #0f172a; color: #fde047; border-color: #facc15;">
+                <button id="btn-close-africa-map" class="btn-arcade" style="padding: 6px 13px; font-size: 0.82rem; background: rgba(15,23,42,0.9); color: #fde047; border-color: #facc15;">
                     ◀ GARAGE
                 </button>
-                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                    <button id="am-net-status" type="button" class="am-net-pill online" title="Basculer l'aperçu En ligne / Hors ligne">
-                        🟢 EN LIGNE • LIVE
-                    </button>
-                    <span style="background: rgba(15, 23, 42, 0.92); color: #38bdf8; font-size: 0.74rem; font-weight: 800; padding: 5px 11px; border-radius: 999px; border: 2px solid #38bdf8; box-shadow: 0 3px 0 #000;">
-                        🏦 ÉPARGNE : <strong id="map-savings-val">0</strong> F
-                    </span>
+                <div class="map-menu3">
+                    <button type="button" class="map-menu3-btn" id="btn-am-menu-top" title="Classement Top 30">🏆 <span>Top 30</span></button>
+                    <button type="button" class="map-menu3-btn" id="btn-am-menu-podiums" title="Afficher/Masquer les podiums">🥇 <span>Podiums</span></button>
+                    <button type="button" class="map-menu3-btn" id="btn-am-menu-bilan" title="Épargne & Réseau">🏦 <span>Bilan</span></button>
                 </div>
+            </div>
+
+            <div id="am-bilan-popover" class="map-menu3-popover">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                    <span style="font-weight:800; color:#fde047;">🏦 MON BILAN AFRIQUE</span>
+                    <button id="am-net-status" type="button" class="am-net-pill online">🟢 EN LIGNE</button>
+                </div>
+                <div style="font-size:0.82rem; margin-bottom:6px;">
+                    Épargne disponible : <strong id="map-savings-val" style="color:#38bdf8;">0</strong> <strong style="color:#38bdf8;">FCFA</strong>
+                </div>
+                <div id="am-bilan-extra" style="font-size:0.73rem; color:#cbd5e1; line-height:1.45;"></div>
             </div>
 
             <svg id="africa-svg-map" viewBox="-15 10 375 215" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
@@ -3091,7 +3212,7 @@
             <div id="map-selected-detail"></div>
         </div>
 
-        <aside class="am-leaderboard-aside">
+        <aside class="am-leaderboard-aside" id="am-leaderboard-aside">
             <div class="am-lb-header">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                     <span class="arcade-title" id="am-lb-title" style="font-size: 1.04rem; color: #fde047;">🏆 TOP 30 AFRIQUE</span>
@@ -3105,24 +3226,28 @@
     </div>
 </div>
 
-
 <!-- =========================================================
-     3D. CARTE DES VILLES D'UN PAYS (STYLE CANDY CRUSH)
+     3D. CARTE DES VILLES D'UN PAYS (PLEIN ÉCRAN SANS BOX & ACCÈS DIRECT)
      ========================================================= -->
 <div id="country-map-overlay" class="overlay">
-    <div class="africa-modal cm-modal">
-        <div class="cm-topbar">
-            <button id="btn-cm-back-top" class="cm-back">◀ AFRIQUE</button>
-            <span class="cm-pill cm-pill-gold" id="cm-sub">🗺️ 1/4 villes</span>
-            <span class="cm-pill cm-pill-sky">🏦 ÉPARGNE : <strong id="cm-savings">0</strong> F</span>
+    <div class="cm-fullscreen-shell africa-fullscreen-shell">
+        <div class="cm-floating-topbar">
+            <div class="cm-top-left">
+                <button id="btn-cm-back-top" class="cm-back">◀ AFRIQUE</button>
+                <h2 class="arcade-title cm-title" id="cm-title">🇸🇳 SÉNÉGAL</h2>
+            </div>
+            <div class="map-menu3">
+                <button type="button" class="map-menu3-btn" data-cm-menu="step">🎯 <span>Étape</span></button>
+                <button type="button" class="map-menu3-btn" data-cm-menu="stats">📊 <span>Bilan</span></button>
+                <button type="button" class="map-menu3-btn" data-cm-menu="top">🏆 <span>Top</span></button>
+            </div>
         </div>
-        <h2 class="arcade-title cm-title" id="cm-title">🇸🇳 SÉNÉGAL</h2>
-        <div id="cm-stats" class="cm-stats"></div>
+
+        <div id="cm-menu-popover" class="map-menu3-popover"></div>
+        <div style="display:none;"><span id="cm-sub"></span><span id="cm-savings"></span><div id="cm-stats"></div></div>
+
         <div id="cm-scroll" class="cm-scroll"><div id="cm-board" class="cm-board"></div></div>
         <div id="cm-panel" class="cm-panel"></div>
-        <button id="btn-close-country-map" class="btn-arcade" style="width: 100%; padding: 10px; font-size: 1rem; background: #334155; color: #f8fafc; border-color: #94a3b8;">
-            ◀ CARTE D'AFRIQUE
-        </button>
         <div id="cm-toast" class="cm-toast"></div>
     </div>
 </div>
@@ -27435,10 +27560,23 @@ function initGame() {
             }).join('');
         }
 
+        let amShowPodiums = false;
+        let amBilanOpen = false;
+
         function renderAfricaMapUI() {
             refreshPlayerBestCountryRecords();
             const savEl = document.getElementById('map-savings-val');
             if (savEl) savEl.innerText = savings.toLocaleString('fr-FR');
+            const bilanExtraEl = document.getElementById('am-bilan-extra');
+            if (bilanExtraEl) {
+                const curCountry = getActiveCountry();
+                const curSt = countryStats[activeCountryId] || {};
+                const totalPts = AFRICAN_COUNTRIES.reduce((acc, c) => acc + getPlayerCountryPts(c.id), 0);
+                bilanExtraEl.innerHTML =
+                    `Pays actif : <strong style="color:#fde047;">${curCountry.flag} ${curCountry.name}</strong> (${getPlayerCountryPts(activeCountryId).toLocaleString('fr-FR')} pts${curSt.bestRankNum ? ` • #${curSt.bestRankNum}` : ''})<br>` +
+                    `Score Afrique cumulé : <strong style="color:#4ade80;">${totalPts.toLocaleString('fr-FR')} pts</strong>`;
+            }
+
             const pinsLayer = document.getElementById('africa-map-pins');
             const podiumsLayer = document.getElementById('africa-map-podiums');
             const detailEl = document.getElementById('map-selected-detail');
@@ -27459,15 +27597,14 @@ function initGame() {
                 const isCurrent = (activeCountryId === c.id);
                 const isSel = (amSelectedId === c.id);
 
-                // 1) CARTOUCHE DIRECTEMENT SUR LA CARTE : TOP 3 PAR PAYS (EN LIGNE) OU RECORD PERSONNEL (HORS LIGNE)
+                // Podiums affichés uniquement si l'utilisateur active le bouton "Podiums" du menu à 3 boutons
                 const podPos = COUNTRY_PODIUM_CALLOUTS[c.id];
-                if (podiumsLayer && podPos) {
+                if (amShowPodiums && podiumsLayer && podPos) {
                     podiumsLayer.appendChild(mk('line', {
                         x1: c.mapX, y1: c.mapY, x2: podPos.x, y2: podPos.y,
                         stroke: isCurrent ? '#4ade80' : (unlocked ? '#fde047' : '#64748b'),
                         'stroke-width': 0.9, 'stroke-dasharray': '2.2 1.6', opacity: 0.85
                     }));
-
                     const cardG = mk('g', {
                         'class': 'map-pin-node',
                         'data-country': c.id,
@@ -27481,14 +27618,12 @@ function initGame() {
                         'stroke-width': isCurrent ? 1.3 : 0.95,
                         'pointer-events': 'all'
                     }));
-
-                    const titleSuffix = unlocked ? '' : ' 🔒';
                     const headerTxt = mk('text', {
                         x: 0, y: -boxH / 2 + 4.7, 'text-anchor': 'middle',
                         fill: unlocked ? '#fde047' : '#cbd5e1', 'font-size': 3.65, 'font-weight': 800,
                         'pointer-events': 'none'
                     });
-                    headerTxt.textContent = `${c.flag} ${c.name.toUpperCase()}${titleSuffix}`;
+                    headerTxt.textContent = `${c.flag} ${c.name.toUpperCase()}${unlocked ? '' : ' 🔒'}`;
                     cardG.appendChild(headerTxt);
 
                     if (online) {
@@ -27510,17 +27645,14 @@ function initGame() {
                     } else {
                         const st = countryStats[c.id] || {};
                         const pts = getPlayerCountryPts(c.id);
-                        const rkLabel = st.bestRankNum ? `Record #${st.bestRankNum}` : 'À conquérir';
                         const offTxt1 = mk('text', {
                             x: 0, y: 1.3, 'text-anchor': 'middle',
-                            fill: '#4ade80', 'font-size': 3.55, 'font-weight': 800,
-                            'pointer-events': 'none'
+                            fill: '#4ade80', 'font-size': 3.55, 'font-weight': 800, 'pointer-events': 'none'
                         });
-                        offTxt1.textContent = `🏅 ${rkLabel}`;
+                        offTxt1.textContent = st.bestRankNum ? `🏅 Record #${st.bestRankNum}` : '🏅 À conquérir';
                         const offTxt2 = mk('text', {
                             x: 0, y: 6.3, 'text-anchor': 'middle',
-                            fill: '#cbd5e1', 'font-size': 3.2, 'font-weight': 700,
-                            'pointer-events': 'none'
+                            fill: '#cbd5e1', 'font-size': 3.2, 'font-weight': 700, 'pointer-events': 'none'
                         });
                         offTxt2.textContent = `${pts.toLocaleString('fr-FR')} pts`;
                         cardG.appendChild(offTxt1);
@@ -27529,16 +27661,14 @@ function initGame() {
                     podiumsLayer.appendChild(cardG);
                 }
 
-                // 2) ÉPINGLE DU PAYS SUR LE CONTINENT
+                // Épingle du pays + nom sans boîte directement sur le continent
                 const g = mk('g', { 'class': 'map-pin-node', 'data-country': c.id, transform: `translate(${c.mapX}, ${c.mapY})`, 'pointer-events': 'none' });
                 if (!unlocked) { g.setAttribute('filter', 'url(#amGray)'); g.setAttribute('opacity', '0.92'); }
 
-                g.appendChild(mk('circle', { r: 14.5, fill: unlocked ? (isCurrent ? 'rgba(74,222,128,0.30)' : 'rgba(250,204,21,0.24)') : 'rgba(71,85,105,0.55)', stroke: unlocked ? 'rgba(253,224,71,0.6)' : 'rgba(148,163,184,0.55)', 'stroke-width': 0.9, 'stroke-dasharray': '3 2' }));
-
+                g.appendChild(mk('circle', { r: 13.5, fill: unlocked ? (isCurrent ? 'rgba(74,222,128,0.28)' : 'rgba(250,204,21,0.20)') : 'rgba(71,85,105,0.45)', stroke: unlocked ? 'rgba(253,224,71,0.55)' : 'rgba(148,163,184,0.5)', 'stroke-width': 0.85, 'stroke-dasharray': '3 2' }));
                 if (isCurrent) {
                     const pulse = mk('circle', { r: 11.5, fill: 'rgba(74,222,128,0.35)', stroke: '#4ade80', 'stroke-width': 1.8 });
-                    const anim = mk('animate', { attributeName: 'r', values: '10.5;15.5;10.5', dur: '1.6s', repeatCount: 'indefinite' });
-                    pulse.appendChild(anim);
+                    pulse.appendChild(mk('animate', { attributeName: 'r', values: '10.5;15.5;10.5', dur: '1.6s', repeatCount: 'indefinite' }));
                     g.appendChild(pulse);
                 }
                 if (isSel) g.appendChild(mk('circle', { r: 13, fill: 'rgba(250,204,21,0.25)', stroke: '#facc15', 'stroke-width': 2.2 }));
@@ -27547,6 +27677,17 @@ function initGame() {
                 const flag = mk('text', { x: 0, y: 3.6, 'text-anchor': 'middle', 'font-size': 10 });
                 flag.textContent = c.flag;
                 g.appendChild(flag);
+
+                if (!amShowPodiums) {
+                    const lbl = mk('text', {
+                        x: 0, y: 14.5, 'text-anchor': 'middle',
+                        fill: unlocked ? '#fef08a' : '#cbd5e1',
+                        stroke: '#090d16', 'stroke-width': 1.1, 'paint-order': 'stroke',
+                        'font-size': 4.1, 'font-weight': 800
+                    });
+                    lbl.textContent = c.name.toUpperCase();
+                    g.appendChild(lbl);
+                }
 
                 if (!unlocked) {
                     g.appendChild(mk('circle', { cx: 7, cy: -7, r: 4.5, fill: '#0f172a', stroke: '#94a3b8', 'stroke-width': 1 }));
@@ -27562,38 +27703,33 @@ function initGame() {
                     g.appendChild(nw);
                 }
 
-                g.appendChild(mk('circle', { r: 13, fill: 'transparent', 'pointer-events': 'all' }));
+                g.appendChild(mk('circle', { r: 13.5, fill: 'transparent', 'pointer-events': 'all' }));
                 pinsLayer.appendChild(g);
             });
 
             renderAfricaLeaderboardSidebar();
 
-            // Fiche flottante en bas à gauche (info rapide ou déblocage d'un pays verrouillé)
+            // Accès/déblocage d'un pays verrouillé : SANS BOX, caché par défaut quand rien n'est sélectionné
             const sel = AFRICAN_COUNTRIES.find(c => c.id === amSelectedId);
             if (!sel || unlockedCountries.includes(sel.id)) {
-                const curSt = countryStats[activeCountryId] || {};
-                const curCountry = getActiveCountry();
-                detailEl.innerHTML = `
-                    <div style="font-size: 0.73rem; color: #e2e8f0; line-height: 1.4;">
-                        👆 <strong style="color:#fde047;">Touche un pays ou son podium</strong> pour entrer dans ses villes.<br>
-                        🏅 Ton score <strong>${curCountry.flag} ${curCountry.name}</strong> : <strong style="color:#4ade80;">${getPlayerCountryPts(activeCountryId).toLocaleString('fr-FR')} pts</strong> ${curSt.bestRankNum ? `(Record #${curSt.bestRankNum})` : ''}
-                    </div>`;
+                detailEl.style.display = 'none';
+                detailEl.innerHTML = '';
                 return;
             }
-            const pct = Math.min(100, Math.round(savings / sel.unlockCost * 100));
+            detailEl.style.display = 'block';
             const canBuy = savings >= sel.unlockCost;
             detailEl.innerHTML = `
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px;">
-                    <div style="font-size: 0.92rem; font-weight: 700; color: #fde047;">${sel.flag} ${sel.name.toUpperCase()} <span style="color:#38bdf8; font-size:0.74rem;">(${sel.capital})</span></div>
-                    <span style="font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(239,68,68,0.22); color: #fca5a5; border: 1px solid #ef4444;">🔒 ${sel.unlockCost.toLocaleString('fr-FR')} F</span>
+                <div class="cm-frameless-title" style="margin-bottom:6px;">
+                    ${sel.flag} ${sel.name.toUpperCase()}
+                    <span class="cm-frameless-meta">🔒 ${sel.unlockCost.toLocaleString('fr-FR')} F</span>
                 </div>
-                <div style="font-size: 0.7rem; color: #cbd5e1; margin-bottom: 4px;">${sel.desc}</div>
-                <div class="cm-progress"><div style="width:${pct}%"></div></div>
             `;
             const buy = document.createElement('button');
-            buy.className = 'btn-arcade';
-            buy.style.cssText = 'width: 100%; margin-top: 6px; padding: 8px; font-size: 0.92rem; background: #facc15; color: #422006;';
-            buy.innerText = canBuy ? `🔓 DÉBLOQUER • ${sel.unlockCost.toLocaleString('fr-FR')} F` : `🔒 MANQUE ${(sel.unlockCost - savings).toLocaleString('fr-FR')} F D'ÉPARGNE`;
+            buy.className = 'btn-arcade cm-play-btn';
+            buy.style.cssText = 'width: 100%; background: linear-gradient(180deg, #fde047, #f59e0b); color: #422006;';
+            buy.innerText = canBuy
+                ? `🔓 DÉBLOQUER ${sel.name.toUpperCase()} • ${sel.unlockCost.toLocaleString('fr-FR')} F`
+                : `🔒 MANQUE ${(sel.unlockCost - savings).toLocaleString('fr-FR')} F D'ÉPARGNE`;
             buy.disabled = !canBuy;
             buy.addEventListener('click', () => {
                 if (savings < sel.unlockCost) return;
@@ -27611,7 +27747,7 @@ function initGame() {
             detailEl.appendChild(buy);
         }
 
-        // ---- Navigation plein écran hors cadre de la carte (glisser, pincer, molette, boutons) ----
+        // ---- Navigation plein écran hors cadre de la carte d'Afrique ----
         const AM_BASE_W = 360, AM_BASE_H = 225;
         let amView = { cx: 114, cy: 100, zoom: 1.32 };
         let amSelectedId = null;
@@ -27666,6 +27802,11 @@ function initGame() {
                 return Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1;
             };
             svg.addEventListener('pointerdown', e => {
+                if (amBilanOpen) {
+                    amBilanOpen = false;
+                    document.getElementById('am-bilan-popover')?.classList.remove('open');
+                    document.getElementById('btn-am-menu-bilan')?.classList.remove('active');
+                }
                 amPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
                 if (amPointers.size === 1) { amDownPos = { x: e.clientX, y: e.clientY }; amDragMoved = false; }
                 else if (amPointers.size === 2) { amPinchDist = dist(); amDragMoved = true; }
@@ -27686,61 +27827,88 @@ function initGame() {
                         amApplyView();
                     }
                 } else if (amPointers.size === 2) {
-                    const d = dist();
-                    amView.zoom *= d / amPinchDist;
-                    amPinchDist = d;
+                    const nd = dist();
+                    amView.zoom *= nd / amPinchDist;
+                    amPinchDist = nd;
                     amApplyView();
                 }
             });
-            const endPointer = e => {
-                if (!amPointers.has(e.pointerId)) return;
-                const wasSingle = (amPointers.size === 1);
+            const up = e => {
+                const wasTap = amPointers.size === 1 && !amDragMoved;
                 amPointers.delete(e.pointerId);
-                if (wasSingle && !amDragMoved && e.type === 'pointerup') {
-                    const el = document.elementFromPoint(e.clientX, e.clientY);
-                    const pin = el && el.closest ? el.closest('.map-pin-node') : null;
+                if (wasTap) {
+                    const pin = e.target && e.target.closest && e.target.closest('.map-pin-node');
                     if (pin) amTapCountry(pin.getAttribute('data-country'));
                     else if (amSelectedId) { amSelectedId = null; renderAfricaMapUI(); }
                 }
-                if (amPointers.size === 0) amDragMoved = false;
-                else if (amPointers.size === 1) amDownPos = { x: [...amPointers.values()][0].x, y: [...amPointers.values()][0].y };
             };
-            svg.addEventListener('pointerup', endPointer);
-            svg.addEventListener('pointercancel', endPointer);
-            svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') endPointer({ pointerId: e.pointerId, type: 'pointerleave' }); });
+            svg.addEventListener('pointerup', up);
+            svg.addEventListener('pointercancel', e => amPointers.delete(e.pointerId));
             svg.addEventListener('wheel', e => {
                 e.preventDefault();
                 amZoomBy(e.deltaY < 0 ? 1.18 : 1 / 1.18);
             }, { passive: false });
-            document.getElementById('am-zoom-in').addEventListener('click', () => { sfxLaneChange(); amZoomBy(1.35); });
-            document.getElementById('am-zoom-out').addEventListener('click', () => { sfxLaneChange(); amZoomBy(1 / 1.35); });
+
+            document.getElementById('am-zoom-in').addEventListener('click', () => { sfxLaneChange(); amZoomBy(1.3); });
+            document.getElementById('am-zoom-out').addEventListener('click', () => { sfxLaneChange(); amZoomBy(1 / 1.3); });
             document.getElementById('am-zoom-reset').addEventListener('click', () => { sfxLaneChange(); amResetView(); });
-            const netBtn = document.getElementById('am-net-status');
-            if (netBtn) {
-                netBtn.addEventListener('click', () => {
+
+            // Menu à 3 boutons de la Carte d'Afrique (Top 30 | Podiums | Bilan)
+            const btnTop = document.getElementById('btn-am-menu-top');
+            const btnPod = document.getElementById('btn-am-menu-podiums');
+            const btnBil = document.getElementById('btn-am-menu-bilan');
+            const lbAside = document.getElementById('am-leaderboard-aside');
+            const bilPop = document.getElementById('am-bilan-popover');
+            if (btnTop && lbAside) {
+                btnTop.addEventListener('click', () => {
                     sfxLaneChange();
-                    if (typeof navigator !== 'undefined' && !navigator.onLine) {
-                        amForceOfflinePreview = false;
-                    } else {
-                        amForceOfflinePreview = !amForceOfflinePreview;
-                    }
-                    syncOnlineLeaderboard();
+                    const open = lbAside.classList.toggle('open');
+                    btnTop.classList.toggle('active', open);
+                    requestAnimationFrame(() => amApplyView());
+                });
+            }
+            if (btnPod) {
+                btnPod.addEventListener('click', () => {
+                    sfxLaneChange();
+                    amShowPodiums = !amShowPodiums;
+                    btnPod.classList.toggle('active', amShowPodiums);
                     renderAfricaMapUI();
                 });
             }
+            if (btnBil && bilPop) {
+                btnBil.addEventListener('click', () => {
+                    sfxLaneChange();
+                    amBilanOpen = !amBilanOpen;
+                    bilPop.classList.toggle('open', amBilanOpen);
+                    btnBil.classList.toggle('active', amBilanOpen);
+                });
+            }
+
+            const netStatusBtn = document.getElementById('am-net-status');
+            if (netStatusBtn) {
+                netStatusBtn.addEventListener('click', () => {
+                    sfxLaneChange();
+                    if (lbNetworkOverride === null) lbNetworkOverride = !isLeaderboardOnline();
+                    else lbNetworkOverride = !lbNetworkOverride;
+                    if (isLeaderboardOnline()) syncOnlineLeaderboard(true);
+                    renderAfricaMapUI();
+                });
+            }
+
             window.addEventListener('online', () => {
-                amForceOfflinePreview = false;
-                syncOnlineLeaderboard();
+                lbNetworkOverride = null;
+                syncOnlineLeaderboard(true);
                 if (africaMapOverlay.style.display === 'flex') renderAfricaMapUI();
             });
             window.addEventListener('offline', () => {
+                lbNetworkOverride = null;
                 if (africaMapOverlay.style.display === 'flex') renderAfricaMapUI();
             });
-            window.addEventListener('resize', () => { if (africaMapOverlay.style.display === 'flex') amApplyView(); });
+            window.addEventListener('resize', () => {
+                if (africaMapOverlay.style.display === 'flex') amApplyView();
+            });
         })();
 
-        // Rafraîchissement automatique en arrière-plan toutes les 15s quand la Carte d'Afrique est affichée + premier sync au démarrage !
-        setTimeout(() => { syncOnlineLeaderboard(true); }, 1800);
         setInterval(() => {
             if (africaMapOverlay && africaMapOverlay.style.display === 'flex' && !document.hidden) {
                 syncOnlineLeaderboard(false);
@@ -27751,6 +27919,9 @@ function initGame() {
             if (!africaMapUnlocked) return;
             selectedMapCountryId = activeCountryId;
             amSelectedId = null;
+            amBilanOpen = false;
+            document.getElementById('am-bilan-popover')?.classList.remove('open');
+            document.getElementById('btn-am-menu-bilan')?.classList.remove('active');
             syncOnlineLeaderboard(true);
             renderAfricaMapUI();
             sfxSlidePopup('open');
@@ -27758,15 +27929,15 @@ function initGame() {
             requestAnimationFrame(() => amResetView());
         }
 
-
         // =========================================================================
-        // CARTE DES VILLES D'UN PAYS (STYLE CANDY CRUSH)
+        // CARTE DES VILLES D'UN PAYS (PLEIN ÉCRAN SANS BOX, BOUTON DIRECT & MENU 3 BOUTONS)
         // =========================================================================
         const countryMapOverlay = document.getElementById('country-map-overlay');
         let cmCountryId = 'SENEGAL';
         let cmSelectedCity = 0;
         let cmSelectedDay = 1;
         let cmToastTimer = null;
+        let cmMenuTab = null; // null | 'step' | 'stats' | 'top'
 
         function cmToast(msg) {
             const el = document.getElementById('cm-toast');
@@ -27830,19 +28001,110 @@ function initGame() {
             return Math.max(c.fromDay, top);
         }
 
+        function setCountryMenuTab(tab) {
+            cmMenuTab = (cmMenuTab === tab) ? null : tab;
+            document.querySelectorAll('[data-cm-menu]').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-cm-menu') === cmMenuTab);
+            });
+            renderCountryMenuPopover();
+        }
+
+        function renderCountryMenuPopover() {
+            const pop = document.getElementById('cm-menu-popover');
+            if (!pop) return;
+            if (!cmMenuTab) {
+                pop.classList.remove('open');
+                pop.innerHTML = '';
+                return;
+            }
+            pop.classList.add('open');
+            const country = AFRICAN_COUNTRIES.find(c => c.id === cmCountryId);
+            const cities = getCountryCities(cmCountryId);
+            const city = cities[cmSelectedCity];
+            if (!country || !city) return;
+
+            if (cmMenuTab === 'step') {
+                const isSen = (cmCountryId === 'SENEGAL');
+                const unlocked = isCityUnlocked(cmCountryId, cmSelectedCity);
+                const playDay = isSen ? cmSelectedDay : getForeignDay(cmCountryId, cmSelectedCity);
+                let extra = '';
+                if (!unlocked) {
+                    extra = `<div style="color:#fca5a5; margin-top:4px;">🔒 ${getLockedMessage(cmCountryId, cmSelectedCity)}</div>`;
+                } else if (!isSen) {
+                    const p = getCityProgress(cmCountryId);
+                    const clears = p.clears[cmSelectedCity] || 0;
+                    const hasNext = cmSelectedCity < cities.length - 1;
+                    if (cmSelectedCity === p.unlocked - 1 && hasNext) {
+                        const pct = Math.min(100, Math.round(clears / CITY_CLEARS_TO_UNLOCK_NEXT * 100));
+                        extra = `<div style="margin-top:6px;">🔓 Déblocage <strong>${cities[cmSelectedCity + 1].name}</strong> : ${Math.min(clears, CITY_CLEARS_TO_UNLOCK_NEXT)}/${CITY_CLEARS_TO_UNLOCK_NEXT}<div class="cm-progress"><div style="width:${pct}%"></div></div></div>`;
+                    } else {
+                        extra = `<div style="margin-top:4px; color:#86efac;">✅ ${clears} journée${clears > 1 ? 's' : ''} validée${clears > 1 ? 's' : ''}</div>`;
+                    }
+                }
+                pop.innerHTML = `
+                    <div style="font-weight:800; color:#fde047; font-size:0.86rem; margin-bottom:3px;">${city.icon} ${city.name.toUpperCase()}</div>
+                    <div style="color:#cbd5e1; margin-bottom:6px;">${city.blurb}</div>
+                    <div>🎯 Objectif : <strong style="color:#fde047;">${getDayTarget(playDay).toLocaleString('fr-FR')} F</strong> • ⏱️ <strong style="color:#4ade80;">${formatTimeText(getDayDuration(playDay, cmCountryId))}</strong></div>
+                    ${extra}
+                `;
+            } else if (cmMenuTab === 'stats') {
+                const cmSt = countryStats[cmCountryId] || { earnings: 0, passengers: 0, daysCompleted: 0 };
+                const cmRk = computeCountryDriverRank(cmSt);
+                const cmBoard = getCountryLeaderboard(cmCountryId);
+                const cmMe = cmBoard.find(r => r.isMe);
+                const rkTxt = (cmMe && getPlayerCountryPts(cmCountryId) > 0) ? ` (#${cmMe.rank})` : '';
+                pop.innerHTML = `
+                    <div style="font-weight:800; color:#fde047; font-size:0.86rem; margin-bottom:6px;">📊 BILAN • ${country.flag} ${country.name.toUpperCase()}</div>
+                    <div style="display:flex; flex-direction:column; gap:4px;">
+                        <div>🗺️ Villes débloquées : <strong>${getUnlockedCityCount(cmCountryId)} / ${cities.length}</strong></div>
+                        <div>🏦 Épargne : <strong style="color:#38bdf8;">${savings.toLocaleString('fr-FR')} F</strong></div>
+                        <div>🏅 Rang : <strong style="color:${cmRk.color};">${cmRk.title}${rkTxt}</strong></div>
+                        <div>⭐ Score national : <strong style="color:#fde047;">${getPlayerCountryPts(cmCountryId).toLocaleString('fr-FR')} pts</strong></div>
+                        <div>💰 Recettes cumulées : <strong style="color:#4ade80;">${(cmSt.earnings || 0).toLocaleString('fr-FR')} F</strong></div>
+                    </div>
+                `;
+            } else if (cmMenuTab === 'top') {
+                const topRows = getCountryLeaderboard(cmCountryId).slice(0, 10);
+                pop.innerHTML = `
+                    <div style="font-weight:800; color:#fde047; font-size:0.86rem; margin-bottom:6px;">🏆 TOP 10 • ${country.flag} ${country.name.toUpperCase()}</div>
+                    <div style="display:flex; flex-direction:column; gap:4px;">
+                        ${topRows.map((r, i) => {
+                            const rk = r.rank || (i + 1);
+                            const medal = rk === 1 ? '🥇' : (rk === 2 ? '🥈' : (rk === 3 ? '🥉' : `#${rk}`));
+                            return `<div class="am-lb-row ${rk <= 3 ? 'top-' + rk : ''} ${r.isMe ? 'is-me' : ''}" style="padding:4px 8px;">
+                                <span style="font-weight:700; color:${r.isMe ? '#4ade80' : '#f8fafc'};">${medal} ${r.name}${r.isMe ? ' (Toi)' : ''}</span>
+                                <strong style="color:#fde047;">${r.pts.toLocaleString('fr-FR')} pts</strong>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        document.querySelectorAll('[data-cm-menu]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                sfxLaneChange();
+                setCountryMenuTab(btn.getAttribute('data-cm-menu'));
+            });
+        });
+
         function openCountryMap(countryId) {
             if (!unlockedCountries.includes(countryId)) return;
             cmCountryId = countryId;
+            cmMenuTab = null;
+            document.querySelectorAll('[data-cm-menu]').forEach(b => b.classList.remove('active'));
             const cur = getCurrentCityIndex(countryId);
             cmSelectedCity = (cur >= 0) ? cur : getFrontierCityIndex(countryId);
             if (!isCityUnlocked(countryId, cmSelectedCity)) cmSelectedCity = 0;
             if (countryId === 'SENEGAL') cmSelectedDay = pickDefaultSenegalDay(cmSelectedCity);
             sfxSlidePopup('next');
             countryMapOverlay.style.display = 'flex';
-            renderCountryMap(true);
+            requestAnimationFrame(() => renderCountryMap(true));
         }
 
         function closeCountryMap() {
+            cmMenuTab = null;
             const pr = cityProgress[cmCountryId];
             if (pr && pr.fresh >= 0) { pr.fresh = -1; saveCareerToStorage(); }
             countryMapOverlay.style.display = 'none';
@@ -27859,14 +28121,14 @@ function initGame() {
         function getLockedMessage(countryId, idx) {
             const cities = getCountryCities(countryId);
             if (countryId === 'SENEGAL') {
-                return `Atteins le jour ${SENEGAL_CITIES[idx].fromDay} en poursuivant ta carrière pour débloquer ${cities[idx].name}.`;
+                return `Atteins le Jour ${SENEGAL_CITIES[idx].fromDay} pour débloquer ${cities[idx].name}.`;
             }
             const prev = cities[idx - 1];
             if (idx > getCityProgress(countryId).unlocked) {
-                return `Débloque d'abord ${prev.name} pour pouvoir accéder à ${cities[idx].name}.`;
+                return `Débloque d'abord ${prev.name}.`;
             }
             const clears = getCityProgress(countryId).clears[idx - 1] || 0;
-            return `Réussis ${CITY_CLEARS_TO_UNLOCK_NEXT} journées à ${prev.name} (${Math.min(clears, CITY_CLEARS_TO_UNLOCK_NEXT)}/${CITY_CLEARS_TO_UNLOCK_NEXT}) pour débloquer ${cities[idx].name}.`;
+            return `${Math.min(clears, CITY_CLEARS_TO_UNLOCK_NEXT)}/${CITY_CLEARS_TO_UNLOCK_NEXT} journées à ${prev.name} pour débloquer ${cities[idx].name}.`;
         }
 
         function renderCountryMap(scrollToSelected) {
@@ -27877,28 +28139,25 @@ function initGame() {
             const progress = (cmCountryId === 'SENEGAL') ? null : getCityProgress(cmCountryId);
 
             document.getElementById('cm-title').innerText = `${country.flag} ${country.name.toUpperCase()}`;
-            document.getElementById('cm-sub').innerText = `🗺️ ${getUnlockedCityCount(cmCountryId)}/${n} villes`;
+            document.getElementById('cm-sub').innerText = `${getUnlockedCityCount(cmCountryId)}/${n}`;
             document.getElementById('cm-savings').innerText = savings.toLocaleString('fr-FR');
             refreshPlayerBestCountryRecords();
-            const cmSt = countryStats[cmCountryId] || { earnings: 0, passengers: 0, daysCompleted: 0 };
-            const cmRk = computeCountryDriverRank(cmSt);
-            const cmBoard = getCountryLeaderboard(cmCountryId);
-            const cmMe = cmBoard.find(r => r.isMe);
-            const cmRankBadge = (cmMe && getPlayerCountryPts(cmCountryId) > 0) ? ` (#${cmMe.rank})` : (cmSt.bestRankNum ? ` (Record #${cmSt.bestRankNum})` : '');
-            document.getElementById('cm-stats').innerHTML = `<span style="color:${cmRk.color}">🏅 ${cmRk.title}${cmRankBadge}</span><span>⭐ ${getPlayerCountryPts(cmCountryId).toLocaleString('fr-FR')} pts</span><span>💰 ${cmSt.earnings.toLocaleString('fr-FR')} F</span>`;
 
             const scrollEl = document.getElementById('cm-scroll');
             const board = document.getElementById('cm-board');
             board.innerHTML = '';
 
-            const W = Math.max(260, scrollEl.clientWidth || 340);
-            const GAP = 124, TOP = 74, BOTTOM = 86;
-            const H = TOP + BOTTOM + (n - 1) * GAP;
+            const W = Math.max(280, scrollEl.clientWidth || window.innerWidth || 360);
+            const viewH = Math.max(480, scrollEl.clientHeight || window.innerHeight || 640);
+            const GAP = 126, TOP = 108, BOTTOM = 188;
+            const H = Math.max(viewH, TOP + BOTTOM + (n - 1) * GAP);
             board.style.height = H + 'px';
-            const xs = [0.30, 0.68, 0.36, 0.70, 0.40, 0.66];
-            const pts = cities.map((c, i) => ({ x: xs[i % xs.length] * W, y: H - BOTTOM - i * GAP }));
 
-            // Chemin pointillé entre les étapes
+            const pathW = Math.min(360, W * 0.76);
+            const leftBase = (W - pathW) / 2;
+            const xs = [0.22, 0.78, 0.28, 0.76, 0.32, 0.74];
+            const pts = cities.map((c, i) => ({ x: leftBase + xs[i % xs.length] * pathW, y: H - BOTTOM - i * GAP }));
+
             const ns = 'http://www.w3.org/2000/svg';
             const svg = document.createElementNS(ns, 'svg');
             svg.setAttribute('class', 'cm-svg');
@@ -27928,18 +28187,17 @@ function initGame() {
             }
             board.appendChild(svg);
 
-            // Décors
             const decorIcons = ['🌴', '🌳', '🌾', '🌴', '🌳'];
             cities.forEach((c, i) => {
                 const left = pts[i].x < W / 2;
                 const d = document.createElement('div');
                 d.className = 'cm-decor';
-                d.style.left = (left ? W * 0.84 : W * 0.14) + 'px';
+                d.style.left = (left ? (leftBase + pathW * 0.90) : (leftBase + pathW * 0.10)) + 'px';
                 d.style.top = (pts[i].y - 6) + 'px';
                 d.innerText = decorIcons[i % decorIcons.length];
                 board.appendChild(d);
             });
-            [[0.18, 26], [0.82, H * 0.42], [0.2, H * 0.7]].forEach(([fx, y]) => {
+            [[0.16, 70], [0.84, H * 0.42], [0.18, H * 0.72]].forEach(([fx, y]) => {
                 const cl = document.createElement('div');
                 cl.className = 'cm-decor';
                 cl.style.left = (fx * W) + 'px';
@@ -27951,11 +28209,10 @@ function initGame() {
             });
             const flag = document.createElement('div');
             flag.className = 'cm-start-flag';
-            flag.style.top = (H - 28) + 'px';
+            flag.style.top = (H - BOTTOM + 52) + 'px';
             flag.innerText = '🏁 DÉPART';
             board.appendChild(flag);
 
-            // Étapes (villes)
             const curIdx = getCurrentCityIndex(cmCountryId);
             cities.forEach((c, i) => {
                 const unlocked = isCityUnlocked(cmCountryId, i);
@@ -27976,7 +28233,8 @@ function initGame() {
                     </div>
                     <div class="cm-label">${c.name}</div>
                 `;
-                btn.addEventListener('click', () => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
                     sfxLaneChange();
                     selectCity(i);
                     if (!unlocked) cmToast('🔒 ' + getLockedMessage(cmCountryId, i));
@@ -27984,10 +28242,15 @@ function initGame() {
                 board.appendChild(btn);
             });
 
+            board.onclick = () => {
+                if (cmMenuTab) setCountryMenuTab(null);
+            };
+
             renderCountryPanel();
+            renderCountryMenuPopover();
 
             if (scrollToSelected) {
-                scrollEl.scrollTop = Math.max(0, pts[cmSelectedCity].y - scrollEl.clientHeight / 2);
+                scrollEl.scrollTop = Math.max(0, pts[cmSelectedCity].y - viewH * 0.42);
             }
         }
 
@@ -27998,82 +28261,74 @@ function initGame() {
             if (!panel || !city) return;
             const isSen = (cmCountryId === 'SENEGAL');
             const unlocked = isCityUnlocked(cmCountryId, cmSelectedCity);
-            const isHere = (getCurrentCityIndex(cmCountryId) === cmSelectedCity);
             const canTravel = (pauseReason === 'dayEnd');
 
-            let badge;
-            if (!unlocked) badge = '<span class="cm-badge cm-badge-lock">🔒 VERROUILLÉE</span>';
-            else if (isHere) badge = '<span class="cm-badge cm-badge-here">EN SERVICE ICI ✓</span>';
-            else badge = '<span class="cm-badge cm-badge-ok">DÉBLOQUÉE</span>';
-
-            let html = `
-                <div class="cm-panel-head">
-                    <div class="cm-panel-name">${city.icon} ${city.name.toUpperCase()}</div>
-                    ${badge}
-                </div>
-                <div class="cm-blurb">${city.blurb}${isSen ? ` • ${city.toDay === null ? 'Jour ' + city.fromDay + ' et +' : (city.fromDay === city.toDay ? 'Jour ' + city.fromDay : 'Jours ' + city.fromDay + ' à ' + city.toDay)}` : ''}</div>
-            `;
-
             if (!unlocked) {
-                html += `<div class="cm-info">🔒 ${getLockedMessage(cmCountryId, cmSelectedCity)}</div>`;
-                panel.innerHTML = html;
+                panel.innerHTML = `
+                    <div class="cm-frameless-title">🔒 ${city.name.toUpperCase()}</div>
+                    <div class="cm-action-row">
+                        <button class="btn-arcade cm-play-btn" disabled>🔒 ${getLockedMessage(cmCountryId, cmSelectedCity)}</button>
+                    </div>
+                `;
                 return;
             }
 
-            let playLabel = '';
             let playDay = 0;
+            let dayStripHtml = '';
+            let playLabel = '';
 
             if (isSen) {
                 const range = getSenegalDayRange(cmSelectedCity);
-                let chips = '';
-                for (let d = range.from; d <= range.to; d++) {
-                    const playable = d <= maxDayReached;
-                    chips += `<button class="cm-chip ${playable ? '' : 'locked'} ${(playable && d === cmSelectedDay) ? 'selected' : ''}" data-day="${d}" ${playable ? '' : 'disabled'}>${playable ? 'J' + d : '🔒 J' + d}</button>`;
-                }
                 playDay = cmSelectedDay;
-                html += `<div class="cm-day-grid">${chips}</div>`;
-                html += `<div class="cm-info">🎯 Objectif : <strong>${getDayTarget(playDay).toLocaleString('fr-FR')} F</strong> • ⏱️ ${formatTimeText(getDayDuration(playDay, cmCountryId))}${(maxDayReached + 1 >= range.from && maxDayReached + 1 <= range.to) ? `<br>🔒 Le jour ${maxDayReached + 1} se débloque en poursuivant la carrière (bouton « Jour suivant » du garage).` : ''}</div>`;
-                playLabel = `▶ JOUER LE JOUR ${playDay} • ${city.name.toUpperCase()}`;
-            } else {
-                const p = getCityProgress(cmCountryId);
-                const clears = p.clears[cmSelectedCity] || 0;
-                const isFrontier = (cmSelectedCity === p.unlocked - 1);
-                const hasNext = cmSelectedCity < cities.length - 1;
-                playDay = getForeignDay(cmCountryId, cmSelectedCity);
-                let progHtml;
-                if (isFrontier && hasNext) {
-                    const pct = Math.min(100, Math.round(clears / CITY_CLEARS_TO_UNLOCK_NEXT * 100));
-                    progHtml = `🔓 Réussis <strong>${CITY_CLEARS_TO_UNLOCK_NEXT} journées</strong> ici pour débloquer <strong>${cities[cmSelectedCity + 1].name}</strong> : ${Math.min(clears, CITY_CLEARS_TO_UNLOCK_NEXT)}/${CITY_CLEARS_TO_UNLOCK_NEXT}<div class="cm-progress"><div style="width:${pct}%"></div></div>`;
-                } else if (!hasNext) {
-                    progHtml = `🏆 Dernière étape du pays • ${clears} journée${clears > 1 ? 's' : ''} réussie${clears > 1 ? 's' : ''}`;
-                } else {
-                    progHtml = `✅ Ville maîtrisée • ${clears} journée${clears > 1 ? 's' : ''} réussie${clears > 1 ? 's' : ''}`;
+                if (range.to > range.from) {
+                    let chips = '';
+                    for (let d = range.from; d <= range.to; d++) {
+                        const playable = d <= maxDayReached;
+                        chips += `<button class="cm-chip ${playable ? '' : 'locked'} ${(playable && d === cmSelectedDay) ? 'selected' : ''}" data-day="${d}" ${playable ? '' : 'disabled'}>${playable ? 'J' + d : '🔒 J' + d}</button>`;
+                    }
+                    dayStripHtml = `<div class="cm-day-strip" id="cm-day-strip">${chips}</div>`;
                 }
-                html += `<div class="cm-info">${progHtml}<div style="margin-top:5px;">🎯 Objectif : <strong>${getDayTarget(playDay).toLocaleString('fr-FR')} F</strong> • ⏱️ ${formatTimeText(getDayDuration(playDay, cmCountryId))}</div></div>`;
-                playLabel = `▶ JOUER À ${city.name.toUpperCase()}`;
+                playLabel = `▶ ACCÉDER • ${city.name.toUpperCase()} (J${playDay})`;
+            } else {
+                playDay = getForeignDay(cmCountryId, cmSelectedCity);
+                playLabel = `▶ ACCÉDER À ${city.name.toUpperCase()}`;
             }
 
+            const targetTxt = `${getDayTarget(playDay).toLocaleString('fr-FR')} F • ${formatTimeText(getDayDuration(playDay, cmCountryId))}`;
+            let actionButtonsHtml = '';
             if (!canTravel) {
-                html += `<div class="cm-hint">ℹ️ Termine la journée puis ouvre la carte depuis ton garage pour voyager.</div>`;
+                actionButtonsHtml = `<button id="cm-play-btn" class="btn-arcade cm-play-btn" disabled>▶ OUVRIR DEPUIS LE GARAGE</button>`;
+            } else if (!motorboyPaid) {
+                const canPay = getTotalAvailableFunds() >= MOTORBOY_SALARY;
+                actionButtonsHtml = `
+                    <button id="cm-pay-btn" class="btn-arcade cm-pay-btn" ${canPay ? '' : 'disabled'}>🧑🏾‍🔧 MOTORBOY ${MOTORBOY_SALARY} F</button>
+                    <button id="cm-play-btn" class="btn-arcade cm-play-btn" disabled>${playLabel}</button>
+                `;
             } else {
-                if (!motorboyPaid) {
-                    const canPay = getTotalAvailableFunds() >= MOTORBOY_SALARY;
-                    html += `<div class="cm-hint">🧑🏾‍🔧 Le Motorboy doit être payé avant de partir.</div>`;
-                    html += `<button id="cm-pay-btn" class="btn-arcade cm-pay-btn" ${canPay ? '' : 'disabled'}>💰 PAYER LE MOTORBOY • ${MOTORBOY_SALARY} F</button>`;
-                } else if (score > 0) {
-                    html += `<div class="cm-hint">💡 Épargne ta recette du jour (${score.toLocaleString('fr-FR')} F) au garage avant de partir : elle serait perdue.</div>`;
-                }
+                actionButtonsHtml = `<button id="cm-play-btn" class="btn-arcade cm-play-btn">${playLabel}</button>`;
             }
-            html += `<button id="cm-play-btn" class="btn-arcade cm-play-btn" ${(canTravel && motorboyPaid) ? '' : 'disabled'}>${playLabel}</button>`;
-            panel.innerHTML = html;
+
+            panel.innerHTML = `
+                <div class="cm-frameless-title">
+                    ${city.icon} ${city.name.toUpperCase()}
+                    <span class="cm-frameless-meta">• ${targetTxt}</span>
+                </div>
+                ${dayStripHtml}
+                <div class="cm-action-row">${actionButtonsHtml}</div>
+            `;
 
             panel.querySelectorAll('.cm-chip[data-day]').forEach(b => {
                 b.addEventListener('click', () => {
                     sfxLaneChange();
                     cmSelectedDay = parseInt(b.getAttribute('data-day'), 10);
                     renderCountryPanel();
+                    renderCountryMenuPopover();
                 });
             });
+            const selChip = panel.querySelector('.cm-chip.selected');
+            if (selChip && selChip.scrollIntoView) {
+                try { selChip.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
+            }
             const payBtn = document.getElementById('cm-pay-btn');
             if (payBtn) {
                 payBtn.addEventListener('click', () => {
@@ -28083,12 +28338,13 @@ function initGame() {
                     trackBadge('motorboyPaid');
                     saveCareerToStorage();
                     sfxPickup();
-                    cmToast('-500 F • MOTORBOY HEUREUX 😄');
-                    document.getElementById('cm-savings').innerText = savings.toLocaleString('fr-FR');
+                    cmToast('-500 F • MOTORBOY PRÊT 😄');
                     renderCountryPanel();
+                    renderCountryMenuPopover();
                 });
             }
-            document.getElementById('cm-play-btn').addEventListener('click', launchFromCountryMap);
+            const playBtn = document.getElementById('cm-play-btn');
+            if (playBtn) playBtn.addEventListener('click', launchFromCountryMap);
         }
 
         function launchFromCountryMap() {
@@ -28119,10 +28375,10 @@ function initGame() {
             resetLevel('mapStart');
         }
 
-        document.getElementById('btn-close-country-map').addEventListener('click', () => {
-            sfxLaneChange();
-            closeCountryMap();
-        });
+        const btnCloseCmBottom = document.getElementById('btn-close-country-map');
+        if (btnCloseCmBottom) {
+            btnCloseCmBottom.addEventListener('click', () => { sfxLaneChange(); closeCountryMap(); });
+        }
         document.getElementById('btn-cm-back-top').addEventListener('click', () => {
             sfxLaneChange();
             closeCountryMap();
