@@ -30970,6 +30970,9 @@ function initGame() {
             if (pauseReason !== 'dayEnd' || !motorboyPaid) return;
             const cities = getCountryCities(cmCountryId);
             if (!cities[cmSelectedCity] || !isCityUnlocked(cmCountryId, cmSelectedCity)) return;
+            if (score > 0) {
+                autoDepositRemainingCashToSavings(true);
+            }
 
             if (cmCountryId === 'SENEGAL') {
                 const c = SENEGAL_CITIES[cmSelectedCity];
@@ -31358,16 +31361,24 @@ function initGame() {
         document.getElementById('btn-upg-boost').addEventListener('click', () => handlePurchaseUpgrade('boost'));
         document.getElementById('btn-upg-comfort').addEventListener('click', () => handlePurchaseUpgrade('comfort'));
 
-        document.getElementById('btn-save-money').addEventListener('click', () => {
-            if (!motorboyPaid || score <= 0) return;
+        function autoDepositRemainingCashToSavings(showToast = true) {
+            if (score <= 0) return 0;
             const deposited = score;
             savings += deposited;
             setBadgeMax('savingsBest', savings);
             score = 0;
             updateScoreHUD();
+            if (showToast) {
+                showFloatingGain(`🏦 +${deposited.toLocaleString('fr-FR')} F ÉPARGNÉS !`, '#38bdf8');
+            }
+            return deposited;
+        }
+
+        document.getElementById('btn-save-money').addEventListener('click', () => {
+            if (!motorboyPaid || score <= 0) return;
+            autoDepositRemainingCashToSavings(true);
             saveCareerToStorage();
             sfxPickup();
-            showFloatingGain(`+${deposited.toLocaleString('fr-FR')} F ÉPARGNÉS !`, '#38bdf8');
             refreshGarageUI();
         });
 
@@ -31611,6 +31622,9 @@ function initGame() {
 
         function startNextDay() {
             if (!motorboyPaid) return;
+            if (score > 0) {
+                autoDepositRemainingCashToSavings(true);
+            }
             if (!pendingNextDayAdvanced) {
                 if (activeCountryId === 'SENEGAL') {
                     currentDay++;
