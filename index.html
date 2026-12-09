@@ -3840,9 +3840,9 @@
                 <h3>Comment jouer et maîtriser votre tournée ?</h3>
                 <ul>
                     <li><strong>Changement de voie :</strong> Glissez le doigt vers la gauche ou la droite sur mobile (ou utilisez les flèches Gauche/Droite et touches Q/D sur clavier) pour esquiver le trafic, les nids-de-poule, les piétons et les barrages routiers.</li>
-                    <li><strong>Embarquement et dépose des passagers :</strong> Touchez l'écran (ou appuyez sur Espace) à hauteur des clients sur le bas-côté et des zones d'arrêt lumineuses. Lors des journées spéciales à lignes colorées (3 jours sur 15 dès le Jour 8 au Sénégal, et 5 jours sur 15 dès le Jour 3 dans les autres pays), surveillez la couleur et le nom de votre ligne active pour embarquer les passagers allant vers la bonne destination.</li>
-                    <li><strong>Accélération et freinage :</strong> Maintenez le haut de l'écran (ou Flèche Haut) pour pousser le moteur, doubler un Car Rival ou profiter de l'aspiration, tout en surveillant votre jauge de carburant. Maintenez le bas de l'écran (ou Flèche Bas) pour ralentir devant les embouteillages et contrôles routiers.</li>
-                    <li><strong>Virages en U (Drift) et Raccourcis panoramiques :</strong> Dès le Jour 2, négociez les épingles serrées en maintenant l'aiguille de dérapage dans la zone de stabilité pour remporter une prime de maîtrise, et empruntez les bifurcations latérales (corniches, ruelles historiques, viaducs, mangroves) pour gagner du temps.</li>
+                    <li><strong>Embarquement, dépose et Pause PC :</strong> Approchez des clients sur le bas-côté et des zones d'arrêt lumineuses pour les embarquer ou les déposer. Sur PC, les touches <strong>Espace</strong> et <strong>Entrée</strong> mettent ou retirent la pause en course et permettent de valider / faire passer les boutons des menus et dialogues. Lors des journées spéciales à lignes colorées (3 jours sur 15 dès le Jour 8 au Sénégal, et 5 jours sur 15 dès le Jour 3 dans les autres pays), surveillez la couleur et le nom de votre ligne active.</li>
+                    <li><strong>Accélération et freinage :</strong> Maintenez le haut de l'écran (ou Flèche Haut / touche W ou Z sur PC) pour pousser le moteur, doubler un Car Rival ou profiter de l'aspiration, tout en surveillant votre jauge de carburant. Maintenez le bas de l'écran (ou Flèche Bas / touche S) pour ralentir devant les embouteillages et contrôles routiers.</li>
+                    <li><strong>Virages en U (Drift) et Raccourcis panoramiques :</strong> Dès le Jour 2, négociez les épingles serrées en maintenant l'aiguille de dérapage dans la zone de stabilité (touchez le bouton DRIFT sur mobile, ou tapotez la touche <strong>0 du pavé numérique</strong> ou la touche <strong>B</strong> sur PC) pour remporter une prime de maîtrise, et empruntez les bifurcations latérales pour gagner du temps.</li>
                 </ul>
 
                 <h3>Progression, Garage 3D et Pays d'Afrique</h3>
@@ -27473,8 +27473,11 @@ function initGame() {
 
             // Alternance équilibrée entre les familles (sur l'Île de Gorée : uniquement des piétons humains 0..3, jamais de bétail !)
             const maxArchetypes = (typeof isGoreeIslandActiveNow === 'function' && isGoreeIslandActiveNow()) ? 4 : 5;
-            const kindIdx = (crossingArchetypeCursor + Math.floor(Math.random() * 2)) % maxArchetypes;
+            let kindIdx = (crossingArchetypeCursor + Math.floor(Math.random() * 2)) % maxArchetypes;
             crossingArchetypeCursor = (crossingArchetypeCursor + 1) % 5;
+            if (kindIdx === 4 && currentDay >= 1 && currentDay <= 4 && Math.random() < 0.35) {
+                kindIdx = Math.floor(Math.random() * 4);
+            }
 
             const lightMainMat = getSharedLambertColorMat(CROSSING_LIGHT_OUTFIT_HEX[Math.floor(Math.random() * CROSSING_LIGHT_OUTFIT_HEX.length)]);
             const lightAccentMat = getSharedLambertColorMat(CROSSING_LIGHT_ACCENT_HEX[Math.floor(Math.random() * CROSSING_LIGHT_ACCENT_HEX.length)]);
@@ -27976,6 +27979,11 @@ function initGame() {
             const singleLaneX = (Math.random() < 0.5) ? lanes[0] : lanes[2];
 
             if (isRuralHerd) {
+                // Du Jour 1 au Jour 4 : réduction de 35 % de la présence des obstacles cheptel / troupeaux de moutons
+                if (currentDay >= 1 && currentDay <= 4 && Math.random() < 0.35) {
+                    parkedUrbanRowCooldown = 23.0 + Math.random() * 10.0;
+                    return false;
+                }
                 // En zone rurale (hors Gorée) : les troupeaux se déplacent à vitesse à pied et sont TOUJOURS composés d'au moins 2 ou 3 blocs !
                 const herdBlocksCount = 2 + (Math.random() < 0.45 ? 1 : 0); // Toujours 2 ou 3 blocs !
                 const herdSpecies = Math.random() < 0.5 ? 'ox' : 'sheep';
@@ -31294,7 +31302,7 @@ function initGame() {
             document.getElementById('mbaye-day2-udrift-speech').innerHTML = `
                 <div style="background: rgba(250, 204, 21, 0.14); border: 2px solid #facc15; border-radius: 12px; padding: 10px 12px; font-size: 0.92rem; color: #fef08a; line-height: 1.42;">
                     « Attention, <strong>les routes sont dangereuses</strong> ! Devant toi : des <strong>virages en U</strong> qui ne pardonnent pas. Sois prudent, sinon c’est le car qui fait la toupie et les passagers qui font des cris ! 🌀 »<br><br>
-                    🎯 Tape en rythme sur <strong>DRIFT</strong> et garde l’aiguille dans la <strong style="color:#4ade80;">Zone Verte</strong> pour ne pas déraper. Doucement sur les gaz, champion !
+                    🎯 Tape en rythme sur <strong>DRIFT</strong> (ou touche <strong>0 du pavé num.</strong> / <strong>B</strong> sur PC) et garde l’aiguille dans la <strong style="color:#4ade80;">Zone Verte</strong> pour ne pas déraper. Doucement sur les gaz, champion !
                 </div>
             `;
             sfxSlidePopup('open');
@@ -31839,6 +31847,122 @@ function initGame() {
         });
         window.addEventListener('blur', () => { resetGestureTracking(); clearInputStates(); });
 
+        function isOverlayShown(id) {
+            const el = document.getElementById(id);
+            if (!el) return false;
+            const disp = el.style.display || window.getComputedStyle(el).display;
+            return disp !== 'none' && disp !== '';
+        }
+
+        function clickFirstEnabledButton(ids) {
+            for (let i = 0; i < ids.length; i++) {
+                const btn = document.getElementById(ids[i]);
+                if (!btn || btn.disabled) continue;
+                const st = window.getComputedStyle(btn);
+                if (st.display === 'none' || st.visibility === 'hidden') continue;
+                if (btn.offsetParent === null && st.position !== 'fixed') continue;
+                btn.click();
+                return true;
+            }
+            return false;
+        }
+
+        function handlePcSpaceOrEnterAction() {
+            // Si un bouton visible a explicitement le focus clavier (sauf boutons HUD pause/son en pleine course), on l'active
+            const focused = document.activeElement;
+            if (
+                focused &&
+                focused.tagName === 'BUTTON' &&
+                !focused.disabled &&
+                focused.id !== 'btn-pause' &&
+                focused.id !== 'btn-mute' &&
+                focused.id !== 'hairpin-counter-btn' &&
+                (focused.offsetParent !== null || window.getComputedStyle(focused).position === 'fixed')
+            ) {
+                focused.click();
+                return true;
+            }
+
+            // Priorité des modales / écrans du plus haut z-index au plus bas pour faire passer les boutons
+            if (isOverlayShown('site-info-overlay')) {
+                return clickFirstEnabledButton(['btn-close-site-info']);
+            }
+            if (isOverlayShown('badges-overlay')) {
+                return clickFirstEnabledButton(['btn-close-badges']);
+            }
+            if (isOverlayShown('garage-shop-overlay')) {
+                return clickFirstEnabledButton(['btn-close-garage-shop']);
+            }
+            if (isOverlayShown('country-map-overlay')) {
+                return clickFirstEnabledButton(['cm-pay-btn', 'cm-play-btn', 'btn-cm-back-top']);
+            }
+            if (isOverlayShown('africa-map-overlay')) {
+                const detailBox = document.getElementById('map-selected-detail');
+                if (detailBox && detailBox.style.display !== 'none') {
+                    const unlockBtn = detailBox.querySelector('button:not(:disabled)');
+                    if (unlockBtn) { unlockBtn.click(); return true; }
+                }
+                return clickFirstEnabledButton(['btn-close-africa-map']);
+            }
+            if (isOverlayShown('mbaye-day2-udrift-overlay')) {
+                return clickFirstEnabledButton(['btn-mbaye-day2-udrift-ok']);
+            }
+            if (isOverlayShown('mbaye-day4-rival-overlay')) {
+                return clickFirstEnabledButton(['btn-mbaye-day4-rival-ok']);
+            }
+            if (isOverlayShown('mbaye-day1-overlay')) {
+                return clickFirstEnabledButton(['btn-mbaye-day1-continue']);
+            }
+            if (isOverlayShown('mbaye-day11-overlay')) {
+                return clickFirstEnabledButton(['btn-mbaye-day11-open-map']);
+            }
+            if (isOverlayShown('accel-brake-tuto-overlay')) {
+                return clickFirstEnabledButton(['btn-accel-brake-resume']);
+            }
+            if (isOverlayShown('howtoplay-overlay')) {
+                return clickFirstEnabledButton(['btn-howtoplay-start']);
+            }
+            if (isOverlayShown('onboarding-overlay')) {
+                return clickFirstEnabledButton(['btn-ob-next']);
+            }
+            if (isOverlayShown('title-screen-overlay')) {
+                return clickFirstEnabledButton(['btn-hero-start']);
+            }
+            if (isOverlayShown('tutorial-overlay')) {
+                return clickFirstEnabledButton(['btn-tuto-next']);
+            }
+            if (isOverlayShown('police-overlay')) {
+                return clickFirstEnabledButton(['btn-police-pay', 'btn-police-wait']);
+            }
+            if (isOverlayShown('pause-overlay')) {
+                toggleManualPause();
+                return true;
+            }
+            if (isOverlayShown('day-summary-overlay')) {
+                return clickFirstEnabledButton(['btn-summary-finish']);
+            }
+            if (isOverlayShown('day-complete')) {
+                return clickFirstEnabledButton(['btn-pay-motorboy', 'btn-next-day', 'btn-open-africa-map']);
+            }
+            if (isOverlayShown('game-over')) {
+                return clickFirstEnabledButton([
+                    'btn-bitakola-revive',
+                    'btn-bitakola-retry-day',
+                    'btn-ad-revive',
+                    'btn-ad-retry-day',
+                    'btn-go-home',
+                    'btn-restart-all'
+                ]);
+            }
+
+            // En pleine course : Espace et Entrée mettent / retirent la pause
+            if (screenMode === 'playing' && !isGameOver) {
+                toggleManualPause();
+                return true;
+            }
+            return false;
+        }
+
         window.addEventListener('keydown', (e) => {
             if (screenMode === 'splash') {
                 e.preventDefault();
@@ -31847,38 +31971,82 @@ function initGame() {
                 return;
             }
             if (document.activeElement && document.activeElement.tagName === 'INPUT') {
-                if (e.key === 'Enter' && screenMode === 'onboarding') {
+                if ((e.key === 'Enter' || e.code === 'NumpadEnter') && screenMode === 'onboarding') {
                     e.preventDefault();
                     document.getElementById('btn-ob-next').click();
                 }
                 return;
             }
             ensureAudio();
-            if (e.key === 'm' || e.key === 'M') { toggleMuteAudio(); return; }
-            if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') { toggleManualPause(); return; }
-            if (screenMode !== 'playing' || isGameOver || isPaused) return;
-            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') setBrakeActive(true);
-            else if (e.key === ' ' || e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+
+            const isSpaceOrEnter = (
+                e.key === ' ' ||
+                e.code === 'Space' ||
+                e.key === 'Enter' ||
+                e.code === 'Enter' ||
+                e.code === 'NumpadEnter'
+            );
+            if (isSpaceOrEnter) {
                 e.preventDefault();
-                if (hairpinState.drifting) {
+                if (!e.repeat) {
+                    handlePcSpaceOrEnterAction();
+                }
+                return;
+            }
+
+            if (e.key === 'm' || e.key === 'M') { toggleMuteAudio(); return; }
+            if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
+                if (!e.repeat) toggleManualPause();
+                return;
+            }
+            if (screenMode !== 'playing' || isGameOver || isPaused) return;
+
+            // U-Drift sur PC : touche 0 du pavé numérique (Numpad0) ou touche B du clavier
+            const isUDriftKey = (
+                e.code === 'Numpad0' ||
+                (e.location === 3 && (e.key === '0' || e.key === 'Insert')) ||
+                e.code === 'KeyB' ||
+                e.key === 'b' ||
+                e.key === 'B'
+            );
+            if (isUDriftKey) {
+                if (hairpinState.active) {
+                    e.preventDefault();
                     if (!e.repeat) triggerHairpinDriftTap();
-                } else {
+                }
+                return;
+            }
+
+            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+                e.preventDefault();
+                setBrakeActive(true);
+            }
+            else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === 'z' || e.key === 'Z') {
+                e.preventDefault();
+                if (!hairpinState.drifting) {
                     setAccelerateActive(true);
                 }
             }
             else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A' || e.key === 'q' || e.key === 'Q') {
-                if (hairpinState.active) { if (!e.repeat) triggerHairpinDriftTap(); }
-                else changeLane(-1);
+                e.preventDefault();
+                if (!hairpinState.active) changeLane(-1);
             }
             else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-                if (hairpinState.active) { if (!e.repeat) triggerHairpinDriftTap(); }
-                else changeLane(1);
+                e.preventDefault();
+                if (!hairpinState.active) changeLane(1);
             }
         });
         window.addEventListener('keyup', (e) => {
             if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') setBrakeActive(false);
-            if (e.key === ' ' || e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') setAccelerateActive(false);
-            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A' || e.key === 'q' || e.key === 'Q' || e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === 'z' || e.key === 'Z') setAccelerateActive(false);
+            if (
+                e.code === 'Numpad0' ||
+                e.code === 'KeyB' ||
+                e.key === 'b' ||
+                e.key === 'B' ||
+                e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A' || e.key === 'q' || e.key === 'Q' ||
+                e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D'
+            ) {
                 setHairpinCounterHold(0);
             }
         });
