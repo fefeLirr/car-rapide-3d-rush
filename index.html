@@ -1846,7 +1846,101 @@
             white-space: nowrap;
         }
         #fever-hud.fever-active #combo-pill {
+            display: inline-block;
+            color: #ffffff !important;
+            font-size: 0.94rem;
+            text-shadow: -1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000;
+        }
+        /* =========================================================
+           EFFET DYNAMIQUE DE GRANDISSEMENT DES CHIFFRES SOUS MULTIPLICATEUR (v164)
+           - Uniquement les nombres / multiplicateurs grandissent avec rebond élastique
+           - Plafond maîtrisé + contour noir net = lisibilité intacte et zéro gêne visuelle
+           ========================================================= */
+        #score {
+            display: inline-block;
+            transform-origin: left center;
+            font-variant-numeric: tabular-nums;
+            will-change: transform;
+        }
+        #score.score-mult-pop {
+            animation: hudScoreMultPop 0.44s cubic-bezier(0.22, 1.38, 0.36, 1) forwards;
+        }
+        @keyframes hudScoreMultPop {
+            0%   { transform: scale(1); filter: brightness(1); }
+            34%  { transform: scale(var(--hud-mult-scale, 1.24)); color: #ffffff; filter: drop-shadow(0 0 7px rgba(250, 204, 21, 0.88)); }
+            68%  { transform: scale(calc(1 + (var(--hud-mult-scale, 1.24) - 1) * 0.32)); color: #fde047; }
+            100% { transform: scale(1); filter: brightness(1); }
+        }
+        #hud-mult-tag {
             display: none;
+            align-items: center;
+            justify-content: center;
+            margin-left: 4px;
+            padding: 1px 6px;
+            border-radius: 999px;
+            font-family: var(--font-display);
+            font-size: 0.74rem;
+            line-height: 1.05;
+            letter-spacing: 0.4px;
+            color: #111827;
+            background: linear-gradient(135deg, #fef08a, #f97316);
+            border: 1.6px solid #ffffff;
+            box-shadow: 1.2px 1.2px 0 #000;
+            text-shadow: none;
+            transform-origin: center center;
+            font-variant-numeric: tabular-nums;
+        }
+        #hud-mult-tag.visible {
+            display: inline-flex;
+        }
+        #hud-mult-tag.mult-tag-pop {
+            animation: hudTagMultPop 0.42s cubic-bezier(0.22, 1.45, 0.36, 1) forwards;
+        }
+        @keyframes hudTagMultPop {
+            0%   { transform: scale(0.84); }
+            42%  { transform: scale(var(--tag-mult-scale, 1.26)); }
+            100% { transform: scale(1); }
+        }
+        .mult-num-grow {
+            display: inline-block;
+            margin: 0 2px;
+            transform-origin: center 62%;
+            font-variant-numeric: tabular-nums;
+            color: #ffffff;
+            text-shadow:
+                -2px -2px 0 #000,
+                 2px -2px 0 #000,
+                -2px  2px 0 #000,
+                 2px  2px 0 #000,
+                 0   3px 0 #000,
+                 0   0  12px var(--mult-num-glow, rgba(250, 204, 21, 0.92));
+            animation: multNumberGrowPop 0.56s cubic-bezier(0.20, 1.42, 0.34, 1) both;
+        }
+        .mult-token-grow {
+            display: inline-block;
+            margin: 0 2px;
+            transform-origin: center 62%;
+            font-variant-numeric: tabular-nums;
+            color: #fef08a;
+            text-shadow:
+                -2px -2px 0 #000,
+                 2px -2px 0 #000,
+                -2px  2px 0 #000,
+                 2px  2px 0 #000,
+                 0   3px 0 #000,
+                 0   0  14px rgba(249, 115, 22, 0.95);
+            animation: multTokenGrowPop 0.60s cubic-bezier(0.18, 1.48, 0.34, 1) both;
+        }
+        @keyframes multNumberGrowPop {
+            0%   { transform: scale(0.78); }
+            38%  { transform: scale(var(--mult-peak-scale, 1.30)); }
+            72%  { transform: scale(calc(var(--mult-rest-scale, 1.12) - 0.03)); }
+            100% { transform: scale(var(--mult-rest-scale, 1.12)); }
+        }
+        @keyframes multTokenGrowPop {
+            0%   { transform: scale(0.72) rotate(-4deg); }
+            42%  { transform: scale(calc(var(--mult-peak-scale, 1.30) + 0.06)) rotate(2deg); }
+            100% { transform: scale(calc(var(--mult-rest-scale, 1.12) + 0.04)) rotate(0deg); }
         }
         #contracts-hud {
             background: rgba(15, 23, 42, 0.74);
@@ -3357,7 +3451,7 @@
                     <text x="12" y="15.5" text-anchor="middle" font-size="9" font-weight="900" fill="#713f12" font-family="sans-serif">F</text>
                 </svg>
                 <div style="display: flex; flex-direction: column; gap: 2px;">
-                    <span class="hud-text" style="font-size: 0.88rem; color: #fde047; line-height: 1;"><span id="score">0</span> / <span id="target">800</span></span>
+                    <span class="hud-text" style="font-size: 0.88rem; color: #fde047; line-height: 1; display: inline-flex; align-items: center;"><span id="score">0</span><span style="margin: 0 2px;">/</span><span id="target">800</span><span id="hud-mult-tag">×2</span></span>
                     <div class="bar-bg" style="width: 78px; height: 7px;"><div id="cash-fill" class="bar-fill"></div></div>
                 </div>
             </div>
@@ -4852,11 +4946,65 @@ function initGame() {
             return `rgb(${r}, ${g}, ${b})`;
         }
 
+        function getActiveGainMultiplierLevel(extraText = '') {
+            let mult = 1.0;
+            if (typeof bakchichTime !== 'undefined' && bakchichTime > 0) mult *= 2.0;
+            if (typeof feverActiveTime !== 'undefined' && feverActiveTime > 0) mult *= 2.0;
+            if (typeof griotTipBonusActive !== 'undefined' && griotTipBonusActive) mult = Math.max(mult, 1.4);
+            if (typeof pickupComboCount !== 'undefined' && pickupComboCount >= 2) {
+                mult = Math.max(mult, 1.0 + Math.min(2.2, (pickupComboCount - 1) * 0.22));
+            }
+            const s = String(extraText || '');
+            const mMatch = s.match(/[×x]\s*(\d+(?:[.,]\d+)?)/i);
+            if (mMatch) {
+                const parsed = parseFloat(mMatch[1].replace(',', '.'));
+                if (!isNaN(parsed) && parsed > 1) mult = Math.max(mult, parsed);
+            } else if (/\+\s*(?:35|40|50)\s*%/i.test(s)) {
+                mult = Math.max(mult, 1.45);
+            }
+            return mult;
+        }
+
+        function syncHudMultiplierBadge(popNow = false) {
+            const tag = document.getElementById('hud-mult-tag');
+            if (!tag) return;
+            let cashMult = 1;
+            if (typeof bakchichTime !== 'undefined' && bakchichTime > 0) cashMult *= 2;
+            if (typeof feverActiveTime !== 'undefined' && feverActiveTime > 0) cashMult *= 2;
+            const comboN = (typeof pickupComboCount !== 'undefined') ? pickupComboCount : 0;
+
+            let label = '';
+            let scalePeak = 1.22;
+            if (cashMult > 1) {
+                label = `×${cashMult}`;
+                scalePeak = cashMult >= 4 ? 1.36 : 1.26;
+            } else if (comboN >= 2) {
+                label = `×${comboN}`;
+                scalePeak = Math.min(1.36, 1.16 + comboN * 0.025);
+            }
+
+            if (!label || screenMode !== 'playing' || isGameOver) {
+                tag.classList.remove('visible', 'mult-tag-pop');
+                return;
+            }
+            tag.innerText = label;
+            tag.style.setProperty('--tag-mult-scale', scalePeak.toFixed(2));
+            tag.classList.add('visible');
+            if (popNow) {
+                tag.classList.remove('mult-tag-pop');
+                void tag.offsetWidth;
+                tag.classList.add('mult-tag-pop');
+            }
+        }
+
         function flashFeverPickupCounter() {
             const hud = document.getElementById('fever-hud');
             const pill = document.getElementById('combo-pill');
+            syncHudMultiplierBadge(pickupComboCount >= 2);
             if (!hud || !pill || feverActiveTime > 0) return;
             const chargePct = Math.round(Math.max(0, Math.min(100, feverCharge)));
+            const comboSizeRem = Math.min(1.16, 0.88 + Math.max(0, pickupComboCount - 1) * 0.032);
+            pill.style.fontSize = comboSizeRem.toFixed(3) + 'rem';
             pill.innerText = pickupComboCount > 1 ? `×${pickupComboCount} • ${chargePct}%` : `${chargePct}%`;
             pill.style.color = getFeverChargeColor(chargePct);
             hud.classList.remove('fever-active', 'fever-pickup-show');
@@ -4871,16 +5019,25 @@ function initGame() {
 
         function updateFeverHUD(force = false) {
             const hud = document.getElementById('fever-hud');
+            const pill = document.getElementById('combo-pill');
+            syncHudMultiplierBadge(false);
             if (!hud) return;
             const isActive = feverActiveTime > 0;
-            const sig = isActive ? '1' : '0';
+            const cashMult = ((typeof bakchichTime !== 'undefined' && bakchichTime > 0) ? 2 : 1) * (isActive ? 2 : 1);
+            const sig = (isActive ? '1' : '0') + ':' + cashMult;
             if (!force && sig === lastFeverHudSig) return;
             lastFeverHudSig = sig;
             if (isActive) {
                 if (feverPickupPopTimer) { clearTimeout(feverPickupPopTimer); feverPickupPopTimer = null; }
+                if (pill) {
+                    pill.style.fontSize = cashMult >= 4 ? '1.02rem' : '0.94rem';
+                    pill.innerText = `×${cashMult}`;
+                }
                 hud.classList.remove('fever-pickup-show');
                 hud.classList.add('fever-active');
+                syncHudMultiplierBadge(true);
             } else {
+                if (pill) pill.style.fontSize = '0.90rem';
                 hud.classList.remove('fever-active');
             }
         }
@@ -5573,7 +5730,11 @@ function initGame() {
             if (!b) return;
             if (id === 'TOUPAPS') toupapsTime = b.dur;
             else if (id === 'GRIS_GRIS') grisGrisCharges = 1;
-            else if (id === 'BAKCHICH') bakchichTime = b.dur;
+            else if (id === 'BAKCHICH') {
+                bakchichTime = b.dur;
+                if (typeof updateFeverHUD === 'function') updateFeverHUD(true);
+                if (typeof syncHudMultiplierBadge === 'function') syncHudMultiplierBadge(true);
+            }
             else if (id === 'TERANGA') terangaTime = b.dur;
             else if (id === 'BISSAP') bissapTime = b.dur;
             else if (id === 'ROUTE_LIBRE') routeLibreTime = b.dur;
@@ -5680,7 +5841,11 @@ function initGame() {
             }
             if (bakchichTime > 0) {
                 bakchichTime = Math.max(0, bakchichTime - delta);
-                if (bakchichTime === 0) showFloatingGain('💸 BAKCHICH TERMINÉ', '#cbd5e1');
+                if (bakchichTime === 0) {
+                    showFloatingGain('💸 BAKCHICH TERMINÉ', '#cbd5e1');
+                    if (typeof updateFeverHUD === 'function') updateFeverHUD(true);
+                    if (typeof syncHudMultiplierBadge === 'function') syncHudMultiplierBadge(false);
+                }
             }
             if (terangaTime > 0) {
                 terangaTime = Math.max(0, terangaTime - delta);
@@ -21649,8 +21814,25 @@ function initGame() {
                 sfxLaneChange();
             }
         }
+        let _lastHudScoreVal = 0;
         function updateScoreHUD() {
-            document.getElementById('score').innerText = score;
+            const scoreEl = document.getElementById('score');
+            const gained = score - _lastHudScoreVal;
+            _lastHudScoreVal = score;
+            if (scoreEl) {
+                scoreEl.innerText = score;
+                const activeMult = (typeof getActiveGainMultiplierLevel === 'function') ? getActiveGainMultiplierLevel('') : 1;
+                if (gained > 0 && screenMode === 'playing' && activeMult > 1.01) {
+                    const peakScale = Math.min(1.34, 1.14 + (activeMult - 1) * 0.09);
+                    scoreEl.style.setProperty('--hud-mult-scale', peakScale.toFixed(2));
+                    scoreEl.classList.remove('score-mult-pop');
+                    void scoreEl.offsetWidth;
+                    scoreEl.classList.add('score-mult-pop');
+                }
+            }
+            if (typeof syncHudMultiplierBadge === 'function') {
+                syncHudMultiplierBadge(gained > 0);
+            }
             const pct = Math.min(100, Math.round((score / targetScore) * 100));
             document.getElementById('cash-fill').style.width = pct + '%';
         }
@@ -25055,6 +25237,48 @@ function initGame() {
             const n = parseInt(h, 16);
             return 'rgba(' + ((n >> 16) & 255) + ', ' + ((n >> 8) & 255) + ', ' + (n & 255) + ', ' + a + ')';
         }
+        function escapeHtmlSafe(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function buildMultiplierEnhancedHtml(rawText, color) {
+            const txt = String(rawText || '');
+            // N'applique jamais l'effet aux pénalités, dépenses ou messages de fin d'effet
+            const isNegativeOrEnd = /(TERMINÉ|EXPIRÉ|FÂCHÉ|MAUVAISE|BLOQUÉ|PERCUTÉ|DANGEREUX|-\s*\d+\s*(?:SEC|s|F|FCFA))/i.test(txt);
+            if (isNegativeOrEnd) return null;
+
+            const hasExplicitMultInText = /([×x]\s*\d+(?:[.,]\d+)?|\+\s*(?:35|40|50)\s*%)/i.test(txt);
+            const isPositiveGainText = /\+\s*\d/.test(txt);
+            const multLevel = (typeof getActiveGainMultiplierLevel === 'function') ? getActiveGainMultiplierLevel(txt) : 1.0;
+
+            if (!hasExplicitMultInText && !(isPositiveGainText && multLevel > 1.01)) {
+                return null;
+            }
+
+            // Échelle calibrée : grandissement net et dynamique mais plafonné (max 1.42 en pic / 1.18 au repos) pour préserver une lisibilité optimale
+            const clampedMult = Math.min(4.5, Math.max(1.2, multLevel));
+            const peakScale = Math.min(1.42, 1.18 + (clampedMult - 1.0) * 0.075).toFixed(2);
+            const restScale = Math.min(1.18, 1.06 + (clampedMult - 1.0) * 0.035).toFixed(2);
+            const glowRgba = hexToRgbaGlow(color, 0.92);
+
+            const escaped = escapeHtmlSafe(txt);
+            // Isole et anime uniquement les chiffres de gains (+100, +300, +50%) et les jetons multiplicateurs (×2, ×3, ×4...)
+            const enhanced = escaped.replace(
+                /([×x]\s*\d+(?:[.,]\d+)?)|([+]\s*\d[\d\s\u00a0\u202f]*(?:[.,]\d+)?%?)/gi,
+                (match, multToken, plusNum) => {
+                    if (multToken) {
+                        return `<span class="mult-token-grow" style="--mult-peak-scale:${peakScale};--mult-rest-scale:${restScale};">${multToken}</span>`;
+                    }
+                    return `<span class="mult-num-grow" style="--mult-peak-scale:${peakScale};--mult-rest-scale:${restScale};--mult-num-glow:${glowRgba};">${plusNum}</span>`;
+                }
+            );
+            return enhanced !== escaped ? enhanced : null;
+        }
+
         function showStageMessage(text, color = '#fde047', durationMs = 2400) {
             const stage = document.getElementById('center-stage');
             if (!stage) return false;
@@ -25062,7 +25286,9 @@ function initGame() {
             div.className = 'stage-msg';
             div.style.setProperty('--stage-color', color);
             div.style.setProperty('--stage-glow', hexToRgbaGlow(color, 0.85));
-            div.innerText = text;
+            const multHtml = buildMultiplierEnhancedHtml(text, color);
+            if (multHtml) div.innerHTML = multHtml;
+            else div.innerText = text;
             stage.appendChild(div);
             // 3 messages maximum à la fois : le plus ancien disparaît
             const msgs = stage.querySelectorAll('.stage-msg');
@@ -25078,9 +25304,11 @@ function initGame() {
             const div = document.createElement('div');
             div.className = 'floating-gain';
             div.style.color = color;
-            div.innerText = text;
+            const multHtml = buildMultiplierEnhancedHtml(text, color);
+            if (multHtml) div.innerHTML = multHtml;
+            else div.innerText = text;
             document.body.appendChild(div);
-            setTimeout(() => { if (div.parentNode) div.remove(); }, 950);
+            setTimeout(() => { if (div.parentNode) div.remove(); }, 980);
         }
 
         // 1) Système unifié de particules solides 3D instanciées (poussière, herbe, pétales, éclaboussures)
@@ -32601,7 +32829,10 @@ function initGame() {
 
             if (pickupComboResetTimer > 0) {
                 pickupComboResetTimer = Math.max(0, pickupComboResetTimer - delta);
-                if (pickupComboResetTimer === 0) pickupComboCount = 0;
+                if (pickupComboResetTimer === 0) {
+                    pickupComboCount = 0;
+                    if (typeof syncHudMultiplierBadge === 'function') syncHudMultiplierBadge(false);
+                }
             }
             if (feverActiveTime > 0) {
                 feverActiveTime = Math.max(0, feverActiveTime - delta);
@@ -34575,9 +34806,14 @@ function initGame() {
                                     }
                                     applyTimeBonus(2, '🎸 GRIOT À BORD : +2s & GUITARE LIVE (+40% DÉPOSE) !');
                                 } else {
-                                    const comboTag = pickupComboCount >= 3 ? ` • 🔥×${pickupComboCount}` : '';
-                                    const label = isRaining ? `+${pickupFare} FCFA (🌧️+10F)${comboTag}` : `+${pickupFare} FCFA${comboTag}`;
-                                    showFloatingGain(label, feverActiveTime > 0 ? '#4ade80' : (isRaining ? '#7dd3fc' : '#fde047'));
+                                    const activeCashMult = (bakchichTime > 0 ? 2 : 1) * (feverActiveTime > 0 ? 2 : 1);
+                                    const multBadgeTxt = activeCashMult > 1
+                                        ? ` • ⚡×${activeCashMult}`
+                                        : (pickupComboCount >= 2 ? ` • 🔥×${pickupComboCount}` : '');
+                                    const label = isRaining
+                                        ? `+${pickupFare} FCFA (🌧️+10F)${multBadgeTxt}`
+                                        : `+${pickupFare} FCFA${multBadgeTxt}`;
+                                    showFloatingGain(label, feverActiveTime > 0 ? '#4ade80' : (bakchichTime > 0 ? '#fde047' : (isRaining ? '#7dd3fc' : '#fde047')));
                                 }
                                 spawnCelebrationSparks(carRapide.position.x, carRapide.position.y + 0.5, carRapide.position.z, isRaining ? 0x7dd3fc : 0xfde047);
                             }
@@ -34609,7 +34845,8 @@ function initGame() {
                             triggerRandomMotorboyCelebration(2.5);
                             spawnCelebrationSparks(carRapide.position.x, carRapide.position.y + 0.6, carRapide.position.z, 0x4ade80);
 
-                            const extraTag = hadGriot ? ' (🎸GRIOT +40%)' : (hadMama ? ' (🧺MAMA +160F)' : '');
+                            const feverDropTag = feverActiveTime > 0 ? ' • 🔥×1.35' : '';
+                            const extraTag = (hadGriot ? ' (🎸GRIOT +40%)' : (hadMama ? ' (🧺MAMA +160F)' : '')) + feverDropTag;
                             showFloatingGain(droppedPax > 1 ? `✅ ${droppedPax} CLIENTS DÉPOSÉS !` : '✅ CLIENT DÉPOSÉ !', '#4ade80');
                             setTimeout(() => { showFloatingGain(`+${bonus} FCFA${extraTag} !`, '#4ade80'); }, 450);
                             if (vipRushActive) completeVipRushChallenge('ARRÊT');
