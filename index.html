@@ -3937,7 +3937,7 @@
                     <li><strong>Lane Switching:</strong> Swipe left or right on mobile (or press Left/Right Arrow and A/D or Q/D keys on PC) to dodge traffic, potholes, pedestrians, and police roadblocks.</li>
                     <li><strong>Pickups, Drop-offs &amp; PC Pause:</strong> Drive close to roadside passengers and glowing stop zones to pick them up or drop them off. On PC, <strong>Space</strong> and <strong>Enter</strong> pause/resume driving and confirm menu or dialogue buttons. On special color-coded line days (3 days out of 15 from Day 8 in Senegal, and 5 days out of 15 from Day 3 in other countries), match passengers to your active line color and name.</li>
                     <li><strong>Accelerate &amp; Brake:</strong> Hold the top of the screen (or Up Arrow / W / Z on PC) to push the engine, overtake a Rival Car Rapide, or catch a slipstream while watching your fuel gauge. Hold the bottom of the screen (or Down Arrow / S on PC) to slow down ahead of traffic jams and checkpoints.</li>
-                    <li><strong>Hairpin U-Turns (Drift) &amp; Scenic Shortcuts:</strong> Starting on Day 2, tackle tight U-turns by keeping the drift needle inside the green zone (tap the DRIFT button on mobile, or tap <strong>Numpad 0</strong> or <strong>B</strong> on PC) to earn a drift bonus, and take side shortcuts to save time.</li>
+                    <li><strong>Hairpin U-Turns (Drift) &amp; Scenic Shortcuts:</strong> Starting on Day 5, tackle tight U-turns by keeping the drift needle inside the green zone (tap the DRIFT button on mobile, or tap <strong>Numpad 0</strong> or <strong>B</strong> on PC) to earn a drift bonus, and take side shortcuts to save time.</li>
                 </ul>
 
                 <h3>Career Progression, 3D Garage &amp; African Countries</h3>
@@ -9465,7 +9465,7 @@ function initGame() {
             GHANA:    { hex: 0xffddaa, amt: 0.13 },   // lumière chaude du golfe de Guinée
             SENEGAL:  { hex: 0xf7dcae, amt: 0.12 }    // voile sahélien chaud de l'Atlantique
         };
-        scene.fog = new THREE.Fog(0xbae6fd, 90, 255);
+        scene.fog = new THREE.Fog(0xbae6fd, 95, 245);
         updateSkyGradientBackdrop(1.0, 0, 0, true);
 
         const BASE_FOV = 58;
@@ -12974,7 +12974,7 @@ function initGame() {
 
         function updateGlideHillGroundArrows(now) {
             const grp = ensureGlideHillGroundArrows();
-            if (screenMode !== 'playing' || isGameOver || isPaused) {
+            if (screenMode !== 'playing' || isGameOver || isPaused || !isFeatureUnlockedDay(3)) {
                 grp.visible = false;
                 return;
             }
@@ -13068,7 +13068,8 @@ function initGame() {
             if (playerPostGlideEventGrace > 0) return true;
             // Protège aussi toute l'approche et la montée/descente de la grande colline rare pour qu'un U-drift
             // ou un carrefour n'apparaisse pas juste devant le peak pendant que le joueur charge son envol !
-            if (typeof activeSceneryZone !== 'undefined' && activeSceneryZone &&
+            if (isFeatureUnlockedDay(3) &&
+                typeof activeSceneryZone !== 'undefined' && activeSceneryZone &&
                 activeSceneryZone.id !== 'ABIDJAN_NEW_BRIDGE' && activeSceneryZone.id !== 'WOODEN_WATER_BRIDGE' &&
                 !tunnelActive && !splitTrackActiveFlag && !railCrossingActive && !inCarrefourPhase &&
                 !(typeof hairpinState !== 'undefined' && hairpinState.active)) {
@@ -13082,6 +13083,7 @@ function initGame() {
         }
 
         function getGlideCrestElevation(u, safeZ) {
+            if (!isFeatureUnlockedDay(3)) return 0;
             if (!activeSceneryZone || activeSceneryZone.id === 'ABIDJAN_NEW_BRIDGE' || activeSceneryZone.id === 'WOODEN_WATER_BRIDGE') return 0;
             if (tunnelActive || splitTrackActiveFlag || railCrossingActive) return 0;
             const hpWeight = (typeof hairpinState !== 'undefined' && hairpinState.active) ? Math.max(0, 1.0 - hairpinState.envBlend) : 1.0;
@@ -13384,7 +13386,7 @@ function initGame() {
 
         function canSpawnHairpinTurn() {
             if (screenMode !== 'playing' || isGameOver || isPaused) return false;
-            const uDriftUnlocked = (currentDay >= 2 || activeCountryId !== 'SENEGAL');
+            const uDriftUnlocked = isFeatureUnlockedDay(5);
             if (!uDriftUnlocked) return false;
             if (hairpinState.active || hairpinState.countToday >= 3) return false;
             if (isGlideSequenceBlockingRoadEvents()) return false;
@@ -13945,7 +13947,7 @@ function initGame() {
         const laneWidth = 3.4;
         const lanes = [-laneWidth, 0, laneWidth];
         const SLICE_LEN = 4;
-        const NUM_SLICES = 65;
+        const NUM_SLICES = 74;
         const ROAD_TOTAL_LEN = SLICE_LEN * NUM_SLICES;
         const roadSlices = [];
 
@@ -14243,6 +14245,14 @@ function initGame() {
             );
         }
 
+        function isUntracedVillageRoadActive(surfaceType = 'dirt') {
+            if (surfaceType !== 'dirt') return false;
+            const localDay = (typeof getCountryLocalDayNumber === 'function')
+                ? getCountryLocalDayNumber(activeCountryId, currentDay)
+                : (currentDay || 1);
+            return localDay <= 2;
+        }
+
         function applySurfaceStyleToSlice(slice, surfaceType, explicitZoneId = null) {
             const idx = slice.userData.sliceIndex;
             slice.userData.surfaceType = surfaceType;
@@ -14267,9 +14277,31 @@ function initGame() {
                 slice.userData.goreeSandSlabsGroup.visible = false;
             }
 
+            // Par défaut : chaussée tracée normale (12 m) et brins d'herbe de banquette à hauteur normale
+            slice.userData.untracedVillageRoad = false;
+            if (slice.userData.roadMesh && slice.userData.roadMesh.scale.x !== 1) {
+                slice.userData.roadMesh.scale.set(1, 1, 1);
+                slice.userData.roadMesh.updateMatrix();
+            }
+            if (slice.userData.vergeGrassInst && slice.userData.vergeGrassInst.position.y !== 0) {
+                slice.userData.vergeGrassInst.position.y = 0;
+                slice.userData.vergeGrassInst.updateMatrix();
+            }
+
             if (surfaceType === 'dirt') {
                 const isGoreeSandBeach = (curZoneId === 'SN_GOREE_SAND_BEACH');
                 const isGoreeIslandZone = (isGoreeSandBeach || curZoneId === 'SN_GOREE_COLONIAL' || curZoneId === 'SN_GOREE_SLAVE_RUINS');
+                const untracedVillage = isUntracedVillageRoadActive(surfaceType) && !isGoreeIslandZone;
+                slice.userData.untracedVillageRoad = untracedVillage;
+                if (slice.userData.roadMesh) {
+                    slice.userData.roadMesh.scale.set(untracedVillage ? 2.25 : 1, 1, 1);
+                    slice.userData.roadMesh.updateMatrix();
+                }
+                if (slice.userData.vergeGrassInst) {
+                    // Abaisse les touffes d'herbe au niveau du sol naturel quand la banquette surélevée est masquée
+                    slice.userData.vergeGrassInst.position.y = untracedVillage ? -0.31 : 0;
+                    slice.userData.vergeGrassInst.updateMatrix();
+                }
                 const isRedLateriteCountry = !isGoreeIslandZone && (activeCountryId === 'COTE_DIVOIRE' || activeCountryId === 'GUINEE');
                 const isOchreSahelCountry = !isGoreeIslandZone && (activeCountryId === 'MALI' || activeCountryId === 'BURKINA');
                 const isDarkVolcanicCountry = !isGoreeIslandZone && (activeCountryId === 'CAMEROUN' || activeCountryId === 'GHANA');
@@ -14457,6 +14489,7 @@ function initGame() {
                 return;
             }
 
+            const hideBordersForVillage = Boolean(slice.userData.untracedVillageRoad);
             if (inCarrefourPhase && carrefourObj && forkSpatialActive) {
                 const sSlice = (roadDistance - z) - forkSpatialStartU;
                 // Sur [s = 1.5 .. 131.5], le côté intérieur est assuré par l'évasement puis par le terre-plein central arrondi
@@ -14464,19 +14497,19 @@ function initGame() {
                 const hideInnerLeft = inForkSpan && (activeForkBranch === 1);
                 const hideInnerRight = inForkSpan && (activeForkBranch === -1);
                 slice.visible = true;
-                slice.userData.curbL.visible = !hideInnerLeft;
-                slice.userData.sideL.visible = !hideInnerLeft;
-                slice.userData.curbR.visible = !hideInnerRight;
-                slice.userData.sideR.visible = !hideInnerRight;
+                slice.userData.curbL.visible = !hideBordersForVillage && !hideInnerLeft;
+                slice.userData.sideL.visible = !hideBordersForVillage && !hideInnerLeft;
+                slice.userData.curbR.visible = !hideBordersForVillage && !hideInnerRight;
+                slice.userData.sideR.visible = !hideBordersForVillage && !hideInnerRight;
                 if (slice.userData.vergeGrassInst) {
                     slice.userData.vergeGrassInst.visible = !inForkSpan && (slice.userData.surfaceType === 'dirt') && !slice.userData.hideVergeGrass;
                 }
             } else {
                 slice.visible = true;
-                slice.userData.curbL.visible = true;
-                slice.userData.curbR.visible = true;
-                slice.userData.sideL.visible = true;
-                slice.userData.sideR.visible = true;
+                slice.userData.curbL.visible = !hideBordersForVillage;
+                slice.userData.curbR.visible = !hideBordersForVillage;
+                slice.userData.sideL.visible = !hideBordersForVillage;
+                slice.userData.sideR.visible = !hideBordersForVillage;
                 if (slice.userData.vergeGrassInst) {
                     slice.userData.vergeGrassInst.visible = (slice.userData.surfaceType === 'dirt') && !slice.userData.hideVergeGrass;
                 }
@@ -14725,7 +14758,7 @@ function initGame() {
         const windowMeshes = [];
         const buildingPalette = [0xeab308, 0xea8c55, 0x38bdf8, 0x4ade80, 0xf472b6, 0xd97706, 0xa78bfa];
         const PROP_STEP = 22;
-        const NUM_PROPS = 12;
+        const NUM_PROPS = 14;
 
         // Constructeur d'arbre cubique poli (tronc carré chanfreiné + feuillage voxel étagé harmonieux)
         function createPolishedCubicTree(height = 4.4, crownW = 3.0, crownMatA = matForestLush, crownMatB = matFoliage, withShadow = true) {
@@ -19873,7 +19906,7 @@ function initGame() {
         function canSpawnSplitElevation() {
             if (screenMode !== 'playing') return false;
             if (isGlideSequenceBlockingRoadEvents()) return false;
-            if (activeCountryId === 'SENEGAL' && currentDay < 2) return false;
+            if (!isFeatureUnlockedDay(4)) return false;
             if (!activeSceneryZone || activeSceneryZone.id === 'ABIDJAN_NEW_BRIDGE' || activeSceneryZone.id === 'WOODEN_WATER_BRIDGE') return false;
             if (tunnelActive || inCarrefourPhase || isTurning || isTrafficJamActive || hairpinState.active) return false;
             if (carrefourTimer > (getEffectiveCarrefourPreClear() - 12)) return false;
@@ -20108,9 +20141,18 @@ function initGame() {
             return true;
         }
 
+        function applyFarSceneryFadeIn(obj3d, zPos, isVisibleNow) {
+            if (!obj3d) return;
+            const ud = obj3d.userData || (obj3d.userData = {});
+            ud.__sceneryFadeActive = false;
+            ud.__sceneryFadeAlpha = 1.0;
+            ud.__sceneryLastVisible = Boolean(isVisibleNow);
+        }
+
         function updateBuildingVisibility(row) {
             if (isZInsideActiveTunnel(row.position.z, 9.5) || (railCrossingActive && Math.abs(row.position.z - railCrossingZ) < 7.2)) {
                 row.visible = false;
+                applyFarSceneryFadeIn(row, row.position.z, false);
                 return;
             }
             // Masque toute arche/voûte dès qu'une rampe ou un U-drift est actif, et replie les plateaux éloignés larges pour qu'aucun décor ne morde sur la chaussée courbe !
@@ -20169,6 +20211,7 @@ function initGame() {
             } else {
                 row.visible = true;
             }
+            applyFarSceneryFadeIn(row, row.position.z, row.visible);
         }
 
         // =========================================================================
@@ -20264,6 +20307,7 @@ function initGame() {
             const onHighGlideHill = getGlideCrestElevation(uBridge, bridge.position.z) > 1.2 || (typeof playerIsGliding !== 'undefined' && playerIsGliding);
             if (!activeSceneryZone.showBridges || hairpinState.active || isZInsideActiveTunnel(bridge.position.z, 18.0) || hideForRampOrDetour || onHighGlideHill) {
                 bridge.visible = false;
+                applyFarSceneryFadeIn(bridge, bridge.position.z, false);
                 return;
             }
             if (inCarrefourPhase && carrefourObj) {
@@ -20273,6 +20317,7 @@ function initGame() {
             } else {
                 bridge.visible = true;
             }
+            applyFarSceneryFadeIn(bridge, bridge.position.z, bridge.visible);
         }
 
         // =========================================================================
@@ -21727,7 +21772,10 @@ function initGame() {
             const steps = Math.min(7, d - 1); // 0 au Jour 1 (50s) -> 7 au Jour 8+ (80s = 1min20)
             return Math.round(50 + (30 * steps) / 7);
         }
-        let currentDay = 1;
+        var currentDay = 1;
+        function isFeatureUnlockedDay(minDay) {
+            return activeCountryId !== 'SENEGAL' || (typeof currentDay === 'number' && currentDay >= minDay);
+        }
         let currentDayDuration = getDayDuration(1);
         let playTime = currentDayDuration;
         let activePlaySeconds = 0;
@@ -24455,51 +24503,54 @@ function initGame() {
             const matBusUpper  = getSharedLambertColorMat(upperHex);
             const matBusStripe = getSharedLambertColorMat(stripeHex);
 
-            const skirt = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.98, 6.42), matBusLower);
+            // Longueur 3x celle du Car Rapide (~13.20 m, z de -6.60 à +6.60)
+            const skirt = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.98, 13.14), matBusLower);
             skirt.position.set(0, 0.90, 0);
 
-            const midBelt = new THREE.Mesh(new THREE.BoxGeometry(2.30, 0.20, 6.46), matBusStripe);
+            const midBelt = new THREE.Mesh(new THREE.BoxGeometry(2.30, 0.20, 13.18), matBusStripe);
             midBelt.position.set(0, 1.44, 0);
 
-            const upperShell = new THREE.Mesh(new THREE.BoxGeometry(2.24, 1.32, 6.38), matBusUpper);
+            const upperShell = new THREE.Mesh(new THREE.BoxGeometry(2.24, 1.32, 13.08), matBusUpper);
             upperShell.position.set(0, 2.18, 0);
 
-            const roofCap = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.16, 6.18), matBusUpper);
+            const roofCap = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.16, 12.88), matBusUpper);
             roofCap.position.set(0, 2.91, 0);
 
-            const acUnit1 = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.22, 1.45), matSilver);
-            acUnit1.position.set(0, 3.08, -1.05);
-            const acUnit2 = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.18, 1.15), matSilver);
-            acUnit2.position.set(0, 3.06, 1.25);
+            const acUnit1 = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.22, 1.65), matSilver);
+            acUnit1.position.set(0, 3.08, -3.25);
+            const acUnit2 = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.20, 1.55), matSilver);
+            acUnit2.position.set(0, 3.07, 0.25);
+            const acUnit3 = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.18, 1.35), matSilver);
+            acUnit3.position.set(0, 3.06, 3.55);
 
             const frontGlass = new THREE.Mesh(new THREE.BoxGeometry(2.04, 1.02, 0.08), matWindow);
-            frontGlass.position.set(0, 2.02, -3.21);
+            frontGlass.position.set(0, 2.02, -6.58);
 
             const destHeaderBox = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.30, 0.10), matBlack);
-            destHeaderBox.position.set(0, 2.66, -3.21);
+            destHeaderBox.position.set(0, 2.66, -6.58);
             const destLedStrip = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.16, 0.12), matEmissiveYellow);
-            destLedStrip.position.set(0, 2.66, -3.22);
+            destLedStrip.position.set(0, 2.66, -6.59);
 
             const rearGlass = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.76, 0.08), matDarkGlass);
-            rearGlass.position.set(0, 2.16, 3.21);
+            rearGlass.position.set(0, 2.16, 6.58);
             const rearEngineVents = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.56, 0.08), matBlack);
-            rearEngineVents.position.set(0, 0.96, 3.22);
+            rearEngineVents.position.set(0, 0.96, 6.59);
 
-            const sideGlassL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.88, 5.56), matDarkGlass);
-            sideGlassL.position.set(-1.13, 2.14, 0.04);
+            const sideGlassL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.88, 11.80), matDarkGlass);
+            sideGlassL.position.set(-1.13, 2.14, 0.0);
             const sideGlassR = sideGlassL.clone();
             sideGlassR.position.x = 1.13;
 
-            for (let p = -2; p <= 2; p++) {
+            for (let p = -4; p <= 4; p++) {
                 const pillarL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.90, 0.12), matBlack);
-                pillarL.position.set(-1.135, 2.14, p * 1.12);
+                pillarL.position.set(-1.135, 2.14, p * 1.38);
                 const pillarR = pillarL.clone();
                 pillarR.position.x = 1.135;
                 group.add(pillarL, pillarR);
             }
 
-            [-2.15, 0.35].forEach(dz => {
-                const doorR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.82, 0.82), matDarkGlass);
+            [-4.40, -0.55, 3.40].forEach(dz => {
+                const doorR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.82, 0.86), matDarkGlass);
                 doorR.position.set(1.135, 1.46, dz);
                 const doorL = doorR.clone();
                 doorL.position.x = -1.135;
@@ -24507,45 +24558,45 @@ function initGame() {
             });
 
             const frontGrille = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.44, 0.09), matBlack);
-            frontGrille.position.set(0, 0.86, -3.22);
+            frontGrille.position.set(0, 0.86, -6.59);
             const frontChromeBar = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.08, 0.11), matChrome);
-            frontChromeBar.position.set(0, 0.92, -3.23);
+            frontChromeBar.position.set(0, 0.92, -6.60);
 
             const bumperF = new THREE.Mesh(new THREE.BoxGeometry(2.30, 0.28, 0.20), matBlack);
-            bumperF.position.set(0, 0.46, -3.22);
+            bumperF.position.set(0, 0.46, -6.59);
             const bumperR = new THREE.Mesh(new THREE.BoxGeometry(2.30, 0.28, 0.20), matBlack);
-            bumperR.position.set(0, 0.46, 3.22);
+            bumperR.position.set(0, 0.46, 6.59);
 
             const headL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.22, 0.10), matEmissiveWhite);
-            headL.position.set(-0.82, 0.82, -3.23);
+            headL.position.set(-0.82, 0.82, -6.60);
             const headR = headL.clone();
             headR.position.x = 0.82;
 
             const tailL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.48, 0.10), matEmissiveRed);
-            tailL.position.set(-0.90, 1.08, 3.23);
+            tailL.position.set(-0.90, 1.08, 6.60);
             const tailR = tailL.clone();
             tailR.position.x = 0.90;
 
             [-0.92, 0.92].forEach(mx => {
                 const topFrontMarker = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.10, 0.10), matEmissiveYellow);
-                topFrontMarker.position.set(mx, 2.84, -3.19);
+                topFrontMarker.position.set(mx, 2.84, -6.56);
                 const topRearMarker = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.10, 0.10), matEmissiveRed);
-                topRearMarker.position.set(mx, 2.84, 3.19);
+                topRearMarker.position.set(mx, 2.84, 6.56);
                 group.add(topFrontMarker, topRearMarker);
             });
 
             [-1.20, 1.20].forEach(rx => {
                 const arm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 0.34), matBlack);
-                arm.position.set(rx * 0.96, 2.38, -3.24);
+                arm.position.set(rx * 0.96, 2.38, -6.61);
                 const mirrorPlate = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.48, 0.18), matBlack);
-                mirrorPlate.position.set(rx * 1.03, 2.16, -3.36);
+                mirrorPlate.position.set(rx * 1.03, 2.16, -6.73);
                 group.add(arm, mirrorPlate);
             });
 
             [
-                [-1.06, 0.48, -1.96], [1.06, 0.48, -1.96],
-                [-1.06, 0.48,  1.62], [1.06, 0.48,  1.62],
-                [-1.06, 0.48,  2.54], [1.06, 0.48,  2.54]
+                [-1.06, 0.48, -4.35], [1.06, 0.48, -4.35],
+                [-1.06, 0.48,  1.85], [1.06, 0.48,  1.85],
+                [-1.06, 0.48,  4.85], [1.06, 0.48,  4.85]
             ].forEach(p => {
                 const w = buildDetailedWheel(0.48, 0.34, matSilver);
                 w.position.set(p[0], p[1], p[2]);
@@ -24553,7 +24604,7 @@ function initGame() {
             });
 
             group.add(
-                skirt, midBelt, upperShell, roofCap, acUnit1, acUnit2,
+                skirt, midBelt, upperShell, roofCap, acUnit1, acUnit2, acUnit3,
                 frontGlass, destHeaderBox, destLedStrip, rearGlass, rearEngineVents,
                 sideGlassL, sideGlassR, frontGrille, frontChromeBar,
                 bumperF, bumperR, headL, headR, tailL, tailR
@@ -24565,7 +24616,7 @@ function initGame() {
                 crashLabel: 'HIT A TRANSIT BUS!',
                 lane: lane,
                 width: 2.28,
-                length: 6.45,
+                length: 13.20,
                 speed: spd,
                 inJam: inJam,
                 tailL: tailL,
@@ -24573,6 +24624,329 @@ function initGame() {
                 blinkPhase: Math.random() * Math.PI * 2
             };
             return group;
+        }
+
+        function createFarmersRuralTruckMesh(lane, inJam = false) {
+            // Grand camion rural de brousse à benne ouverte à ridelles en bois, rempli d'agriculteurs serrés à l'arrière avec leurs récoltes et outils !
+            const group = new THREE.Group();
+            const cabPalettes = [
+                { cab: 0xd97706, accent: 0xfef3c7, stake: 0x15803d }, // Cabine ocre-orange / Crème / Ridelles vertes
+                { cab: 0x0284c7, accent: 0xfde047, stake: 0x9a3412 }, // Cabine bleue / Jaune / Ridelles bois brun-rouge
+                { cab: 0x166534, accent: 0xf8fafc, stake: 0xb45309 }, // Cabine vert brousse / Blanc / Ridelles ocre
+                { cab: 0xb91c1c, accent: 0xfef08a, stake: 0x6b3f17 }  // Cabine rouge latérite / Or / Bois foncé
+            ];
+            const pal = cabPalettes[Math.floor(Math.random() * cabPalettes.length)];
+            const matCab = getSharedLambertColorMat(pal.cab);
+            const matAccent = getSharedLambertColorMat(pal.accent);
+            const matStakeAccent = getSharedLambertColorMat(pal.stake);
+
+            // ---- Châssis robuste long (2x la longueur du Car Rapide = ~8.80 m, z de -4.40 à +4.40) ----
+            const chassisRail = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.28, 8.64), matBlack);
+            chassisRail.position.set(0, 0.58, 0.0);
+            const mudGuardStrip = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.14, 6.24), matDirtRut);
+            mudGuardStrip.position.set(0, 0.72, 1.16);
+            const fuelTank = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 1.25, 10), matSilver);
+            fuelTank.rotation.x = Math.PI / 2;
+            fuelTank.position.set(-0.98, 0.64, -1.25);
+            group.add(chassisRail, mudGuardStrip, fuelTank);
+
+            // ---- Cabine avant de camion de brousse + capot moteur & pare-buffles ----
+            const hood = new THREE.Mesh(new THREE.BoxGeometry(2.04, 1.06, 1.08), matCab);
+            hood.position.set(0, 1.18, -3.76);
+            const hoodStripe = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.16, 1.10), matAccent);
+            hoodStripe.position.set(0, 1.38, -3.76);
+
+            const cab = new THREE.Mesh(new THREE.BoxGeometry(2.18, 1.88, 1.54), matCab);
+            cab.position.set(0, 1.54, -2.52);
+            const cabBelt = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.18, 1.56), matAccent);
+            cabBelt.position.set(0, 1.38, -2.52);
+            const cabRoof = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.18, 1.46), matAccent);
+            cabRoof.position.set(0, 2.55, -2.52);
+            const sunVisor = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.16, 0.24), matStakeAccent);
+            sunVisor.position.set(0, 2.38, -3.32);
+            sunVisor.rotation.x = 0.22;
+
+            const cabGlass = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.68, 0.08), matWindow);
+            cabGlass.position.set(0, 1.98, -3.29);
+            const rearCabWin = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.46, 0.08), matDarkGlass);
+            rearCabWin.position.set(0, 2.02, -1.74);
+            const sideWinL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.60, 0.96), matDarkGlass);
+            sideWinL.position.set(-1.10, 1.96, -2.54);
+            const sideWinR = sideWinL.clone();
+            sideWinR.position.x = 1.10;
+
+            const grille = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.58, 0.10), matBlack);
+            grille.position.set(0, 1.08, -4.30);
+            const grilleChrome = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.08, 0.12), matChrome);
+            grilleChrome.position.set(0, 1.16, -4.31);
+            const bumperF = new THREE.Mesh(new THREE.BoxGeometry(2.32, 0.30, 0.22), matBlack);
+            bumperF.position.set(0, 0.54, -4.31);
+            const bullBar = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.10, 0.12), matSilver);
+            bullBar.position.set(0, 1.04, -4.41);
+            [-0.74, 0.74].forEach(bx => {
+                const post = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.56, 0.12), matSilver);
+                post.position.set(bx, 0.78, -4.41);
+                group.add(post);
+            });
+
+            const headL = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.22, 0.10), matEmissiveYellow);
+            headL.position.set(-0.80, 0.88, -4.31);
+            const headR = headL.clone();
+            headR.position.x = 0.80;
+
+            [-1.18, 1.18].forEach(mx => {
+                const arm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.46, 0.06), matBlack);
+                arm.position.set(mx, 1.94, -3.04);
+                const mir = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.40, 0.16), matSilver);
+                mir.position.set(mx * 1.04, 1.94, -3.06);
+                group.add(arm, mir);
+            });
+
+            // Petit porte-bagages sur le toit de la cabine avec sacs
+            const cabRack = new THREE.Mesh(new THREE.BoxGeometry(1.84, 0.10, 1.14), matCartWoodD);
+            cabRack.position.set(0, 2.68, -2.52);
+            const cabSack1 = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.42, 0.86), matBurlapSack);
+            cabSack1.position.set(-0.44, 2.92, -2.52);
+            const cabSack2 = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.40, 0.84), matRiceSackWhite);
+            cabSack2.position.set(0.44, 2.91, -2.52);
+
+            group.add(
+                hood, hoodStripe, cab, cabBelt, cabRoof, sunVisor,
+                cabGlass, rearCabWin, sideWinL, sideWinR,
+                grille, grilleChrome, bumperF, bullBar, headL, headR,
+                cabRack, cabSack1, cabSack2
+            );
+
+            // ---- Grande benne arrière OUVERTE allongée à ridelles en bois ajourées (z = -1.68 .. +4.32) ----
+            const bedFloor = new THREE.Mesh(new THREE.BoxGeometry(2.34, 0.18, 6.04), matCartWoodD);
+            bedFloor.position.set(0, 0.86, 1.32);
+            group.add(bedFloor);
+
+            // Tablier avant haut contre la cabine
+            const headboard = new THREE.Mesh(new THREE.BoxGeometry(2.32, 1.18, 0.12), matCartWoodG);
+            headboard.position.set(0, 1.54, -1.68);
+            group.add(headboard);
+
+            // Poteaux verticaux des ridelles latérales + 3 planches horizontales ajourées sur toute la longueur de la benne
+            const postZList = [-1.62, -0.42, 0.76, 1.94, 3.12, 4.28];
+            [-1.13, 1.13].forEach(sx => {
+                postZList.forEach(pz => {
+                    const post = new THREE.Mesh(new THREE.BoxGeometry(0.10, 1.08, 0.10), matCartWoodD);
+                    post.position.set(sx, 1.48, pz);
+                    group.add(post);
+                });
+                [1.10, 1.44, 1.78].forEach((py, rIdx) => {
+                    const slat = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.07, 0.15, 6.00),
+                        rIdx === 1 ? matStakeAccent : matCartWoodG
+                    );
+                    slat.position.set(sx, py, 1.32);
+                    group.add(slat);
+                });
+            });
+
+            // Hayon arrière bas en bois (fermé à mi-hauteur pour voir clairement la foule d'agriculteurs de dos !)
+            [1.08, 1.38].forEach((py, rIdx) => {
+                const rearSlat = new THREE.Mesh(
+                    new THREE.BoxGeometry(2.28, 0.16, 0.09),
+                    rIdx === 1 ? matStakeAccent : matCartWoodG
+                );
+                rearSlat.position.set(0, py, 4.30);
+                group.add(rearSlat);
+            });
+            [-1.10, -0.38, 0.38, 1.10].forEach(rx => {
+                const rearPost = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.72, 0.10), matCartWoodD);
+                rearPost.position.set(rx, 1.28, 4.31);
+                group.add(rearPost);
+            });
+
+            // ---- Récoltes & sacs entassés dans la benne autour et sous les agriculteurs ----
+            [
+                [-0.68, 1.16, -1.15, matBurlapSack], [0.0, 1.18, -1.18, matRiceSackWhite], [0.68, 1.16, -1.14, matBurlapSack],
+                [-0.72, 1.15,  1.30, matRiceSackWhite], [0.72, 1.15,  1.35, matBurlapSack],
+                [0.0,   1.16,  3.75, matHayG], [-0.66, 1.14, 3.82, matCrateWood], [0.66, 1.14, 3.80, matOrange]
+            ].forEach(([sx, sy, sz, sMat]) => {
+                const cargo = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.44, 0.62), sMat);
+                cargo.position.set(sx, sy, sz);
+                group.add(cargo);
+            });
+
+            // ---- FOULE D'AGRICULTEURS SERRÉS À L'ARRIÈRE DU CAMION (18 agriculteurs sur 6 rangées dans la benne ouverte !) ----
+            const farmerOutfits = [
+                0x16a34a, 0xeab308, 0xdc2626, 0x0284c7, 0xf97316,
+                0x9333ea, 0x0d9488, 0xfacc15, 0xec4899, 0x2563eb,
+                0x65a30d, 0xf8fafc
+            ];
+            const headWrapColors = [0xdc2626, 0xfacc15, 0x16a34a, 0xf97316, 0x2563eb, 0xec4899];
+            // Grille serrée 3 colonnes x 6 rangées remplissant toute la benne ouverte allongée
+            const farmerSlots = [
+                [-0.74, 0.96, -0.95], [0.00, 1.02, -0.90], [0.74, 0.96, -0.94],
+                [-0.78, 0.96,  0.00], [-0.04, 1.00,  0.04], [0.76, 0.96, -0.02],
+                [-0.74, 0.96,  0.95], [0.04, 1.02,  0.98], [0.76, 0.96,  0.94],
+                [-0.76, 0.96,  1.88], [-0.02, 1.00,  1.92], [0.74, 0.96,  1.86],
+                [-0.74, 0.96,  2.78], [0.02, 1.02,  2.82], [0.76, 0.96,  2.76],
+                [-0.76, 0.96,  3.62], [0.00, 0.98,  3.66], [0.74, 0.96,  3.60]
+            ];
+            const farmerAnimNodes = [];
+
+            farmerSlots.forEach(([fx, fy, fz], idx) => {
+                const skin = skinPalette[(idx * 3 + 1) % skinPalette.length];
+                const skinHexNum = parseInt(String(skin.hex || '#6b3e26').replace('#', ''), 16) || 0x6b3e26;
+                const matSkin = getSharedLambertColorMat(skinHexNum);
+                const matTunic = getSharedLambertColorMat(farmerOutfits[idx % farmerOutfits.length]);
+                const farmer = new THREE.Group();
+
+                // Jambes & buste (dépassant franchement au-dessus des ridelles !)
+                const legs = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.52, 0.30), matLeatherBrown);
+                legs.position.set(0, 0.26, 0);
+                const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.64, 0.34), matTunic);
+                torso.position.set(0, 0.82, 0);
+
+                // Bras (certains tiennent les ridelles, d'autres lèvent une houe/daba ou saluent)
+                const armL = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.50, 0.14), matTunic);
+                const armR = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.50, 0.14), matTunic);
+                armL.position.set(-0.29, 0.82, 0);
+                armR.position.set(0.29, 0.82, 0);
+                if (fx < -0.5) {
+                    armL.rotation.z = 0.55; // Main posée sur la ridelle gauche
+                } else if (fx > 0.5) {
+                    armR.rotation.z = -0.55; // Main posée sur la ridelle droite
+                }
+
+                // Tête cubique expressive (les agriculteurs du fond regardent vers l'arrière face au joueur !)
+                const facingBack = (fz > 1.9 || idx % 3 === 1);
+                const head = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.36, 0.36, 0.36),
+                    facingBack
+                        ? buildMinecraftHeadMaterials('happy', skin.hex, '#111827', 'pz')
+                        : matSkin
+                );
+                head.position.set(0, 1.34, 0);
+                farmer.add(legs, torso, armL, armR, head);
+
+                // Coiffes authentiques variées : grand chapeau de paille conique peul/sérère, foulard coloré noué avec bassine de récolte, ou bonnet
+                const hatType = idx % 3;
+                if (hatType === 0) {
+                    // Chapeau de paille conique d'agriculteur
+                    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.40, 0.04, 10), matHayG);
+                    brim.position.set(0, 1.54, 0);
+                    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.22, 10), matHayG);
+                    cone.position.set(0, 1.66, 0);
+                    farmer.add(brim, cone);
+                } else if (hatType === 1) {
+                    // Foulard coloré de cultivatrice (+ petite calebasse/panier sur certains)
+                    const wrapMat = getSharedLambertColorMat(headWrapColors[idx % headWrapColors.length]);
+                    const wrap = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.20, 0.40), wrapMat);
+                    wrap.position.set(0, 1.56, 0);
+                    farmer.add(wrap);
+                    if (idx === 4 || idx === 10) {
+                        const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.18, 0.20, 8), matBurlapSack);
+                        basket.position.set(0, 1.74, 0);
+                        farmer.add(basket);
+                    }
+                } else {
+                    // Bonnet / chapeau de brousse
+                    const capMat = getSharedLambertColorMat(headWrapColors[(idx + 2) % headWrapColors.length]);
+                    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.14, 0.40), capMat);
+                    cap.position.set(0, 1.55, 0);
+                    farmer.add(cap);
+                }
+
+                // Quelques agriculteurs tiennent leur houe / daba ou bâton agricole dressé au-dessus de la foule
+                if (idx === 2 || idx === 7 || idx === 9) {
+                    const tool = new THREE.Group();
+                    const stick = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.35, 0.06), matCartWoodG);
+                    stick.position.set(0, 0.65, 0);
+                    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.10, 0.24), matSilver);
+                    blade.position.set(0, 1.28, 0.10);
+                    blade.rotation.x = 0.35;
+                    tool.add(stick, blade);
+                    tool.position.set(fx >= 0 ? 0.26 : -0.26, 0.72, 0.05);
+                    tool.rotation.z = (fx >= 0 ? -0.14 : 0.14);
+                    farmer.add(tool);
+                }
+
+                // Légère orientation variée naturelle pour un effet vivant de groupe serré
+                farmer.position.set(fx, fy, fz);
+                farmer.rotation.y = ((idx % 5) - 2) * 0.14;
+                farmer.userData = {
+                    baseY: fy,
+                    swayPhase: idx * 0.85
+                };
+                farmerAnimNodes.push(farmer);
+                group.add(farmer);
+            });
+
+            // ---- Pare-chocs arrière, feux & 6 roues tout-terrain de camion ----
+            const rearBar = new THREE.Mesh(new THREE.BoxGeometry(2.28, 0.24, 0.18), matBlack);
+            rearBar.position.set(0, 0.48, 4.32);
+            const tailL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.22, 0.10), matEmissiveRed);
+            tailL.position.set(-0.84, 0.68, 4.34);
+            const tailR = tailL.clone();
+            tailR.position.x = 0.84;
+            group.add(rearBar, tailL, tailR);
+
+            [
+                [-1.06, 0.50, -3.25], [1.06, 0.50, -3.25],
+                [-1.06, 0.50,  1.65], [1.06, 0.50,  1.65],
+                [-1.06, 0.50,  3.15], [1.06, 0.50,  3.15]
+            ].forEach(p => {
+                const w = buildDetailedWheel(0.50, 0.36, matDirtRut);
+                w.position.set(p[0], p[1], p[2]);
+                group.add(w);
+            });
+
+            const spd = inJam ? (0.10 + Math.random() * 0.04) : (0.14 + Math.random() * 0.07);
+            group.userData = {
+                type: 'farmers_truck',
+                crashLabel: "HIT THE FARMERS' TRUCK!",
+                lane: lane,
+                width: 2.34,
+                length: 8.80,
+                speed: spd,
+                inJam: inJam,
+                tailL: tailL,
+                tailR: tailR,
+                farmerAnimNodes: farmerAnimNodes,
+                blinkPhase: Math.random() * Math.PI * 2
+            };
+            return enableShadowCast(group);
+        }
+
+        function createDrunkDriverCarMesh(lane) {
+            // Chauffeur ivre urbain : roule vite, zigzague aléatoirement d'une voie à l'autre, puis finit en brousse hors de la route !
+            const variant = Math.random() < 0.5 ? 1 : 2;
+            const obs = createCivilianCarMesh(lane, false, variant);
+
+            // Warning lumineux ambre/rouge sur le toit pour signaler immédiatement le danger en ville
+            const warnBar = new THREE.Group();
+            const beaconL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, 0.26), matEmissiveYellow);
+            beaconL.position.set(-0.28, 1.92, -0.10);
+            const beaconR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, 0.26), matEmissiveRed);
+            beaconR.position.set(0.28, 1.92, -0.10);
+            warnBar.add(beaconL, beaconR);
+            obs.add(warnBar);
+
+            const otherLanes = lanes.filter(l => Math.abs(l - lane) > 0.5);
+            const firstTargetLane = otherLanes.length
+                ? otherLanes[Math.floor(Math.random() * otherLanes.length)]
+                : 0;
+
+            obs.userData = Object.assign({}, obs.userData, {
+                type: 'drunk_driver',
+                crashLabel: 'HIT BY A RECKLESS DRUNK DRIVER!',
+                lane: lane,
+                targetDrunkLane: firstTargetLane,
+                baseDrunkSpeed: 0.62 + Math.random() * 0.09, // Allure rapide vers l'avant
+                speed: 0.65,
+                swerveTimer: 0.55 + Math.random() * 0.45,
+                presenceTimer: 6.8 + Math.random() * 2.4,    // Timing de présence avant sortie en brousse
+                wobblePhase: Math.random() * Math.PI * 2,
+                hornCooldown: 0.7 + Math.random() * 0.7,
+                beaconL: beaconL,
+                beaconR: beaconR
+            });
+            return enableShadowCast(obs);
         }
 
         function createDakarOnwardsRoadVehicle(lane, inJam = false) {
@@ -24904,7 +25278,7 @@ function initGame() {
             const effRivalDay = (activeCountryId === 'SENEGAL') ? currentDay : Math.max(currentDay, 11);
             const rProf = getRivalAggressionProfile();
             const spawnProb = 0.22 + rProf.aggr * 0.18;
-            if (effRivalDay >= 5 && !inJam && !hairpinState.active && !playerIsGliding && playerPostGlideEventGrace <= 0 && rivalSpawnCooldown <= 0 && !hasActiveRivalOnRoad() && Math.random() < spawnProb) {
+            if (effRivalDay >= 8 && !inJam && !hairpinState.active && !playerIsGliding && playerPostGlideEventGrace <= 0 && rivalSpawnCooldown <= 0 && !hasActiveRivalOnRoad() && Math.random() < spawnProb) {
                 rivalSpawnCooldown = rProf.nextCooldownMin + Math.random() * rProf.nextCooldownSpan;
                 return enableShadowCast(createRivalCarRapideMesh(lane, false));
             }
@@ -27421,7 +27795,7 @@ function initGame() {
             mistMix = 0;
             isSandstorming = false;
             sandstormMix = 0;
-            if (scene.fog) { scene.fog.near = 90; scene.fog.far = 255; }
+            if (scene.fog) { scene.fog.near = 95; scene.fog.far = 245; }
             isClearBlueNoSun = (Math.random() < 0.44);
             clearBlueNoSunMix = isClearBlueNoSun ? 1.0 : 0.0;
 
@@ -27824,8 +28198,8 @@ function initGame() {
                 setRainWeather(true, false);
             }
             if (scene.fog) {
-                scene.fog.near = 90 - mistMix * 30 - sandstormMix * 34;
-                scene.fog.far  = 255 - mistMix * 80 - sandstormMix * 95;
+                scene.fog.near = 95 - mistMix * 30 - sandstormMix * 34;
+                scene.fog.far  = 245 - mistMix * 75 - sandstormMix * 90;
             }
 
             resetSparseTunnelState(true);
@@ -27908,7 +28282,7 @@ function initGame() {
             saveCareerToStorage();
             renderer.render(scene, camera);
 
-            if (currentDay === 2 && !seenUDriftTuto) {
+            if (currentDay === 5 && !seenUDriftTuto) {
                 seenUDriftTuto = true;
                 saveCareerToStorage();
                 openMbayeDay2UDriftModal();
@@ -27921,12 +28295,12 @@ function initGame() {
                     title: '3 BONUS CHALLENGES!',
                     text: 'Top right: +150 F per challenge. Clear all 3/3 = +300 F & +1 🌰 Bitakola!'
                 }]);
-            } else if (currentDay === 5 && (!seenRivalTuto || !seenRainTuto)) {
-                if (!seenRivalTuto) {
-                    seenRivalTuto = true;
-                    saveCareerToStorage();
-                    openMbayeDay4RivalModal();
-                } else if (!seenRainTuto) {
+            } else if (currentDay === 8 && !seenRivalTuto) {
+                seenRivalTuto = true;
+                saveCareerToStorage();
+                openMbayeDay4RivalModal();
+            } else if (currentDay === 5 && !seenRainTuto) {
+                {
                     seenRainTuto = true;
                     saveCareerToStorage();
                     openTutorialCards([{
@@ -28561,6 +28935,8 @@ function initGame() {
             const singleLaneX = (Math.random() < 0.5) ? lanes[0] : lanes[2];
 
             if (isRuralHerd) {
+                // Obstacles cheptel : uniquement à partir du Jour 3
+                if (!isFeatureUnlockedDay(3)) return false;
                 // Du Jour 1 au Jour 4 : réduction de 35 % de la présence des obstacles cheptel / troupeaux de moutons
                 if (currentDay >= 1 && currentDay <= 4 && Math.random() < 0.35) {
                     parkedUrbanRowCooldown = 23.0 + Math.random() * 10.0;
@@ -28570,7 +28946,7 @@ function initGame() {
                 const herdBlocksCount = 2 + (Math.random() < 0.45 ? 1 : 0); // Toujours 2 ou 3 blocs !
                 const herdSpecies = Math.random() < 0.5 ? 'ox' : 'sheep';
                 const commonWalkSpeed = 0.056 + Math.random() * 0.016; // Même allure à pied pour que le convoi de 2-3 blocs garde sa cohésion
-                const alternateSecondBlock = Math.random() < 0.38; // Parfois les 2-3 blocs s'étirent sur la même voie, parfois alternent gauche/droite avec grand espacement libre !
+                const alternateSecondBlock = false; // Cheptel : toujours sur UNE SEULE voie // Parfois les 2-3 blocs s'étirent sur la même voie, parfois alternent gauche/droite avec grand espacement libre !
 
                 for (let hb = 0; hb < herdBlocksCount; hb++) {
                     const blockLaneX = (alternateSecondBlock && hb % 2 === 1)
@@ -28863,6 +29239,9 @@ function initGame() {
                 }
             }
             const canSpawnPolice = currentDay >= 3 && freeLanes.length === 3 && !policeTooClose && !parkedNearSpawn && (!hasActivePoliceAhead || Math.random() < 0.14);
+            const isRuralBusZone = !spawnOnDetour && isRuralForHerdCluster();
+            const hasActiveDrunkDriver = obstacles.some(o => o && o.userData && o.userData.type === 'drunk_driver' && !o.userData.leaving);
+            const isUrbanDrunkZone = !spawnOnDetour && !hasActiveDrunkDriver && isUrbanCityForParkedCars();
 
             if (fuel < 70 && r < 0.22) {
                 const built = createFuelCanisterMesh();
@@ -28876,24 +29255,36 @@ function initGame() {
                     canister: built.canister,
                     floatPhase: Math.random() * Math.PI * 2
                 };
+            } else if (isRuralBusZone && Math.random() < 0.30) {
+                // Zones rurales : 30 % d'occurrence pour le camion rempli d'agriculteurs à l'arrière
+                obs = createFarmersRuralTruckMesh(lane, false);
+            } else if (isUrbanDrunkZone && Math.random() < 0.08) {
+                // En ville : apparition rare (~8 %) d'un chauffeur ivre rapide qui zigzague puis quitte la route en brousse
+                obs = createDrunkDriverCarMesh(lane);
+                sfxTrafficHorn();
+                showFloatingGain('🥴⚠️ DRUNK DRIVER WEAVING AHEAD!', '#f97316');
             } else if (onDirtRoad && r < 0.38) {
                 obs = createDetailedPotholeObstacleMesh(lane, true);
             } else if (canSpawnPolice && r < policeThreshold) {
                 obs = createTwoLanePoliceRoadblockMesh();
             } else if (r < 0.53 && Math.random() < 0.26) {
                 obs = isDakarOnwardsTrafficActive() ? createDakarOnwardsRoadVehicle(lane, false) : createRandomRoadVehicle(lane, false);
-            } else if (currentDay >= 4 && r < 0.53 && Math.random() < 0.10 && !spawnOnDetour) {
+            } else if (isFeatureUnlockedDay(7) && r < 0.53 && Math.random() < 0.10 && !spawnOnDetour) {
                 obs = createVariedCrossingObstacleMesh();
             } else if (r < 0.62) {
                 obs = createDetailedPotholeObstacleMesh(lane, onDirtRoad);
             } else if (r < 0.91) {
                 obs = isDakarOnwardsTrafficActive() ? createDakarOnwardsRoadVehicle(lane, false) : createRandomRoadVehicle(lane, false);
-            } else {
+            } else if (isFeatureUnlockedDay(10)) {
                 obs = createMototaxiObstacleMesh(lane);
+            } else {
+                obs = isDakarOnwardsTrafficActive() ? createDakarOnwardsRoadVehicle(lane, false) : createRandomRoadVehicle(lane, false);
             }
 
             // Le Rival arrive en priorité devant ou sur une voie adjacente pour chercher des clients (arrivée arrière rare et seulement après J4)
-            let spawnZ = -215 - Math.random() * 20;
+            let spawnZ = (obs.userData && obs.userData.type === 'drunk_driver')
+                ? (-138 - Math.random() * 16)
+                : (-215 - Math.random() * 20);
             if (!spawnOnDetour && obs.userData && obs.userData.type === 'rival_car') {
                 const adjLanes = lanes.filter((_, idx) => Math.abs(idx - currentLane) === 1);
                 const adjacentLaneX = adjLanes.length ? adjLanes[Math.floor(Math.random() * adjLanes.length)] : lanes[1];
@@ -28926,14 +29317,16 @@ function initGame() {
             obstacles.push(obs);
 
             // Aux échelons 2 et 3 (dès le Jour 4), possibilité d'un second véhicule décalé sur une voie voisine (uniquement sur route 3 voies)
-            if (!spawnOnDetour && currentDay >= 4 && diffTier >= 2 && obs.userData.type !== 'police' && obs.userData.type !== 'station') {
+            if (!spawnOnDetour && currentDay >= 4 && diffTier >= 2 && obs.userData.type !== 'police' && obs.userData.type !== 'station' && obs.userData.type !== 'drunk_driver') {
                 const pairChance = diffTier === 3 ? 0.38 : 0.20;
                 if (Math.random() < pairChance) {
                     const otherLanes = lanes.filter(l => l !== lane && !isLaneOccupiedBySplitTrackAtZ(l, spawnZ - 16, 24.0));
                     if (otherLanes.length > 0) {
                         const secondLane = otherLanes[Math.floor(Math.random() * otherLanes.length)];
                     const secondZ = spawnZ - (12 + Math.random() * 8);
-                    const secondObs = isDakarOnwardsTrafficActive() ? createDakarOnwardsRoadVehicle(secondLane, false) : createRandomRoadVehicle(secondLane, false);
+                    const secondObs = (isRuralForHerdCluster() && Math.random() < 0.30)
+                        ? createFarmersRuralTruckMesh(secondLane, false)
+                        : (isDakarOnwardsTrafficActive() ? createDakarOnwardsRoadVehicle(secondLane, false) : createRandomRoadVehicle(secondLane, false));
                     secondObs.position.set(getRoadCurveX(secondZ) + secondLane, getRoadElevationY(secondZ), secondZ);
                         scene.add(secondObs);
                         obstacles.push(secondObs);
@@ -29183,21 +29576,25 @@ function initGame() {
                 const xFront = branchSign * getYForkSpreadAtS(sMid + SLICE_LEN * 0.5);
                 const dx = xBack - xFront;
 
+                const untracedFork = Boolean(isDirt && isUntracedVillageRoadActive('dirt'));
                 const rMesh = new THREE.Mesh(sharedRoadGeo, roadMat);
                 rMesh.rotation.x = -Math.PI / 2;
+                if (untracedFork) rMesh.scale.set(1.95, 1, 1);
                 rMesh.receiveShadow = true;
                 seg.add(rMesh);
 
-                const cMat = (sliceIdx % 2 === 0) ? curbMatA : curbMatB;
-                // Bordure + trottoir extérieur continus tout le long de la courbe extérieure du Y
-                const outSign = branchSign;
-                const curbOut = new THREE.Mesh(sharedCurbGeo, cMat);
-                curbOut.position.set(outSign * 6.32, 0.16, 0);
-                curbOut.receiveShadow = true;
-                const sideOut = new THREE.Mesh(sharedSidewalkGeo, walkMat);
-                sideOut.position.set(outSign * 8.7, 0.17, 0);
-                sideOut.receiveShadow = true;
-                seg.add(curbOut, sideOut);
+                if (!untracedFork) {
+                    const cMat = (sliceIdx % 2 === 0) ? curbMatA : curbMatB;
+                    // Bordure + trottoir extérieur continus tout le long de la courbe extérieure du Y
+                    const outSign = branchSign;
+                    const curbOut = new THREE.Mesh(sharedCurbGeo, cMat);
+                    curbOut.position.set(outSign * 6.32, 0.16, 0);
+                    curbOut.receiveShadow = true;
+                    const sideOut = new THREE.Mesh(sharedSidewalkGeo, walkMat);
+                    sideOut.position.set(outSign * 8.7, 0.17, 0);
+                    sideOut.receiveShadow = true;
+                    seg.add(curbOut, sideOut);
+                }
 
                 // Marquages routiers des 3 voies sur cette branche du Y
                 if (isSlabs) {
@@ -29856,10 +30253,12 @@ function initGame() {
             rightBranchGroup.visible = (activeForkBranch === -1);
             carrefourObj.add(leftBranchGroup, rightBranchGroup);
 
-            // 4. Terre-plein central ARRONDI en U (diamètre 8.40 m au sommet rond, zéro triangle pointu !)
-            const roundedCurbMesh = new THREE.Mesh(_sharedYForkRoundedCurbGeo, matStoneCurb);
+            // 4. Terre-plein central ARRONDI en U (sans bordure maçonnée aux Jours 1-2 de village non tracé !)
+            const untracedForkIsland = Boolean(isDirtZone && !isGoreeIslandFork && isUntracedVillageRoadActive('dirt'));
+            const roundedCurbMesh = new THREE.Mesh(_sharedYForkRoundedCurbGeo, untracedForkIsland ? matDirtRoad : matStoneCurb);
             roundedCurbMesh.rotation.x = -Math.PI / 2;
             roundedCurbMesh.position.set(0, 0.01, 0);
+            roundedCurbMesh.visible = !untracedForkIsland;
             roundedCurbMesh.receiveShadow = true;
 
             const islandSurfaceMat = isDirtZone ? (isMaliAridFork ? BIOME_MATS.sandDark : matSavannaGrass) : matVoxelPlazaMosaic;
@@ -31904,6 +32303,17 @@ function initGame() {
             btnMbayeDay2UDriftOk.addEventListener('click', () => {
                 sfxPickup();
                 if (mbayeDay2UDriftOverlay) mbayeDay2UDriftOverlay.style.display = 'none';
+                if (currentDay === 5 && !seenRainTuto) {
+                    seenRainTuto = true;
+                    saveCareerToStorage();
+                    openTutorialCards([{
+                        badge: 'WEATHER',
+                        icon: '🌧️',
+                        title: 'RAIN ON THE ROAD!',
+                        text: 'In the rain: +10 F/passenger, but watch out for slippery roads!'
+                    }]);
+                    return;
+                }
                 isPaused = false;
                 pauseReason = null;
                 lastFrameTime = performance.now();
@@ -33003,8 +33413,8 @@ function initGame() {
             updateSkyGradientBackdrop(ratio, rainMix, now, false);
             hemiLight.color.copy(_skyColH);
             if (scene.fog) {
-                const fogNearTarget = 90 - mistMix * 30 - sandstormMix * 34;
-                const fogFarTarget  = 255 - mistMix * 80 - sandstormMix * 95;
+                const fogNearTarget = 95 - mistMix * 30 - sandstormMix * 34;
+                const fogFarTarget  = 245 - mistMix * 75 - sandstormMix * 90;
                 scene.fog.near += (fogNearTarget - scene.fog.near) * Math.min(1, delta * 2.2);
                 scene.fog.far  += (fogFarTarget - scene.fog.far) * Math.min(1, delta * 2.2);
                 if (mistMix > 0.005) {
@@ -33552,6 +33962,7 @@ function initGame() {
                 }
 
                 const canStartGlideHere = Boolean(
+                    isFeatureUnlockedDay(3) &&
                     !hairpinState.active &&
                     !inCarrefourPhase &&
                     !forkSpatialActive &&
@@ -34205,6 +34616,71 @@ function initGame() {
                     }
                     if (obs.userData.roller) {
                         obs.userData.roller.rotation.x += delta * 6.8;
+                    }
+                } else if (obs.userData.type === 'farmers_truck' && Array.isArray(obs.userData.farmerAnimNodes)) {
+                    // Léger cahotement vivant des agriculteurs serrés dans la benne ouverte sur la piste rurale
+                    const fNodes = obs.userData.farmerAnimNodes;
+                    const tPh = now * 0.0085 + (obs.userData.blinkPhase || 0);
+                    for (let fi = 0; fi < fNodes.length; fi++) {
+                        const fn = fNodes[fi];
+                        const ph = tPh + (fn.userData.swayPhase || 0);
+                        fn.position.y = (fn.userData.baseY || 0.96) + Math.abs(Math.sin(ph)) * 0.055;
+                        fn.rotation.z = Math.sin(ph * 0.75) * 0.045;
+                    }
+                } else if (obs.userData.type === 'drunk_driver' && !obs.userData.leaving) {
+                    // Feux de détresse & warnings clignotants rapides
+                    const dFlash = Math.sin(now * 0.028 + (obs.userData.wobblePhase || 0)) > 0;
+                    if (obs.userData.beaconL && obs.userData.beaconR) {
+                        obs.userData.beaconL.material = dFlash ? matEmissiveYellow : matEmissiveRed;
+                        obs.userData.beaconR.material = dFlash ? matEmissiveRed : matEmissiveYellow;
+                    }
+                    if (obs.userData.tailL && obs.userData.tailR) {
+                        obs.userData.tailL.material = dFlash ? matEmissiveYellow : matEmissiveRed;
+                        obs.userData.tailR.material = dFlash ? matEmissiveYellow : matEmissiveRed;
+                    }
+
+                    // Roule vite devant le joueur avec embardées aléatoires d'une voie à l'autre
+                    const baseDrunkSpd = obs.userData.baseDrunkSpeed || 0.65;
+                    obs.userData.speed = baseDrunkSpd + Math.sin(now * 0.010 + obs.userData.wobblePhase) * 0.07;
+                    obs.userData.swerveTimer -= delta;
+                    if (obs.userData.swerveTimer <= 0) {
+                        obs.userData.swerveTimer = 0.62 + Math.random() * 0.58;
+                        const candidateLanes = lanes.filter(lx =>
+                            Math.abs(lx - (obs.userData.targetDrunkLane || 0)) > 0.4 &&
+                            !isLaneOccupiedBySplitTrackAtZ(lx, obs.position.z, 18.0)
+                        );
+                        if (candidateLanes.length > 0) {
+                            obs.userData.targetDrunkLane = candidateLanes[Math.floor(Math.random() * candidateLanes.length)];
+                        }
+                    }
+
+                    const prevDrunkLane = obs.userData.lane || 0;
+                    const drunkWobble = Math.sin(now * 0.014 + obs.userData.wobblePhase) * 0.44;
+                    const desiredX = (obs.userData.targetDrunkLane || 0) + drunkWobble;
+                    obs.userData.lane += (desiredX - prevDrunkLane) * Math.min(1, delta * 5.0);
+                    const drunkLatVel = delta > 0 ? (obs.userData.lane - prevDrunkLane) / delta : 0;
+                    obs.rotation.y = -drunkLatVel * 0.056;
+                    obs.rotation.z = -drunkLatVel * 0.044;
+
+                    obs.userData.hornCooldown = (obs.userData.hornCooldown || 1.1) - delta;
+                    if (obs.userData.hornCooldown <= 0 && obs.position.z > -115 && obs.position.z < 5) {
+                        obs.userData.hornCooldown = 2.1 + Math.random() * 1.5;
+                        sfxTrafficHorn();
+                    }
+
+                    // Fin du timing de présence : il perd le contrôle, part en brousse et quitte la route !
+                    obs.userData.presenceTimer -= delta;
+                    if (obs.userData.presenceTimer <= 0) {
+                        obs.userData.leaving = true;
+                        obs.userData.eliminatedSpin = true;
+                        const curL = obs.userData.lane || 0;
+                        obs.userData.leaveDir = curL > 0.35 ? 1 : (curL < -0.35 ? -1 : (Math.random() < 0.5 ? -1 : 1));
+                        obs.userData.leaveSpeed = 14.8;
+                        spawnPotholeDust(obs.position.x, obs.position.y + 0.25, obs.position.z, true);
+                        if (obs.position.z > -140 && obs.position.z < 12) {
+                            playTone(520, 360, 0.14, 'sawtooth', 0.05, 0);
+                            showFloatingGain('🌿💨 DRUNK DRIVER WENT INTO THE BUSH!', '#4ade80');
+                        }
                     }
                 }
 
