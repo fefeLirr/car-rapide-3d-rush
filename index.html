@@ -4597,8 +4597,9 @@ function initGame() {
             { id: 'route',    title: '🚐 ON THE ROAD' },
             { id: 'argent',   title: '💰 MONEY' },
             { id: 'carriere', title: '🏆 CAREER' },
-            { id: 'voyage',   title: '🌍 TRAVEL' },
-            { id: 'bonus',    title: '⚡ BONUSES & SHOP' }
+            { id: 'voyage',    title: '🌍 TRAVEL' },
+            { id: 'monuments', title: '🏛️ MONUMENTS' },
+            { id: 'bonus',     title: '⚡ BONUSES & SHOP' }
         ];
         const BADGES = [
             { id: 'first_client',  cat: 'clients',  icon: '🙋', name: 'First Passenger',         desc: 'Pick up your very first passenger.',                     stat: 'clients',       goal: 1 },
@@ -4648,7 +4649,18 @@ function initGame() {
             { id: 'bitakola_stock',cat: 'bonus', icon: '🌰', name: "Bitakola Stash",      desc: "Refill your Bitakola stock.",                    stat: 'bitakolaReloads', goal: 1 },
             { id: 'teranga_king',  cat: 'bonus', icon: '🤝', name: "King of Teranga",     desc: "Activate 3 Teranga (magnet for passengers & stops).", stat: 'terangaUsed',   goal: 3 },
             { id: 'bissap_cool',   cat: 'bonus', icon: '🧃', name: "Ice-Cold Bissap",     desc: "Freeze the timer with 3 Bissap bonuses.",        stat: 'bissapUsed',    goal: 3 },
-            { id: 'route_libre',   cat: 'bonus', icon: '🛣️', name: "Dakar Expressway",    desc: "Clear the road ahead with 3 Open Road bonuses.", stat: 'routeLibreUsed', goal: 3 }
+            { id: 'route_libre',   cat: 'bonus', icon: '🛣️', name: "Dakar Expressway",    desc: "Clear the road ahead with 3 Open Road bonuses.", stat: 'routeLibreUsed', goal: 3 },
+            { id: 'monument_GOREE_SLAVE_STATUE', cat: 'monuments', icon: '🗽', name: 'Emancipation Statue',      desc: 'Spot the Emancipation Statue on Gorée Island (Senegal).',        flag: true },
+            { id: 'monument_DAKAR_MILLENAIRE',   cat: 'monuments', icon: '🏛️', name: 'Third Millennium Gate',   desc: 'Spot the Gate of the Third Millennium in Dakar (Senegal).',      flag: true },
+            { id: 'monument_DAKAR_RENAISSANCE',  cat: 'monuments', icon: '🗿', name: 'African Renaissance',     desc: 'Spot the African Renaissance Monument in Dakar (Senegal).',      flag: true },
+            { id: 'monument_ABIDJAN_AKWABA',     cat: 'monuments', icon: '🗿', name: 'Akwaba Statue',           desc: 'Spot the Akwaba Statue in Abidjan (Ivory Coast).',               flag: true },
+            { id: 'monument_YAKRO_BELIER',       cat: 'monuments', icon: '🏛️', name: 'Yamoussoukro Monument',   desc: 'Spot the Yamoussoukro Monument (Ivory Coast).',                  flag: true },
+            { id: 'monument_BAMAKO_AL_QOODS',    cat: 'monuments', icon: '🕌', name: 'Al Qoods Monument',       desc: 'Spot the Al Qoods Monument in Bamako (Mali).',                   flag: true },
+            { id: 'monument_CONAKRY_22NOV',      cat: 'monuments', icon: '🏛️', name: 'November 22 Monument',    desc: 'Spot the November 22 Monument in Conakry (Guinea).',             flag: true },
+            { id: 'monument_OUAGA_HEROS',        cat: 'monuments', icon: '🔥', name: 'National Heroes',         desc: 'Spot the National Heroes Monument in Ouagadougou (Burkina).',    flag: true },
+            { id: 'monument_ACCRA_BLACK_STAR',   cat: 'monuments', icon: '⭐', name: 'Black Star Gate',         desc: 'Spot the Black Star Gate in Accra (Ghana).',                     flag: true },
+            { id: 'monument_YAOUNDE_SPIRALE',    cat: 'monuments', icon: '🌀', name: 'Reunification Monument',  desc: 'Spot the Reunification Monument in Yaoundé (Cameroon).',         flag: true },
+            { id: 'monument_DOUALA_DEIDO',       cat: 'monuments', icon: '🗽', name: 'Deido Monument',          desc: 'Spot the Deido Monument in Douala (Cameroon).',                  flag: true }
         ];
 
         let badgeStats = {};          // compteurs cumulés / meilleurs scores
@@ -12788,6 +12800,9 @@ function initGame() {
             renaissanceMonumentGroup.position.x = renaissanceBaseX + camX * 0.22;
             renaissanceMonumentGroup.position.y = renaissanceSlideY;
             renaissanceMonumentGroup.position.z = renaissanceBaseZ;
+            if (screenMode === 'playing' && renaissanceBaseZ > -220 && renaissanceSlideY > -15) {
+                unlockBadge('monument_DAKAR_RENAISSANCE');
+            }
 
             if (renaissanceCloakMesh) {
                 renaissanceCloakMesh.rotation.z = Math.sin(now * 0.0018) * 0.035;
@@ -19651,9 +19666,92 @@ function initGame() {
                     grpOldAlleyOverhead.add(highBranch, highFoliage, bougainvilleaBloom1, bougainvilleaBloom2);
                 }
 
-                centerSceneMount.add(grpDownMangroveCenter, grpDownTunnelCenter, grpDownQuayCenter, grpOldAlleyOverhead);
-                outerMount.add(grpUpMountainOut, grpUpSavannaOut, grpDownMangroveOut, grpUpCityOut, grpUpOceanOut, grpDownTunnelOut, grpDownQuayOut, grpOldAlleyOut);
-                innerMount.add(grpUpMountainIn, grpUpSavannaIn, grpDownMangroveIn, grpUpCityIn, grpUpOceanIn, grpDownTunnelIn, grpDownQuayIn, grpOldAlleyIn);
+                // THÈME H (GORÉE BAS) : GROTTE CÔTIÈRE AVEC LAC INTÉRIEUR & LÉGÈRE CHUTE D'EAU AU-DESSUS DE LA VOIE
+                const grpGoreeCaveCenter = new THREE.Group();
+                const grpGoreeCaveOut = new THREE.Group();
+                const grpGoreeCaveIn = new THREE.Group();
+                const caveLakePlane = new THREE.Mesh(new THREE.PlaneGeometry(fullDeckW + 2.8, segDepth + 0.35), matLagoonWater);
+                caveLakePlane.rotation.x = -Math.PI / 2;
+                caveLakePlane.position.set(0, 0.08, 0);
+                const caveVault = new THREE.Mesh(new THREE.BoxGeometry(fullDeckW + 2.2, 1.15, segDepth + 0.15), matBasalt);
+                caveVault.position.set(0, 7.85, 0);
+                grpGoreeCaveCenter.add(caveLakePlane, caveVault);
+
+                const caveWallOut = new THREE.Mesh(new THREE.BoxGeometry(2.2, 8.2, segDepth + 0.12), matBasalt);
+                caveWallOut.position.set(1.15, 3.9, 0);
+                const caveLedgeOut = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.1, segDepth * 0.65), matStoneCurb);
+                caveLedgeOut.position.set(0.15, 1.4 + (s % 2) * 1.1, (s % 2 === 0 ? -0.9 : 0.9));
+                const caveGlowOut = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.55, 0.55), matSubNeon);
+                caveGlowOut.position.set(-0.02, 2.8, 0);
+                grpGoreeCaveOut.add(caveWallOut, caveLedgeOut, caveGlowOut);
+
+                const caveWallIn = new THREE.Mesh(new THREE.BoxGeometry(2.2, 8.2, segDepth + 0.12), matBasalt);
+                caveWallIn.position.set(1.15, 3.9, 0);
+                const caveGlowIn = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.55, 0.55), matSubNeon);
+                caveGlowIn.position.set(-0.02, 2.8, 0);
+                grpGoreeCaveIn.add(caveWallIn, caveGlowIn);
+
+                if (s % 3 === 1) {
+                    // Légère chute d'eau cristalline tombant de la voûte sous laquelle passe le Car Rapide
+                    const wfCurtainMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.56, side: THREE.DoubleSide, depthWrite: false });
+                    const wfCurtain = new THREE.Mesh(new THREE.PlaneGeometry(fullDeckW + 0.4, 7.1), wfCurtainMat);
+                    wfCurtain.position.set(0, 3.75, 0);
+                    const wfMistMat = new THREE.MeshBasicMaterial({ color: 0xf0f9ff, transparent: true, opacity: 0.45, depthWrite: false });
+                    const wfMist = new THREE.Mesh(new THREE.PlaneGeometry(fullDeckW + 0.8, 1.3), wfMistMat);
+                    wfMist.rotation.x = -Math.PI / 2;
+                    wfMist.position.set(0, 0.14, 0);
+                    grpGoreeCaveCenter.add(wfCurtain, wfMist);
+                }
+
+                // THÈME I (GORÉE HAUT) : QUARTIER COLONIAL COLORÉ, CORDES À LINGE & JOLIS BOSQUETS FLEURIS
+                const grpGoreeColOut = new THREE.Group();
+                const grpGoreeColIn = new THREE.Group();
+                const grpGoreeColOverhead = new THREE.Group();
+                const colPalette = [0xf97316, 0xec4899, 0x38bdf8, 0xfacc15, 0xfb7185, 0x34d399];
+                const colMatOut = getSharedVoxelWallMat(colPalette[s % colPalette.length]);
+                const colMatIn  = getSharedVoxelWallMat(colPalette[(s + 2) % colPalette.length]);
+
+                const colHouseOut = new THREE.Mesh(new THREE.BoxGeometry(3.4, 5.8 + (s % 2) * 1.1, segDepth), colMatOut);
+                colHouseOut.position.set(1.75, 2.9 + (s % 2) * 0.55, 0);
+                const colRoofOut = new THREE.Mesh(new THREE.BoxGeometry(3.7, 0.36, segDepth), matThiesBrick);
+                colRoofOut.position.set(1.65, 5.95 + (s % 2) * 1.1, 0);
+                const colShut1 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.4, 0.80), matWhite);
+                colShut1.position.set(0.02, 2.3, -1.5);
+                const colShut2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.4, 0.80), matTeal);
+                colShut2.position.set(0.02, 2.3, 1.5);
+                const groveOut = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95, 0), matForestLush);
+                groveOut.position.set(-0.42, 0.82, 0.3);
+                const groveBloomOut = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.46, 0.62), (s % 2 === 0) ? matPurple : matFlamboyantRed);
+                groveBloomOut.position.set(-0.42, 1.42, 0.3);
+                grpGoreeColOut.add(colHouseOut, colRoofOut, colShut1, colShut2, groveOut, groveBloomOut);
+
+                const colHouseIn = new THREE.Mesh(new THREE.BoxGeometry(2.8, 5.6 + ((s + 1) % 2) * 1.0, segDepth), colMatIn);
+                colHouseIn.position.set(1.45, 2.8 + ((s + 1) % 2) * 0.5, 0);
+                const colRoofIn = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.34, segDepth), matThiesBrick);
+                colRoofIn.position.set(1.40, 5.75 + ((s + 1) % 2) * 1.0, 0);
+                const groveIn = new THREE.Mesh(new THREE.DodecahedronGeometry(0.88, 0), matFoliage);
+                groveIn.position.set(-0.38, 0.78, -0.7);
+                const groveBloomIn = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.42, 0.56), matYellow);
+                groveBloomIn.position.set(-0.38, 1.32, -0.7);
+                grpGoreeColIn.add(colHouseIn, colRoofIn, groveIn, groveBloomIn);
+
+                // Cordes à linge colorées tendues entre les maisons coloniales au-dessus de la ruelle
+                const lineCord = new THREE.Mesh(new THREE.BoxGeometry(fullDeckW + 0.8, 0.04, 0.04), matBlack);
+                lineCord.position.set(0, 5.55, 0);
+                grpGoreeColOverhead.add(lineCord);
+                const clothHexes = [0xef4444, 0xfacc15, 0x38bdf8, 0xf8fafc, 0x4ade80, 0xf472b6];
+                for (let ci = 0; ci < 5; ci++) {
+                    const cx = -2.4 + ci * 1.2;
+                    const clothMat = getSharedLambertColorMat(clothHexes[(s + ci) % clothHexes.length]);
+                    const cloth = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.72 + (ci % 2) * 0.16, 0.06), clothMat);
+                    cloth.position.set(cx, 5.14 - (ci % 2) * 0.08, 0);
+                    cloth.rotation.z = ((ci % 2 === 0) ? 0.06 : -0.06);
+                    grpGoreeColOverhead.add(cloth);
+                }
+
+                centerSceneMount.add(grpDownMangroveCenter, grpDownTunnelCenter, grpDownQuayCenter, grpOldAlleyOverhead, grpGoreeCaveCenter, grpGoreeColOverhead);
+                outerMount.add(grpUpMountainOut, grpUpSavannaOut, grpDownMangroveOut, grpUpCityOut, grpUpOceanOut, grpDownTunnelOut, grpDownQuayOut, grpOldAlleyOut, grpGoreeCaveOut, grpGoreeColOut);
+                innerMount.add(grpUpMountainIn, grpUpSavannaIn, grpDownMangroveIn, grpUpCityIn, grpUpOceanIn, grpDownTunnelIn, grpDownQuayIn, grpOldAlleyIn, grpGoreeCaveIn, grpGoreeColIn);
 
                 // Supports panoramiques stabilisés à l'horizontale au niveau du sol naturel (habillent tous les côtés vides des rampes & raccourcis !)
                 const farPanoOutMount = new THREE.Group();
@@ -19721,7 +19819,13 @@ function initGame() {
                     grpDownQuayIn: grpDownQuayIn,
                     grpOldAlleyOut: grpOldAlleyOut,
                     grpOldAlleyIn: grpOldAlleyIn,
-                    grpOldAlleyOverhead: grpOldAlleyOverhead
+                    grpOldAlleyOverhead: grpOldAlleyOverhead,
+                    grpGoreeCaveCenter: grpGoreeCaveCenter,
+                    grpGoreeCaveOut: grpGoreeCaveOut,
+                    grpGoreeCaveIn: grpGoreeCaveIn,
+                    grpGoreeColOut: grpGoreeColOut,
+                    grpGoreeColIn: grpGoreeColIn,
+                    grpGoreeColOverhead: grpGoreeColOverhead
                 };
 
                 // Fige toutes les sous-hiérarchies statiques pour une fluidité maximale sur mobile !
@@ -19739,7 +19843,7 @@ function initGame() {
             const u = seg.userData;
             const sideSign = splitTrackState.sideSign;
             const themeId = splitTrackState.theme;
-            const isRuralSurface = (themeId === 'UP_MOUNTAIN' || themeId === 'UP_SAVANNA' || themeId === 'DOWN_MANGROVE' || themeId === 'DOWN_OLD_ALLEY');
+            const isRuralSurface = (themeId === 'UP_MOUNTAIN' || themeId === 'UP_SAVANNA' || themeId === 'DOWN_MANGROVE' || themeId === 'DOWN_OLD_ALLEY' || themeId === 'DOWN_GOREE_CAVE' || themeId === 'UP_GOREE_COLONIAL');
             const isUp = (splitTrackState.dir > 0);
 
             // Largeur progressive exacte : 3.42m (1 voie) à l'entrée -> 6.84m (2 voies) sur la section détachée !
@@ -19806,6 +19910,8 @@ function initGame() {
             const isTun = showPano && (themeId === 'DOWN_TUNNEL');
             const isQuy = showPano && (themeId === 'DOWN_QUAY');
             const isAly = showPano && (themeId === 'DOWN_OLD_ALLEY');
+            const isGorCave = showPano && (themeId === 'DOWN_GOREE_CAVE');
+            const isGorCol = showPano && (themeId === 'UP_GOREE_COLONIAL');
 
             u.grpUpMountainOut.visible = isMtn; u.grpUpMountainIn.visible = isMtn;
             u.grpUpSavannaOut.visible = isSav;  u.grpUpSavannaIn.visible = isSav;
@@ -19825,15 +19931,21 @@ function initGame() {
             if (u.grpOldAlleyOut) u.grpOldAlleyOut.visible = isAly;
             if (u.grpOldAlleyIn) u.grpOldAlleyIn.visible = isAly;
             if (u.grpOldAlleyOverhead) u.grpOldAlleyOverhead.visible = isAly && !hideRoofNearCam;
+            if (u.grpGoreeCaveCenter) u.grpGoreeCaveCenter.visible = isGorCave && !hideRoofNearCam;
+            if (u.grpGoreeCaveOut) u.grpGoreeCaveOut.visible = isGorCave;
+            if (u.grpGoreeCaveIn) u.grpGoreeCaveIn.visible = isGorCave;
+            if (u.grpGoreeColOut) u.grpGoreeColOut.visible = isGorCol;
+            if (u.grpGoreeColIn) u.grpGoreeColIn.visible = isGorCol;
+            if (u.grpGoreeColOverhead) u.grpGoreeColOverhead.visible = isGorCol && !hideRoofNearCam;
 
             // HABILLAGE DES CÔTÉS VIDES AU LOIN (dès que le joueur est engagé sur le raccourci, rampes comprises !)
             // - Côté extérieur : actif sur toute la rampe (0..240m & 740..980m) + sur les thèmes sans grand relief extérieur lointain (Savane, Mangrove, Ruelle)
             // - Côté intérieur (où la route principale a été masquée) : actif après l'embranchement sur Savane, Océan, Mangrove, Quai (ville haute) & Ruelle
             const showFarOut = splitTrackState.committed && (
-                isRampPhase || isSav || isMng || isAly
+                isRampPhase || isSav || isMng || isAly || isGorCol
             );
             const showFarIn = splitTrackState.committed && (
-                (isRampPhase && ratio > 0.22) || isSav || isOcn || isMng || isQuy || isAly
+                (isRampPhase && ratio > 0.22) || isSav || isOcn || isMng || isQuy || isAly || isGorCol
             );
 
             u.farOutUrban.visible   = showFarOut && !isZoneRural;
@@ -19848,6 +19960,12 @@ function initGame() {
         }
 
         function pickScenicThemeForSplit(isRural, dirSign) {
+            if (typeof isGoreeIslandActiveNow === 'function' && isGoreeIslandActiveNow()) {
+                if (dirSign < 0) {
+                    return { id: 'DOWN_GOREE_CAVE', label: '🕳️ GORÉE CAVE SHORTCUT • UNDERGROUND LAKE & WATERFALL' };
+                }
+                return { id: 'UP_GOREE_COLONIAL', label: '🏘️ COLONIAL QUARTER SHORTCUT • CLOTHESLINES & GROVES' };
+            }
             const zid = activeSceneryZone ? activeSceneryZone.id : '';
             const hasWaterContext = Boolean(activeSceneryZone && activeSceneryZone.showOcean);
             const isForestContext = isCoveredCanopyForestZone(zid);
@@ -20095,9 +20213,9 @@ function initGame() {
             const inDetachedPanorama = splitTrackState.committed &&
                 (playerLocalDist >= DETOUR_RAMP_LEN && playerLocalDist <= SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN);
 
-            playerInSubTunnelLane = Boolean(inDetachedPanorama && splitTrackState.theme === 'DOWN_TUNNEL');
+            playerInSubTunnelLane = Boolean(inDetachedPanorama && (splitTrackState.theme === 'DOWN_TUNNEL' || splitTrackState.theme === 'DOWN_GOREE_CAVE'));
             playerInMangroveWater = Boolean(
-                inDetachedPanorama && (splitTrackState.theme === 'DOWN_MANGROVE' || splitTrackState.theme === 'DOWN_QUAY')
+                inDetachedPanorama && (splitTrackState.theme === 'DOWN_MANGROVE' || splitTrackState.theme === 'DOWN_QUAY' || splitTrackState.theme === 'DOWN_GOREE_CAVE')
             );
 
             // Bonus d'arrivée dans la zone panoramique à 2 voies (+100 FCFA)
@@ -24950,6 +25068,8 @@ function initGame() {
         }
 
         function createDakarOnwardsRoadVehicle(lane, inJam = false) {
+            if (typeof isGoreeIslandActiveNow === 'function' && isGoreeIslandActiveNow()) return createGoreeRoadVehicle(lane, inJam);
+            if (activeCountryId === 'MALI') return createMaliRoadVehicle(lane, inJam);
             const pick = Math.random();
             if (canSpawnHeavyTransitBusHere() && pick < 0.22) {
                 return enableShadowCast(createPublicTransitBusMesh(lane, inJam));
@@ -25274,6 +25394,92 @@ function initGame() {
             if (ud.animCrank) ud.animCrank.rotation.x = ph;
         }
 
+        function createBushTaxiObstacleMesh(lane, inJam = false) {
+            const t = createDakarTaxiMesh(lane, inJam);
+            const rack = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.10, 2.2), matRailIron);
+            rack.position.set(0, 1.88, 0.15);
+            const bag1 = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.42, 0.78), matOrange);
+            bag1.position.set(-0.28, 2.12, 0.45);
+            const bag2 = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.36, 0.70), matBlue);
+            bag2.position.set(0.30, 2.09, -0.25);
+            const tarp = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.24, 0.85), matYellow);
+            tarp.position.set(0, 2.04, -0.75);
+            t.add(rack, bag1, bag2, tarp);
+            t.userData.type = 'bush_taxi';
+            t.userData.crashLabel = 'HIT A BUSH TAXI!';
+            t.userData.speed = inJam ? 0.12 : (0.19 + Math.random() * 0.08);
+            return enableShadowCast(t);
+        }
+
+        function createHorseRiderObstacleMesh(lane, inJam = false) {
+            const group = new THREE.Group();
+            const coatHexes = [0x6b3e26, 0x8d5524, 0xd6d3d1, 0x3f2314];
+            const coatMat = getSharedLambertColorMat(coatHexes[Math.floor(Math.random() * coatHexes.length)]);
+            const robeMat = getSharedLambertColorMat([0xf8fafc, 0x0284c7, 0xeab308, 0x16a34a][Math.floor(Math.random() * 4)]);
+
+            const body = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.74, 1.85), coatMat);
+            body.position.set(0, 1.28, 0);
+            const neck = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.82, 0.44), coatMat);
+            neck.position.set(0, 1.78, -0.86);
+            neck.rotation.x = 0.34;
+            const head = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.34, 0.62), coatMat);
+            head.position.set(0, 2.12, -1.12);
+            head.rotation.x = 0.22;
+            const mane = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.72, 0.16), matBlack);
+            mane.position.set(0, 1.84, -0.68);
+            mane.rotation.x = 0.34;
+            const tail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.68, 0.14), matBlack);
+            tail.position.set(0, 1.15, 0.96);
+            tail.rotation.x = -0.25;
+            group.add(body, neck, head, mane, tail);
+
+            const animLegs = [];
+            [[-0.22, -0.68, 0], [0.22, -0.68, Math.PI], [-0.22, 0.68, Math.PI], [0.22, 0.68, 0]].forEach(([lx, lz, ph]) => {
+                const pivot = new THREE.Group();
+                pivot.position.set(lx, 0.96, lz);
+                const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.96, 0.18), coatMat);
+                leg.position.y = -0.48;
+                pivot.add(leg);
+                pivot.userData.phase = ph;
+                animLegs.push(pivot);
+                group.add(pivot);
+            });
+
+            const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.86, 0.44), robeMat);
+            torso.position.set(0, 2.02, 0.08);
+            const riderHead = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.36, 0.34), matSkinDark);
+            riderHead.position.set(0, 2.62, 0.06);
+            const turban = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.20, 0.42), matWhite);
+            turban.position.set(0, 2.82, 0.06);
+            group.add(torso, riderHead, turban);
+
+            group.userData = {
+                type: 'horse_rider',
+                crashLabel: 'HIT A HORSE RIDER!',
+                lane: lane,
+                width: 1.25,
+                length: 2.55,
+                speed: inJam ? 0.06 : (0.11 + Math.random() * 0.05),
+                inJam: inJam,
+                animLegs: animLegs,
+                blinkPhase: Math.random() * Math.PI * 2
+            };
+            return enableShadowCast(group);
+        }
+
+        function createMaliRoadVehicle(lane, inJam = false) {
+            const isMaliRural = isRuralForHerdCluster();
+            const r = Math.random();
+            if (isMaliRural) {
+                if (r < 0.36) return createBushTaxiObstacleMesh(lane, inJam);
+                if (r < 0.68) return Math.random() < 0.55 ? createFarmersRuralTruckMesh(lane, inJam) : enableShadowCast(createTruckObstacleMesh(lane, inJam));
+                return createHorseRiderObstacleMesh(lane, inJam);
+            }
+            if (r < 0.72) return enableShadowCast(createMototaxiObstacleMesh(lane));
+            if (r < 0.88) return enableShadowCast(createDakarTaxiMesh(lane, inJam));
+            return enableShadowCast(createCivilianCarMesh(lane, inJam, 1));
+        }
+
         function createRandomRoadVehicle(lane, inJam = false) {
             const effRivalDay = (activeCountryId === 'SENEGAL') ? currentDay : Math.max(currentDay, 11);
             const rProf = getRivalAggressionProfile();
@@ -25283,6 +25489,7 @@ function initGame() {
                 return enableShadowCast(createRivalCarRapideMesh(lane, false));
             }
             if (typeof isGoreeIslandActiveNow === 'function' && isGoreeIslandActiveNow()) return createGoreeRoadVehicle(lane, inJam);
+            if (activeCountryId === 'MALI') return createMaliRoadVehicle(lane, inJam);
             const pick = Math.random();
             if (pick < 0.24) return enableShadowCast(createDakarTaxiMesh(lane, inJam));
             if (pick < 0.56) return enableShadowCast(createCivilianCarMesh(lane, inJam));
@@ -29241,7 +29448,7 @@ function initGame() {
             const canSpawnPolice = currentDay >= 3 && freeLanes.length === 3 && !policeTooClose && !parkedNearSpawn && (!hasActivePoliceAhead || Math.random() < 0.14);
             const isRuralBusZone = !spawnOnDetour && isRuralForHerdCluster();
             const hasActiveDrunkDriver = obstacles.some(o => o && o.userData && o.userData.type === 'drunk_driver' && !o.userData.leaving);
-            const isUrbanDrunkZone = !spawnOnDetour && !hasActiveDrunkDriver && isUrbanCityForParkedCars();
+            const isUrbanDrunkZone = isFeatureUnlockedDay(13) && !spawnOnDetour && !hasActiveDrunkDriver && isUrbanCityForParkedCars();
 
             if (fuel < 70 && r < 0.22) {
                 const built = createFuelCanisterMesh();
@@ -30290,6 +30497,7 @@ function initGame() {
                 monMesh.position.set(0, 0.36, monS);
                 carrefourObj.add(monMesh);
                 showFloatingGain(pendingMonCfg.label, '#fde047');
+                if (pendingMonCfg.id) unlockBadge('monument_' + pendingMonCfg.id);
             }
 
             for (let bi = -2; bi <= 2; bi++) {
