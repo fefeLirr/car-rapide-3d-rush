@@ -47,7 +47,6 @@
             z-index: 1;
             background-color: #52c4f7;
             touch-action: none;
-            filter: saturate(1.08) contrast(1.02);
         }
         #game-container canvas {
             position: absolute;
@@ -76,11 +75,7 @@
             z-index: 4;
             opacity: 0;
             transition: opacity 0.24s ease-out;
-            backdrop-filter: blur(2.6px) saturate(1.12);
-            -webkit-backdrop-filter: blur(2.6px) saturate(1.12);
-            -webkit-mask-image: radial-gradient(circle at 50% 53%, transparent 44%, rgba(0, 0, 0, 0.55) 74%, #000000 100%);
-            mask-image: radial-gradient(circle at 50% 53%, transparent 44%, rgba(0, 0, 0, 0.55) 74%, #000000 100%);
-            background: radial-gradient(circle at 50% 53%, transparent 52%, rgba(125, 211, 252, 0.16) 86%, rgba(56, 189, 248, 0.30) 100%);
+            background: radial-gradient(circle at 50% 53%, transparent 46%, rgba(186, 230, 253, 0.18) 76%, rgba(56, 189, 248, 0.38) 100%);
         }
         #glide-speed-blur.active {
             opacity: 1;
@@ -6380,11 +6375,19 @@ function initGame() {
                     },
                     {
                         biomeId: 'SN_BALNEAIRE_BOLONG',
-                        fromDay: 5, toDay: 6,
+                        fromDay: 5, toDay: 5,
                         cityId: 'SALY_SALOUM', cityName: 'Saly & Saloum',
                         subtitle: 'Coastal Resorts, Pirogue Beaches, Lac Rose & Bolongs',
-                        toast: '🏖️ COASTAL RESORTS, BEACHES & BOLONGS (D5-6)',
+                        toast: '🏖️ COASTAL RESORTS, BEACHES & BOLONGS (D5)',
                         zones: ['DAKAR_BEACH', 'DJILOR_SINE_SALOUM_JETTY', 'WOODEN_WATER_BRIDGE', 'SN_LAC_ROSE_SALT', 'RURAL_SCENIC_LAKES']
+                    },
+                    {
+                        biomeId: 'SN_SALY_PLAGES_LOINTAINES',
+                        fromDay: 6, toDay: 6,
+                        cityId: 'SALY_SALOUM', cityName: 'Saly & Petite Côte',
+                        subtitle: 'Fish Market, Beach Huts, Sand Stadiums & Colorful Umbrella Markets',
+                        toast: '🐟 FISH MARKET, BEACH HUTS & UMBRELLA MARKETS (D6)',
+                        zones: ['SALY_BEACH_LIFE', 'SALY_FISH_MARKET', 'SALY_SHORE_WAVES']
                     },
                     {
                         biomeId: 'SN_TOUBA_SAINTE',
@@ -9341,11 +9344,11 @@ function initGame() {
         const _overcastHoriz = new THREE.Color(0xcbd5e1);
         // Palette d'un pur ciel bleu limpide sans soleil (azur profond -> bleu ciel clair -> horizon bleu glacé lumineux, sans disque ni halo jaune)
         const SKY_BLUE_SUNLESS_PALETTES = [
-            { r: 1.00, z: 0x0264a8, m: 0x0ea5e9, l: 0x67d4fc, h: 0xd8f3ff },
-            { r: 0.76, z: 0x0369a1, m: 0x22b8f6, l: 0x7dd3fc, h: 0xe0f5ff },
-            { r: 0.50, z: 0x1d4ed8, m: 0x3b82f6, l: 0x93c5fd, h: 0xdbeafe },
-            { r: 0.30, z: 0x1e40af, m: 0x2563eb, l: 0x60a5fa, h: 0xbfdbfe },
-            { r: 0.14, z: 0x1e3a8a, m: 0x1d4ed8, l: 0x3b82f6, h: 0x93c5fd },
+            { r: 1.00, z: 0x0264a8, m: 0x0ea5e9, l: 0x38bdf8, h: 0x7dd3fc },
+            { r: 0.76, z: 0x0369a1, m: 0x22b8f6, l: 0x56c7fa, h: 0x93c5fd },
+            { r: 0.50, z: 0x1d4ed8, m: 0x3b82f6, l: 0x60a5fa, h: 0x93c5fd },
+            { r: 0.30, z: 0x1e40af, m: 0x2563eb, l: 0x4f8ef7, h: 0x7db3fc },
+            { r: 0.14, z: 0x1e3a8a, m: 0x1d4ed8, l: 0x3b82f6, h: 0x60a5fa },
             { r: 0.05, z: 0x0f172a, m: 0x1e3a8a, l: 0x1d4ed8, h: 0x3b82f6 },
             { r: 0.00, z: 0x060a14, m: 0x0f172a, l: 0x1e1b4b, h: 0x312e81 }
         ];
@@ -9363,9 +9366,12 @@ function initGame() {
         let mistMix = 0;
         let isSandstorming = false;
         let sandstormMix = 0;
-        const _mistSkyCol = new THREE.Color(0xdbe4ee);
+        const _mistSkyCol = new THREE.Color(0x9fb4c8);
         const _sandZenithCol = new THREE.Color(0xc28538);
         const _sandHorizCol = new THREE.Color(0xe09f41);
+        const _targetFogColor = new THREE.Color(0x56c7fa);
+        const _horizonTintBase = new THREE.Color();
+        let horizonTintReady = false;
         let lastSkyGradPaintMs = -999;
         let lastSkyGradSig = '';
 
@@ -9461,12 +9467,27 @@ function initGame() {
             skyGradientTexture.needsUpdate = true;
 
             scene.background = skyGradientTexture;
+            // Couleur de brume lointaine fidèle à la teinte réelle du ciel (azur, or, crépuscule, nuit, pluie, brouillard ou sable — jamais blanc délavé)
+            _targetFogColor.copy(_skyColM).lerp(_skyColL, 0.56).lerp(_skyColH, 0.24);
             if (scene.fog) {
-                // La brume d'horizon épouse fidèlement la bande dorée de l'horizon pour une fusion lumineuse
-                _skyTmpA.copy(_skyColL).lerp(_skyColH, 0.72);
-                scene.fog.color.copy(_skyTmpA);
+                scene.fog.color.copy(_targetFogColor);
             }
-            return _skyTmpA;
+            // Adapte subtilement les silhouettes lointaines d'horizon à la teinte actuelle du ciel (uniquement une fois créées)
+            if (horizonTintReady) {
+                _horizonTintBase.setHex(0x131c2b).lerp(_targetFogColor, 0.34);
+                matHorizonDarkDeep.color.copy(_horizonTintBase);
+                _horizonTintBase.setHex(0x1b273b).lerp(_targetFogColor, 0.40);
+                matHorizonDarkMid.color.copy(_horizonTintBase);
+                _horizonTintBase.setHex(0x24334a).lerp(_targetFogColor, 0.46);
+                matHorizonDarkSoft.color.copy(_horizonTintBase);
+                _horizonTintBase.setHex(0x0f1726).lerp(_targetFogColor, 0.30);
+                matHorizonDarkPeak.color.copy(_horizonTintBase);
+                _horizonTintBase.setHex(0x111d24).lerp(_targetFogColor, 0.34);
+                matHorizonDarkTree.color.copy(_horizonTintBase);
+                _horizonTintBase.setHex(0x172638).lerp(_targetFogColor, 0.38);
+                matHorizonDarkIsle.color.copy(_horizonTintBase);
+            }
+            return _targetFogColor;
         }
 
         const COUNTRY_SKY_TINT = {
@@ -9496,32 +9517,41 @@ function initGame() {
         let ecoBatteryMode = false;
         try { ecoBatteryMode = localStorage.getItem('car_rapide_eco_mode') === '1'; } catch (e) {}
 
-        const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || (window.innerWidth <= 900);
+        const isAndroidDevice = /Android/i.test(navigator.userAgent || '');
+        const isMobileDevice = isAndroidDevice || /iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || (window.innerWidth <= 900);
         const renderer = new THREE.WebGLRenderer({
-            antialias: !(isMobileDevice && (window.devicePixelRatio || 1) >= 1.5),
+            antialias: !(isMobileDevice && (window.devicePixelRatio || 1) >= 1.25),
             alpha: false,
             stencil: false,
             depth: true,
-            precision: 'highp',
-            powerPreference: isMobileDevice ? 'default' : 'high-performance'
+            precision: isAndroidDevice ? 'mediump' : 'highp',
+            powerPreference: 'high-performance'
         });
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = (ecoBatteryMode || isMobileDevice) ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
         renderer.shadowMap.autoUpdate = !isMobileDevice;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 0.68;
+        renderer.toneMappingExposure = 0.71;
         const hwAnisotropy = (() => {
             try { return renderer.capabilities.getMaxAnisotropy() || 1; } catch (e) { return 1; }
         })();
-        const OPTIMAL_ANISOTROPY = Math.min(hwAnisotropy, isMobileDevice ? 4 : 8);
+        const OPTIMAL_ANISOTROPY = Math.min(hwAnisotropy, isAndroidDevice ? 2 : (isMobileDevice ? 4 : 8));
+
+        // Échelle de résolution dynamique (DRS) sur Android/mobile : préserve la netteté HD tout en évitant les chutes de FPS
+        let dynamicResScale = 1.0;
+        let perfEmaMs = 16.7;
+        let perfAdjustCooldown = 0;
+
+        function getTargetPixelRatio() {
+            const dpr = window.devicePixelRatio || 1;
+            const mobileCap = isAndroidDevice ? 1.30 : 1.50;
+            const baseCap = ecoBatteryMode ? 1.05 : (isMobileDevice ? mobileCap : 2.25);
+            const scaled = Math.min(dpr, baseCap) * (isMobileDevice ? dynamicResScale : 1.0);
+            return Math.max(isAndroidDevice ? 0.85 : 1.0, Math.min(baseCap, scaled));
+        }
 
         function applyRendererQuality() {
-            const dpr = window.devicePixelRatio || 1;
-            const screenArea = Math.max(320, window.innerWidth || 390) * Math.max(240, window.innerHeight || 844);
-            // Équilibre netteté HD / thermique mobile : jusqu'à 2.0x sur écrans standards, 1.80x sur très grands écrans mobiles, 1.25x en mode Éco
-            const mobileCap = 1.5;
-            const maxRatio = ecoBatteryMode ? 1.25 : (isMobileDevice ? mobileCap : 2.25);
-            renderer.setPixelRatio(Math.min(dpr, maxRatio));
+            renderer.setPixelRatio(getTargetPixelRatio());
             const w = Math.max(320, window.innerWidth || document.documentElement.clientWidth);
             const h = Math.max(240, window.innerHeight || document.documentElement.clientHeight);
             renderer.setSize(w, h);
@@ -9564,7 +9594,7 @@ function initGame() {
         dirLight.position.set(-36, 24, 18);
         dirLight.castShadow = true;
         function applyShadowQuality() {
-            const res = ecoBatteryMode ? 1024 : (isMobileDevice ? 1280 : 2048);
+            const res = (ecoBatteryMode || isAndroidDevice) ? 1024 : (isMobileDevice ? 1024 : 2048);
             const wantType = (ecoBatteryMode || isMobileDevice) ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
             if (dirLight.shadow.mapSize.width !== res || renderer.shadowMap.type !== wantType) {
                 dirLight.shadow.mapSize.set(res, res);
@@ -9573,14 +9603,15 @@ function initGame() {
                 scene.traverse((n) => { if (n.material) { const ms = Array.isArray(n.material) ? n.material : [n.material]; ms.forEach(m => { m.needsUpdate = true; }); } });
             }
         }
-        dirLight.shadow.mapSize.set(ecoBatteryMode ? 1024 : (isMobileDevice ? 1280 : 2048), ecoBatteryMode ? 1024 : (isMobileDevice ? 1280 : 2048));
+        const initShadowRes = (ecoBatteryMode || isMobileDevice) ? 1024 : 2048;
+        dirLight.shadow.mapSize.set(initShadowRes, initShadowRes);
         dirLight.shadow.radius = 1.15;
         dirLight.shadow.camera.near = 2;
-        dirLight.shadow.camera.far = 240;
-        dirLight.shadow.camera.left = -78;
-        dirLight.shadow.camera.right = 78;
-        dirLight.shadow.camera.top = 92;
-        dirLight.shadow.camera.bottom = -92;
+        dirLight.shadow.camera.far = isMobileDevice ? 155 : 240;
+        dirLight.shadow.camera.left = isMobileDevice ? -46 : -78;
+        dirLight.shadow.camera.right = isMobileDevice ? 46 : 78;
+        dirLight.shadow.camera.top = isMobileDevice ? 62 : 92;
+        dirLight.shadow.camera.bottom = isMobileDevice ? -44 : -92;
         dirLight.shadow.camera.updateProjectionMatrix();
         dirLight.shadow.bias = -0.00018;
         dirLight.shadow.normalBias = 0.012;
@@ -9598,6 +9629,10 @@ function initGame() {
                 if (node.isSprite || (node.userData && node.userData.noShadow)) {
                     node.castShadow = false;
                     node.receiveShadow = false;
+                    return;
+                }
+                if (node.userData && node.userData.noShadowCast) {
+                    node.castShadow = false;
                     return;
                 }
                 if (!node.isMesh || !node.material) return;
@@ -10161,19 +10196,21 @@ function initGame() {
                     const clearLight = Math.max(0.24, (1.0 - Math.max(ov, rainFactor) * 0.58) * shadeDim);
                     const duskWarmth = Math.max(0, Math.min(1, (0.42 - clampedRatio) / 0.32));
 
-                    _skyTmpA.setHex(0x1ccdf2).lerp(_skyTmpB.setHex(0x0a9be6), duskWarmth * 0.30 + rainFactor * 0.40);
-                    if (ov > 0.001) _skyTmpA.lerp(_skyTmpB.setHex(0x2b6cb0), ov * 0.40);
-                    if (underDenseCanopyShade) _skyTmpA.lerp(_skyTmpB.setHex(0x0d9488), 0.32);
+                    // Couleur bleu turquoise vibrante ; sous la pluie, s'éclaire vers un bleu ciel frais pour les vagues
+                    _skyTmpA.setHex(0x0ad4df).lerp(_skyTmpB.setHex(0x0688a8), duskWarmth * 0.25);
+                    if (rainFactor > 0.001) _skyTmpA.lerp(_skyTmpB.setHex(0x58c4f6), rainFactor * 0.55);
+                    if (ov > 0.001) _skyTmpA.lerp(_skyTmpB.setHex(0x38bdf8), ov * 0.24);
+                    if (underDenseCanopyShade) _skyTmpA.lerp(_skyTmpB.setHex(0x0d9488), 0.28);
                     matOcean.color.copy(_skyTmpA);
-                    matFordWater.color.copy(_skyTmpA).lerp(_skyTmpB.setHex(0x48cae4), 0.34);
+                    matFordWater.color.copy(_skyTmpA).lerp(_skyTmpB.setHex(0x48e5e4), 0.34);
 
                     matOcean.specular.copy(tempSunHaloColor).lerp(matWhite.color, 0.45).multiplyScalar(clearLight);
                     matFordWater.specular.copy(tempSunCoreColor).lerp(matWhite.color, 0.55).multiplyScalar(clearLight);
                     matOcean.shininess = 72 + clearLight * 62;
                     matFordWater.shininess = 78 + clearLight * 62;
 
-                    matOcean.opacity = 0.80 + (1.0 - clearLight) * 0.08;
-                    matFordWater.opacity = 0.80 + (1.0 - clearLight) * 0.08;
+                    matOcean.opacity = 1.0;
+                    matFordWater.opacity = 1.0;
 
                     if (window.__matWaterSkyReflect) {
                         window.__matWaterSkyReflect.color.copy(_skyColH).lerp(tempSunHaloColor, duskWarmth * 0.45);
@@ -10845,31 +10882,35 @@ function initGame() {
 
         // Uniforms globaux partagés entre toutes les surfaces d'eau 3D style Super Mario Sunshine (Île Delfino)
         const fluidWaterUniforms = {
-            uTime:       { value: 0.0 },
-            uCamPos:     { value: new THREE.Vector3(0, 6.2, 11.5) },
-            uCarPos:     { value: new THREE.Vector3(0, 0, 0) },
-            uSunDir:     { value: new THREE.Vector3(-0.45, 0.65, -0.60).normalize() },
-            uSkyZenith:  { value: new THREE.Color(0x0284c7) },
-            uSkyHorizon: { value: new THREE.Color(0xfef08a) },
-            uSunColor:   { value: new THREE.Color(0xfffef5) },
-            uRainMix:    { value: 0.0 },
-            uClearLight: { value: 1.0 }
+            uTime:        { value: 0.0 },
+            uCamPos:      { value: new THREE.Vector3(0, 6.2, 11.5) },
+            uCarPos:      { value: new THREE.Vector3(0, 0, 0) },
+            uSunDir:      { value: new THREE.Vector3(-0.45, 0.65, -0.60).normalize() },
+            uSkyZenith:   { value: new THREE.Color(0x0284c7) },
+            uSkyHorizon:  { value: new THREE.Color(0xfef08a) },
+            uSunColor:    { value: new THREE.Color(0xfffef5) },
+            uRainMix:     { value: 0.0 },
+            uClearLight:  { value: 1.0 },
+            uRoadCenterX: { value: 0.0 }
         };
         window.__fluidWaterUniforms = fluidWaterUniforms;
 
-        // Houle trochoïdale Gerstner synchrone côté JS pour faire surfer les pirogues exactement sur les vraies vagues 3D !
+        // Houle trochoïdale Gerstner synchrone côté JS (s'agite fortement sous la pluie !)
         function sampleOceanFluidWave(wx, wz, tSec) {
+            const rainBoost = fluidWaterUniforms ? Math.max(0, Math.min(1, fluidWaterUniforms.uRainMix.value || 0)) : 0;
+            const wSpeed = 1.0 + rainBoost * 0.65;
             const shoreFade = Math.max(0, Math.min(1, (Math.abs(wx) - 10.2) / 10.5));
             const smoothShore = shoreFade * shoreFade * (3 - 2 * shoreFade);
-            const p1 = (wx * 0.84 + wz * 0.54) * 0.17 + tSec * 1.85;
-            const p2 = (-wx * 0.54 + wz * 0.84) * 0.21 - tSec * 1.42;
-            const p3 = (wx * 0.79 - wz * 0.61) * 0.36 + tSec * 2.55;
-            const p4 = (wx * 0.62 + wz * 0.78) * 0.58 - tSec * 3.25;
+            const p1 = (wx * 0.84 + wz * 0.54) * 0.17 + tSec * 1.85 * wSpeed;
+            const p2 = (-wx * 0.54 + wz * 0.84) * 0.21 - tSec * 1.42 * wSpeed;
+            const p3 = (wx * 0.79 - wz * 0.61) * 0.36 + tSec * 2.55 * wSpeed;
+            const p4 = (wx * 0.62 + wz * 0.78) * 0.58 - tSec * 3.25 * wSpeed;
             const g1 = Math.sin(p1) + 0.22 * Math.sin(2.0 * p1);
             const g2 = Math.sin(p2) + 0.18 * Math.sin(2.0 * p2);
             const g3 = Math.sin(p3);
             const g4 = Math.cos(p4);
-            return (g1 * 0.44 + g2 * 0.30 + g3 * 0.16 + g4 * 0.10) * 0.38 * smoothShore;
+            const rainChop = rainBoost > 0.01 ? (Math.sin((wx * 0.92 - wz * 0.39) * 0.85 + tSec * 4.8) * 0.20 * rainBoost) : 0;
+            return ((g1 * 0.44 + g2 * 0.30 + g3 * 0.16 + g4 * 0.10) * 0.38 * (1.0 + rainBoost * 1.45) + rainChop) * smoothShore;
         }
         window.__sampleOceanFluidWave = sampleOceanFluidWave;
 
@@ -10877,6 +10918,9 @@ function initGame() {
             const tSec = nowMs * 0.001;
             fluidWaterUniforms.uTime.value = tSec;
             fluidWaterUniforms.uCamPos.value.copy(camera.position);
+            if (typeof getRoadCurveX === 'function') {
+                fluidWaterUniforms.uRoadCenterX.value = getRoadCurveX(0);
+            }
             if (typeof carRapide !== 'undefined' && carRapide) {
                 fluidWaterUniforms.uCarPos.value.copy(carRapide.position);
             }
@@ -10898,6 +10942,12 @@ function initGame() {
                 seaSurfWave2.position.x = -61.5 + swash2 * 1.22;
             }
             matSeaFoam.opacity = 0.82 + 0.14 * (0.5 + 0.5 * Math.cos(tSec * 2.0));
+            if (typeof texBeachSwash !== 'undefined') {
+                // Vagues du Jour 6 : les crêtes d'écume avancent vers la plage puis se retirent doucement
+                texBeachSwash.offset.x = Math.sin(tSec * 0.9) * 0.085 - 0.01;
+                texBeachSwash.offset.y = (tSec * 0.018) % 1;
+                matBeachSwash.opacity = 0.78 + 0.16 * (0.5 + 0.5 * Math.sin(tSec * 1.8 + 1.3));
+            }
         }
 
         function applyFluidBuoyancyToPirogue(p, tSec) {
@@ -10939,6 +10989,7 @@ function initGame() {
                 shader.uniforms.uSunColor = fluidWaterUniforms.uSunColor;
                 shader.uniforms.uRainMix = fluidWaterUniforms.uRainMix;
                 shader.uniforms.uClearLight = fluidWaterUniforms.uClearLight;
+                shader.uniforms.uRoadCenterX = fluidWaterUniforms.uRoadCenterX;
 
                 shader.uniforms.uWaveAmp = uWaveAmp;
                 shader.uniforms.uWaveFreq = uWaveFreq;
@@ -10955,6 +11006,8 @@ function initGame() {
                     uniform float uTime;
                     uniform float uWaveAmp;
                     uniform float uWaveFreq;
+                    uniform float uRainMix;
+                    uniform float uRoadCenterX;
                     uniform vec3 uCarPos;
                     varying vec3 vFluidWorldPos;
                     varying float vFluidUpMask;
@@ -10969,31 +11022,39 @@ function initGame() {
                     vec3 fluidWNorm = normalize( mat3( modelMatrix ) * objectNormal );
                     vFluidUpMask = smoothstep( 0.50, 0.88, fluidWNorm.y );
                     vec4 fluidBaseW = modelMatrix * vec4( transformed, 1.0 );
-                    float fShoreFade = ( uWaveAmp > 0.12 ) ? smoothstep( 10.2, 20.8, abs( fluidBaseW.x ) ) : 1.0;
+                    float fShoreFade = ( uWaveAmp > 0.12 ) ? smoothstep( 10.2, 20.8, abs( fluidBaseW.x - uRoadCenterX ) ) : 1.0;
                     vec2 fw = fluidBaseW.xz * uWaveFreq;
 
-                    // 4 trains d'ondes trochoïdales de Gerstner en vraie 3D (déplacement XZ pincé + hauteur Y + pentes exactes)
+                    // Agitation & houle amplifiées lorsqu'il pleut (vagues plus hautes, plus rapides et clapot croisé !)
+                    float rainStorm = clamp( uRainMix, 0.0, 1.0 );
+                    float wSpeed = 1.0 + rainStorm * 0.65;
+
                     vec2 d1 = vec2( 0.84, 0.54 );
                     vec2 d2 = vec2( -0.54, 0.84 );
                     vec2 d3 = vec2( 0.79, -0.61 );
                     vec2 d4 = vec2( 0.62, 0.78 );
 
-                    float ph1 = dot( fw, d1 ) * 0.17 + uTime * 1.85;
-                    float ph2 = dot( fw, d2 ) * 0.21 - uTime * 1.42;
-                    float ph3 = dot( fw, d3 ) * 0.36 + uTime * 2.55;
-                    float ph4 = dot( fw, d4 ) * 0.58 - uTime * 3.25;
+                    float ph1 = dot( fw, d1 ) * 0.17 + uTime * 1.85 * wSpeed;
+                    float ph2 = dot( fw, d2 ) * 0.21 - uTime * 1.42 * wSpeed;
+                    float ph3 = dot( fw, d3 ) * 0.36 + uTime * 2.55 * wSpeed;
+                    float ph4 = dot( fw, d4 ) * 0.58 - uTime * 3.25 * wSpeed;
 
                     float s1 = sin( ph1 ); float c1 = cos( ph1 );
                     float s2 = sin( ph2 ); float c2 = cos( ph2 );
                     float s3 = sin( ph3 ); float c3 = cos( ph3 );
                     float s4 = cos( ph4 ); float c4 = -sin( ph4 );
 
-                    float hWave = ( ( s1 + 0.22 * sin( 2.0 * ph1 ) ) * 0.44
-                                  + ( s2 + 0.18 * sin( 2.0 * ph2 ) ) * 0.30
+                    float hWave = ( ( s1 + 0.24 * sin( 2.0 * ph1 ) ) * 0.44
+                                  + ( s2 + 0.20 * sin( 2.0 * ph2 ) ) * 0.30
                                   + s3 * 0.16 + s4 * 0.10 );
 
-                    float effAmp = uWaveAmp * fShoreFade * vFluidUpMask;
-                    vec2 gerstnerXZ = ( d1 * c1 * 0.36 + d2 * c2 * 0.26 + d3 * c3 * 0.14 ) * ( effAmp * 0.85 );
+                    float effAmp = uWaveAmp * ( 1.0 + rainStorm * 1.45 ) * fShoreFade * vFluidUpMask;
+                    vec2 gerstnerXZ = ( d1 * c1 * 0.38 + d2 * c2 * 0.28 + d3 * c3 * 0.16 ) * ( effAmp * 0.90 );
+
+                    // Clapot croisé nerveux supplémentaire pendant la pluie
+                    float phRainA = dot( fw, vec2( 0.92, -0.39 ) ) * 0.82 + uTime * 4.8;
+                    float phRainB = dot( fw, vec2( -0.45, -0.89 ) ) * 1.12 - uTime * 5.6;
+                    float rainChop = ( sin( phRainA ) * 0.55 + cos( phRainB ) * 0.45 ) * rainStorm * 0.24 * fShoreFade * vFluidUpMask;
 
                     // Ondes concentriques 3D autour du Car Rapide lorsqu'il franchit un gué ou une piste inondée
                     float distCar = length( fluidBaseW.xz - uCarPos.xz );
@@ -11002,12 +11063,13 @@ function initGame() {
                     float wakeRing = sin( distCar * 4.2 - uTime * 11.5 ) * wakeEnv * 0.14;
                     vCarWake = wakeEnv * clamp( 0.5 + 0.5 * sin( distCar * 4.2 - uTime * 11.5 ), 0.0, 1.0 );
 
-                    vWaveSlope = ( d1 * c1 * 0.075 + d2 * c2 * 0.063 + d3 * c3 * 0.058 + d4 * c4 * 0.058 ) * ( effAmp * uWaveFreq * 2.4 );
-                    vFluidCrest = clamp( hWave * 0.62 + 0.42 + vCarWake * 0.45, 0.0, 1.0 );
+                    vWaveSlope = ( d1 * c1 * 0.075 + d2 * c2 * 0.063 + d3 * c3 * 0.058 + d4 * c4 * 0.058 ) * ( effAmp * uWaveFreq * 2.5 )
+                               + vec2( cos( phRainA ), -sin( phRainB ) ) * ( rainStorm * 0.26 * fShoreFade * vFluidUpMask );
+                    vFluidCrest = clamp( hWave * ( 0.62 + rainStorm * 0.24 ) + 0.42 + rainChop * 1.2 + vCarWake * 0.45, 0.0, 1.0 );
 
                     transformed.x += gerstnerXZ.x;
                     transformed.z += gerstnerXZ.y;
-                    transformed += objectNormal * ( hWave * effAmp + wakeRing );
+                    transformed += objectNormal * ( hWave * effAmp + rainChop + wakeRing );
                     vFluidWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;`
                 );
 
@@ -11029,6 +11091,7 @@ function initGame() {
                     uniform float uFresnelStrength;
                     uniform float uRainMix;
                     uniform float uClearLight;
+                    uniform float uRoadCenterX;
                     varying vec3 vFluidWorldPos;
                     varying float vFluidUpMask;
                     varying float vFluidCrest;
@@ -11092,12 +11155,48 @@ function initGame() {
                         float NdotV = clamp( dot( fluidN, viewDirW ), 0.0, 1.0 );
                         float fresnel = clamp( 0.05 + 0.95 * pow( 1.0 - NdotV, 3.1 ), 0.0, 1.0 ) * uFresnelStrength;
 
-                        // 1. Eau tropicale cristalline à 3 paliers + Sub-Surface Scattering turquoise dans le haut des vagues
-                        float shallowMix = clamp( vFluidCrest * 0.68 + NdotV * 0.32, 0.0, 1.0 );
-                        vec3 tropicBase = mix( uDeepColor, uMidColor, smoothstep( 0.08, 0.58, shallowMix ) );
-                        tropicBase = mix( tropicBase, uShallowColor, smoothstep( 0.52, 0.96, shallowMix ) );
-                        float sssGlow = pow( clamp( dot( viewDirW, -uSunDir ) * 0.5 + 0.5, 0.0, 1.0 ), 2.2 ) * vFluidCrest * 0.28 * uClearLight;
-                        tropicBase += uShallowColor * sssGlow;
+                        // 1. Variation dégradée fréquente entre bleu turquoise lumineux et bleu océan profond + dégradé sable près du sol !
+                        float shoreWave = sin( pXZ.y * 0.14 + tFlow * 0.35 ) * 1.45;
+                        float distFromLand = abs( pXZ.x - uRoadCenterX ) + shoreWave;
+
+                        // Onde lente spatiale + temporelle faisant varier régulièrement l'eau du turquoise au bleu océan
+                        float cycleA = 0.5 + 0.5 * sin( tFlow * 0.38 + pXZ.y * 0.016 + pXZ.x * 0.012 );
+                        float cycleB = 0.5 + 0.5 * cos( tFlow * 0.23 - pXZ.y * 0.011 + pXZ.x * 0.019 );
+                        float openSeaDepth = smoothstep( 20.0, 92.0, distFromLand );
+                        float oceanBlueMix = clamp( ( cycleA * 0.62 + cycleB * 0.38 ) * 0.78 + openSeaDepth * 0.32, 0.0, 1.0 );
+
+                        vec3 oceanDeepCol = vec3( 0.01, 0.22, 0.52 );
+                        vec3 oceanMidCol  = vec3( 0.03, 0.44, 0.76 );
+                        vec3 oceanCrestCol = vec3( 0.16, 0.68, 0.90 );
+
+                        vec3 curDeep    = mix( uDeepColor, oceanDeepCol, oceanBlueMix );
+                        vec3 curMid     = mix( uMidColor, oceanMidCol, oceanBlueMix );
+                        vec3 curShallow = mix( uShallowColor, oceanCrestCol, oceanBlueMix * 0.78 );
+
+                        float shallowBand = 1.0 - smoothstep( 13.5, 36.0, distFromLand );
+                        float shoreSandMix = 1.0 - smoothstep( 10.2, 24.5, distFromLand );
+                        float shallowMix = clamp( vFluidCrest * 0.52 + NdotV * 0.24 + shallowBand * 0.48, 0.0, 1.0 );
+                        vec3 tropicBase = mix( curDeep, curMid, smoothstep( 0.06, 0.56, shallowMix ) );
+                        tropicBase = mix( tropicBase, curShallow, smoothstep( 0.46, 0.94, shallowMix ) );
+
+                        // Pendant la pluie : les vagues et leurs crêtes deviennent bleu ciel lumineux !
+                        if ( uRainMix > 0.01 ) {
+                            vec3 rainSkyWave    = vec3( 0.46, 0.84, 1.00 );
+                            vec3 rainSkyCrest   = vec3( 0.64, 0.91, 1.00 );
+                            float waveLiftMask  = smoothstep( 0.28, 0.78, vFluidCrest );
+                            float wavePeakMask  = smoothstep( 0.58, 0.94, vFluidCrest );
+                            tropicBase = mix( tropicBase, rainSkyWave, waveLiftMask * uRainMix * 0.82 );
+                            tropicBase = mix( tropicBase, rainSkyCrest, wavePeakMask * uRainMix * 0.72 );
+                        }
+
+                        // Dégradé progressif près du sol : turquoise -> aqua sablonneux -> sable de plage doré
+                        vec3 wetSandAqua   = vec3( 0.54, 0.86, 0.78 );
+                        vec3 beachSandTint = vec3( 0.92, 0.81, 0.56 );
+                        tropicBase = mix( tropicBase, wetSandAqua, smoothstep( 0.05, 0.52, shoreSandMix ) * 0.68 );
+                        tropicBase = mix( tropicBase, beachSandTint, smoothstep( 0.36, 0.96, shoreSandMix ) * 0.88 );
+
+                        float sssGlow = pow( clamp( dot( viewDirW, -uSunDir ) * 0.5 + 0.5, 0.0, 1.0 ), 2.2 ) * vFluidCrest * 0.26 * uClearLight;
+                        tropicBase += curShallow * sssGlow;
 
                         float shadowPreserve = clamp( length( outgoingLight ) * 0.85 + 0.38, 0.42, 1.18 );
                         vec3 tropicVib = mix( vec3( dot( tropicBase, vec3( 0.299, 0.587, 0.114 ) ) ), tropicBase, 1.08 );
@@ -11119,10 +11218,12 @@ function initGame() {
                         vec3 skyReflColor = mix( uSkyZenith, uSkyHorizon, horizonFactor );
                         outgoingLight = mix( outgoingLight, skyReflColor, fresnel * 0.34 );
 
-                        // 4. Rubans d'écume blanche découpés façon "cel-shading" sur les crêtes et le sillage du véhicule
-                        float foamRaw = vFluidCrest * 0.84 + delfinoCaustics * 0.22 + vCarWake * 0.65;
-                        float celFoam = smoothstep( 0.70, 0.75, foamRaw ) * uFoamAmount;
-                        outgoingLight = mix( outgoingLight, vec3( 0.98, 1.0, 1.0 ), clamp( celFoam * 0.88, 0.0, 0.92 ) );
+                        // 4. Écume sur les crêtes (teintée bleu ciel clair pendant la pluie) + fin ressac au bord du sable
+                        float shoreFoamLine = smoothstep( 0.42, 0.68, shoreSandMix ) * ( 1.0 - smoothstep( 0.72, 0.96, shoreSandMix ) ) * ( 0.65 + 0.35 * sin( pXZ.y * 0.35 + tFlow * 2.4 ) );
+                        float foamRaw = vFluidCrest * ( 0.82 + uRainMix * 0.24 ) + delfinoCaustics * 0.20 + vCarWake * 0.65 + shoreFoamLine * 0.55;
+                        float celFoam = smoothstep( 0.68 - uRainMix * 0.08, 0.74, foamRaw ) * uFoamAmount;
+                        vec3 foamTint = mix( vec3( 0.98, 1.0, 1.0 ), vec3( 0.66, 0.91, 1.0 ), uRainMix * 0.80 );
+                        outgoingLight = mix( outgoingLight, foamTint, clamp( celFoam * 0.88, 0.0, 0.92 ) );
 
                         // 5. Paillettes solaires scintillantes ("Sunshine Diamond Glints") + reflet miroir
                         vec3 halfVec = normalize( uSunDir + viewDirW );
@@ -11135,7 +11236,7 @@ function initGame() {
                         float sunSparkle = step( 0.84, NdotH + spSeed * 0.15 ) * spTwinkle * 1.85;
                         outgoingLight += uSunColor * ( specMirror * 1.95 + specSoft * 0.26 + sunSparkle ) * uClearLight;
 
-                        diffuseColor.a = clamp( mix( diffuseColor.a * 0.90, min( 0.96, diffuseColor.a + 0.18 ), fresnel ) + celFoam * 0.30, 0.62, 0.98 );
+                        diffuseColor.a = 1.0;
                     }
                     gl_FragColor = vec4( outgoingLight, diffuseColor.a );`
                 );
@@ -11145,8 +11246,8 @@ function initGame() {
 
         // Matériaux des décors (Océan 3D style Delfino, Écume aérée, Cascades vives, Mamelles, Monument, etc.)
         const matOcean = applyRealisticFluidShader(
-            new THREE.MeshPhongMaterial({ color: 0x00b4d8, map: texVoxelWater, specular: 0xe0f2fe, shininess: 118, transparent: true, opacity: 0.72, depthWrite: false }),
-            { tag: 'ocean', waveAmp: 0.38, waveFreq: 1.0, flowVec: new THREE.Vector2(0.26, 0.48), deepHex: 0x0a86e0, midHex: 0x10c2ee, shallowHex: 0x7ffcf0, foamAmount: 0.85, fresnelStrength: 0.38 }
+            new THREE.MeshPhongMaterial({ color: 0x06c8d8, map: texVoxelWater, specular: 0xe0f2fe, shininess: 118, transparent: false, opacity: 1.0, depthWrite: true }),
+            { tag: 'ocean', waveAmp: 0.38, waveFreq: 1.0, flowVec: new THREE.Vector2(0.26, 0.48), deepHex: 0x0088a8, midHex: 0x06c8d8, shallowHex: 0x5ff5e6, foamAmount: 0.86, fresnelStrength: 0.40 }
         );
         const matSeaFoam = new THREE.MeshLambertMaterial({ color: 0xf0f9ff, map: texFluidSeaFoam, transparent: true, opacity: 0.88, depthWrite: false });
         matSeaFoam.__protectedShared = true;
@@ -12124,6 +12225,9 @@ function initGame() {
             { id: 'THIES_PLATEAU_FALAISE', label: '⛰️ STEEP PLATEAU & OCHRE TRACK', surface: 'dirt', minDay: 7, showOcean: false, showMamelles: true, showBridges: false },
             { id: 'DAKAR_ALLEYS', label: '🏘️ LIVELY ALLEYS • MARKETS & MURALS', surface: 'slabs', minDay: 7, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'DAKAR_BEACH', label: '🏖️ BEACHFRONT & FISHING PIROGUES', surface: 'asphalt', minDay: 11, showOcean: true, showMamelles: false, showBridges: false },
+            { id: 'SALY_BEACH_LIFE', label: '🏖️ BEACH HUTS, SAND STADIUMS & UMBRELLA MARKETS', surface: 'slabs', minDay: 6, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'SALY_FISH_MARKET', label: '🐟 SALY FISH MARKET • STALLS, DRYING RACKS & LANDING PIROGUES', surface: 'slabs', minDay: 6, showOcean: true, showMamelles: false, showBridges: false },
+            { id: 'SALY_SHORE_WAVES', label: '🌊 SALY SHORE • ROLLING WAVES & PARKED PIROGUES', surface: 'slabs', minDay: 6, showOcean: true, showMamelles: false, showBridges: false },
             { id: 'SKYSCRAPER_CBD', label: '🏙️ BUSINESS DISTRICT & SKYSCRAPERS', surface: 'asphalt', minDay: 11, showOcean: false, showMamelles: false, showBridges: true },
             { id: 'CORNICHE', label: '🌊 COASTAL CORNICHE & ATLANTIC OCEAN', surface: 'asphalt', minDay: 11, showOcean: true, showMamelles: false, showBridges: false },
             { id: 'MAMELLES', label: '⛰️ SCENIC HILLS & LIGHTHOUSE', surface: 'asphalt', minDay: 11, showOcean: false, showMamelles: true, showBridges: false },
@@ -12209,7 +12313,7 @@ function initGame() {
             RURAL_BAMBOO_FLAMBOYANT: ['RURAL_WOODED_FOREST', 'RURAL_FOREST_FORD', 'RURAL_FOREST_TALL_GRASS', 'DJILOR_RURAL', 'THIES_GARDENS'],
             RURAL_FOREST_STREAMS:    ['RURAL_BAMBOO_FLAMBOYANT', 'RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_LOCAL_MARKET', 'RURAL_WIDE_PLAINS'],
             RURAL_SCENIC_LAKES:      ['DJILOR_SINE_SALOUM_JETTY', 'WOODEN_WATER_BRIDGE', 'RURAL_WOODED_FOREST', 'DJILOR_RURAL', 'RURAL_WIDE_PLAINS'],
-            WOODEN_WATER_BRIDGE:        ['DJILOR_SINE_SALOUM_JETTY', 'DJILOR_BOUGAINVILLEA_LODGE', 'RURAL_SCENIC_LAKES', 'DJILOR_RURAL', 'TOUBA_PAVED_PALMS'],
+            WOODEN_WATER_BRIDGE:        ['SALY_BEACH_LIFE', 'DAKAR_BEACH', 'DJILOR_SINE_SALOUM_JETTY', 'DJILOR_BOUGAINVILLEA_LODGE', 'RURAL_SCENIC_LAKES', 'DJILOR_RURAL', 'TOUBA_PAVED_PALMS'],
             DJILOR_BOUGAINVILLEA_LODGE: ['DJILOR_SINE_SALOUM_JETTY', 'DJILOR_VILLAGE_HIGH_STREET', 'WOODEN_WATER_BRIDGE', 'DJILOR_RURAL', 'RURAL_WOODED_FOREST'],
             DJILOR_SINE_SALOUM_JETTY:   ['WOODEN_WATER_BRIDGE', 'DJILOR_BOUGAINVILLEA_LODGE', 'DJILOR_RURAL', 'DJILOR_AERODROME_POUT', 'RURAL_SCENIC_LAKES'],
             DJILOR_VILLAGE_HIGH_STREET: ['DJILOR_BOUGAINVILLEA_LODGE', 'DJILOR_AERODROME_POUT', 'DJILOR_RURAL', 'DJILOR_SINE_SALOUM_JETTY'],
@@ -12223,7 +12327,10 @@ function initGame() {
             THIES_GARDENS:         ['THIES_CITY', 'DAKAR_ALLEYS', 'URBAN', 'RURAL_BAMBOO_FLAMBOYANT', 'VDN'],
             THIES_CITY:            ['THIES_GARDENS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS'],
             THIES_PLATEAU_FALAISE: ['RURAL_WOODED_FOREST', 'MAMELLES', 'THIES_GARDENS', 'CAMPAGNE_DIRT'],
-            DAKAR_BEACH:           ['CORNICHE', 'SKYSCRAPER_CBD', 'MAMELLES', 'DAKAR_ALLEYS', 'URBAN'],
+            SALY_BEACH_LIFE:       ['SALY_FISH_MARKET', 'SALY_SHORE_WAVES', 'DAKAR_BEACH', 'SN_LAC_ROSE_SALT', 'WOODEN_WATER_BRIDGE'],
+            SALY_FISH_MARKET:      ['SALY_SHORE_WAVES', 'SALY_BEACH_LIFE', 'DAKAR_BEACH', 'SN_LAC_ROSE_SALT'],
+            SALY_SHORE_WAVES:      ['SALY_BEACH_LIFE', 'SALY_FISH_MARKET', 'DAKAR_BEACH', 'SN_LAC_ROSE_SALT'],
+            DAKAR_BEACH:           ['SALY_BEACH_LIFE', 'SN_LAC_ROSE_SALT', 'DJILOR_BOUGAINVILLEA_LODGE', 'WOODEN_WATER_BRIDGE', 'CORNICHE', 'SKYSCRAPER_CBD', 'MAMELLES', 'DAKAR_ALLEYS', 'URBAN'],
             SKYSCRAPER_CBD:        ['ABIDJAN_NEW_BRIDGE', 'ABIDJAN_LAGUNE', 'VDN', 'DAKAR_BEACH', 'CORNICHE', 'URBAN'],
             DAKAR_ALLEYS:          ['URBAN', 'VILLAGE_SLABS', 'THIES_GARDENS', 'DAKAR_BEACH', 'CORNICHE', 'SKYSCRAPER_CBD'],
             CORNICHE:              ['DAKAR_BEACH', 'ABIDJAN_LAGUNE', 'MAMELLES', 'SKYSCRAPER_CBD', 'URBAN', 'DAKAR_ALLEYS'],
@@ -12249,7 +12356,7 @@ function initGame() {
             CM_MOUNT_PLANTATION:         ['CM_RHUMSIKI_NEEDLES', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_LOCAL_MARKET', 'DJILOR_RURAL', 'THIES_GARDENS', 'VILLAGE_SLABS', 'URBAN'],
             CM_RHUMSIKI_NEEDLES:         ['CM_MOUNT_PLANTATION', 'DJILOR_RURAL', 'CAMPAGNE_DIRT', 'VILLAGE_SLABS'],
             SN_BAOL_SAHEL_BAOBAB:        ['TOUBA_RURAL_OUTSKIRTS', 'TOUBA_ESPLANADE', 'TOUBA_PAVED_PALMS', 'RURAL_WIDE_PLAINS', 'RURAL_LOCAL_MARKET', 'DJILOR_RURAL'],
-            SN_LAC_ROSE_SALT:            ['THIES_PLATEAU_FALAISE', 'SN_BAOL_SAHEL_BAOBAB', 'CAMPAGNE_DIRT', 'THIES_GARDENS', 'VILLAGE_SLABS'],
+            SN_LAC_ROSE_SALT:            ['SALY_BEACH_LIFE', 'DAKAR_BEACH', 'DJILOR_BOUGAINVILLEA_LODGE', 'WOODEN_WATER_BRIDGE', 'THIES_PLATEAU_FALAISE', 'SN_BAOL_SAHEL_BAOBAB', 'CAMPAGNE_DIRT', 'THIES_GARDENS', 'VILLAGE_SLABS'],
             SN_GOREE_COLONIAL:           ['SN_GOREE_SLAVE_RUINS', 'SN_GOREE_SAND_BEACH', 'DAKAR_ALLEYS', 'THIES_CITY', 'VILLAGE_SLABS'],
             SN_GOREE_SLAVE_RUINS:        ['SN_GOREE_SAND_BEACH', 'SN_GOREE_COLONIAL'],
             SN_GOREE_SAND_BEACH:         ['SN_GOREE_COLONIAL', 'SN_GOREE_SLAVE_RUINS', 'CORNICHE', 'DAKAR_BEACH'],
@@ -12368,24 +12475,37 @@ function initGame() {
         oceanHorizonGroup.position.y = -2.0;
         scene.add(oceanHorizonGroup);
 
+        // Nappe d'eau géante 100 % uniforme utilisée pendant les virages en U (remplace les plaques segmentées qui pivotaient en éventail)
+        const uDriftUniformWaterGroup = new THREE.Group();
+        uDriftUniformWaterGroup.visible = false;
+        const uDriftWaterSeabed = new THREE.Mesh(new THREE.PlaneGeometry(680, 680), getSharedLambertColorMat(0x064e5e));
+        uDriftWaterSeabed.rotation.x = -Math.PI / 2;
+        uDriftWaterSeabed.position.y = -4.20;
+        const uDriftWaterSurface = new THREE.Mesh(new THREE.PlaneGeometry(680, 680, 72, 72), matOcean);
+        uDriftWaterSurface.rotation.x = -Math.PI / 2;
+        uDriftWaterSurface.position.y = 0;
+        uDriftWaterSurface.receiveShadow = true;
+        uDriftUniformWaterGroup.add(uDriftWaterSeabed, uDriftWaterSurface);
+        scene.add(uDriftUniformWaterGroup);
+
         let seaFoamStrip = null;
         let seaSurfWave2 = null;
         let goreeIslandGroup = null;
         const pirogues = [];
         try {
             const matTurquoiseLagoonShelf = applyRealisticFluidShader(
-                new THREE.MeshPhongMaterial({ color: 0x38f9f0, map: texVoxelWater, specular: 0xffffff, shininess: 124, transparent: true, opacity: 0.70, depthWrite: false }),
-                { tag: 'lagoon_shelf', waveAmp: 0.18, waveFreq: 1.35, flowVec: new THREE.Vector2(0.32, 0.44), deepHex: 0x0a9be6, midHex: 0x18d2f0, shallowHex: 0x8dfff2, foamAmount: 0.90, fresnelStrength: 0.36 }
+                new THREE.MeshPhongMaterial({ color: 0x22e8e0, map: texVoxelWater, specular: 0xffffff, shininess: 124, transparent: false, opacity: 1.0, depthWrite: true }),
+                { tag: 'lagoon_shelf', waveAmp: 0.22, waveFreq: 1.30, flowVec: new THREE.Vector2(0.32, 0.44), deepHex: 0x0696b3, midHex: 0x0ad4df, shallowHex: 0x7ffcf0, foamAmount: 0.90, fresnelStrength: 0.38 }
             );
             window.__matTurquoiseLagoonShelf = matTurquoiseLagoonShelf;
             // Fond marin étagé au large (X <= -56m : l'eau côtière proche suit exactement chaque segment de route pour ne jamais entrer dans le décor ni la chaussée !)
             const deepSeabedPlane = new THREE.Mesh(new THREE.PlaneGeometry(220, 470), getSharedLambertColorMat(0x083344));
             deepSeabedPlane.rotation.x = -Math.PI / 2;
-            deepSeabedPlane.position.set(-166, -0.68, -145);
+            deepSeabedPlane.position.set(-166, -4.50, -145);
             deepSeabedPlane.receiveShadow = true;
             const shallowSeabedShelf = new THREE.Mesh(new THREE.PlaneGeometry(24, 468), matVoxelSeabed);
             shallowSeabedShelf.rotation.x = -Math.PI / 2;
-            shallowSeabedShelf.position.set(-64.0, -0.36, -145);
+            shallowSeabedShelf.position.set(-64.0, -4.20, -145);
             shallowSeabedShelf.receiveShadow = true;
 
             // Maillage océanique hauturier subdivisé (X = -56m .. -276m)
@@ -13478,12 +13598,15 @@ function initGame() {
                 railCrossingActive = false;
                 if (sparseRailCrossingGroup) sparseRailCrossingGroup.visible = false;
             }
-            if (dir === -1) {
-                oceanTargetY = -15.0;
+            // Conserve les décors d'arrière-plan (horizon lointain, Mamelles & océan) visibles pendant le U-drift
+            if (activeSceneryZone && activeSceneryZone.showMamelles) {
+                mamellesTargetY = -2.1;
+                mamellesHorizonGroup.visible = true;
             }
-            farHorizonCycle.pendingKey = null;
-            farHorizonTargetY = FAR_HORIZON_HIDDEN_Y;
-            mamellesTargetY = -44.0;
+            if (voxelFarHorizonGroup) {
+                voxelFarHorizonGroup.visible = true;
+                farHorizonTargetY = FAR_HORIZON_VISIBLE_Y;
+            }
             if (renaissanceMonumentGroup && renaissanceActive) {
                 renaissanceActive = false;
                 renaissanceMonumentGroup.visible = false;
@@ -13980,8 +14103,8 @@ function initGame() {
         const matElephantGrass = new THREE.MeshLambertMaterial({ color: 0x84cc16, map: texVoxelFoliage });
         const matElephantPlume = new THREE.MeshLambertMaterial({ color: 0xfde68a });
         const matFordWater = applyRealisticFluidShader(
-            new THREE.MeshPhongMaterial({ color: 0x38f9f0, map: texVoxelWater, specular: 0xffffff, shininess: 122, transparent: true, opacity: 0.72, depthWrite: false }),
-            { tag: 'ford_stream', waveAmp: 0.062, waveFreq: 2.25, flowVec: new THREE.Vector2(1.42, 0.38), deepHex: 0x0a9be6, midHex: 0x18d2f0, shallowHex: 0x8dfff2, foamAmount: 0.80, fresnelStrength: 0.38 }
+            new THREE.MeshPhongMaterial({ color: 0x0ad4df, map: texVoxelWater, specular: 0xffffff, shininess: 122, transparent: false, opacity: 1.0, depthWrite: true }),
+            { tag: 'ford_stream', waveAmp: 0.062, waveFreq: 2.25, flowVec: new THREE.Vector2(1.42, 0.38), deepHex: 0x0088a8, midHex: 0x06c8d8, shallowHex: 0x5ff5e6, foamAmount: 0.80, fresnelStrength: 0.38 }
         );
 
         // =====================================================================
@@ -15911,19 +16034,34 @@ function initGame() {
         // Pirogue traditionnelle sénégalaise peinte tirée sur le sable de la plage de Dakar (Soumbédioune / Yoff / Ngor)
         function createSenegalBeachPirogueMesh(variant = 0) {
             const pg = new THREE.Group();
-            const hullColors = [0xfacc15, 0x22c55e, 0xef4444, 0x38bdf8, 0xf97316];
+            const hullColors = [0xfacc15, 0x22c55e, 0xef4444, 0x38bdf8, 0xf97316, 0xec4899, 0x2563eb, 0xa855f7, 0x14b8a6];
+            const stripeColors = [0xef4444, 0xffffff, 0xfacc15, 0x22c55e, 0x2563eb, 0xf97316];
+            const prowColors = [0xfacc15, 0x22c55e, 0xef4444, 0x38bdf8, 0xf97316, 0xec4899];
             const hMat = getSharedLambertColorMat(hullColors[variant % hullColors.length]);
+            const sMat = getSharedLambertColorMat(stripeColors[(variant * 2 + 1) % stripeColors.length]);
+            const pMatF = getSharedLambertColorMat(prowColors[(variant + 2) % prowColors.length]);
+            const pMatB = getSharedLambertColorMat(prowColors[(variant + 4) % prowColors.length]);
+
             const hull = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.72, 5.8), hMat);
             hull.position.y = 0.36;
-            const trim = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.20, 5.5), (variant % 2 === 0) ? matBrightRed : matWhite);
+            const trim = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.22, 5.5), sMat);
             trim.position.y = 0.58;
-            const prowF = new THREE.Mesh(new THREE.ConeGeometry(0.68, 1.85, 4), matEmissiveYellow);
+            const prowF = new THREE.Mesh(new THREE.ConeGeometry(0.68, 1.85, 4), pMatF);
             prowF.rotation.x = -Math.PI / 2 + 0.22;
             prowF.position.set(0, 0.64, -3.55);
-            const prowB = new THREE.Mesh(new THREE.ConeGeometry(0.62, 1.55, 4), matForestLush);
+            const prowB = new THREE.Mesh(new THREE.ConeGeometry(0.62, 1.55, 4), pMatB);
             prowB.rotation.x = Math.PI / 2 - 0.18;
             prowB.position.set(0, 0.58, 3.45);
             pg.add(hull, trim, prowF, prowB);
+
+            // Petit mât avec fanion coloré sur une pirogue sur deux (style Mbour / Soumbédioune)
+            if (variant % 2 === 0) {
+                const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.35, 5), matWoodHandrail);
+                mast.position.set(0, 1.55, -0.55);
+                const flag = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.42, 0.85), pMatF);
+                flag.position.set(0, 2.48, -0.15);
+                pg.add(mast, flag);
+            }
             return pg;
         }
 
@@ -16245,6 +16383,366 @@ function initGame() {
             if (urbGrassInst) root.add(urbGrassInst);
 
             return root;
+        }
+
+        // =========================================================================
+        // JOUR 6 • SALY / PETITE CÔTE : sable uniforme, houle d'écume animée, marché au poisson,
+        // plage élargie, pirogues colorées garées massivement & nappe de sable unique pour les virages en U
+        // =========================================================================
+        const SALY_BEACH_ZONE_IDS = new Set(['SALY_BEACH_LIFE', 'SALY_FISH_MARKET', 'SALY_SHORE_WAVES']);
+
+        // Sable 100 % uniforme (couleur plate, aucune texture étirée => plus d'effet "blocs mal assemblés")
+        const matSalySand = new THREE.MeshLambertMaterial({ color: 0xecd39b });
+        const matSalySandSheet = new THREE.MeshLambertMaterial({ color: 0xecd39b, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
+
+        // Ressac : 3 crêtes d'écume dentelées (front net côté plage, longue traîne côté large) qui avancent et reculent
+        const texBeachSwash = (() => {
+            const W = 256, H = 64, TAU = Math.PI * 2;
+            const cv = document.createElement('canvas');
+            cv.width = W; cv.height = H;
+            const cx = cv.getContext('2d');
+            const img = cx.createImageData(W, H);
+            for (let y = 0; y < H; y++) {
+                const v = y / H;
+                for (let x = 0; x < W; x++) {
+                    const u = x / W;
+                    let a = 0;
+                    for (let k = 0; k < 3; k++) {
+                        const c = 0.70 - k * 0.25 + 0.035 * Math.sin(TAU * (v * 3 + k * 0.37));
+                        const d = c - u;
+                        const ridge = d < 0 ? Math.exp(d * 70) : Math.exp(-d * 15);
+                        a += ridge * (1.0 - k * 0.22);
+                    }
+                    const lace = 0.62 + 0.38 * Math.sin(TAU * (v * 8 + u * 3 + 0.35 * Math.sin(TAU * v * 3)));
+                    const edge = Math.min(1, u * 14) * Math.min(1, (1 - u) * 14);
+                    a = Math.max(0, Math.min(1, a * lace)) * edge;
+                    const idx = (y * W + x) * 4;
+                    img.data[idx] = 250; img.data[idx + 1] = 254; img.data[idx + 2] = 255;
+                    img.data[idx + 3] = Math.round(a * 235);
+                }
+            }
+            cx.putImageData(img, 0, 0);
+            const t = new THREE.CanvasTexture(cv);
+            t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping;
+            t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = false;
+            return t;
+        })();
+        const matBeachSwash = new THREE.MeshLambertMaterial({ map: texBeachSwash, color: 0xffffff, emissive: 0x24313f, transparent: true, opacity: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+
+        // Dégradé d'eau peu profonde (turquoise clair qui s'estompe vers le large => zéro coupure nette sable/eau)
+        const texShoreShallow = (() => {
+            const cv = document.createElement('canvas');
+            cv.width = 128; cv.height = 4;
+            const cx = cv.getContext('2d');
+            const gr = cx.createLinearGradient(0, 0, 128, 0);
+            gr.addColorStop(0.0, 'rgba(255,255,255,0)');
+            gr.addColorStop(0.55, 'rgba(255,255,255,0.55)');
+            gr.addColorStop(1.0, 'rgba(255,255,255,0.9)');
+            cx.fillStyle = gr; cx.fillRect(0, 0, 128, 4);
+            const t = new THREE.CanvasTexture(cv);
+            t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+            t.minFilter = THREE.LinearFilter; t.generateMipmaps = false;
+            return t;
+        })();
+        const matShoreShallow = new THREE.MeshLambertMaterial({ map: texShoreShallow, color: 0x9ff7e6, emissive: 0x0e6b70, transparent: true, opacity: 0.6, depthWrite: false });
+
+        // Nappe de sable géante unique, utilisée pendant les virages en U sur les plages du Jour 6
+        const uDriftUniformSandGroup = new THREE.Group();
+        uDriftUniformSandGroup.visible = false;
+        const uDriftSandSheet = new THREE.Mesh(new THREE.PlaneGeometry(680, 680), matSalySandSheet);
+        uDriftSandSheet.rotation.x = -Math.PI / 2;
+        uDriftUniformSandGroup.add(uDriftSandSheet);
+        scene.add(uDriftUniformSandGroup);
+
+        function buildSalyBeachRowGroup(variant, i) {
+            const grp = new THREE.Group();
+            grp.visible = false;
+            const hasShore = (variant !== 'life');
+            const umbCols = [0xef4444, 0xfacc15, 0x06b6d4, 0xec4899, 0x22c55e, 0xf97316, 0x3b82f6, 0xa855f7];
+            const col = (n) => getSharedLambertColorMat(umbCols[((n % 8) + 8) % 8]);
+            const skinCols = [0x6b3f1d, 0x8d5524, 0x4a2c12, 0x7a4a26];
+            const fishHex = [0xcbd5e1, 0x94a3b8, 0xf97316, 0xfacc15, 0xe2e8f0, 0x60a5fa];
+            const vSeed = (variant === 'life') ? 1 : ((variant === 'market') ? 2 : 3);
+            const rnd = (k) => { const s = Math.sin((i * 17 + k * 31 + vSeed * 7) * 12.9898) * 43758.5453; return s - Math.floor(s); };
+            const P = (kind, args, mat, x, y, z, ry, rz) => bPut(grp, kind, args, mat, x, y, z, ry, rz);
+            const m2 = i % 2, m3 = i % 3, m4 = i % 4;
+
+            // --- Socle & sable uniforme (route + plage élargie d'une rangée supplémentaire) ---
+            P('box', [20.6, 54.0, 24.0], matCornicheWall, 0, -27.10, 0);
+            P('box', [100.0, 54.0, 24.0], matSalySand, 59.5, -27.02, 0);
+            if (hasShore) P('box', [24.5, 54.0, 24.0], matSalySand, -21.75, -27.02, 0);
+            else P('box', [100.0, 54.0, 24.0], matSalySand, -59.5, -27.02, 0);
+            P('box', [0.55, 0.26, 22.4], matWoodHandrail, -10.45, 0.16, 0);
+            P('box', [0.55, 0.26, 22.4], matWoodHandrail, 10.45, 0.16, 0);
+
+            // Sous-groupe miroir : on décrit tout du côté gauche (dehors = -X), puis on le retourne pour le côté droit
+            const side = (sx, fn) => {
+                const sg = new THREE.Group();
+                fn(sg);
+                if (sx > 0) sg.rotation.y = Math.PI;
+                grp.add(sg);
+                return sg;
+            };
+            const palm = (sg, x, z, h) => { const p = createPolishedCubicPalm(h || 5); p.position.set(x, 0, z); sg.add(p); };
+            const umbrella = (sg, x, z, n) => {
+                bPut(sg, 'cyl', [0.06, 0.06, 2.4, 6], matWhite, x, 1.2, z);
+                bPut(sg, 'cone', [1.55, 0.55, 8], col(n), x, 2.45, z);
+            };
+            const person = (sg, x, z, ry, n) => {
+                bPut(sg, 'box', [0.42, 0.62, 0.28], getSharedLambertColorMat(0x1f2937), x, 0.31, z, ry);
+                bPut(sg, 'box', [0.52, 0.78, 0.32], col(n + 2), x, 1.0, z, ry);
+                bPut(sg, 'box', [0.32, 0.32, 0.32], getSharedLambertColorMat(skinCols[((n % 4) + 4) % 4]), x, 1.62, z, ry);
+            };
+            const basket = (sg, x, z, n) => {
+                bPut(sg, 'cyl', [0.5, 0.38, 0.5, 8], getSharedLambertColorMat(0xd6a550), x, 0.25, z);
+                for (let f = 0; f < 4; f++) {
+                    bPut(sg, 'box', [0.4, 0.1, 0.14], getSharedLambertColorMat(fishHex[(n + f) % 6]), x - 0.15 + (f % 2) * 0.3, 0.55, z - 0.15 + (f > 1 ? 0.3 : 0), f * 0.7);
+                }
+            };
+            const iceBox = (sg, x, z, n) => {
+                bPut(sg, 'box', [1.0, 0.55, 0.72], (n % 2) ? matBlue : matWhite, x, 0.3, z);
+                bPut(sg, 'box', [0.9, 0.1, 0.62], getSharedLambertColorMat(fishHex[n % 6]), x, 0.62, z);
+            };
+            const netPile = (sg, x, z) => {
+                const m = bPut(sg, 'sph', [1.0], getSharedLambertColorMat(0x4d7c0f), x, 0.2, z);
+                m.scale.set(1.6, 0.38, 1.2);
+            };
+            const dryRack = (sg, x, z, n) => {
+                [-1.5, 1.5].forEach((dz) => bPut(sg, 'box', [0.14, 2.3, 0.14], matTrunk, x, 1.15, z + dz));
+                bPut(sg, 'box', [0.12, 0.12, 3.3], matTrunk, x, 2.2, z);
+                bPut(sg, 'box', [0.12, 0.12, 3.3], matTrunk, x, 1.55, z);
+                const nDry = isMobileDevice ? 4 : 7;
+                for (let f = 0; f < nDry; f++) {
+                    const fm = getSharedLambertColorMat(fishHex[(n + f) % 6]);
+                    const fStep = 7 / nDry;
+                    bPut(sg, 'box', [0.1, 0.46, 0.2], fm, x + 0.08, 1.9, z - 1.4 + f * 0.46 * fStep);
+                    bPut(sg, 'box', [0.1, 0.40, 0.2], fm, x - 0.08, 1.25, z - 1.2 + f * 0.42 * fStep);
+                }
+            };
+            // Étal de poissonnier : comptoir, poissons sur glace, balance, auvent coloré (face avant = +Z local)
+            const fishStall = (sg, x, z, ry, n) => {
+                const st = new THREE.Group();
+                bPut(st, 'box', [3.4, 0.9, 1.5], matWoodHandrail, 0, 0.45, 0);
+                bPut(st, 'box', [3.5, 0.12, 1.65], matWhite, 0, 0.94, 0);
+                const nFishStall = isMobileDevice ? 5 : 7;
+                for (let f = 0; f < nFishStall; f++) {
+                    const fm = getSharedLambertColorMat(fishHex[(n + f) % 6]);
+                    const fx = -1.35 + f * (isMobileDevice ? 0.62 : 0.45);
+                    bPut(st, 'box', [0.36, 0.14, 0.2], fm, fx, 1.07, -0.3 + (f % 2) * 0.55, ((f % 3) - 1) * 0.3);
+                    if (!isMobileDevice) bPut(st, 'box', [0.12, 0.12, 0.17], fm, fx + 0.22, 1.07, -0.3 + (f % 2) * 0.55);
+                }
+                bPut(st, 'box', [0.8, 0.5, 0.6], (n % 2) ? matBlue : matWhite, 1.1, 1.25, 0.45);
+                [[-1.7, -0.85], [1.7, -0.85], [-1.7, 0.85], [1.7, 0.85]].forEach(([px, pz]) => bPut(st, 'box', [0.1, 2.5, 0.1], matTrunk, px, 1.25, pz));
+                const awn = bPut(st, 'box', [4.1, 0.12, 2.3], col(n), 0, 2.6, 0.05);
+                awn.rotation.x = 0.12;
+                bPut(st, 'box', [4.1, 0.14, 0.12], matWhite, 0, 2.43, 1.17);
+                bPut(st, 'box', [1.5, 0.45, 0.08], col(n + 3), 0, 2.15, 0.9);
+                st.position.set(x, 0, z);
+                st.rotation.y = ry;
+                sg.add(st);
+            };
+            // Terrain de plage aménagé : beach-soccer (buts) ou beach-volley (filet), gradins colorés & projecteur
+            const stadium = (sg, n) => {
+                bPut(sg, 'box', [14.0, 0.08, 18.6], getSharedLambertColorMat(0xf4d38c), -19.2, 0.05, 0);
+                bPut(sg, 'box', [13.4, 0.11, 0.24], matWhite, -19.2, 0.07, -8.8);
+                bPut(sg, 'box', [13.4, 0.11, 0.24], matWhite, -19.2, 0.07, 8.8);
+                bPut(sg, 'box', [13.4, 0.11, 0.24], matWhite, -19.2, 0.07, 0);
+                bPut(sg, 'box', [0.24, 0.11, 17.8], matWhite, -12.5, 0.07, 0);
+                bPut(sg, 'box', [0.24, 0.11, 17.8], matWhite, -25.9, 0.07, 0);
+                if (n % 2 === 1) {
+                    [-8.6, 8.6].forEach((gz) => {
+                        bPut(sg, 'box', [0.16, 2.1, 0.16], matWhite, -17.4, 1.05, gz);
+                        bPut(sg, 'box', [0.16, 2.1, 0.16], matWhite, -21.0, 1.05, gz);
+                        bPut(sg, 'box', [3.76, 0.16, 0.16], matWhite, -19.2, 2.05, gz);
+                        bPut(sg, 'box', [3.55, 1.9, 0.75], getSharedLambertColorMat(0xe2e8f0), -19.2, 1.0, gz + (gz < 0 ? -0.45 : 0.45));
+                    });
+                } else {
+                    bPut(sg, 'cyl', [0.08, 0.09, 2.75, 6], matOrange, -13.4, 1.38, 0);
+                    bPut(sg, 'cyl', [0.08, 0.09, 2.75, 6], matOrange, -25.0, 1.38, 0);
+                    bPut(sg, 'box', [11.4, 0.85, 0.08], matWhite, -19.2, 2.18, 0);
+                    bPut(sg, 'box', [11.45, 0.14, 0.10], matBrightRed, -19.2, 2.60, 0);
+                }
+                bPut(sg, 'box', [1.1, 0.65, 14.0], matWoodHandrail, -27.8, 0.32, 0);
+                bPut(sg, 'box', [1.1, 1.30, 14.0], col(n + 2), -28.9, 0.65, 0);
+                bPut(sg, 'box', [1.1, 1.95, 14.0], col(n + 1), -30.0, 0.98, 0);
+                bPut(sg, 'box', [3.8, 0.22, 14.6], matThatchRoof, -28.9, 3.65, 0);
+                bPut(sg, 'cyl', [0.10, 0.13, 6.2, 6], matSilver, -27.4, 3.1, -7.8);
+                bPut(sg, 'box', [0.9, 0.35, 0.45], matEmissiveYellow, -27.0, 6.1, -7.8);
+            };
+            // Cabane de plage : terrasse bois, murs pastel, toit de chaume, transats & parasols colorés
+            const beachHut = (sg, z, n) => {
+                const wallCols = [0xfef3c7, 0xe0f2fe, 0xfde68a, 0xfecaca, 0xbbf7d0, 0xddd6fe];
+                bPut(sg, 'box', [6.4, 0.28, 7.6], matWoodHandrail, -16.2, 0.14, z);
+                bPut(sg, 'box', [4.4, 2.55, 4.8], getSharedLambertColorMat(wallCols[((n % 6) + 6) % 6]), -16.6, 1.48, z);
+                bPut(sg, 'box', [0.18, 1.85, 1.25], matTrunk, -14.35, 1.15, z);
+                bPut(sg, 'cone', [4.2, 1.95, 4], matThatchRoof, -16.6, 3.68, z, Math.PI / 4);
+                [-3.2, 1.4].forEach((dz, k) => {
+                    bPut(sg, 'box', [1.9, 0.22, 0.82], col(n + k), -12.6, 0.18, z + dz);
+                    bPut(sg, 'cyl', [0.06, 0.06, 2.35, 6], matWhite, -12.2, 1.18, z + dz + 0.75, 0, 0.09);
+                    bPut(sg, 'cone', [1.45, 0.52, 8], col(n + k * 2 + 1), -12.3, 2.35, z + dz + 0.75);
+                });
+                const mini = createHutMesh(false);
+                mini.position.set(-26.5, 0, z + 5.2);
+                sg.add(mini);
+            };
+            // Petit marché de plage : étal wax + tables sous parapluies colorés
+            const umbMarket = (sg, n) => {
+                const st = createAfricanWaxMarketStall(n);
+                st.position.set(-14.2, 0, -4.5);
+                st.rotation.y = Math.PI / 2;
+                sg.add(st);
+                [[-13.4, 2.8], [-17.6, -1.2], [-18.2, 5.4], [-22.4, -5.2], [-22.8, 2.4], [-26.0, -0.6]].forEach(([ux, uz], k) => {
+                    bPut(sg, 'cyl', [0.06, 0.06, 2.55, 6], matWhite, ux, 1.25, uz, 0, (k % 2 === 0 ? 0.08 : -0.08));
+                    bPut(sg, 'cone', [1.65, 0.62, 8], col(n * 2 + k), ux, 2.52, uz);
+                    bPut(sg, 'box', [1.45, 0.72, 1.15], matWoodHandrail, ux, 0.36, uz);
+                    bPut(sg, 'box', [1.15, 0.28, 0.85], col(n + k + 3), ux, 0.84, uz);
+                });
+            };
+            // Pirogues colorées garées massivement (proues vers le large)
+            const pirogueLot = (sg, n, xs, zs) => {
+                zs.forEach((pz, k) => {
+                    xs.forEach((px, c) => {
+                        const pg = createSenegalBeachPirogueMesh(n * 5 + k * 2 + c);
+                        pg.position.set(px - (k % 2) * 0.7, 0.04, pz);
+                        pg.rotation.y = Math.PI / 2 + (((k + c) % 3) - 1) * 0.07;
+                        sg.add(pg);
+                    });
+                });
+                bPut(sg, 'box', [1.1, 0.45, 0.85], matBlue, -11.8, 0.24, -3.4);
+                bPut(sg, 'box', [1.0, 0.42, 0.80], matOrange, -11.8, 0.22, 3.6);
+                netPile(sg, -12.4, 7.4);
+            };
+            // Arrivée du poisson : pirogues tirées sur le sable, caisses, paniers, filets & pêcheurs
+            const landing = (sg, n, xBoat) => {
+                [-6.2, 0.2, 6.4].forEach((pz, k) => {
+                    const pg = createSenegalBeachPirogueMesh(n * 3 + k * 2);
+                    pg.position.set(xBoat - (k % 2) * 0.8, 0.04, pz);
+                    pg.rotation.y = Math.PI / 2 + (k - 1) * 0.1;
+                    sg.add(pg);
+                    iceBox(sg, xBoat + 4.0, pz + 1.3, n + k);
+                    basket(sg, xBoat + 3.6, pz - 1.2, n + k);
+                    person(sg, xBoat + 5.2, pz + 0.3, 1.2, n + k);
+                });
+                netPile(sg, xBoat + 8.0, 3.0);
+                netPile(sg, xBoat + 7.4, -3.4);
+            };
+            // Marché de poisson sur sable : 2 lignes d'étals, allée, paniers, vendeurs, séchoirs & parasols
+            const fishMarket = (sg, n) => {
+                fishStall(sg, -14.6, -5.4 + m2 * 1.0, Math.PI / 2, n * 2);
+                fishStall(sg, -14.6, 5.2 - m2 * 1.0, Math.PI / 2, n * 2 + 3);
+                fishStall(sg, -22.4, (m2 ? 2.2 : -2.2) - 1.0, Math.PI / 2, n * 3 + 1);
+                person(sg, -18.4, -3.6, 0.6, n);
+                person(sg, -17.8, 3.2, -0.5, n + 1);
+                person(sg, -12.2, 0.4, 1.6, n + 2);
+                basket(sg, -19.6, -7.2, n);
+                basket(sg, -19.4, 7.0, n + 2);
+                iceBox(sg, -12.4, -6.6, n);
+                iceBox(sg, -12.4, 6.8, n + 1);
+                umbrella(sg, -27.0, -6.2, n);
+                umbrella(sg, -27.0, 6.0, n + 3);
+                dryRack(sg, -28.6, m2 ? -1.0 : 1.0, n);
+            };
+            const decor = (sg, kind, n) => {
+                if (kind === 'hut') beachHut(sg, (n % 2) ? 1.2 : -1.2, n);
+                else if (kind === 'stadium') stadium(sg, n);
+                else if (kind === 'market') umbMarket(sg, n);
+                else if (kind === 'lot') pirogueLot(sg, n, [-16.6, -24.6], isMobileDevice ? [-8.4, -4.2, 0.0, 4.2, 8.4] : [-9.2, -6.2, -3.2, -0.2, 2.8, 5.8, 8.8]);
+                else if (kind === 'fish') fishMarket(sg, n);
+                else if (kind === 'landing') landing(sg, n, -27.2);
+            };
+            // Rangée extérieure supplémentaire : dunes basses, palmeraie, cabanes, parasols & pirogues au loin (zéro vide)
+            const outerBand = (sg, n) => {
+                for (let k = 0; k < 3; k++) {
+                    const r = 4.5 + rnd(n + k) * 3.5;
+                    const d = bPut(sg, 'sph', [r], matSalySand, -(46 + k * 18 + rnd(n + k + 9) * 8), -r * 0.62, -8 + k * 8 + rnd(n + k + 4) * 4);
+                    d.scale.set(1.7, 0.6, 1.3);
+                }
+                for (let k = 0; k < 4; k++) palm(sg, -(36 + k * 15 + rnd(n + k + 20) * 7), -9 + rnd(n + k + 30) * 18, 4.6 + rnd(n + k + 40) * 1.6);
+                const o = (n + vSeed) % 3;
+                if (o === 0) {
+                    const h1 = createHutMesh(false); h1.position.set(-44, 0, -4 + rnd(n + 50) * 6); sg.add(h1);
+                    const h2 = createHutMesh(false); h2.position.set(-62, 0, 3 + rnd(n + 51) * 5); sg.add(h2);
+                    umbrella(sg, -52, -2, n); umbrella(sg, -56, 6, n + 2);
+                } else if (o === 1) {
+                    [[-42, -6], [-48, 2], [-58, -3], [-66, 5], [-74, -1]].forEach(([ux, uz], k) => {
+                        umbrella(sg, ux, uz, n + k);
+                        bPut(sg, 'box', [1.3, 0.62, 1.0], matWoodHandrail, ux, 0.31, uz);
+                    });
+                } else {
+                    [-6, -2, 2, 6].forEach((pz, k) => {
+                        const pg = createSenegalBeachPirogueMesh(n * 4 + k + 1);
+                        pg.position.set(-44 - (k % 2) * 1.0, 0.04, pz);
+                        pg.rotation.y = Math.PI / 2 + (k - 1.5) * 0.05;
+                        sg.add(pg);
+                    });
+                    netPile(sg, -52, -3); basket(sg, -54, 4, n);
+                }
+            };
+
+            // --- Contenu par variante ---
+            if (variant === 'life') {
+                side(-1, (sg) => { decor(sg, ['hut', 'stadium', 'market', 'lot'][m4], i); outerBand(sg, i); palm(sg, -11.4, m2 ? -6.4 : 6.4, 5.0); });
+                side(1, (sg) => { decor(sg, ['market', 'hut', 'lot'][m3], i + 2); outerBand(sg, i + 5); palm(sg, -11.4, m2 ? 6.2 : -6.2, 4.8); });
+            } else if (variant === 'market') {
+                side(-1, (sg) => { decor(sg, m2 === 0 ? 'fish' : 'landing', i); palm(sg, -11.4, m2 ? -7.6 : 7.6, 5.0); });
+                side(1, (sg) => { decor(sg, ['fish', 'market', 'hut'][m3], i + 1); outerBand(sg, i + 3); palm(sg, -11.4, m2 ? 6.2 : -6.2, 4.8); });
+            } else {
+                side(-1, (sg) => { decor(sg, ['lot', 'stadium', 'hut'][m3], i); palm(sg, -11.4, m2 ? -7.6 : 7.6, 5.0); });
+                side(1, (sg) => { decor(sg, ['hut', 'market', 'lot', 'stadium'][m4], i + 3); outerBand(sg, i + 7); palm(sg, -11.4, m2 ? 6.2 : -6.2, 4.8); });
+            }
+
+            let waterLevel = null;
+            let shoreDetail = null;
+            if (hasShore) {
+                // Rivage : pente de sable qui s'assombrit (sec -> mouillé) et plonge sous l'eau, au lieu d'une falaise verticale
+                const SH0 = -34.0, SH1 = -52.0, DROP = 1.95, SEG = 6;
+                const segDx = (SH0 - SH1) / SEG;
+                const ang = Math.atan2(DROP, (SH0 - SH1));
+                const segLen = Math.hypot(segDx, DROP / SEG) + 0.12;
+                shoreDetail = new THREE.Group();
+                const cDry = new THREE.Color(0xeacf96), cWet = new THREE.Color(0xbb9c66);
+                for (let s = 0; s < SEG; s++) {
+                    const xm = SH0 - (s + 0.5) * segDx;
+                    const ym = -0.02 - (s + 0.5) * (DROP / SEG);
+                    const hex = cDry.clone().lerp(cWet, (s + 0.5) / SEG).getHex();
+                    bPut(shoreDetail, 'box', [segLen, 0.6, 24.0], getSharedLambertColorMat(hex), xm + 0.3 * Math.sin(ang), ym - 0.3 * Math.cos(ang), 0, 0, ang);
+                }
+                grp.add(shoreDetail);
+
+                waterLevel = new THREE.Group();
+                const matRowShelf = window.__matTurquoiseLagoonShelf || matOcean;
+                const seabed = new THREE.Mesh(new THREE.PlaneGeometry(76, 22.06), matVoxelSeabed);
+                seabed.rotation.x = -Math.PI / 2;
+                seabed.position.set(-84.0, -5.80, 0);
+                const water = new THREE.Mesh(new THREE.PlaneGeometry(76, 22.06, 18, 8), matOcean);
+                water.rotation.x = -Math.PI / 2;
+                water.position.set(-84.0, -1.92, 0);
+                water.receiveShadow = true;
+                const shelf = new THREE.Mesh(new THREE.PlaneGeometry(14, 22.06, 8, 8), matRowShelf);
+                shelf.rotation.x = -Math.PI / 2;
+                shelf.position.set(-57.0, -1.88, 0);
+                const shallow = new THREE.Mesh(new THREE.PlaneGeometry(16, 22.06), matShoreShallow);
+                shallow.rotation.x = -Math.PI / 2;
+                shallow.position.set(-56.0, -1.85, 0);
+                const swash = new THREE.Mesh(new THREE.PlaneGeometry(20, 22.0), matBeachSwash);
+                swash.rotation.x = -Math.PI / 2;
+                swash.position.set(-56.0, -1.82, 0);
+                waterLevel.add(seabed, water, shelf, shallow, swash);
+                if (m3 !== 2) {
+                    const boat = createSenegalBeachPirogueMesh(i + 2);
+                    boat.position.set(-64 - (i % 3) * 7, -1.88, (m2 === 0 ? -3.4 : 3.6));
+                    boat.rotation.y = Math.PI / 2 + (m2 === 0 ? 0.2 : -0.2);
+                    waterLevel.add(boat);
+                }
+                if (m4 === 0) {
+                    const boat2 = createSenegalBeachPirogueMesh(i + 5);
+                    boat2.position.set(-84, -1.88, 2.5);
+                    boat2.rotation.y = Math.PI / 2 - 0.15;
+                    waterLevel.add(boat2);
+                }
+                grp.add(waterLevel);
+            }
+            return { group: grp, waterLevel: waterLevel, shoreDetail: shoreDetail };
         }
 
         for (let i = 0; i < NUM_PROPS; i++) {
@@ -16663,25 +17161,33 @@ function initGame() {
             const djilorJettyGroup = new THREE.Group();
             djilorJettyGroup.visible = false;
 
-            // Fond marin visible sous l'eau translucide du bolong (sable doré & herbiers vert-olive du Sine-Saloum, Photos 1 & 3)
+            // Eau du bolong dans un sous-groupe à altitude fixe (ne monte jamais avec la colline)
+            const bolongWaterLevelGroup = new THREE.Group();
             const bolongSeabedR = new THREE.Mesh(new THREE.PlaneGeometry(145, 22.04), matVoxelSeabed);
             bolongSeabedR.rotation.x = -Math.PI / 2;
-            bolongSeabedR.position.set(84.0, -0.98, 0);
+            bolongSeabedR.position.set(84.0, -4.40, 0);
             bolongSeabedR.receiveShadow = true;
 
             const bolongWaterR = new THREE.Mesh(new THREE.PlaneGeometry(145, 22.04, 24, 8), matOcean);
             bolongWaterR.rotation.x = -Math.PI / 2;
             bolongWaterR.position.set(84.0, -0.62, 0);
             bolongWaterR.receiveShadow = true;
+            bolongWaterLevelGroup.add(bolongSeabedR, bolongWaterR);
 
-            // Bande côtière sablonneuse et verdoyante à gauche (entre la route et l'océan, Photo 2) + berge sablonneuse du bolong à droite
-            const peninsulaLeftLand = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.36, 22.4), matsMcBlockMeadow);
-            peninsulaLeftLand.position.set(-15.0, -0.05, 0);
-            const beachSandStripL = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.24, 22.4), matHutWall);
-            beachSandStripL.position.set(-24.0, -0.34, 0);
-            const bolongShoreR = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.34, 22.4), matHutWall);
-            bolongShoreR.position.set(11.4, -0.08, 0);
-            djilorJettyGroup.add(bolongSeabedR, bolongWaterR, peninsulaLeftLand, beachSandStripL, bolongShoreR);
+            // Talus et falaises profondes (54 m) jusqu'au niveau de l'eau même au sommet des collines de vol plané (+36 m)
+            const peninsulaLeftLand = new THREE.Mesh(new THREE.BoxGeometry(12.2, 54.0, 23.6), matsMcBlockMeadow);
+            peninsulaLeftLand.position.set(-15.0, -26.90, 0);
+            const beachSandStripL = new THREE.Mesh(new THREE.BoxGeometry(7.8, 52.0, 23.6), matHutWall);
+            beachSandStripL.position.set(-24.0, -26.95, 0);
+            const bolongShoreR = new THREE.Mesh(new THREE.BoxGeometry(5.0, 54.0, 23.6), matHutWall);
+            bolongShoreR.position.set(11.4, -26.92, 0);
+            const jettyRoadEmbank = new THREE.Mesh(new THREE.BoxGeometry(19.4, 54.0, 23.6), matDirtRoad);
+            jettyRoadEmbank.position.set(0, -27.08, 0);
+            const bolongCliffStepR = new THREE.Mesh(new THREE.BoxGeometry(7.4, 52.0, 34.0), matBasalt);
+            bolongCliffStepR.position.set(16.2, -28.4, 0);
+            const jettyDeepEarthCore = new THREE.Mesh(new THREE.BoxGeometry(44.0, 52.0, 34.0), matMamellesOchre);
+            jettyDeepEarthCore.position.set(-4.5, -28.4, 0);
+            djilorJettyGroup.add(bolongWaterLevelGroup, peninsulaLeftLand, beachSandStripL, bolongShoreR, jettyRoadEmbank, bolongCliffStepR, jettyDeepEarthCore);
 
             // Côté gauche (Presqu'île Sine-Saloum, Photos 1, 2 & 3) : alternance entre grand Lodge circulaire en chaume à impluvium,
             // villas blanches/terracotta/pourpres de villégiature et végétation côtière luxuriante
@@ -17371,12 +17877,15 @@ function initGame() {
             const scenicLakeBothSidesGroup = new THREE.Group();
             scenicLakeBothSidesGroup.visible = false;
 
-            // Grand lac naturel s'étendant aussi sur la droite avec rive herbeuse et reflets d'écume douce
-            const lakeBankR = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.36, 22.4), matForestMeadow);
-            lakeBankR.position.set(11.4, -0.04, 0);
+            // Grand lac naturel côté droit à niveau d'eau fixe + berges rocheuses profondes (54 m) comblant toute colline de vol plané jusqu'à l'eau
+            const lakeBankR = new THREE.Mesh(new THREE.BoxGeometry(4.8, 54.0, 23.6), matForestMeadow);
+            lakeBankR.position.set(11.4, -26.90, 0);
+            const lakeCliffR = new THREE.Mesh(new THREE.BoxGeometry(6.8, 52.0, 34.0), matBasalt);
+            lakeCliffR.position.set(15.8, -28.4, 0);
+            const lakeWaterLevelGroup = new THREE.Group();
             const lakeSeabedR = new THREE.Mesh(new THREE.PlaneGeometry(140, 22.04), matVoxelSeabed);
             lakeSeabedR.rotation.x = -Math.PI / 2;
-            lakeSeabedR.position.set(83.0, -1.02, 0);
+            lakeSeabedR.position.set(83.0, -4.45, 0);
             lakeSeabedR.receiveShadow = true;
             const lakeWaterR = new THREE.Mesh(new THREE.PlaneGeometry(140, 22.04, 24, 8), matOcean);
             lakeWaterR.rotation.x = -Math.PI / 2;
@@ -17385,12 +17894,17 @@ function initGame() {
             const lakeShoreFoamR = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 22.6), matSeaFoam);
             lakeShoreFoamR.rotation.x = -Math.PI / 2;
             lakeShoreFoamR.position.set(14.1, -0.58, 0);
+            lakeWaterLevelGroup.add(lakeSeabedR, lakeWaterR, lakeShoreFoamR);
 
-            // Rive verdoyante côté gauche surplombant le lac principal
-            const lakeBankL = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.38, 22.4), matForestMeadow);
-            lakeBankL.position.set(-11.2, -0.04, 0);
+            // Rive verdoyante profonde (54 m) côté gauche + socle massif sous la chaussée (chevauchement 34 m sans fente au sommet)
+            const lakeBankL = new THREE.Mesh(new THREE.BoxGeometry(4.4, 54.0, 23.6), matForestMeadow);
+            lakeBankL.position.set(-11.2, -26.90, 0);
+            const lakeRoadEmbank = new THREE.Mesh(new THREE.BoxGeometry(19.4, 54.0, 23.6), matDirtRoad);
+            lakeRoadEmbank.position.set(0, -27.08, 0);
+            const lakeDeepCore = new THREE.Mesh(new THREE.BoxGeometry(28.0, 52.0, 34.0), matBasalt);
+            lakeDeepCore.position.set(0, -28.4, 0);
 
-            scenicLakeBothSidesGroup.add(lakeBankR, lakeSeabedR, lakeWaterR, lakeShoreFoamR, lakeBankL);
+            scenicLakeBothSidesGroup.add(lakeBankR, lakeCliffR, lakeWaterLevelGroup, lakeBankL, lakeRoadEmbank, lakeDeepCore);
 
             // Roseaux de berge et arbres d'eau avec ombres douces
             for (let rz = -7; rz <= 7; rz += 7) {
@@ -17422,9 +17936,10 @@ function initGame() {
             const woodenWaterBridgeGroup = new THREE.Group();
             woodenWaterBridgeGroup.visible = false;
 
+            const woodWaterLevelGroup = new THREE.Group();
             const woodSeabedL = new THREE.Mesh(new THREE.PlaneGeometry(180, 22.06), matVoxelSeabed);
             woodSeabedL.rotation.x = -Math.PI / 2;
-            woodSeabedL.position.set(-99.5, -2.05, 0);
+            woodSeabedL.position.set(-99.5, -5.45, 0);
             woodSeabedL.receiveShadow = true;
             const woodWaterL = new THREE.Mesh(new THREE.PlaneGeometry(180, 22.06, 26, 8), matOcean);
             woodWaterL.rotation.x = -Math.PI / 2;
@@ -17436,7 +17951,7 @@ function initGame() {
 
             const woodSeabedR = new THREE.Mesh(new THREE.PlaneGeometry(180, 22.06), matVoxelSeabed);
             woodSeabedR.rotation.x = -Math.PI / 2;
-            woodSeabedR.position.set(99.5, -2.05, 0);
+            woodSeabedR.position.set(99.5, -5.45, 0);
             woodSeabedR.receiveShadow = true;
             const woodWaterR = new THREE.Mesh(new THREE.PlaneGeometry(180, 22.06, 26, 8), matOcean);
             woodWaterR.rotation.x = -Math.PI / 2;
@@ -17445,6 +17960,7 @@ function initGame() {
             const woodFoamR = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 23.2), matSeaFoam);
             woodFoamR.rotation.x = -Math.PI / 2;
             woodFoamR.position.set(11.4, -1.56, 0);
+            woodWaterLevelGroup.add(woodSeabedL, woodWaterL, woodFoamL, woodSeabedR, woodWaterR, woodFoamR);
 
             // Longrines latérales en bois massif sous le tablier + garde-corps rustiques à double lisse en bois des deux côtés
             const woodBeamL = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.72, 22.4), matTrunk);
@@ -17463,7 +17979,7 @@ function initGame() {
             woodMidRailR.position.set(10.55, 0.68, 0);
 
             woodenWaterBridgeGroup.add(
-                woodSeabedL, woodWaterL, woodFoamL, woodSeabedR, woodWaterR, woodFoamR,
+                woodWaterLevelGroup,
                 woodBeamL, woodBeamR,
                 woodTopRailL, woodMidRailL, woodTopRailR, woodMidRailR
             );
@@ -17526,6 +18042,7 @@ function initGame() {
             const abjBridgeBothSidesGroup = new THREE.Group();
             abjBridgeBothSidesGroup.visible = false;
 
+            const abjWaterLevelGroup = new THREE.Group();
             const lagoonLeftPlane = new THREE.Mesh(new THREE.PlaneGeometry(180, 22.06, 26, 8), matOcean);
             lagoonLeftPlane.rotation.x = -Math.PI / 2;
             lagoonLeftPlane.position.set(-99.5, -1.95, 0);
@@ -17541,6 +18058,7 @@ function initGame() {
             const lagoonFoamR = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 23.2), matSeaFoam);
             lagoonFoamR.rotation.x = -Math.PI / 2;
             lagoonFoamR.position.set(11.8, -1.86, 0);
+            abjWaterLevelGroup.add(lagoonLeftPlane, lagoonFoamL, lagoonRightPlane, lagoonFoamR);
 
             const deckApronL = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.85, 22.4), matBridgeConcrete);
             deckApronL.position.set(-10.4, -0.22, 0);
@@ -17572,7 +18090,7 @@ function initGame() {
             abjLampBulbR.position.set(9.2, 5.65, 0);
 
             abjBridgeBothSidesGroup.add(
-                lagoonLeftPlane, lagoonFoamL, lagoonRightPlane, lagoonFoamR,
+                abjWaterLevelGroup,
                 deckApronL, deckApronR,
                 railBeamL, railTopL, railBeamR, railTopR,
                 abjLampL, abjLampArmL, abjLampBulbL,
@@ -17711,14 +18229,19 @@ function initGame() {
             dakarBeachBothSidesGroup.add(beachLowCurb, sandSlope, beachWaveFoam1, beachWaveFoam2, beachPalmL);
 
             if (i % 2 === 0) {
-                const sandPirogue = createSenegalBeachPirogueMesh(i);
-                sandPirogue.position.set(-16.2, -0.68, 2.2);
-                sandPirogue.rotation.y = 1.28 + (i % 3) * 0.15;
-                sandPirogue.rotation.x = 0.08;
+                // Flottille massive de pirogues colorées garées côte à côte sur la plage (façon Mbour / Saly / Soumbédioune)
+                [-8.4, -4.4, -0.4, 3.6, 7.6].forEach((pz, pIdx) => {
+                    const sandPirogue = createSenegalBeachPirogueMesh(i * 3 + pIdx);
+                    const xOff = -15.8 - (pIdx % 2) * 1.15;
+                    sandPirogue.position.set(xOff, -0.62 - (pIdx % 2) * 0.12, pz);
+                    sandPirogue.rotation.y = 1.42 + ((pIdx % 3) - 1) * 0.10;
+                    sandPirogue.rotation.x = 0.09;
+                    dakarBeachBothSidesGroup.add(sandPirogue);
+                });
                 const beachFisher = createStreamFishermanMesh(i);
-                beachFisher.position.set(-14.2, -0.42, -1.2);
+                beachFisher.position.set(-12.6, -0.25, -2.2);
                 beachFisher.rotation.y = -Math.PI / 2;
-                dakarBeachBothSidesGroup.add(sandPirogue, beachFisher);
+                dakarBeachBothSidesGroup.add(beachFisher);
             } else {
                 const pPole = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.6, 0.14), matTrunk);
                 pPole.position.set(-14.8, 0.72, 1.5);
@@ -17728,6 +18251,14 @@ function initGame() {
                 fishCrate1.position.set(-13.6, -0.22, 2.2);
                 dakarBeachBothSidesGroup.add(pPole, pShade, fishCrate1);
             }
+
+            // Socle de terrain profond (54 m) sous la route et les villas balnéaires jusqu'au niveau de l'eau (collines de vol plané pleines !)
+            const beachHillGroundR = new THREE.Mesh(new THREE.BoxGeometry(58.0, 54.0, 23.6), matsMcBlockSavanna);
+            beachHillGroundR.position.set(35.0, -27.02, 0);
+            const beachRoadBedUnder = new THREE.Mesh(new THREE.BoxGeometry(20.4, 54.0, 23.6), matCornicheWall);
+            beachRoadBedUnder.position.set(0, -27.08, 0);
+            const beachDeepHillFillR = new THREE.Mesh(new THREE.BoxGeometry(74.0, 52.0, 34.0), matMamellesOchre);
+            beachDeepHillFillR.position.set(26.0, -28.4, 0);
 
             const villaH = 4.6 + (i % 3) * 1.4;
             const coastalVilla = createPolishedCubicBuilding(
@@ -17739,12 +18270,29 @@ function initGame() {
             coastalVilla.position.set(14.8, 0, (i % 2 === 0 ? 1.2 : -1.2));
             const beachPalmR = createPolishedCubicPalm(4.5);
             beachPalmR.position.set(9.6, 0, 5.2);
-            dakarBeachBothSidesGroup.add(coastalVilla, beachPalmR);
+            dakarBeachBothSidesGroup.add(beachHillGroundR, beachRoadBedUnder, beachDeepHillFillR, coastalVilla, beachPalmR);
             if (i % 3 === 0) {
                 const grillStall = createAfricanWaxMarketStall(i);
                 grillStall.position.set(10.0, 0, -4.6);
                 dakarBeachBothSidesGroup.add(grillStall);
             }
+            // Parasols colorés sur le sable de Dakar Beach
+            const dakarUmbrellaPalette = [0xef4444, 0xfacc15, 0x06b6d4, 0xec4899, 0x22c55e, 0xf97316];
+            const dkUmbPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.35, 6), matWhite);
+            dkUmbPole.position.set(-13.8, 0.72, -4.2);
+            const dkUmbTop = new THREE.Mesh(new THREE.ConeGeometry(1.55, 0.56, 8), getSharedLambertColorMat(dakarUmbrellaPalette[i % dakarUmbrellaPalette.length]));
+            dkUmbTop.position.set(-13.8, 1.92, -4.2);
+            dakarBeachBothSidesGroup.add(dkUmbPole, dkUmbTop);
+
+            // 9D. Saly / Petite Côte (Jour 6) : 3 décors de plage (plage aménagée, marché de poisson, rivage à vagues)
+            const salyBuiltLife = buildSalyBeachRowGroup('life', i);
+            const salyBuiltMarket = buildSalyBeachRowGroup('market', i);
+            const salyBuiltShore = buildSalyBeachRowGroup('shore', i);
+            const salyBeachLifeGroup = salyBuiltLife.group;
+            const salyFishMarketGroup = salyBuiltMarket.group;
+            const salyShoreWavesGroup = salyBuiltShore.group;
+            const salyWaterLevelGroups = [salyBuiltMarket.waterLevel, salyBuiltShore.waterLevel].filter(Boolean);
+            const salyShoreDetailGroups = [salyBuiltMarket.shoreDetail, salyBuiltShore.shoreDetail].filter(Boolean);
 
             // 10. Monuments & Décor Identitaire National sur CHAQUE segment par Pays (pré-assemblés & figés = 0 coût CPU/GPU en course !)
             const cityLandmarksByCountry = {};
@@ -18027,86 +18575,182 @@ function initGame() {
             abjTowerR.position.set(15.4, 0, 5.2);
             ciAbidjanMaquisGroup.add(abjTowerR);
 
-            // Eau côtière / lacustre proche rattachée au segment (suit exactement les virages et le relief de la route sans jamais entrer dans la chaussée ni les plages !)
+            // Eau côtière à niveau horizontal fixe + falaises étagées, rochers, buissons & socles profonds (24 m) sous les collines !
             const leftCoastalWaterGroup = new THREE.Group();
             leftCoastalWaterGroup.visible = false;
+            const lcWaterLevelGroup = new THREE.Group();
             const matRowShelf = window.__matTurquoiseLagoonShelf || matFordWater;
-            const lcSeabed = new THREE.Mesh(new THREE.PlaneGeometry(62, 22.06), matVoxelSeabed);
+            const lcSeabed = new THREE.Mesh(new THREE.PlaneGeometry(68, 22.06), matVoxelSeabed);
             lcSeabed.rotation.x = -Math.PI / 2;
-            lcSeabed.position.set(-45.0, -2.35, 0);
-            const lcWater = new THREE.Mesh(new THREE.PlaneGeometry(62, 22.06, 18, 8), matOcean);
+            lcSeabed.position.set(-46.0, -5.80, 0);
+            const lcWater = new THREE.Mesh(new THREE.PlaneGeometry(68, 22.06, 18, 8), matOcean);
             lcWater.rotation.x = -Math.PI / 2;
-            lcWater.position.set(-45.0, -1.92, 0);
+            lcWater.position.set(-46.0, -1.92, 0);
             lcWater.receiveShadow = true;
-            const lcShelf = new THREE.Mesh(new THREE.PlaneGeometry(14, 22.06, 8, 8), matRowShelf);
+            const lcShelf = new THREE.Mesh(new THREE.PlaneGeometry(15, 22.06, 8, 8), matRowShelf);
             lcShelf.rotation.x = -Math.PI / 2;
             lcShelf.position.set(-21.0, -1.88, 0);
             const lcFoam = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 22.04), matSeaFoam);
             lcFoam.rotation.x = -Math.PI / 2;
             lcFoam.position.set(-14.6, -1.82, 0);
-            leftCoastalWaterGroup.add(lcSeabed, lcWater, lcShelf, lcFoam);
+            lcWaterLevelGroup.add(lcSeabed, lcWater, lcShelf, lcFoam);
             if (i % 3 === 0) {
                 const lcBoat = createSenegalBeachPirogueMesh(i + 2);
                 lcBoat.position.set(-28.5 - (i % 2) * 7.5, -1.88, (i % 2 === 0 ? -3.0 : 3.0));
                 lcBoat.rotation.y = (i % 2 === 0 ? 0.22 : -0.24);
-                leftCoastalWaterGroup.add(lcBoat);
+                lcWaterLevelGroup.add(lcBoat);
             }
+            // Falaises côtières & terres profondes (54 m) rejoignant toujours le niveau de l'eau, même sur les collines de vol plané (+36 m) !
+            const lcCliffEmbank = new THREE.Mesh(new THREE.BoxGeometry(9.4, 54.0, 23.6), matCornicheWall);
+            lcCliffEmbank.position.set(-11.2, -27.05, 0);
+            const lcMidTerrace = new THREE.Mesh(new THREE.BoxGeometry(7.4, 52.0, 34.0), matBasalt);
+            lcMidTerrace.position.set(-17.6, -28.4, 0);
+            const lcOchreStep = new THREE.Mesh(new THREE.BoxGeometry(7.2, 50.0, 34.0), matMamellesOchre);
+            lcOchreStep.position.set(-22.8, -29.2, 0);
+            const lcBeachLedge = new THREE.Mesh(new THREE.BoxGeometry(9.2, 48.0, 34.0), matHutWall);
+            lcBeachLedge.position.set(-28.4, -29.8, 0);
+            const lcRightHillGround = new THREE.Mesh(new THREE.BoxGeometry(64.0, 54.0, 34.0), matsMcBlockSavanna);
+            lcRightHillGround.position.set(36.0, -28.4, 0);
+            const lcBoulder = new THREE.Mesh(new THREE.DodecahedronGeometry(1.85 + (i % 3) * 0.45, 0), matBasalt);
+            lcBoulder.scale.set(1.4, 0.88, 1.25);
+            lcBoulder.position.set(-17.8, -2.5 - (i % 2) * 0.9, (i % 2 === 0 ? -4.2 : 4.2));
+            const lcSlopeBush = new THREE.Mesh(new THREE.DodecahedronGeometry(1.45, 0), matForestLush);
+            lcSlopeBush.scale.set(1.3, 0.78, 1.4);
+            lcSlopeBush.position.set(-14.8, -1.9 - (i % 3) * 0.7, (i % 2 === 0 ? 4.8 : -4.8));
+            leftCoastalWaterGroup.add(lcWaterLevelGroup, lcCliffEmbank, lcMidTerrace, lcOchreStep, lcBeachLedge, lcRightHillGround, lcBoulder, lcSlopeBush);
 
-            // Variante eau gauche reculée (-27.5m..-78m) pour Plage de Dakar & Presqu'île de Djilor (ne coupe jamais la pente de sable ni les villas !)
+            // Variante eau gauche reculée pour Plages & Presqu'île (niveau fixe + dunes, falaise côtière, rochers & cocotiers de versant)
             const leftWideBeachWaterGroup = new THREE.Group();
             leftWideBeachWaterGroup.visible = false;
-            const lwbSeabed = new THREE.Mesh(new THREE.PlaneGeometry(54, 22.06), matVoxelSeabed);
+            const lwbWaterLevelGroup = new THREE.Group();
+            const lwbSeabed = new THREE.Mesh(new THREE.PlaneGeometry(64, 22.06), matVoxelSeabed);
             lwbSeabed.rotation.x = -Math.PI / 2;
-            lwbSeabed.position.set(-53.5, -2.22, 0);
-            const lwbWater = new THREE.Mesh(new THREE.PlaneGeometry(54, 22.06, 16, 8), matOcean);
+            lwbSeabed.position.set(-64.0, -5.65, 0);
+            const lwbWater = new THREE.Mesh(new THREE.PlaneGeometry(64, 22.06, 16, 8), matOcean);
             lwbWater.rotation.x = -Math.PI / 2;
-            lwbWater.position.set(-53.5, -1.78, 0);
+            lwbWater.position.set(-64.0, -1.78, 0);
             lwbWater.receiveShadow = true;
-            const lwbShelf = new THREE.Mesh(new THREE.PlaneGeometry(12, 22.06, 8, 8), matRowShelf);
+            const lwbShelf = new THREE.Mesh(new THREE.PlaneGeometry(14, 22.06, 8, 8), matRowShelf);
             lwbShelf.rotation.x = -Math.PI / 2;
-            lwbShelf.position.set(-32.5, -1.74, 0);
-            leftWideBeachWaterGroup.add(lwbSeabed, lwbWater, lwbShelf);
+            lwbShelf.position.set(-39.5, -1.74, 0);
+            lwbWaterLevelGroup.add(lwbSeabed, lwbWater, lwbShelf);
             if (i % 2 === 1) {
                 const lwbBoat = createSenegalBeachPirogueMesh(i + 1);
                 lwbBoat.position.set(-36.0 - (i % 3) * 6.0, -1.74, 0);
                 lwbBoat.rotation.y = 0.20;
-                leftWideBeachWaterGroup.add(lwbBoat);
+                lwbWaterLevelGroup.add(lwbBoat);
+            }
+            const lwbSandSlope = new THREE.Mesh(new THREE.BoxGeometry(16.0, 54.0, 23.6), matHutWall);
+            lwbSandSlope.position.set(-18.2, -27.12, 0);
+            const lwbCliffBand = new THREE.Mesh(new THREE.BoxGeometry(8.0, 52.0, 34.0), matBasalt);
+            lwbCliffBand.position.set(-27.2, -28.4, 0);
+            const lwbLowerBeach = new THREE.Mesh(new THREE.BoxGeometry(12.0, 50.0, 34.0), matHutWall);
+            lwbLowerBeach.position.set(-34.2, -29.4, 0);
+            const lwbRock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.65, 0), matBasalt);
+            lwbRock.scale.set(1.45, 0.82, 1.25);
+            lwbRock.position.set(-27.2, -2.85, (i % 2 === 0 ? -5.0 : 5.0));
+            leftWideBeachWaterGroup.add(lwbWaterLevelGroup, lwbSandSlope, lwbCliffBand, lwbLowerBeach, lwbRock);
+            if (i % 2 === 0) {
+                const lwbSlopePalm = createPolishedCubicPalm(5.4);
+                lwbSlopePalm.position.set(-25.4, -2.75, (i % 4 === 0 ? 3.5 : -3.5));
+                lwbSlopePalm.rotation.z = 0.20;
+                leftWideBeachWaterGroup.add(lwbSlopePalm);
             }
 
-            // Variante lac rural gauche (niveau d'eau doux -0.68m au-delà de la berge herbeuse x = -13.2m)
+            // Variante lac rural gauche (niveau d'eau fixe + berge herbeuse et falaise rocheuse descendant sur 24 m)
             const leftLakeWaterGroup = new THREE.Group();
             leftLakeWaterGroup.visible = false;
-            const llkSeabed = new THREE.Mesh(new THREE.PlaneGeometry(60, 22.04), matVoxelSeabed);
+            const llkWaterLevelGroup = new THREE.Group();
+            const llkSeabed = new THREE.Mesh(new THREE.PlaneGeometry(66, 22.04), matVoxelSeabed);
             llkSeabed.rotation.x = -Math.PI / 2;
-            llkSeabed.position.set(-43.5, -1.05, 0);
-            const llkWater = new THREE.Mesh(new THREE.PlaneGeometry(60, 22.04, 16, 8), matOcean);
+            llkSeabed.position.set(-45.5, -4.55, 0);
+            const llkWater = new THREE.Mesh(new THREE.PlaneGeometry(66, 22.04, 16, 8), matOcean);
             llkWater.rotation.x = -Math.PI / 2;
-            llkWater.position.set(-43.5, -0.68, 0);
+            llkWater.position.set(-45.5, -0.68, 0);
             llkWater.receiveShadow = true;
             const llkFoam = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 22.02), matSeaFoam);
             llkFoam.rotation.x = -Math.PI / 2;
             llkFoam.position.set(-14.2, -0.62, 0);
-            leftLakeWaterGroup.add(llkSeabed, llkWater, llkFoam);
+            llkWaterLevelGroup.add(llkSeabed, llkWater, llkFoam);
+            const llkBankSlope = new THREE.Mesh(new THREE.BoxGeometry(8.4, 54.0, 23.6), matForestMeadow);
+            llkBankSlope.position.set(-11.2, -27.08, 0);
+            const llkCliffWall = new THREE.Mesh(new THREE.BoxGeometry(6.8, 52.0, 34.0), matBasalt);
+            llkCliffWall.position.set(-17.0, -28.4, 0);
+            const llkLowerShelf = new THREE.Mesh(new THREE.BoxGeometry(8.2, 50.0, 34.0), matHutWall);
+            llkLowerShelf.position.set(-22.2, -29.2, 0);
+            const llkBush = new THREE.Mesh(new THREE.DodecahedronGeometry(1.55, 0), matForestLush);
+            llkBush.scale.set(1.35, 0.85, 1.35);
+            llkBush.position.set(-14.9, -2.4, (i % 2 === 0 ? -4.0 : 4.0));
+            const llkStone = new THREE.Mesh(new THREE.DodecahedronGeometry(1.25, 0), matBasalt);
+            llkStone.position.set(-17.4, -3.0, (i % 2 === 0 ? 4.5 : -4.5));
+            leftLakeWaterGroup.add(llkWaterLevelGroup, llkBankSlope, llkCliffWall, llkLowerShelf, llkBush, llkStone);
 
             // Nouveaux décors latéraux profonds style Minecraft (zéro vide sur les côtés au loin !)
             const ruralFarFlanksGroup = buildMinecraftRuralFarFlanks(i);
             const urbanFarFlanksBothGroup = buildMinecraftUrbanFarFlanks(i, false);
             const urbanFarFlanksRightOnlyGroup = buildMinecraftUrbanFarFlanks(i, true);
+            if (isMobileDevice) {
+                [ruralFarFlanksGroup, urbanFarFlanksBothGroup, urbanFarFlanksRightOnlyGroup].forEach((fg) => {
+                    fg.traverse((n) => {
+                        if (n.isMesh) {
+                            n.userData = n.userData || {};
+                            n.userData.noShadowCast = true;
+                        }
+                    });
+                });
+            }
+
+            // Socles de collines profonds (54 m + noyau 34 m de long) : comblent 100 % des collines de vol plané jusqu'au niveau de l'eau sans aucun vide !
+            const universalHillRoadUnder = new THREE.Group();
+            const uhRoadCap = new THREE.Mesh(new THREE.BoxGeometry(20.8, 54.0, 23.8), matCornicheWall);
+            uhRoadCap.position.set(0, -27.18, 0);
+            const uhRoadDeep = new THREE.Mesh(new THREE.BoxGeometry(21.4, 52.0, 34.0), matBasalt);
+            uhRoadDeep.position.set(0, -28.4, 0);
+            universalHillRoadUnder.add(uhRoadCap, uhRoadDeep);
+
+            const universalHillLeftUnder = new THREE.Group();
+            const uhLeftCap = new THREE.Mesh(new THREE.BoxGeometry(74.0, 54.0, 23.8), matsMcBlockSavanna);
+            uhLeftCap.position.set(-47.0, -27.16, 0);
+            const uhLeftDeep = new THREE.Mesh(new THREE.BoxGeometry(74.0, 52.0, 34.0), matMamellesOchre);
+            uhLeftDeep.position.set(-47.0, -28.4, 0);
+            universalHillLeftUnder.add(uhLeftCap, uhLeftDeep);
+
+            const universalHillRightUnder = new THREE.Group();
+            const uhRightCap = new THREE.Mesh(new THREE.BoxGeometry(74.0, 54.0, 23.8), matsMcBlockSavanna);
+            uhRightCap.position.set(47.0, -27.16, 0);
+            const uhRightDeep = new THREE.Mesh(new THREE.BoxGeometry(74.0, 52.0, 34.0), matMamellesOchre);
+            uhRightDeep.position.set(47.0, -28.4, 0);
+            universalHillRightUnder.add(uhRightCap, uhRightDeep);
 
             const countryBiomeGroups = {};
             Object.keys(COUNTRY_BIOME_ZONES).forEach((zid) => { const bg = buildCountryBiomeGroup(zid, i); countryBiomeGroups[zid] = bg; row.add(bg); });
             row.add(
+                universalHillRoadUnder, universalHillLeftUnder, universalHillRightUnder,
                 cornicheGroup, urbanLeftGroup, sahelLeftGroup, vdnLeftGroup,
                 toubaBothSidesGroup, thiesRailBothSidesGroup, thiesGardensBothSidesGroup,
                 thiesBothSidesGroup, alleysBothSidesGroup, cityRightGroup, ruralBothSidesGroup,
                 woodenWaterBridgeGroup, djilorBougainvilleaGroup, djilorJettyGroup, djilorHighStreetGroup, djilorAerodromeGroup,
                 widePlainsBothSidesGroup, woodedForestBothSidesGroup, forestTallGrassBothSidesGroup, forestFordBothSidesGroup, bambooFlamboyantBothSidesGroup, forestStreamBothSidesGroup, ruralMarketBothSidesGroup, scenicLakeBothSidesGroup,
-                abjBridgeBothSidesGroup, skyscrapersBothSidesGroup, dakarBeachBothSidesGroup,
+                abjBridgeBothSidesGroup, skyscrapersBothSidesGroup, dakarBeachBothSidesGroup, salyBeachLifeGroup, salyFishMarketGroup, salyShoreWavesGroup,
                 ciKongSudanoGroup, ciManValleyGroup, ciBouakeArcadesGroup, ciYakroBoulevardGroup, ciAbidjanMaquisGroup,
                 leftCoastalWaterGroup, leftWideBeachWaterGroup, leftLakeWaterGroup,
                 ruralFarFlanksGroup, urbanFarFlanksBothGroup, urbanFarFlanksRightOnlyGroup
             );
+            const fixedLevelWaterGroups = [
+                lcWaterLevelGroup,
+                lwbWaterLevelGroup,
+                llkWaterLevelGroup,
+                bolongWaterLevelGroup,
+                lakeWaterLevelGroup,
+                woodWaterLevelGroup,
+                abjWaterLevelGroup,
+                ...salyWaterLevelGroups
+            ];
             row.userData = {
+                universalHillRoadUnder: universalHillRoadUnder,
+                universalHillLeftUnder: universalHillLeftUnder,
+                universalHillRightUnder: universalHillRightUnder,
+                fixedLevelWaterGroups: fixedLevelWaterGroups,
                 leftCoastalWaterGroup: leftCoastalWaterGroup,
                 leftWideBeachWaterGroup: leftWideBeachWaterGroup,
                 leftLakeWaterGroup: leftLakeWaterGroup,
@@ -18140,6 +18784,10 @@ function initGame() {
                 abjBridgeBothSidesGroup: abjBridgeBothSidesGroup,
                 skyscrapersBothSidesGroup: skyscrapersBothSidesGroup,
                 dakarBeachBothSidesGroup: dakarBeachBothSidesGroup,
+                salyBeachLifeGroup: salyBeachLifeGroup,
+                salyFishMarketGroup: salyFishMarketGroup,
+                salyShoreWavesGroup: salyShoreWavesGroup,
+                salyShoreDetailGroups: salyShoreDetailGroups,
                 ciKongSudanoGroup: ciKongSudanoGroup,
                 ciManValleyGroup: ciManValleyGroup,
                 ciBouakeArcadesGroup: ciBouakeArcadesGroup,
@@ -18153,7 +18801,7 @@ function initGame() {
                 rowIndex: i
             };
 
-            freezeStaticSubtree(row, new Set(ruralFarFlanksGroup.userData.rareWaterfallNodes || []));
+            freezeStaticSubtree(row, new Set([...(ruralFarFlanksGroup.userData.rareWaterfallNodes || []), ...fixedLevelWaterGroups]));
             row.position.z = 12 - i * PROP_STEP;
             row.position.x = getRoadCurveX(row.position.z);
             row.position.y = getRoadElevationY(row.position.z);
@@ -18177,6 +18825,8 @@ function initGame() {
             const isWoodenWaterBridge = (zoneId === 'WOODEN_WATER_BRIDGE');
             const isSkyscraperCBD = (zoneId === 'SKYSCRAPER_CBD');
             const isDakarBeach = (zoneId === 'DAKAR_BEACH');
+            const isSalyBeachLife = SALY_BEACH_ZONE_IDS.has(zoneId);
+            const isSalyShoreZone = (zoneId === 'SALY_FISH_MARKET' || zoneId === 'SALY_SHORE_WAVES');
             const isWidePlains = (zoneId === 'RURAL_WIDE_PLAINS');
             const isWoodedForest = (zoneId === 'RURAL_WOODED_FOREST');
             const isForestTallGrass = (zoneId === 'RURAL_FOREST_TALL_GRASS');
@@ -18202,7 +18852,7 @@ function initGame() {
             const isStandardCity = (
                 !isCountryBiome && !isWoodenWaterBridge && !isAnyDjilorCustom && !isAnyCiExclusive && !isWidePlains && !isAnyCoveredForest && !isForestStreams && !isRuralMarket && !isScenicLakes && !isPlateauFalaise &&
                 !isRuralVillage && !isTouba && !isToubaPalms && !isThiesRail &&
-                !isThiesGardens && !isThies && !isAlleys && !isAbjBridge && !isSkyscraperCBD && !isDakarBeach
+                !isThiesGardens && !isThies && !isAlleys && !isAbjBridge && !isSkyscraperCBD && !isDakarBeach && !isSalyBeachLife
             );
 
             const rIdx = row.userData.rowIndex || 0;
@@ -18265,6 +18915,9 @@ function initGame() {
             if (row.userData.dakarBeachBothSidesGroup) {
                 row.userData.dakarBeachBothSidesGroup.visible = isDakarBeach;
             }
+            if (row.userData.salyBeachLifeGroup) row.userData.salyBeachLifeGroup.visible = (zoneId === 'SALY_BEACH_LIFE');
+            if (row.userData.salyFishMarketGroup) row.userData.salyFishMarketGroup.visible = (zoneId === 'SALY_FISH_MARKET');
+            if (row.userData.salyShoreWavesGroup) row.userData.salyShoreWavesGroup.visible = (zoneId === 'SALY_SHORE_WAVES');
             if (row.userData.countryBiomeGroups) {
                 for (const bzid in row.userData.countryBiomeGroups) row.userData.countryBiomeGroups[bzid].visible = (bzid === zoneId);
             }
@@ -18306,11 +18959,18 @@ function initGame() {
             if (row.userData.leftLakeWaterGroup) {
                 row.userData.leftLakeWaterGroup.visible = isScenicLakes;
             }
+            // Adapte les socles profonds de colline au type de zone (pleins sous toutes les maisons/villas, dégagés uniquement au-dessus des ponts ou de l'eau)
+            const hasLeftWaterZone = (isSalyShoreZone || zoneId === 'CORNICHE' || zoneId === 'ABIDJAN_LAGUNE' || isCiAbjMaquis || !!(biomeCfg && biomeCfg.leftSea) || isDakarBeach || isDjilorJetty || isScenicLakes || isWoodenWaterBridge || isAbjBridge);
+            const hasRightWaterZone = (isDjilorJetty || isScenicLakes || isWoodenWaterBridge || isAbjBridge);
+            const isBridgeZone = (isWoodenWaterBridge || isAbjBridge);
+            if (row.userData.universalHillRoadUnder) row.userData.universalHillRoadUnder.visible = !isBridgeZone;
+            if (row.userData.universalHillLeftUnder) row.userData.universalHillLeftUnder.visible = !hasLeftWaterZone;
+            if (row.userData.universalHillRightUnder) row.userData.universalHillRightUnder.visible = !hasRightWaterZone;
             if (row.userData.urbanFarFlanksRightOnlyGroup) {
                 row.userData.urbanFarFlanksRightOnlyGroup.visible = (isLeftSeaZone && zoneId !== 'SN_GOREE_SAND_BEACH');
             }
             if (row.userData.urbanFarFlanksBothGroup) {
-                row.userData.urbanFarFlanksBothGroup.visible = (!isRuralFlankZone && !isLeftSeaZone && !isScenicLakes && !isDjilorJetty && !isWoodenWaterBridge && !isAbjBridge && !(isCountryBiome && !biomeCfg.urbanFlank));
+                row.userData.urbanFarFlanksBothGroup.visible = (!isSalyBeachLife && !isRuralFlankZone && !isLeftSeaZone && !isScenicLakes && !isDjilorJetty && !isWoodenWaterBridge && !isAbjBridge && !(isCountryBiome && !biomeCfg.urbanFlank));
             }
 
             if (row.userData.countryStreetDecorByCountry) {
@@ -18856,13 +19516,14 @@ function initGame() {
         function isSideRowMaskedBySplitTrack(row) {
             if (!splitTrackState.active) return false;
             const rowLocal = splitTrackState.leadZ - row.position.z;
-            if (rowLocal < -32.0 || rowLocal > SPLIT_TOTAL_SPAN + 32.0) return false;
+            if (rowLocal < 8.0 || rowLocal > SPLIT_TOTAL_SPAN - 18.0) return false;
             if (splitTrackState.committed || Math.abs(playerTrackElevOffset) > 0.35) {
-                // Sur la rampe ou le raccourci : dégage totalement le champ de vision (aucun lampadaire, immeuble ou arche en travers) !
-                return (rowLocal >= -28.0 && rowLocal <= SPLIT_TOTAL_SPAN + 28.0);
+                // Dégage la route principale uniquement sur le cœur du raccourci : réaffiche le décor normal dès la fin de la rampe de sortie !
+                return (rowLocal >= 10.0 && rowLocal <= SPLIT_TOTAL_SPAN - 24.0);
             } else {
-                // Si le joueur est resté sur la route normale : masque aux zones de bifurcation/reconnexion pour laisser les arbres/murs de rampe propres
-                return (rowLocal < DETOUR_RAMP_LEN * 0.75) || (rowLocal > SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN * 0.75);
+                // À l'approche et à la sortie (hors engagement) : garde tout le décor de sortie visible
+                return (rowLocal >= 18.0 && rowLocal < DETOUR_RAMP_LEN * 0.65) ||
+                       (rowLocal > SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN * 0.55 && rowLocal <= SPLIT_TOTAL_SPAN - 28.0);
             }
         }
 
@@ -19938,14 +20599,16 @@ function initGame() {
             if (u.grpGoreeColIn) u.grpGoreeColIn.visible = isGorCol;
             if (u.grpGoreeColOverhead) u.grpGoreeColOverhead.visible = isGorCol && !hideRoofNearCam;
 
-            // HABILLAGE DES CÔTÉS VIDES AU LOIN (dès que le joueur est engagé sur le raccourci, rampes comprises !)
-            // - Côté extérieur : actif sur toute la rampe (0..240m & 740..980m) + sur les thèmes sans grand relief extérieur lointain (Savane, Mangrove, Ruelle)
-            // - Côté intérieur (où la route principale a été masquée) : actif après l'embranchement sur Savane, Océan, Mangrove, Quai (ville haute) & Ruelle
-            const showFarOut = splitTrackState.committed && (
-                isRampPhase || isSav || isMng || isAly || isGorCol
+            // HABILLAGE DES CÔTÉS AU LOIN DÈS L'APPROCHE DU RACCOURCI (zéro décor vide avant de s'y engager !)
+            // - Côté extérieur : visible dès que la rampe apparaît à l'horizon, sans attendre splitTrackState.committed
+            // - Côté intérieur : visible dès que la rampe s'écarte de la chaussée principale (ratio > 0.22) ou que le joueur est engagé
+            const showFarOut = (
+                (isRampPhase && localDist >= 8.0 && localDist <= SPLIT_TOTAL_SPAN - 8.0) || isSav || isMng || isAly || isGorCol
             );
-            const showFarIn = splitTrackState.committed && (
-                (isRampPhase && ratio > 0.22) || isSav || isOcn || isMng || isQuy || isAly || isGorCol
+            const showFarIn = (
+                (isRampPhase && ratio > 0.10) ||
+                (splitTrackState.committed && (isSav || isOcn || isMng || isQuy || isAly || isGorCol)) ||
+                (!isRampPhase && (isSav || isOcn || isMng || isQuy || isAly || isGorCol))
             );
 
             u.farOutUrban.visible   = showFarOut && !isZoneRural;
@@ -20294,7 +20957,18 @@ function initGame() {
                     }
                 }
                 const inYForkCurveZone = Boolean(forkSpatialActive && Math.abs((roadDistance - row.position.z) - forkSpatialStartU - 65.0) < 95.0);
-                if (inTightHairpinCurve || inYForkCurveZone) {
+                const hideSegmentedWaterForUniform = Boolean((hairpinState.active && hairpinState.envBlend > 0.02) || inTightHairpinCurve || inYForkCurveZone);
+                if (row.userData.fixedLevelWaterGroups) {
+                    const fwg = row.userData.fixedLevelWaterGroups;
+                    for (let wi = 0; wi < fwg.length; wi++) {
+                        fwg[wi].visible = !hideSegmentedWaterForUniform;
+                    }
+                }
+                if (row.userData.salyShoreDetailGroups) {
+                    const ssd = row.userData.salyShoreDetailGroups;
+                    for (let si = 0; si < ssd.length; si++) ssd[si].visible = !hideSegmentedWaterForUniform;
+                }
+                if (hideSegmentedWaterForUniform) {
                     if (row.userData.leftCoastalWaterGroup) row.userData.leftCoastalWaterGroup.visible = false;
                     if (row.userData.leftWideBeachWaterGroup) row.userData.leftWideBeachWaterGroup.visible = false;
                     if (row.userData.leftLakeWaterGroup) row.userData.leftLakeWaterGroup.visible = false;
@@ -20306,15 +20980,11 @@ function initGame() {
                     if (row.userData.leftLakeWaterGroup) row.userData.leftLakeWaterGroup.visible = (zIdNow === 'RURAL_SCENIC_LAKES');
                 }
                 if (inTightHairpinCurve) {
-                    if (row.userData.ruralFarFlanksGroup) row.userData.ruralFarFlanksGroup.visible = false;
-                    if (row.userData.urbanFarFlanksBothGroup) row.userData.urbanFarFlanksBothGroup.visible = false;
-                    if (row.userData.urbanFarFlanksRightOnlyGroup) row.userData.urbanFarFlanksRightOnlyGroup.visible = false;
                     if (row.userData.rowCanopyItems) {
                         const cItems = row.userData.rowCanopyItems;
                         for (let ci = 0; ci < cItems.length; ci++) cItems[ci].visible = false;
                     }
                 } else if (hairpinState.active && hairpinState.exiting && activeSceneryZone) {
-                    // Réactive en douceur les arrière-plans latéraux en fin de sortie du U
                     applyZoneStyleToRow(row, activeSceneryZone.id);
                 }
             }
@@ -20471,6 +21141,7 @@ function initGame() {
             matHorizonDarkDeep, matHorizonDarkMid, matHorizonDarkSoft,
             matHorizonDarkPeak, matHorizonDarkTree, matHorizonDarkIsle
         ].forEach((m) => { m.__protectedShared = true; });
+        horizonTintReady = true;
 
         const horizonBackdropModes = {
             mountains:  new THREE.Group(),
@@ -20758,7 +21429,9 @@ function initGame() {
         function switchSceneryZone(zoneObj, immediate = false, showBadge = true, customBadgeLabel = null) {
             activeSceneryZone = zoneObj;
             scenerySwitchTimer = 0;
-            nextSceneryInterval = 11.5 + Math.random() * 4.5;
+            // Ponts nettement plus courts (~4.5s..6.2s au lieu de 12s..16s) pour des traversées dynamiques
+            const isShortBridgeZone = (zoneObj.id === 'WOODEN_WATER_BRIDGE' || zoneObj.id === 'ABIDJAN_NEW_BRIDGE');
+            nextSceneryInterval = isShortBridgeZone ? (4.5 + Math.random() * 1.7) : (11.5 + Math.random() * 4.5);
 
             const locCtx = getLocationContextForDay(currentDay, activeCountryId);
             const hudFlagEl = document.getElementById('hud-city-flag');
@@ -20918,6 +21591,19 @@ function initGame() {
         scene.add(sandGroup);
 
         let weatherHudTimeoutId = null;
+        function notifyWeatherChange(text, color = '#7dd3fc') {
+            if (screenMode !== 'playing') return;
+            if (typeof showStageMessage === 'function') {
+                showStageMessage(text, color, 2500);
+            }
+        }
+        function isMaliSandstormEligible() {
+            return Boolean(
+                activeCountryId === 'MALI' &&
+                getCountryLocalDayNumber('MALI', currentDay) >= 2 &&
+                isCurrentBiomeDryRural()
+            );
+        }
         function styleWeatherBannerAndHud(mode) {
             if (mode === 'mist') {
                 weatherHudEl.style.background = 'linear-gradient(90deg, rgba(71, 85, 105, 0.92), rgba(51, 65, 85, 0.94))';
@@ -20952,8 +21638,9 @@ function initGame() {
                 rainGroup.visible = true;
                 if (announce && screenMode === 'playing') {
                     weatherHudEl.style.display = 'none';
-                    weatherBannerEl.innerText = '🌧️ DOWNPOUR! +10 F/PASSENGER';
+                    weatherBannerEl.innerText = '🌧️ RAIN! +10 F/PASSENGER';
                     weatherBannerEl.style.display = 'flex';
+                    notifyWeatherChange('🌧️ RAIN STARTING • +10 F/PASSENGER', '#7dd3fc');
                     if (weatherBannerTimeoutId !== null) clearTimeout(weatherBannerTimeoutId);
                     weatherBannerTimeoutId = setTimeout(() => {
                         weatherBannerEl.style.display = 'none';
@@ -20972,10 +21659,12 @@ function initGame() {
                 rainVignetteEl.classList.remove('active');
                 if (announce && screenMode === 'playing') {
                     styleWeatherBannerAndHud('rain');
-                    weatherBannerEl.innerText = isOvercastDay
+                    const clearTxt = isOvercastDay
                         ? '☁️ RAIN CLEARING'
                         : (isClearBlueNoSun ? '🌤️ CLEAR SKIES!' : '☀️ SUN IS BACK!');
+                    weatherBannerEl.innerText = clearTxt;
                     weatherBannerEl.style.display = 'flex';
+                    notifyWeatherChange(clearTxt, '#fde047');
                     if (weatherBannerTimeoutId !== null) clearTimeout(weatherBannerTimeoutId);
                     weatherBannerTimeoutId = setTimeout(() => {
                         weatherBannerEl.style.display = 'none';
@@ -20996,8 +21685,9 @@ function initGame() {
                 styleWeatherBannerAndHud('mist');
                 if (announce && screenMode === 'playing') {
                     weatherHudEl.style.display = 'none';
-                    weatherBannerEl.innerText = '🌫️ MIST! LOW VISIBILITY';
+                    weatherBannerEl.innerText = '🌫️ FOG! LOW VISIBILITY';
                     weatherBannerEl.style.display = 'flex';
+                    notifyWeatherChange('🌫️ FOG ROLLING IN • LOW VISIBILITY', '#cbd5e1');
                     if (weatherBannerTimeoutId !== null) clearTimeout(weatherBannerTimeoutId);
                     weatherBannerTimeoutId = setTimeout(() => {
                         weatherBannerEl.style.display = 'none';
@@ -21016,8 +21706,9 @@ function initGame() {
                 rainVignetteEl.classList.remove('mist-active');
                 if (announce && screenMode === 'playing') {
                     styleWeatherBannerAndHud('mist');
-                    weatherBannerEl.innerText = '🌤️ MIST CLEARED!';
+                    weatherBannerEl.innerText = '🌤️ FOG CLEARED!';
                     weatherBannerEl.style.display = 'flex';
+                    notifyWeatherChange('🌤️ FOG CLEARED!', '#fde047');
                     if (weatherBannerTimeoutId !== null) clearTimeout(weatherBannerTimeoutId);
                     weatherBannerTimeoutId = setTimeout(() => {
                         weatherBannerEl.style.display = 'none';
@@ -21028,7 +21719,7 @@ function initGame() {
         }
 
         function setSandstormWeather(active, announce = false) {
-            if (active && !isCurrentBiomeDryRural()) return;
+            if (active && !isMaliSandstormEligible()) return;
             isSandstorming = active;
             if (weatherHudTimeoutId !== null) { clearTimeout(weatherHudTimeoutId); weatherHudTimeoutId = null; }
             if (isSandstorming) {
@@ -21040,8 +21731,9 @@ function initGame() {
                 styleWeatherBannerAndHud('sandstorm');
                 if (announce && screenMode === 'playing') {
                     weatherHudEl.style.display = 'none';
-                    weatherBannerEl.innerText = '🏜️ HARMATTAN SANDSTORM!';
+                    weatherBannerEl.innerText = '🏜️ MALI SANDSTORM!';
                     weatherBannerEl.style.display = 'flex';
+                    notifyWeatherChange('🏜️ SANDSTORM APPROACHING!', '#fbbf24');
                     if (weatherBannerTimeoutId !== null) clearTimeout(weatherBannerTimeoutId);
                     weatherBannerTimeoutId = setTimeout(() => {
                         weatherBannerEl.style.display = 'none';
@@ -21062,6 +21754,7 @@ function initGame() {
                     styleWeatherBannerAndHud('sandstorm');
                     weatherBannerEl.innerText = '☀️ SANDSTORM SUBSIDED!';
                     weatherBannerEl.style.display = 'flex';
+                    notifyWeatherChange('☀️ SANDSTORM SUBSIDED!', '#fde047');
                     if (weatherBannerTimeoutId !== null) clearTimeout(weatherBannerTimeoutId);
                     weatherBannerTimeoutId = setTimeout(() => {
                         weatherBannerEl.style.display = 'none';
@@ -21072,7 +21765,7 @@ function initGame() {
         }
 
         function updateSandstormParticles(delta, moveZ, camX) {
-            if (isSandstorming && !isCurrentBiomeDryRural()) {
+            if (isSandstorming && !isMaliSandstormEligible()) {
                 setSandstormWeather(false, false);
             }
             if (playerInsideTunnel || playerInSubTunnelLane) {
@@ -22121,7 +22814,7 @@ function initGame() {
             }
         }
         function setAccelerateActive(state) {
-            if (state && screenMode === 'playing' && !isGameOver && !isPaused && fuel > 0.2) {
+            if (state && screenMode === 'playing' && !isGameOver && !isPaused && fuel > 0.2 && !playerIsGliding) {
                 if (!isAccelerating) {
                     continuousAccelFuelBurned = 0;
                     sfxAccelerate();
@@ -23135,8 +23828,8 @@ function initGame() {
         garageCamera.position.set(0, 3.6, 8.8);
         garageCamera.lookAt(0.2, 1.35, 0);
 
-        const garageRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, stencil: false, precision: 'highp' });
-        garageRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.0));
+        const garageRenderer = new THREE.WebGLRenderer({ antialias: !isAndroidDevice, alpha: true, stencil: false, precision: isAndroidDevice ? 'mediump' : 'highp', powerPreference: 'high-performance' });
+        garageRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isAndroidDevice ? 1.35 : 2.0));
         garageViewport.insertBefore(garageRenderer.domElement, garageViewport.firstChild);
 
         const gAmbient = new THREE.AmbientLight(0xffffff, 0.92);
@@ -28295,6 +28988,9 @@ function initGame() {
             } else if (mode === 'nextDay' || mode === 'mapStart') {
                 targetScore = getDayTarget(currentDay);
                 dayStartFuel = fuel;
+                bitakolas = 5;
+                bitakolaRefillAt = 0;
+                bitakolaJustUnlockedByTimer = false;
             }
 
             rebuildMainAndGarageVehicles();
@@ -28392,17 +29088,17 @@ function initGame() {
             const initialZone = pickRandomSceneryZone(false);
             switchSceneryZone(initialZone, true, !(mode === 'fullReset' && currentDay === 1));
 
-            // Tirage météo d'ouverture cohérent avec le biome (Tempête de sable uniquement en biome rural sec, Brume ou Pluie ailleurs)
+            // Tirage météo d'ouverture : Tempête de sable au Mali dès le Jour 2, Brouillard & Pluie dès le Jour 5
             const initWeatherRoll = Math.random();
-            if (isCurrentBiomeDryRural() && (currentDay >= 2 || activeCountryId !== 'SENEGAL') && initWeatherRoll < 0.18) {
+            if (isMaliSandstormEligible() && initWeatherRoll < 0.34) {
                 sandstormMix = 1;
-                setSandstormWeather(true, false);
-            } else if ((currentDay >= 3 || activeCountryId !== 'SENEGAL') && initWeatherRoll < 0.30) {
+                setSandstormWeather(true, true);
+            } else if (currentDay >= 5 && initWeatherRoll < 0.22) {
                 mistMix = 1;
-                setMistWeather(true, false);
+                setMistWeather(true, true);
             } else if (currentDay >= 5 && !isCurrentBiomeDryRural() && initWeatherRoll < 0.36) {
                 rainMix = 1;
-                setRainWeather(true, false);
+                setRainWeather(true, true);
             }
             if (scene.fog) {
                 scene.fog.near = 95 - mistMix * 30 - sandstormMix * 34;
@@ -30468,7 +31164,25 @@ function initGame() {
             roundedCurbMesh.visible = !untracedForkIsland;
             roundedCurbMesh.receiveShadow = true;
 
-            const islandSurfaceMat = isDirtZone ? (isMaliAridFork ? BIOME_MATS.sandDark : matSavannaGrass) : matVoxelPlazaMosaic;
+            const curForkZoneId = activeSceneryZone ? activeSceneryZone.id : '';
+            const isForestFork = Boolean(
+                (typeof isCoveredCanopyForestZone === 'function' && isCoveredCanopyForestZone(curForkZoneId)) ||
+                curForkZoneId === 'RURAL_FOREST_STREAMS' || curForkZoneId === 'CI_MAN_MOUNTAIN_VALLEY' ||
+                curForkZoneId === 'GN_FOUTA_WATERFALLS' || curForkZoneId === 'CM_MOUNT_PLANTATION'
+            );
+            const isBeachFork = Boolean(
+                curForkZoneId === 'DAKAR_BEACH' || curForkZoneId === 'DJILOR_SINE_SALOUM_JETTY' ||
+                curForkZoneId === 'GH_CAPE_COAST_FORT' || curForkZoneId === 'SN_GOREE_SAND_BEACH' || SALY_BEACH_ZONE_IDS.has(curForkZoneId)
+            );
+            const islandSurfaceMat = isGoreeIslandFork
+                ? BIOME_MATS.sand
+                : (isMaliAridFork
+                    ? BIOME_MATS.sandDark
+                    : (isBeachFork
+                        ? BIOME_MATS.sand
+                        : (isForestFork
+                            ? matGrassTopLushMuted
+                            : (isDirtZone ? matGrassTopSavannaMuted : matGrassTopMeadowMuted))));
             const roundedIslandMesh = new THREE.Mesh(_sharedYForkRoundedIslandGeo, islandSurfaceMat);
             roundedIslandMesh.rotation.x = -Math.PI / 2;
             roundedIslandMesh.position.set(0, 0.01, 0);
@@ -30550,62 +31264,127 @@ function initGame() {
                 carrefourObj.add(centerTree);
             });
 
-            // 5. Décors latéraux extérieurs épousant la courbe gauche ET la courbe droite du Y (s = 10 .. 124 m)
-            const cornerColors = [0xb89f82, 0xa68a6d, 0x8fa3b0, 0xe09f67, 0x95a89b];
-            for (let sDec = 10; sDec <= 124; sDec += 19) {
+            // 5. Grande nappe de sol continue (matériau unique adapté au biome, jamais gris) + décors riches sur 2 rangées (s = 6 .. 138 m)
+            const forkGroundMat = isGoreeIslandFork
+                ? BIOME_MATS.sand
+                : (isMaliAridFork
+                    ? BIOME_MATS.sandDark
+                    : (isBeachFork
+                        ? BIOME_MATS.sand
+                        : (isForestFork
+                            ? matGrassTopLushMuted
+                            : (isDirtZone ? matGrassTopSavannaMuted : matGrassTopMeadowMuted))));
+            const fullForkGround = new THREE.Mesh(new THREE.PlaneGeometry(240, 192), forkGroundMat);
+            fullForkGround.rotation.x = -Math.PI / 2;
+            fullForkGround.position.set(0, -0.06, -72.0);
+            fullForkGround.receiveShadow = true;
+            carrefourObj.add(fullForkGround);
+
+            const cornerColors = [0xb89f82, 0xa68a6d, 0x8fa3b0, 0xe09f67, 0x95a89b, 0xd9a85b];
+            for (let sDec = 6; sDec <= 136; sDec += 14) {
                 const sp = getYForkSpreadAtS(sDec);
                 const slopeYaw = Math.atan(getYForkSlopeAtS(sDec));
+                const stepIdx = Math.round((sDec - 6) / 14);
                 [-1, 1].forEach((sideS, sIdx) => {
                     if (isDirtZone) {
                         if (isMaliAridFork) {
-                            const outDune = new THREE.Mesh(new THREE.DodecahedronGeometry(2.1 + (sIdx * 0.4), 0), BIOME_MATS.sandDark);
-                            outDune.scale.set(1.8, 0.55, 1.35);
+                            const outDune = new THREE.Mesh(new THREE.DodecahedronGeometry(2.4 + (sIdx * 0.45), 0), BIOME_MATS.sandDark);
+                            outDune.scale.set(2.1, 0.65, 1.5);
                             outDune.position.set(sideS * (sp + 13.0), 0.45, -sDec);
-                            carrefourObj.add(outDune);
+                            const backDune = new THREE.Mesh(new THREE.DodecahedronGeometry(3.8, 0), BIOME_MATS.sand);
+                            backDune.scale.set(2.4, 0.72, 1.8);
+                            backDune.position.set(sideS * (sp + 29.0), 0.85, -sDec - 4.0);
+                            carrefourObj.add(outDune, backDune);
+                            if ((stepIdx + sIdx) % 2 === 0) {
+                                const mudHouse = new THREE.Mesh(new THREE.BoxGeometry(5.2, 4.4, 5.6), matSudanoAdobe);
+                                mudHouse.position.set(sideS * (sp + 21.5), 2.2, -sDec - 2.0);
+                                mudHouse.rotation.y = -sideS * slopeYaw;
+                                carrefourObj.add(mudHouse);
+                            }
                         } else {
-                            const outTree = createPolishedCubicTree(4.2 + ((sDec + sIdx) % 3) * 0.4, 3.5, matForestDeep, matForestLush, true);
-                            outTree.position.set(sideS * (sp + 12.2), 0.08, -sDec);
-                            carrefourObj.add(outTree);
+                            // 1re rangée d'arbres & bosquets en bordure de branche
+                            const outTree = createPolishedCubicTree(4.4 + ((stepIdx + sIdx) % 3) * 0.55, 3.6, matForestDeep, matForestLush, true);
+                            outTree.position.set(sideS * (sp + 11.8), 0.08, -sDec);
+                            const outBush = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 0), matForestLush);
+                            outBush.position.set(sideS * (sp + 9.4), 0.65, -sDec + 4.5);
+                            // 2e rangée boisée en arrière-plan pour un horizon fourni
+                            const backTree = createPolishedCubicTree(5.4 + ((stepIdx * 2 + sIdx) % 3) * 0.6, 4.4, matForestLush, matFoliage, false);
+                            backTree.position.set(sideS * (sp + 24.5 + (stepIdx % 2) * 5.0), 0.08, -sDec - 5.0);
+                            carrefourObj.add(outTree, outBush, backTree);
                         }
                         if (isGoreeIslandFork) {
-                            const outPalmG = createPolishedCubicPalm(6.2 + (sIdx * 0.5));
-                            outPalmG.position.set(sideS * (sp + 10.6), 0.08, -sDec + 5.5);
+                            const outPalmG = createPolishedCubicPalm(6.0 + (sIdx * 0.5));
+                            outPalmG.position.set(sideS * (sp + 10.4), 0.08, -sDec + 5.0);
                             outPalmG.rotation.z = -sideS * 0.09;
                             carrefourObj.add(outPalmG);
-                            if ((sDec + sIdx * 19) % 38 === 10) {
+                            if ((stepIdx + sIdx) % 2 === 0) {
                                 const gHouse = new THREE.Group();
-                                const ghH = 6.6 + (sIdx * 0.9);
-                                const ghBody = new THREE.Mesh(new THREE.BoxGeometry(5.4, ghH, 7.2), (sIdx === 0) ? BIOME_MATS.gOchre : BIOME_MATS.gPink);
+                                const ghH = 6.6 + ((stepIdx + sIdx) % 2) * 1.1;
+                                const ghBody = new THREE.Mesh(new THREE.BoxGeometry(5.6, ghH, 7.6), ((stepIdx + sIdx) % 3 === 0) ? BIOME_MATS.gOchre : BIOME_MATS.gPink);
                                 ghBody.position.y = ghH * 0.5;
-                                const ghRoof = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.46, 7.5), BIOME_MATS.gRoof);
+                                const ghRoof = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.46, 7.9), BIOME_MATS.gRoof);
                                 ghRoof.position.y = ghH + 0.22;
                                 gHouse.add(ghBody, ghRoof);
-                                gHouse.position.set(sideS * (sp + 16.8), 0.08, -sDec - 4);
+                                gHouse.position.set(sideS * (sp + 16.8), 0.08, -sDec - 3.5);
                                 gHouse.rotation.y = -sideS * slopeYaw;
                                 carrefourObj.add(gHouse);
                             }
-                        } else if ((sDec + sIdx * 19) % 38 === 10) {
+                        } else if (!isMaliAridFork && (stepIdx + sIdx) % 2 === 0) {
                             const outHut = createHutMesh(sIdx === 0);
-                            outHut.position.set(sideS * (sp + 17.0), 0.08, -sDec - 5);
+                            outHut.position.set(sideS * (sp + 17.5), 0.08, -sDec - 4.5);
                             outHut.rotation.y = -sideS * (0.35 + slopeYaw);
                             carrefourObj.add(outHut);
                         }
                     } else {
-                        const bIdx = ((sDec / 19) | 0) + sIdx * 2;
+                        // Zone urbaine : 1er plan immeuble + palmier + 2e plan d'immeubles plus hauts derrière !
+                        const bIdx = stepIdx + sIdx * 2;
                         const outBldg = createPolishedCubicBuilding(
-                            5.4, 6.0 + (bIdx % 3) * 2.0, 8.4,
+                            5.6, 6.4 + (bIdx % 3) * 2.2, 8.8,
                             cornerColors[bIdx % cornerColors.length],
                             bIdx % 2 === 0 ? matSoberBronze : matBlue,
                             sideS, false
                         );
-                        outBldg.position.set(sideS * (sp + 13.8), 0.08, -sDec);
+                        outBldg.position.set(sideS * (sp + 13.4), 0.08, -sDec);
                         outBldg.rotation.y = -sideS * slopeYaw;
-                        const outPalm = createPolishedCubicPalm(4.5);
-                        outPalm.position.set(sideS * (sp + 9.6), 0.08, -sDec + 6);
-                        carrefourObj.add(outBldg, outPalm);
+                        const outPalm = createPolishedCubicPalm(4.6);
+                        outPalm.position.set(sideS * (sp + 9.4), 0.08, -sDec + 5.2);
+                        const backBldg = createPolishedCubicBuilding(
+                            7.2, 10.5 + ((bIdx + 1) % 3) * 3.0, 10.4,
+                            cornerColors[(bIdx + 3) % cornerColors.length],
+                            bIdx % 2 === 0 ? matBlue : matOrange,
+                            sideS, false
+                        );
+                        backBldg.position.set(sideS * (sp + 26.8 + (stepIdx % 2) * 4.0), 0.08, -sDec - 4.0);
+                        backBldg.rotation.y = -sideS * slopeYaw;
+                        carrefourObj.add(outBldg, outPalm, backBldg);
                     }
                 });
             }
+
+            // Fond panoramique à l'arrière du terre-plein central (s = 114 .. 138 m, bien derrière un éventuel monument à -70 m)
+            [-8.5, 0, 8.5].forEach((bx, bki) => {
+                if (isDirtZone) {
+                    if (isMaliAridFork) {
+                        const farRock = new THREE.Mesh(new THREE.DodecahedronGeometry(2.6, 0), BIOME_MATS.cliffLight);
+                        farRock.scale.set(1.6, 0.85, 1.3);
+                        farRock.position.set(bx, 1.2, -124 - bki * 6);
+                        carrefourObj.add(farRock);
+                    } else {
+                        const farTree = createPolishedCubicTree(5.2 + (bki % 2) * 0.9, 4.2, matForestDeep, matForestLush, false);
+                        farTree.position.set(bx, 0.36, -122 - bki * 6);
+                        carrefourObj.add(farTree);
+                    }
+                } else {
+                    const farBldg = createPolishedCubicBuilding(
+                        6.2, 9.5 + (bki % 2) * 3.5, 8.5,
+                        cornerColors[(bki + 2) % cornerColors.length],
+                        bki % 2 === 0 ? matBlue : matSoberBronze,
+                        1, false
+                    );
+                    farBldg.position.set(bx, 0.36, -126 - (bki % 2) * 8);
+                    carrefourObj.add(farBldg);
+                }
+            });
 
             // 6. Portique d'entrée (s = 2 m) : ouvert en 2 potences latérales sans poutre centrale lorsqu'un monument géant est présent pour ne jamais masquer sa silhouette de loin !
             const gantryPillarL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 6.6, 0.42), matChrome);
@@ -32679,6 +33458,9 @@ function initGame() {
                     currentDay = getForeignDay(activeCountryId, activeCityIndex);
                 }
                 pendingNextDayAdvanced = true;
+                bitakolas = 5;
+                bitakolaRefillAt = 0;
+                bitakolaJustUnlockedByTimer = false;
                 saveCareerToStorage();
 
                 // 2) Ouvre la fenêtre de félicitations / bilan APRÈS l'écoute du jingle positif (~820 ms)
@@ -32715,6 +33497,9 @@ function initGame() {
                 }
             }
             pendingNextDayAdvanced = false;
+            bitakolas = 5;
+            bitakolaRefillAt = 0;
+            bitakolaJustUnlockedByTimer = false;
             saveCareerToStorage();
             resetLevel('nextDay');
         }
@@ -33321,19 +34106,39 @@ function initGame() {
         function animate(now) {
             animationFrameId = requestAnimationFrame(animate);
             if (webglContextLost || document.hidden) return;
-            // Gouverneur thermique intelligent : 28 FPS dans les menus/pauses, ~42 FPS fluides en course mobile (~30 FPS en mode Éco)
+            // Cadence fluide calée sur le 60 Hz natif (zéro micro-saccade de rejet de frame sur Android) + Éco 30 FPS si activé
             const isIdleView = (screenMode !== 'playing' || isPaused || isGameOver);
-            const minFrameMs = isIdleView ? 32 : (ecoBatteryMode ? 30.0 : (isMobileDevice ? 23.0 : 15.0));
-            if ((now - lastFrameTime) < minFrameMs) return;
+            const minFrameMs = isIdleView ? 32 : (ecoBatteryMode ? 31.0 : 0);
+            if (minFrameMs > 0 && (now - lastFrameTime) < minFrameMs) return;
             if (isMobileDevice) {
                 window.__shadowFrameTick = ((window.__shadowFrameTick || 0) + 1) | 0;
                 renderer.shadowMap.autoUpdate = false;
-                renderer.shadowMap.needsUpdate = (window.__shadowFrameTick % 2 === 1) || screenMode !== 'playing' && window.__shadowFrameTick % 6 === 1;
+                const shadowStride = isAndroidDevice ? 3 : 2;
+                renderer.shadowMap.needsUpdate = (screenMode === 'playing')
+                    ? (window.__shadowFrameTick % shadowStride === 1)
+                    : (window.__shadowFrameTick % 6 === 1);
             }
             try {
-            const rawDelta = (now - lastFrameTime) / 1000;
+            const rawFrameMs = Math.max(4, Math.min(120, now - lastFrameTime));
+            const rawDelta = rawFrameMs / 1000;
             lastFrameTime = now;
             const delta = Math.min(Math.max(rawDelta, 0), 0.06);
+            if (isMobileDevice && screenMode === 'playing' && !isPaused && !isGameOver) {
+                perfEmaMs = perfEmaMs * 0.92 + rawFrameMs * 0.08;
+                perfAdjustCooldown -= delta;
+                if (perfAdjustCooldown <= 0) {
+                    const minScale = isAndroidDevice ? 0.74 : 0.82;
+                    if (perfEmaMs > 24.5 && dynamicResScale > minScale) {
+                        dynamicResScale = Math.max(minScale, dynamicResScale - 0.08);
+                        renderer.setPixelRatio(getTargetPixelRatio());
+                        perfAdjustCooldown = 1.6;
+                    } else if (perfEmaMs < 18.2 && dynamicResScale < 1.0) {
+                        dynamicResScale = Math.min(1.0, dynamicResScale + 0.05);
+                        renderer.setPixelRatio(getTargetPixelRatio());
+                        perfAdjustCooldown = 2.4;
+                    }
+                }
+            }
 
             if (screenMode !== 'playing') {
                 const demoSpeed = 22 * delta;
@@ -33460,11 +34265,11 @@ function initGame() {
                     if (isSandstorming) setSandstormWeather(false, true);
                 } else if (!anyClimateActive) {
                     const wRoll = Math.random();
-                    if (isCurrentBiomeDryRural() && (currentDay >= 2 || activeCountryId !== 'SENEGAL') && wRoll < 0.24) {
+                    if (isMaliSandstormEligible() && wRoll < 0.38) {
                         setSandstormWeather(true, true);
-                    } else if ((currentDay >= 3 || activeCountryId !== 'SENEGAL') && wRoll < 0.40) {
+                    } else if (currentDay >= 5 && wRoll < 0.26) {
                         setMistWeather(true, true);
-                    } else if (currentDay >= 5 && !isCurrentBiomeDryRural() && wRoll < 0.48) {
+                    } else if (currentDay >= 5 && !isCurrentBiomeDryRural() && wRoll < 0.44) {
                         setRainWeather(true, true);
                     } else {
                         const rollSky = Math.random();
@@ -33515,7 +34320,7 @@ function initGame() {
             rainMix += (targetRainMix - rainMix) * Math.min(1, delta * 2.2);
             const targetMistMix = isMisty ? 1 : 0;
             mistMix += (targetMistMix - mistMix) * Math.min(1, delta * 1.35);
-            const targetSandMix = (isSandstorming && isCurrentBiomeDryRural()) ? 1 : 0;
+            const targetSandMix = (isSandstorming && isMaliSandstormEligible()) ? 1 : 0;
             sandstormMix += (targetSandMix - sandstormMix) * Math.min(1, delta * 1.45);
 
             // Les changements de zones/quartiers s'effectuent désormais de façon cohérente aux Carrefours en T !
@@ -33530,19 +34335,8 @@ function initGame() {
                 oceanHorizonGroup.visible = false;
             }
 
-            // Pendant toute la section Drift U-turn : disparition rapide et totale des ombres/silhouettes de décors en fond de scène !
-            if (hairpinState.active) {
-                farHorizonCycle.pendingKey = null;
-                farHorizonTargetY = FAR_HORIZON_HIDDEN_Y;
-                mamellesTargetY = -44.0;
-                voxelFarHorizonGroup.position.y += (FAR_HORIZON_HIDDEN_Y - voxelFarHorizonGroup.position.y) * Math.min(1, delta * 5.8);
-                if (voxelFarHorizonGroup.position.y < -30.0) {
-                    voxelFarHorizonGroup.visible = false;
-                }
-                mamellesHorizonGroup.position.y += (-44.0 - mamellesHorizonGroup.position.y) * Math.min(1, delta * 4.8);
-                if (mamellesHorizonGroup.position.y < -40.0) {
-                    mamellesHorizonGroup.visible = false;
-                }
+            // Conserve les silhouettes d'horizon et les Mamelles visibles même pendant un U-drift
+            if (false) {
             } else {
                 mamellesHorizonGroup.position.y += (mamellesTargetY - mamellesHorizonGroup.position.y) * Math.min(1, delta * 2.2);
                 if (!activeSceneryZone.showMamelles && mamellesHorizonGroup.position.y < -41.0) {
@@ -33625,11 +34419,12 @@ function initGame() {
                 const fogFarTarget  = 245 - mistMix * 75 - sandstormMix * 90;
                 scene.fog.near += (fogNearTarget - scene.fog.near) * Math.min(1, delta * 2.2);
                 scene.fog.far  += (fogFarTarget - scene.fog.far) * Math.min(1, delta * 2.2);
+                scene.fog.color.copy(_targetFogColor);
                 if (mistMix > 0.005) {
-                    scene.fog.color.lerp(_mistSkyCol, mistMix * 0.85);
+                    scene.fog.color.lerp(_mistSkyCol, mistMix * 0.45);
                 }
                 if (sandstormMix > 0.005) {
-                    scene.fog.color.lerp(_sandHorizCol, sandstormMix * 0.90);
+                    scene.fog.color.lerp(_sandHorizCol, sandstormMix * 0.55);
                 }
             }
 
@@ -33659,7 +34454,7 @@ function initGame() {
                 }
             }
 
-            if (fuel <= 0.2 && isAccelerating) setAccelerateActive(false);
+            if ((fuel <= 0.2 || playerIsGliding) && isAccelerating) setAccelerateActive(false);
             const activeVeh = getActiveVehicle();
             // Vitesse de départ abaissée de 15% + rampe progressive intra-journée dès le Jour 4
             const intraDayMult = getIntraDaySpeedMultiplier();
@@ -33700,12 +34495,12 @@ function initGame() {
 
             if (vipRushActive) {
                 vipRushTimer = Math.max(0, vipRushTimer - delta);
-                const vipEl = document.getElementById('vip-rush-pill');
-                const vipSecEl = document.getElementById('vip-rush-sec');
-                const vipMoodEl = document.getElementById('vip-mood-label');
-                const vipMouthEl = document.getElementById('vip-mouth');
-                const vipBrowLEl = document.getElementById('vip-brow-l');
-                const vipBrowREl = document.getElementById('vip-brow-r');
+                const vipEl = (window.__cVipEl || (window.__cVipEl = document.getElementById('vip-rush-pill')));
+                const vipSecEl = (window.__cVipSecEl || (window.__cVipSecEl = document.getElementById('vip-rush-sec')));
+                const vipMoodEl = (window.__cVipMoodEl || (window.__cVipMoodEl = document.getElementById('vip-mood-label')));
+                const vipMouthEl = (window.__cVipMouthEl || (window.__cVipMouthEl = document.getElementById('vip-mouth')));
+                const vipBrowLEl = (window.__cVipBrowLEl || (window.__cVipBrowLEl = document.getElementById('vip-brow-l')));
+                const vipBrowREl = (window.__cVipBrowREl || (window.__cVipBrowREl = document.getElementById('vip-brow-r')));
                 const isAngry = (vipRushTimer <= 4.5);
                 if (vipEl) {
                     vipEl.style.display = 'inline-flex';
@@ -33754,7 +34549,7 @@ function initGame() {
             const glidingFastVisual = (playerIsGliding && playerGlideAirY > 0.65);
             const freeSpeedVisual = (feverActiveTime > 0 || draftBoostTime > 0 || glidingFastVisual);
 
-            if (isAccelerating && fuel > 0) {
+            if (isAccelerating && fuel > 0 && !playerIsGliding) {
                 currentSpeed *= accelSpeedMult;
                 const prevFuelForStreak = fuel;
                 fuel = Math.max(0, fuel - accelFuelBurn * delta);
@@ -33906,9 +34701,17 @@ function initGame() {
                 } else {
                     row.rotation.y = 0;
                 }
+                // Verrouille toutes les nappes d'eau du segment à leur altitude horizontale fixe (l'eau ne monte/s'incline jamais avec les collines !)
+                if (row.userData && row.userData.fixedLevelWaterGroups) {
+                    const fwg = row.userData.fixedLevelWaterGroups;
+                    for (let wi = 0; wi < fwg.length; wi++) {
+                        fwg[wi].position.y = -row.position.y;
+                        fwg[wi].rotation.x = -row.rotation.x;
+                    }
+                }
                 updateBuildingVisibility(row);
-                // Dans la partie très lointaine du U (>135m devant), la corde entre deux rangées de 22m coupe l'intérieur du virage : on masque au-delà de -132m pendant le U pur
-                if (hairpinState.active && hairpinState.envBlend > 0.35 && row.position.z < -132.0) {
+                // Garde les décors latéraux visibles jusqu'au fond de la brume d'horizon pendant le U-drift
+                if (hairpinState.active && hairpinState.envBlend > 0.35 && row.position.z < -235.0) {
                     row.visible = false;
                 }
             }
@@ -34578,10 +35381,41 @@ function initGame() {
             const minVisibleRoadY = Math.min(getRoadElevationY(0), getRoadElevationY(-75), getRoadElevationY(-165));
             const minVisibleRoadX = Math.min(getRoadCurveX(0), getRoadCurveX(-75), getRoadCurveX(-165));
             oceanHorizonGroup.position.x = Math.min(camera.position.x * 0.15, minVisibleRoadX);
-            if (activeSceneryZone && activeSceneryZone.showOcean && !hairpinState.active && !(splitTrackState.active && splitTrackState.committed)) {
-                const safeOceanCeilY = minVisibleRoadY + (oceanTargetY > -1.2 ? -0.95 : -2.05);
+            // Niveau d'eau océanique strictement fixe (ne monte jamais avec les collines)
+            if (activeSceneryZone && activeSceneryZone.showOcean && !(splitTrackState.active && splitTrackState.committed)) {
+                const fixedOceanLevel = oceanTargetY;
+                const safeOceanCeilY = Math.min(fixedOceanLevel, minVisibleRoadY + (oceanTargetY > -1.2 ? -0.95 : -2.05));
                 if (oceanHorizonGroup.position.y > safeOceanCeilY) {
                     oceanHorizonGroup.position.y = safeOceanCeilY;
+                }
+            }
+            // En U-drift : remplace les plaques d'eau segmentées par une unique nappe d'eau géante uniforme et horizontale
+            if (typeof uDriftUniformWaterGroup !== 'undefined' && uDriftUniformWaterGroup) {
+                const zIdU = activeSceneryZone ? activeSceneryZone.id : '';
+                const bCfgU = COUNTRY_BIOME_ZONES[zIdU] || null;
+                const isSalyZoneU = SALY_BEACH_ZONE_IDS.has(zIdU);
+                const zoneHasWater = !isSalyZoneU && Boolean(
+                    (activeSceneryZone && activeSceneryZone.showOcean) ||
+                    zIdU === 'WOODEN_WATER_BRIDGE' || zIdU === 'ABIDJAN_NEW_BRIDGE' ||
+                    zIdU === 'DJILOR_SINE_SALOUM_JETTY' || zIdU === 'RURAL_SCENIC_LAKES' ||
+                    zIdU === 'DAKAR_BEACH' || zIdU === 'CORNICHE' || zIdU === 'ABIDJAN_LAGUNE' ||
+                    zIdU === 'CI_ABIDJAN_MAQUIS_CORNICHE' || (bCfgU && bCfgU.leftSea)
+                );
+                const showUniformUWater = Boolean(hairpinState.active && hairpinState.envBlend > 0.02 && zoneHasWater && !(splitTrackState.active && splitTrackState.committed));
+                uDriftUniformWaterGroup.visible = showUniformUWater;
+                if (showUniformUWater) {
+                    const uWaterY = (zIdU === 'RURAL_SCENIC_LAKES' || zIdU === 'DJILOR_SINE_SALOUM_JETTY') ? -0.72 : -1.92;
+                    uDriftUniformWaterGroup.position.set(camera.position.x, Math.min(uWaterY, minVisibleRoadY - 0.95), camera.position.z - 80.0);
+                    oceanHorizonGroup.visible = false;
+                } else if (activeSceneryZone && activeSceneryZone.showOcean && !(splitTrackState.active && splitTrackState.committed)) {
+                    oceanHorizonGroup.visible = true;
+                }
+                // Plages du Jour 6 : pendant un U-turn, une unique nappe de sable continue remplace les blocs segmentés
+                const showUniformUSand = Boolean(isSalyZoneU && hairpinState.active && hairpinState.envBlend > 0.02 && !(splitTrackState.active && splitTrackState.committed));
+                uDriftUniformSandGroup.visible = showUniformUSand;
+                if (showUniformUSand) {
+                    uDriftUniformSandGroup.position.set(camera.position.x, minVisibleRoadY - 0.12, camera.position.z - 80.0);
+                    oceanHorizonGroup.visible = false;
                 }
             }
             mamellesHorizonGroup.position.x = -46 + camera.position.x * 0.18;
@@ -34594,11 +35428,13 @@ function initGame() {
 
             const glideBlocksEventsNow = isGlideSequenceBlockingRoadEvents();
 
-            // Relais de décor à mi-parcours entre deux carrefours (en pause pendant un U-drift ou un vol plané)
+            // Relais de décor à mi-parcours entre deux carrefours (sortie rapide garantie sur les ponts !)
             if (!inCarrefourPhase && !isTurning && !hairpinState.active && !glideBlocksEventsNow) {
                 scenerySwitchTimer += delta;
                 const activeCarrefourInt = getEffectiveCarrefourInterval();
-                if (scenerySwitchTimer >= nextSceneryInterval && carrefourTimer < (activeCarrefourInt - 9.5)) {
+                const isOnBridgeNow = Boolean(activeSceneryZone && (activeSceneryZone.id === 'WOODEN_WATER_BRIDGE' || activeSceneryZone.id === 'ABIDJAN_NEW_BRIDGE'));
+                const carrefourMargin = isOnBridgeNow ? 2.2 : 9.5;
+                if (scenerySwitchTimer >= nextSceneryInterval && carrefourTimer < (activeCarrefourInt - carrefourMargin)) {
                     const relayZone = pickCoherentNextZone(activeSceneryZone);
                     if (relayZone && relayZone.id !== activeSceneryZone.id) {
                         switchSceneryZone(relayZone, false, true);
@@ -35563,7 +36399,7 @@ function initGame() {
             }
 
             // Mise à jour de l'accumulateur d'aspiration (0.80s dans le sillage = Boost Turbo gratuit de 2.2s !)
-            const draftPillEl = document.getElementById('draft-pill');
+            const draftPillEl = (window.__cDraftPillEl || (window.__cDraftPillEl = document.getElementById('draft-pill')));
             if (isDraftingAnyVehicle) {
                 draftAccumTime += delta;
                 if (draftPillEl) {
