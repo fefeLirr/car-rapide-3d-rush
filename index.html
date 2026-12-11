@@ -9615,6 +9615,8 @@ function initGame() {
         dirLight.shadow.camera.updateProjectionMatrix();
         dirLight.shadow.bias = -0.00018;
         dirLight.shadow.normalBias = 0.012;
+        // Vecteurs temporaires : calage de la caméra d'ombre sur la grille de texels (anti-glissement des ombres)
+        const _shL = new THREE.Vector3(), _shX = new THREE.Vector3(), _shY = new THREE.Vector3(), _shUp = new THREE.Vector3(0, 1, 0);
         const dirLightTarget = new THREE.Object3D();
         dirLightTarget.position.set(0, 0, -42);
         scene.add(dirLightTarget);
@@ -10153,15 +10155,34 @@ function initGame() {
                 const carZ = (typeof carRapide !== 'undefined' && carRapide) ? carRapide.position.z : 0;
                 // Centre calibré à -34m pour couvrir le Car Rapide (z=0), les voitures alentour et les décors jusqu'à -112m
                 const focusZ = carZ - 34;
-                dirLightTarget.position.set(carX, carY, focusZ);
-                dirLightTarget.updateMatrixWorld();
 
                 // Arc solaire latéral & arrière-trois-quarts qui projette des ombres nettes vers l'avant-côté visible par la caméra
                 const sunLateralOffset = -(30.0 + Math.sin(progress * Math.PI) * 10.0);
                 const sunDepthOffset = 4.0 + progress * 10.0;
                 const sunHeight = Math.max(17.0, Math.min(26.0, 17.0 + clampedRatio * 9.0));
-                dirLight.position.set(carX + sunLateralOffset, carY + sunHeight, focusZ + sunDepthOffset);
-                dirLight.updateMatrixWorld();
+                // Cadre d'ombre stable : on ignore les sauts verticaux de la voiture et on cale le cadre sur la grille de texels
+                // (les ombres des décors ne « nagent » plus quand la voiture change de voie ou saute)
+                {
+                    const shCam = dirLight.shadow.camera;
+                    const shRes = Math.max(256, dirLight.shadow.mapSize.width || 1024);
+                    const texW = (shCam.right - shCam.left) / shRes;
+                    const texH = (shCam.top - shCam.bottom) / shRes;
+                    let tX = carX, tY = 0, tZ = focusZ;
+                    _shL.set(sunLateralOffset, sunHeight, sunDepthOffset).normalize();
+                    _shX.copy(_shUp).cross(_shL).normalize();
+                    _shY.copy(_shL).cross(_shX);
+                    const px = tX * _shX.x + tY * _shX.y + tZ * _shX.z;
+                    const py = tX * _shY.x + tY * _shY.y + tZ * _shY.z;
+                    const snapX = Math.round(px / texW) * texW - px;
+                    const snapY = Math.round(py / texH) * texH - py;
+                    tX += _shX.x * snapX + _shY.x * snapY;
+                    tY += _shX.y * snapX + _shY.y * snapY;
+                    tZ += _shX.z * snapX + _shY.z * snapY;
+                    dirLightTarget.position.set(tX, tY, tZ);
+                    dirLightTarget.updateMatrixWorld();
+                    dirLight.position.set(tX + sunLateralOffset, tY + sunHeight, tZ + sunDepthOffset);
+                    dirLight.updateMatrixWorld();
+                }
 
                 // Teinte bleu nuit sur le rebond d'ombre hémisphérique (l'ombre est bleu nuit profond doux, jamais noir)
                 hemiLight.groundColor.setHex(0x1e3f78).lerp(_skyTmpA.setHex(0x2e5fa8), 0.35 + clampedRatio * 0.30);
@@ -21129,6 +21150,8 @@ function initGame() {
         };
         const FAR_HORIZON_HIDDEN_Y = -44.0;
         const FAR_HORIZON_VISIBLE_Y = -1.8;
+        // Tween doux des silhouettes de fond (montée/descente à vitesse progressive, sans à-coup initial)
+        let farHzPrevTarget = null, farHzStartY = -1.8, farHzElapsed = 0, farHzDuration = 1;
 
         // Matériaux sombres d'arrière-plan lointain (silhouettes atmosphériques profondes)
         const matHorizonDarkDeep = new THREE.MeshLambertMaterial({ color: 0x131c2b });
@@ -34113,9 +34136,17 @@ function initGame() {
             if (isMobileDevice) {
                 window.__shadowFrameTick = ((window.__shadowFrameTick || 0) + 1) | 0;
                 renderer.shadowMap.autoUpdate = false;
-                const shadowStride = isAndroidDevice ? 3 : 2;
+                // Cadence adaptative : ombres recalculées à CHAQUE image tant que l'appareil tient la cadence (plus de saccades),
+                // et seulement 1 image sur 2-3 si la charge devient trop lourde (avec hystérésis pour éviter les va-et-vient)
+                const shBudgetMs = ecoBatteryMode ? 33.3 : 16.7;
+                const shLoad = perfEmaMs / shBudgetMs;
+                if (window.__shadowStrideCur === undefined) window.__shadowStrideCur = 1;
+                const shMaxStride = ecoBatteryMode ? 2 : 3;
+                if (shLoad > 1.5 && window.__shadowStrideCur < shMaxStride) window.__shadowStrideCur++;
+                else if (shLoad < 1.08 && window.__shadowStrideCur > 1) window.__shadowStrideCur--;
+                const shadowStride = window.__shadowStrideCur;
                 renderer.shadowMap.needsUpdate = (screenMode === 'playing')
-                    ? (window.__shadowFrameTick % shadowStride === 1)
+                    ? (window.__shadowFrameTick % shadowStride === 0)
                     : (window.__shadowFrameTick % 6 === 1);
             }
             try {
@@ -34351,7 +34382,20 @@ function initGame() {
                     }
                 }
 
-                voxelFarHorizonGroup.position.y += (farHorizonTargetY - voxelFarHorizonGroup.position.y) * Math.min(1, delta * 2.6);
+                if (farHzPrevTarget !== farHorizonTargetY) {
+                    farHzPrevTarget = farHorizonTargetY;
+                    farHzStartY = voxelFarHorizonGroup.position.y;
+                    farHzElapsed = 0;
+                    farHzDuration = Math.max(1.6, Math.min(4.6, Math.abs(farHorizonTargetY - farHzStartY) / 9.0));
+                }
+                if (farHzElapsed < farHzDuration) {
+                    farHzElapsed = Math.min(farHzDuration, farHzElapsed + delta);
+                    const tt = farHzElapsed / farHzDuration;
+                    const ease = tt * tt * tt * (tt * (tt * 6 - 15) + 10); // smootherstep : vitesse nulle au départ et à l'arrivée
+                    voxelFarHorizonGroup.position.y = farHzStartY + (farHorizonTargetY - farHzStartY) * ease;
+                } else {
+                    voxelFarHorizonGroup.position.y = farHorizonTargetY;
+                }
                 if (farHorizonTargetY < -30.0 && voxelFarHorizonGroup.position.y < -31.5) {
                     if (farHorizonCycle.pendingKey) {
                         // Une fois descendu hors vue, bascule sur la nouvelle silhouette puis remonte doucement !
