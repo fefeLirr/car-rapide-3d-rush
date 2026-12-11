@@ -9528,8 +9528,8 @@ function initGame() {
             powerPreference: 'high-performance'
         });
         renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = (ecoBatteryMode || isMobileDevice) ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
-        renderer.shadowMap.autoUpdate = !isMobileDevice;
+        renderer.shadowMap.type = ecoBatteryMode ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+        renderer.shadowMap.autoUpdate = true;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 0.71;
         const hwAnisotropy = (() => {
@@ -9595,7 +9595,7 @@ function initGame() {
         dirLight.castShadow = true;
         function applyShadowQuality() {
             const res = (ecoBatteryMode || isAndroidDevice) ? 1024 : (isMobileDevice ? 1024 : 2048);
-            const wantType = (ecoBatteryMode || isMobileDevice) ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+            const wantType = ecoBatteryMode ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
             if (dirLight.shadow.mapSize.width !== res || renderer.shadowMap.type !== wantType) {
                 dirLight.shadow.mapSize.set(res, res);
                 renderer.shadowMap.type = wantType;
@@ -9605,13 +9605,13 @@ function initGame() {
         }
         const initShadowRes = (ecoBatteryMode || isMobileDevice) ? 1024 : 2048;
         dirLight.shadow.mapSize.set(initShadowRes, initShadowRes);
-        dirLight.shadow.radius = 1.15;
+        dirLight.shadow.radius = 1.65;
         dirLight.shadow.camera.near = 2;
-        dirLight.shadow.camera.far = isMobileDevice ? 155 : 240;
-        dirLight.shadow.camera.left = isMobileDevice ? -46 : -78;
-        dirLight.shadow.camera.right = isMobileDevice ? 46 : 78;
-        dirLight.shadow.camera.top = isMobileDevice ? 62 : 92;
-        dirLight.shadow.camera.bottom = isMobileDevice ? -44 : -92;
+        dirLight.shadow.camera.far = isMobileDevice ? 195 : 250;
+        dirLight.shadow.camera.left = isMobileDevice ? -58 : -82;
+        dirLight.shadow.camera.right = isMobileDevice ? 58 : 82;
+        dirLight.shadow.camera.top = isMobileDevice ? 82 : 98;
+        dirLight.shadow.camera.bottom = isMobileDevice ? -56 : -96;
         dirLight.shadow.camera.updateProjectionMatrix();
         dirLight.shadow.bias = -0.00018;
         dirLight.shadow.normalBias = 0.012;
@@ -10153,21 +10153,22 @@ function initGame() {
                 const carX = (typeof carRapide !== 'undefined' && carRapide) ? carRapide.position.x : 0;
                 const carY = (typeof carRapide !== 'undefined' && carRapide) ? carRapide.position.y : 0;
                 const carZ = (typeof carRapide !== 'undefined' && carRapide) ? carRapide.position.z : 0;
-                // Centre calibré à -34m pour couvrir le Car Rapide (z=0), les voitures alentour et les décors jusqu'à -112m
-                const focusZ = carZ - 34;
+                // Centre calibré à -42m pour couvrir le Car Rapide (z=0), les voitures alentour et les décors loin devant sans pop-in
+                const focusZ = carZ - 42;
 
                 // Arc solaire latéral & arrière-trois-quarts qui projette des ombres nettes vers l'avant-côté visible par la caméra
                 const sunLateralOffset = -(30.0 + Math.sin(progress * Math.PI) * 10.0);
                 const sunDepthOffset = 4.0 + progress * 10.0;
                 const sunHeight = Math.max(17.0, Math.min(26.0, 17.0 + clampedRatio * 9.0));
-                // Cadre d'ombre stable : on ignore les sauts verticaux de la voiture et on cale le cadre sur la grille de texels
-                // (les ombres des décors ne « nagent » plus quand la voiture change de voie ou saute)
+                // Cadre d'ombre stable : suivi latéral lissé + calage sur la grille de texels (zéro saccade / zéro scintillement)
                 {
+                    if (window.__smoothShadowX === undefined) window.__smoothShadowX = carX;
+                    window.__smoothShadowX += (carX - window.__smoothShadowX) * 0.14;
                     const shCam = dirLight.shadow.camera;
                     const shRes = Math.max(256, dirLight.shadow.mapSize.width || 1024);
                     const texW = (shCam.right - shCam.left) / shRes;
                     const texH = (shCam.top - shCam.bottom) / shRes;
-                    let tX = carX, tY = 0, tZ = focusZ;
+                    let tX = window.__smoothShadowX, tY = 0, tZ = focusZ;
                     _shL.set(sunLateralOffset, sunHeight, sunDepthOffset).normalize();
                     _shX.copy(_shUp).cross(_shL).normalize();
                     _shY.copy(_shL).cross(_shX);
@@ -34136,18 +34137,10 @@ function initGame() {
             if (isMobileDevice) {
                 window.__shadowFrameTick = ((window.__shadowFrameTick || 0) + 1) | 0;
                 renderer.shadowMap.autoUpdate = false;
-                // Cadence adaptative : ombres recalculées à CHAQUE image tant que l'appareil tient la cadence (plus de saccades),
-                // et seulement 1 image sur 2-3 si la charge devient trop lourde (avec hystérésis pour éviter les va-et-vient)
-                const shBudgetMs = ecoBatteryMode ? 33.3 : 16.7;
-                const shLoad = perfEmaMs / shBudgetMs;
-                if (window.__shadowStrideCur === undefined) window.__shadowStrideCur = 1;
-                const shMaxStride = ecoBatteryMode ? 2 : 3;
-                if (shLoad > 1.5 && window.__shadowStrideCur < shMaxStride) window.__shadowStrideCur++;
-                else if (shLoad < 1.08 && window.__shadowStrideCur > 1) window.__shadowStrideCur--;
-                const shadowStride = window.__shadowStrideCur;
+                // Ombres recalculées à CHAQUE image en course pour un défilement parfaitement fluide sans saccade
                 renderer.shadowMap.needsUpdate = (screenMode === 'playing')
-                    ? (window.__shadowFrameTick % shadowStride === 0)
-                    : (window.__shadowFrameTick % 6 === 1);
+                    ? true
+                    : (window.__shadowFrameTick % 4 === 1);
             }
             try {
             const rawFrameMs = Math.max(4, Math.min(120, now - lastFrameTime));
