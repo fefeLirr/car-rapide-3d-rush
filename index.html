@@ -883,9 +883,12 @@
         }
         .map-pin-node {
             cursor: pointer;
+        }
+        .map-pin-node .map-pin-inner {
+            transform-origin: 0px 0px;
             transition: transform 0.16s ease;
         }
-        .map-pin-node:hover {
+        .map-pin-node:hover .map-pin-inner {
             transform: scale(1.08);
         }
         .country-row-card {
@@ -2896,6 +2899,136 @@
         }
         .floating-gain { padding: 3px 22px !important; max-width: calc(100vw - 56px) !important; }
         #rival-alert-toast { max-width: calc(100vw - 48px) !important; }
+
+        /* === Bouton Photo In-Game sur les Monuments Rares === */
+        #monument-photo-btn {
+            display: none;
+            position: fixed;
+            left: 50%;
+            top: 32%;
+            transform: translate(-50%, -50%);
+            z-index: 42;
+            pointer-events: auto;
+            background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+            color: #111827;
+            border: 3px solid #ffffff;
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-family: var(--font-display);
+            font-size: 0.96rem;
+            letter-spacing: 0.6px;
+            box-shadow: 0 5px 0 #090d16, 0 0 22px rgba(250, 204, 21, 0.92);
+            cursor: pointer;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            touch-action: manipulation;
+            animation: photoBtnPulse 0.9s ease-in-out infinite alternate;
+        }
+        #monument-photo-btn.captured {
+            background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+            color: #052e16;
+            box-shadow: 0 4px 0 #090d16, 0 0 16px rgba(74, 222, 128, 0.75);
+            animation: none;
+        }
+        #monument-photo-btn:active {
+            transform: translate(-50%, -50%) scale(0.93);
+        }
+        @keyframes photoBtnPulse {
+            from { transform: translate(-50%, -50%) scale(0.98); }
+            to   { transform: translate(-50%, -50%) scale(1.07); }
+        }
+        #camera-shutter-flash {
+            position: fixed;
+            inset: 0;
+            background: #ffffff;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 140;
+            transition: opacity 0.28s ease-out;
+        }
+        #camera-shutter-flash.flash {
+            opacity: 0.85;
+            transition: opacity 0.04s ease-in;
+        }
+        /* === Onglet Monuments dans la Carte d'Afrique === */
+        .am-monuments-drawer {
+            display: none;
+            position: absolute;
+            top: calc(max(10px, env(safe-area-inset-top)) + 46px);
+            left: 12px;
+            right: 12px;
+            bottom: max(14px, env(safe-area-inset-bottom));
+            max-width: 720px;
+            margin: 0 auto;
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.97) 0%, rgba(6, 11, 25, 0.99) 100%);
+            border: 3px solid #facc15;
+            border-radius: 20px;
+            z-index: 16;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+            pointer-events: auto;
+        }
+        .am-monuments-drawer.open {
+            display: flex;
+        }
+        .am-mon-grid {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 12px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 12px;
+            touch-action: pan-y;
+            -webkit-overflow-scrolling: touch;
+        }
+        .am-mon-card {
+            background: rgba(30, 41, 59, 0.88);
+            border: 2px solid #475569;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            box-shadow: 0 4px 0 #090d16;
+        }
+        .am-mon-card.captured {
+            border-color: #facc15;
+        }
+        .am-mon-photo-wrap {
+            position: relative;
+            width: 100%;
+            height: 145px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .am-mon-photo-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .am-mon-card:not(.captured) .am-mon-photo-wrap img {
+            filter: grayscale(1) brightness(0.45) blur(1.5px);
+        }
+        .am-mon-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.66rem;
+            font-weight: 800;
+            border: 1.5px solid #ffffff;
+            box-shadow: 0 2px 0 #000;
+        }
+        .am-mon-badge.ok { background: #16a34a; color: #ffffff; }
+        .am-mon-badge.lock { background: #334155; color: #fde047; }
     </style>
 
 </head>
@@ -2906,6 +3039,8 @@
 <div id="rain-vignette"></div>
 <div id="penalty-flash"></div>
 <div id="day-outcome-flash"></div>
+<div id="camera-shutter-flash"></div>
+<button id="monument-photo-btn" type="button" aria-label="Photograph rare monument">📸 PHOTO</button>
 
 <!-- =========================================================
      0. SPLASHSCREEN STUDIO : WAKIBA GAMES STUDIO (v57)
@@ -2994,6 +3129,7 @@
         </div>
 
         <button id="btn-hero-start" class="btn-hero-start">🚀 START</button>
+        <button id="btn-title-africa-map" class="btn-arcade" style="display: none; width: 100%; padding: 11px 16px; font-size: 1.06rem; background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%); color: #111827; border-width: 2.5px; border-radius: 16px; box-shadow: 0 5px 0 #000, 0 8px 18px rgba(245, 158, 11, 0.42);">🌍 OPEN AFRICA MAP</button>
         <button id="btn-hero-cloud-load" class="btn-reset-career-link" style="border-color: #38bdf8; color: #7dd3fc;">
             ☁️ Recover save by driver name
         </button>
@@ -3298,10 +3434,22 @@
                     ◀ GARAGE
                 </button>
                 <div class="map-menu3">
+                    <button type="button" class="map-menu3-btn" id="btn-am-menu-monuments" title="Photographed Monuments & History">📸 <span>Monuments</span></button>
                     <button type="button" class="map-menu3-btn" id="btn-am-menu-top" title="Top 30 Leaderboard">🏆 <span>Top 30</span></button>
                     <button type="button" class="map-menu3-btn" id="btn-am-menu-podiums" title="Show/Hide Podiums">🥇 <span>Podiums</span></button>
                     <button type="button" class="map-menu3-btn" id="btn-am-menu-bilan" title="Savings & Network">🏦 <span>Stats</span></button>
                 </div>
+            </div>
+
+            <div id="am-monuments-drawer" class="am-monuments-drawer">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 14px; border-bottom:1.5px solid rgba(250,204,21,0.35); background:rgba(15,23,42,0.98);">
+                    <div style="text-align:left;">
+                        <div class="arcade-title" style="font-size:1.08rem; color:#fde047;">📸 AFRICAN MONUMENTS GALLERY</div>
+                        <div id="am-mon-counter" style="font-size:0.72rem; color:#86efac; font-weight:700;">0 / 11 photographed</div>
+                    </div>
+                    <button type="button" id="btn-close-am-monuments" class="btn-arcade" style="padding:5px 12px; font-size:0.8rem; background:#ef4444; color:#fff;">✖ CLOSE</button>
+                </div>
+                <div id="am-mon-grid" class="am-mon-grid"></div>
             </div>
 
             <div id="am-bilan-popover" class="map-menu3-popover">
@@ -4320,7 +4468,8 @@ function initGame() {
         let driverName = '';
         let hasCompletedOnboarding = false;
         let pendingNextDayAdvanced = false;
-        let bitakolas = 5;
+        const UNLIMITED_BITAKOLAS = true;
+        let bitakolas = 999;
         let africaMapUnlocked = false;
         let unlockedCountries = ['SENEGAL'];
         let activeCountryId = 'SENEGAL';
@@ -4399,6 +4548,88 @@ function initGame() {
         let cityProgress = {};        // { PAYS: { unlocked, clears[], fresh } }
         let biomeStreakByCountry = {}; // { PAYS: { biomeId, daysPlayed, urbanRotCursor } }
         let lineDaysSchedules = {};   // { PAYS: { blockIdx: [slots triés dans 0..14] } }
+        let photographedMonuments = {}; // { MONUMENT_ID: { day, capturedAt } }
+
+        // Guide culturel & photos libres de droit (Wikimedia Commons CC/PD) des 11 monuments rares
+        const RARE_MONUMENT_GUIDE = [
+            {
+                id: 'GOREE_SLAVE_STATUE', countryId: 'SENEGAL', flag: '🇸🇳', city: 'Gorée Island',
+                icon: '🗽', name: 'Statue of Liberation from Slavery',
+                photoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Goree-Monument_de_la_liberation_de_l%27esclavage.jpg?width=640',
+                credit: 'Wikimedia Commons (Free License)',
+                history: "Erected on Gorée Island facing the Atlantic Ocean, this bronze sculpture depicts a freed man and woman embracing beneath a broken chain, honoring the memory of millions of deported Africans."
+            },
+            {
+                id: 'DAKAR_MILLENAIRE', countryId: 'SENEGAL', flag: '🇸🇳', city: 'Dakar',
+                icon: '🏛️', name: 'Gate of the Third Millennium',
+                photoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Porte_du_Troisieme_Millenaire_Dakar.jpg?width=640',
+                credit: 'Wikimedia Commons (Free License)',
+                history: "Inaugurated in 2001 on Dakar's Corniche Ouest, this monumental arch designed by architect Pierre Goudiaby Atepa symbolizes Senegal's openness to the Atlantic world and the dawn of the 21st century."
+            },
+            {
+                id: 'DAKAR_RENAISSANCE', countryId: 'SENEGAL', flag: '🇸🇳', city: 'Dakar',
+                icon: '🗿', name: 'African Renaissance Monument',
+                photoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/African_Renaissance_Monument.jpg?width=640',
+                credit: 'Wikimedia Commons (Free License)',
+                history: "Standing 49 meters tall atop one of the twin Mamelles hills in Dakar since 2010, this colossal bronze statue is the tallest in Africa and celebrates the continent's resilience, unity, and future."
+            },
+            {
+                id: 'ABIDJAN_AKWABA', countryId: 'COTE_DIVOIRE', flag: '🇨🇮', city: 'Abidjan',
+                icon: '🗿', name: 'Akwaba Welcome Monument',
+                photoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Abidjan_Plateau_Skyline.jpg?width=640',
+                credit: 'Wikimedia Commons (Free License)',
+                history: "Rooted in the Akan word Akwaba meaning Welcome, this iconic Abidjan landmark greets travelers with open arms and embodies Ivorian hospitality along the Ébrié Lagoon."
+            },
+            {
+                id: 'YAKRO_BELIER', countryId: 'COTE_DIVOIRE', flag: '🇨🇮', city: 'Yamoussoukro',
+                icon: '🏛️', name: 'Yamoussoukro Monumental Dome',
+                photoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Basilique_Notre-Dame_de_la_Paix_de_Yamoussoukro.jpg?width=640',
+                credit: 'Wikimedia Commons (Free License)',
+                history: "Inspired by the grand colonnades and dome of Yamoussoukro, Ivory Coast's political capital, this architectural landmark rises above wide tree-lined boulevards and tranquil gardens."
+            },
+            {
+                id: 'BAMAKO_AL_QOODS', countryId: 'MALI', flag: '🇲🇱', city: 'Bamako',
+                icon: '🕌', name: 'Al Qoods Monument',
+                photoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bamako_Mali_Monument.jpg?width=640',
+                credit: 'Wikimedia Commons (Free License)',
+                history: "Located in the heart of Bamako near the Niger River, the Al Qoods Monument blends golden domes and Sahelian arches as a symbol of solidarity and peace in Mali's capital."
+            },
+            {
+                id: 'CONAKRY_22NOV', countryId: 'GUINEE', flag: '🇬🇳', city: 'Conakry',
+                icon: '🏛️', name: 'November 22 Monument',
+                photoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Monument_du_22_Novembre_1970_Conakry.jpg?width=640',
+                credit: 'Wikimedia Commons (Free License)',
+                history: "Built in Conakry in memory of November 22, 1970, this striking obelisk adorned with Guinea's red, gold, and green colors honors the defenders of national sovereignty."
+            },
+            {
+                id: 'OUAGA_HEROS', countryId: 'BURKINA', flag: '🇧🇫', city: 'Ouagadougou',
+                icon: '🔥', name: 'Monument to National Heroes',
+                photoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Monument_des_Martyrs_Ouagadougou.jpg?width=640',
+                credit: 'Wikimedia Commons (Free License)',
+                history: "Rising 55 meters above Ouaga 2000, this iconic arched monument with its central calabash pays tribute to the heroes and martyrs who shaped Burkina Faso's history."
+            },
+            {
+                id: 'ACCRA_BLACK_STAR', countryId: 'GHANA', flag: '🇬🇭', city: 'Accra',
+                icon: '⭐', name: 'Black Star Gate',
+                photoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Black_Star_Gate_Accra.jpg?width=640',
+                credit: 'Wikimedia Commons (Free License)',
+                history: "Commissioned in 1961 at Independence Square in Accra, the Black Star Gate is crowned with the five-pointed Black Star of Africa and inscribed Freedom and Justice."
+            },
+            {
+                id: 'YAOUNDE_SPIRALE', countryId: 'CAMEROUN', flag: '🇨🇲', city: 'Yaoundé',
+                icon: '🌀', name: 'Reunification Monument',
+                photoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Monument_de_la_reunification_Yaounde.jpg?width=640',
+                credit: 'Wikimedia Commons (Free License)',
+                history: "Built in the 1970s in Yaoundé, this spiraling tower with two intertwined serpents commemorates the 1961 reunification of French and British Cameroons."
+            },
+            {
+                id: 'DOUALA_DEIDO', countryId: 'CAMEROUN', flag: '🇨🇲', city: 'Douala',
+                icon: '🗽', name: 'La Nouvelle Liberté (Deido)',
+                photoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/La_Nouvelle_Liberte_Douala.jpg?width=640',
+                credit: 'Wikimedia Commons (Free License)',
+                history: "Created in 1996 by sculptor Joseph-Francis Sumégné at Rond-Point Deido in Douala, this 12-meter sculpture assembled from recycled metal celebrates Cameroonian ingenuity and urban vitality."
+            }
+        ];
 
         function getForeignCountryTotalClears(countryId) {
             const p = getCityProgress(countryId);
@@ -4522,6 +4753,7 @@ function initGame() {
             cityProgress = {};
             biomeStreakByCountry = {};
             lineDaysSchedules = {};
+            photographedMonuments = {};
             resetBadgeState();
         }
 
@@ -4533,6 +4765,7 @@ function initGame() {
             cityProgress = (saved.cityProgress && typeof saved.cityProgress === 'object') ? saved.cityProgress : {};
             biomeStreakByCountry = (saved.biomeStreakByCountry && typeof saved.biomeStreakByCountry === 'object') ? saved.biomeStreakByCountry : {};
             lineDaysSchedules = (saved.lineDaysSchedules && typeof saved.lineDaysSchedules === 'object') ? saved.lineDaysSchedules : {};
+            photographedMonuments = (saved.photographedMonuments && typeof saved.photographedMonuments === 'object') ? saved.photographedMonuments : {};
             applyBadgesFromSave(saved);
         }
 
@@ -6158,7 +6391,10 @@ function initGame() {
             // Met aussi à jour le compteur sur la carte du chauffeur à l'accueil si visible
             const homeBitEl = document.getElementById('saved-driver-bitakola');
             if (homeBitEl) {
-                if (bitakolas > 0) {
+                if (UNLIMITED_BITAKOLAS) {
+                    homeBitEl.innerText = '🌰 Unlimited Bitakolas (∞)';
+                    homeBitEl.style.color = '#fde047';
+                } else if (bitakolas > 0) {
                     homeBitEl.innerText = `🌰 ${bitakolas} Bitakola${bitakolas > 1 ? 's' : ''}`;
                     homeBitEl.style.color = '#fde047';
                 } else if (bitakolaRefillAt > Date.now()) {
@@ -6226,7 +6462,7 @@ function initGame() {
                 saveCareerToStorage();
             }
 
-            const empty = bitakolas <= 0;
+            const empty = UNLIMITED_BITAKOLAS ? false : (bitakolas <= 0);
             if (empty && !bitakolaRefillAt) {
                 bitakolaRefillAt = Date.now() + BITAKOLA_WAIT_MS;
                 saveCareerToStorage();
@@ -6245,7 +6481,7 @@ function initGame() {
                 retryRow.style.display = 'flex';
                 help.style.display = 'block';
                 const cSpan = document.getElementById('go-retry-bitakola-count');
-                if (cSpan) cSpan.innerText = bitakolas;
+                if (cSpan) cSpan.innerText = UNLIMITED_BITAKOLAS ? '∞' : bitakolas;
                 retryBitBtn.disabled = empty;
                 retryBitBtn.classList.toggle('exhausted', empty);
                 retryBitBtn.style.flex = showRewardAdOption ? '1 1 54%' : '1 1 100%';
@@ -6282,7 +6518,7 @@ function initGame() {
             row.style.display = 'flex';
             help.style.display = 'block';
             const countEl = document.getElementById('go-bitakola-count');
-            if (countEl) countEl.innerText = bitakolas;
+            if (countEl) countEl.innerText = UNLIMITED_BITAKOLAS ? '∞' : bitakolas;
             btn.disabled = empty;
             btn.classList.toggle('exhausted', empty);
             adBtn.disabled = adBusy;
@@ -6401,9 +6637,9 @@ function initGame() {
                         biomeId: 'SN_THIES_COLONIAL_RAIL',
                         fromDay: 9, toDay: 10,
                         cityId: 'THIES', cityName: 'Thiès',
-                        subtitle: 'Railway City, Paved Avenues, Cliffs & Gardens',
-                        toast: '🏛️ THIÈS • RAILWAY CITY, GARDENS & PLATEAU (D9-10)',
-                        zones: ['THIES_CITY', 'THIES_GARDENS', 'THIES_PLATEAU_FALAISE']
+                        subtitle: 'Railway City, Wooded Parks, Gardens & Cliffs',
+                        toast: '🌳 THIÈS • WOODED PARKS, GARDENS & RAILWAY CITY (D9-10)',
+                        zones: ['THIES_CITY', 'THIES_LAKE_PARK', 'THIES_GARDENS', 'THIES_PLATEAU_FALAISE']
                     },
                     {
                         biomeId: 'SN_DAKAR_ARRIVEE_J11',
@@ -6544,24 +6780,24 @@ function initGame() {
             GUINEE: {
                 byCity: {
                     GN_DALABA: {
-                        biomeId: 'GN_SAVANE_PLATEAUX',
-                        toast: '🌾 HIGHLANDS • HIGH-ALTITUDE SAVANNA & VILLAGES',
-                        zones: ['RURAL_WIDE_PLAINS', 'DJILOR_RURAL', 'CAMPAGNE_DIRT', 'RURAL_LOCAL_MARKET']
+                        biomeId: 'GN_FOUTA_PLATEAUX',
+                        toast: '🏔️ FOUTA-DJALON • FULANI DOME HUTS, PINES & WATERFALLS',
+                        zones: ['GN_FOUTA_WATERFALLS', 'CAMPAGNE_DIRT']
                     },
                     GN_NZEREKORE: {
-                        biomeId: 'GN_FORET_CASCADES',
-                        toast: '💦 FOUTA & FOREST • WATERFALLS, BAMBOO & RIVERS',
-                        zones: ['GN_FOUTA_WATERFALLS', 'RURAL_FOREST_FORD', 'RURAL_FOREST_STREAMS', 'RURAL_BAMBOO_FLAMBOYANT']
+                        biomeId: 'GN_FORET_NIMBA',
+                        toast: '💦 GUINÉE FORESTIÈRE • MOUNT NIMBA, FALLS & RIVERS',
+                        zones: ['GN_FOUTA_WATERFALLS', 'RURAL_FOREST_FORD', 'RURAL_FOREST_STREAMS']
                     },
                     GN_KAMSAR: {
                         biomeId: 'GN_BALNEAIRE_BAUXITE',
-                        toast: '⚓ KAMSAR & ISLES • OCEAN COAST, BEACHES & CARGO SHIPS',
-                        zones: ['GN_BAUXITE_COAST', 'DAKAR_BEACH', 'WOODEN_WATER_BRIDGE']
+                        toast: '⚓ KAMSAR & LOOS ISLES • RED BAUXITE CLIFFS & CARGO SHIPS',
+                        zones: ['GN_BAUXITE_COAST', 'WOODEN_WATER_BRIDGE']
                     },
                     GN_KINDIA: {
                         biomeId: 'GN_KINDIA_JARDINS',
-                        toast: '🍊 KINDIA • CITRUS CITY, GARDENS & PAVED STREETS',
-                        zones: ['THIES_GARDENS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS']
+                        toast: '🍊 KINDIA • RED LATERITE, CITRUS ORCHARDS & LEPPI MARKETS',
+                        zones: ['GN_FOUTA_WATERFALLS', 'VILLAGE_SLABS', 'THIES_GARDENS']
                     }
                 },
                 urbanLoop: [
@@ -6850,6 +7086,7 @@ function initGame() {
                 cityProgress: cityProgress,
                 biomeStreakByCountry: biomeStreakByCountry,
                 lineDaysSchedules: lineDaysSchedules,
+                photographedMonuments: photographedMonuments,
                 badgeStats: badgeStats,
                 earnedBadges: earnedBadges,
                 boosterInv: boosterInv,
@@ -11368,9 +11605,9 @@ function initGame() {
             CM_RHUMSIKI_NEEDLES:    { country: 'CAMEROUN', greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['mountains', 'lone_peaks', 'buttes'] },
             SN_BAOL_SAHEL_BAOBAB:   { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['savanna', 'buttes', 'lone_peaks'] },
             SN_LAC_ROSE_SALT:       { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['savanna', 'lone_peaks'] },
-            SN_GOREE_COLONIAL:      { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['ocean', 'lone_peaks'] },
-            SN_GOREE_SLAVE_RUINS:   { country: 'SENEGAL',  greenFlank: true,  urbanFlank: false, leftSea: false, horizon: ['forest', 'ocean', 'lone_peaks'] },
-            SN_GOREE_SAND_BEACH:    { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: true,  horizon: ['ocean', 'lone_peaks'] }
+            SN_GOREE_COLONIAL:      { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['goree_island'] },
+            SN_GOREE_SLAVE_RUINS:   { country: 'SENEGAL',  greenFlank: true,  urbanFlank: false, leftSea: false, horizon: ['goree_island'] },
+            SN_GOREE_SAND_BEACH:    { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: true,  horizon: ['goree_island'] }
         };
 
 
@@ -11470,42 +11707,93 @@ function initGame() {
             const m3 = i % 3, m2 = i % 2;
 
             if (zid === 'ML_DESERT_DUNES') {
-                // Désert aride du Mali : grandes dunes de sable brûlant, regs rocailleux, troncs secs sans feuillage, caravanes de dromadaires & ruines de pisé
+                // Grand Désert du Mali (Tombouctou / Sahara) : mer de dunes étendues à perte de vue, campements touaregs, oasis, arches rocheuses, forts en banco & caravanes de sel
                 bank(m2 === 0 ? B.sand : B.sandDark);
                 [-1, 1].forEach((s, si) => {
                     const z = si ? 3.4 : -3.4;
-                    const dune1 = bPut(g, 'sph', [7.8], B.sand, s * 21.5, -2.1, z * 1.1);
-                    dune1.scale.set(1.75, 0.58, 1.35);
-                    const dune2 = bPut(g, 'sph', [5.6], B.sandDark, s * 15.2, -1.6, -z * 1.25);
-                    dune2.scale.set(1.45, 0.46, 1.25);
 
-                    // Rochers érodés et dalles de grès sec craquelé
-                    bPut(g, 'box', [2.8, 1.15, 2.2], B.cliffLight, s * 12.6, 0.65, z * 0.7, 0.35 * s, 0.08 * s);
-                    bPut(g, 'box', [1.7, 0.75, 1.5], B.mudDark, s * 11.4, 0.48, -z * 0.9, -0.25 * s, 0);
+                    // Étendue profonde de sable plat + 3 rangées de grandes dunes ondulantes jusqu'à ±54m
+                    bPut(g, 'box', [46.0, 0.28, 22.8], (si === m2) ? B.sand : B.sandDark, s * 34.0, 0.06, 0);
+                    const duneNear = bPut(g, 'sph', [6.0], B.sandDark, s * 16.0, -1.8, -z * 1.2);
+                    duneNear.scale.set(1.55, 0.46, 1.30);
+                    const duneMid = bPut(g, 'sph', [9.2], B.sand, s * 28.5, -2.2, z * 1.15);
+                    duneMid.scale.set(1.85, 0.64, 1.45);
+                    const duneFar = bPut(g, 'sph', [12.5], (m2 === 0 ? B.cliffOchre : B.sandDark), s * 44.5, -2.5, -z * 0.9);
+                    duneFar.scale.set(1.95, 0.78, 1.55);
+
+                    // Rochers érodés, dalles de grès sec & buissons épineux du Sahel en bord de piste
+                    bPut(g, 'box', [2.8, 1.15, 2.2], B.cliffLight, s * 12.2, 0.65, z * 0.7, 0.35 * s, 0.08 * s);
+                    bPut(g, 'box', [1.8, 0.82, 1.6], B.mudDark, s * 11.2, 0.48, -z * 0.9, -0.25 * s, 0);
+                    bPut(g, 'sph', [0.65], B.baoTrunk, s * 10.6, 0.52, z * 1.8);
 
                     if (m3 === 0) {
-                        // Arbre mort blanchi par la sécheresse (zéro feuille verte)
-                        bPut(g, 'cyl', [0.16, 0.32, 3.4, 6], B.baoTrunk, s * 13.4, 1.85, -z * 0.4, 0, s * 0.12);
-                        bPut(g, 'box', [0.14, 1.45, 0.14], B.baoTrunk, s * (13.4 + 0.45), 2.85, -z * 0.4, 0, -s * 0.72);
-                        bPut(g, 'box', [0.12, 1.15, 0.12], B.baoTrunk, s * (13.4 - 0.38), 2.55, -z * 0.4 + 0.3, 0.4, s * 0.68);
-                        if (si === 0) camel(s * 16.5, z + 2.2, s > 0 ? Math.PI * 0.85 : 0.2);
+                        // Campement nomade touareg complet : tentes indigo & ocre, tapis, feu de camp, jarres & dromadaire
+                        const campX = s * 14.8;
+                        bPut(g, 'cone', [2.6, 1.9, 4], B.indigo, campX, 1.2, z - 1.5, Math.PI / 4);
+                        bPut(g, 'cone', [2.1, 1.55, 4], B.cliffOchre, campX + s * 3.4, 1.0, z + 2.4, Math.PI / 4);
+                        bPut(g, 'box', [3.2, 0.12, 2.4], B.kRed, campX - s * 1.6, 0.28, z + 1.4);
+                        bPut(g, 'sph', [0.42], B.orange, campX - s * 1.6, 0.45, z + 1.4);
+                        bPut(g, 'sph', [0.32], matEmissiveYellow, campX - s * 1.6, 0.62, z + 1.4);
+                        bPut(g, 'sph', [0.46], B.cliffOchre, s * 11.8, 0.56, z - 3.6);
+                        bPut(g, 'sph', [0.38], B.mudDark, s * 12.4, 0.50, z - 4.3);
+                        camel(s * 18.6, -z * 1.2, s > 0 ? Math.PI * 0.85 : 0.2);
+
+                        // Grande mesa / piton rocheux saharien à l'arrière-plan
+                        bPut(g, 'box', [10.5, 7.6, 12.0], B.cliffDark, s * 36.0, 3.8, -z * 0.8);
+                        bPut(g, 'box', [8.0, 3.2, 9.2], B.cliffOchre, s * 36.0, 8.8, -z * 0.8);
                     } else if (m3 === 1) {
-                        // Petit campement nomade / muret coupe-vent en banco sec & jarres d'eau
-                        bPut(g, 'box', [3.6, 1.55, 0.45], B.mud, s * 13.8, 0.95, z);
-                        bPut(g, 'cone', [2.2, 1.35, 4], B.thatch, s * 15.0, 1.55, z - 2.0, Math.PI / 4);
-                        bPut(g, 'sph', [0.46], B.cliffOchre, s * 12.1, 0.58, z + 1.1);
+                        // Petite oasis désertique (côté 0) & ruine de fortin / ksar de Tombouctou en banco (côté 1)
+                        if (si === 0) {
+                            const ox = s * 17.5;
+                            bPut(g, 'cyl', [4.8, 5.2, 0.22, 10], B.pool, ox, 0.16, 0);
+                            bPut(g, 'cyl', [5.6, 6.0, 0.16, 10], B.fGreen, ox, 0.10, 0);
+                            palm(ox - 2.6, -2.8, 6.0);
+                            palm(ox + 2.4, 2.2, 5.4);
+                            palm(ox - 1.2, 3.4, 4.8);
+                            bPut(g, 'box', [1.8, 0.9, 1.5], B.cliffLight, ox - 3.4, 0.55, 1.4, 0.2);
+                            camel(s * 12.4, -3.2, 0.45);
+                        } else {
+                            // Tour de guet / ksar saharien en banco crénelé + arche de grès au loin
+                            const kx = s * 16.5;
+                            bPut(g, 'box', [5.6, 4.4, 5.6], B.mud, kx, 2.35, z);
+                            bPut(g, 'box', [6.0, 0.5, 6.0], B.mudDark, kx, 4.75, z);
+                            for (let k = -1; k <= 1; k++) {
+                                bPut(g, 'box', [0.75, 1.15, 0.75], B.mud, kx - 2.4, 5.4, z + k * 2.1);
+                                bPut(g, 'box', [0.75, 1.15, 0.75], B.mud, kx + 2.4, 5.4, z + k * 2.1);
+                            }
+                            bPut(g, 'box', [3.8, 1.8, 0.48], B.mud, s * 12.8, 1.05, -z * 1.1);
+                            // Arche naturelle de grès en arrière-plan
+                            bPut(g, 'box', [2.4, 7.2, 2.8], B.cliffOchre, s * 32.0, 3.6, -4.5);
+                            bPut(g, 'box', [2.4, 7.2, 2.8], B.cliffOchre, s * 32.0, 3.6, 4.5);
+                            bPut(g, 'box', [2.8, 2.2, 11.4], B.cliffLight, s * 32.0, 7.6, 0);
+                        }
                     } else {
-                        // Caravane du désert + baobab squelettique entièrement effeuillé
-                        camel(s * 13.0, -2.0 + si * 2.5, s > 0 ? Math.PI : 0);
-                        camel(s * 15.4, 2.4 + si * 1.5, s > 0 ? Math.PI : 0);
-                        if (si === 1) baobab(s * 18.2, -4.2, 0.92, true);
+                        // Grande caravane de sel de Taoudenni (3 dromadaires + plaques de sel + arbres secs + inselberg au loin)
+                        camel(s * 12.8, -4.0 + si * 1.6, s > 0 ? Math.PI : 0);
+                        camel(s * 15.2, 0.4 + si * 1.2, s > 0 ? Math.PI : 0);
+                        camel(s * 17.8, 4.8 - si * 1.2, s > 0 ? Math.PI : 0);
+                        // Plaques de sel blanc empilées sur le bord de piste
+                        bPut(g, 'box', [1.4, 0.9, 2.2], matWhite, s * 11.6, 0.55, 4.2);
+                        bPut(g, 'box', [1.2, 0.65, 1.8], B.tWhite, s * 11.8, 1.25, 4.2);
+                        // Arbre mort blanchi + baobab squelettique
+                        bPut(g, 'cyl', [0.16, 0.34, 3.6, 6], B.baoTrunk, s * 13.8, 1.9, -6.2, 0, s * 0.14);
+                        bPut(g, 'box', [0.14, 1.5, 0.14], B.baoTrunk, s * 14.3, 3.0, -6.2, 0, -s * 0.72);
+                        baobab(s * 22.5, -4.5 * s, 1.05, true);
+                        // Double piton rocheux au loin
+                        bPut(g, 'cone', [6.8, 11.5, 6], B.cliffDark, s * 39.0, 5.6, 2.0);
+                        bPut(g, 'cone', [5.2, 8.2, 6], B.cliffOchre, s * 45.0, 4.0, -4.8);
                     }
                 });
             } else if (zid === 'ML_DJENNE_MUD_MOSQUE') {
-                // Djenné : grande mosquée de terre crue à tours-torons & œufs d'autruche, sable doré, baobabs, chameaux
+                // Djenné : grande mosquée de terre crue à tours-torons & œufs d'autruche, quartiers de banco étendus, dunes & marché sahélien
                 bank(B.sand);
                 [-1, 1].forEach((s, si) => {
                     const z = si ? 3.0 : -3.2;
+                    // Extension sable & dunes arrière jusqu'à ±50m
+                    bPut(g, 'box', [42.0, 0.28, 22.8], B.sand, s * 32.0, 0.06, 0);
+                    const farDune = bPut(g, 'sph', [10.0], B.sandDark, s * 38.0, -2.4, -z * 1.1);
+                    farDune.scale.set(1.85, 0.62, 1.45);
+
                     if (m3 === 0) {
                         const x = s * 16.5;
                         bPut(g, 'box', [7.2, 5.4, 6.6], B.mud, x, 2.95, z);
@@ -11519,25 +11807,36 @@ function initGame() {
                             for (let k = 0; k < 4; k++) bPut(g, 'box', [0.15, 0.15, 2.7], matTrunk, tx, 2.2 + k * 1.9, tzz);
                         });
                         for (let k = 0; k < 5; k++) bPut(g, 'box', [0.5, 1.2, 0.5], B.mud, x + s * 1.2, 6.5, z - 2.6 + k * 1.3);
+                        // Maisons en banco secondaires en retrait derrière la mosquée
+                        bPut(g, 'box', [6.4, 4.0, 7.2], B.mud, s * 28.5, 2.2, -z);
+                        bPut(g, 'box', [6.8, 0.45, 7.6], B.mudDark, s * 28.5, 4.4, -z);
                     } else if (m3 === 1) {
                         baobab(s * 16.0, z + s * 1.6, 1.15 + (si * 0.2), true);
-                        bPut(g, 'box', [4.2, 2.8, 4.0], B.mud, s * 12.8, 1.65, -z);
-                        bPut(g, 'box', [4.5, 0.4, 4.3], B.mudDark, s * 12.8, 3.2, -z);
-                        for (let k = 0; k < 3; k++) bPut(g, 'box', [0.2, 0.9, 0.2], matTrunk, s * 12.8 - 1.8, 3.6, -z - 1.4 + k * 1.4);
+                        bPut(g, 'box', [4.6, 3.2, 4.4], B.mud, s * 12.8, 1.85, -z);
+                        bPut(g, 'box', [4.9, 0.4, 4.7], B.mudDark, s * 12.8, 3.6, -z);
+                        for (let k = 0; k < 3; k++) bPut(g, 'box', [0.2, 0.9, 0.2], matTrunk, s * 12.8 - 1.8, 4.0, -z - 1.4 + k * 1.4);
+                        // Étals de poteries & tissus indigo + habitations en retrait
+                        bPut(g, 'box', [1.4, 0.6, 4.6], matTrunk, s * 11.2, 0.55, z + 1.5);
+                        bPut(g, 'box', [1.45, 0.14, 4.65], B.indigo, s * 11.2, 0.9, z + 1.5);
+                        bPut(g, 'box', [5.8, 3.6, 6.4], B.cliffOchre, s * 26.5, 2.0, z);
                     } else {
                         camel(s * 13.2, z, s > 0 ? Math.PI : 0);
-                        camel(s * 15.2, z + 3.4, s > 0 ? Math.PI : 0);
-                        const dune = bPut(g, 'sph', [6.2], B.sand, s * 20, -1.8, -z * 1.5); dune.scale.set(1.5, 0.55, 1.2);
+                        camel(s * 15.6, z + 3.4, s > 0 ? Math.PI : 0);
+                        const dune = bPut(g, 'sph', [6.8], B.sand, s * 21.5, -1.8, -z * 1.5); dune.scale.set(1.6, 0.55, 1.25);
                         bPut(g, 'box', [1.1, 0.55, 5.4], matTrunk, s * 11.0, 0.5, -z * 1.4);
                         bPut(g, 'box', [1.12, 0.12, 5.45], matEmissiveYellow, s * 11.0, 0.8, -z * 1.4);
+                        bPut(g, 'box', [6.2, 4.6, 6.0], B.mud, s * 30.0, 2.5, z);
                     }
                 });
             } else if (zid === 'ML_DOGON_CLIFF') {
-                // Pays Dogon : falaise de Bandiagara striée, greniers à toit conique, togu-na, cotonnades indigo
+                // Pays Dogon : falaise de Bandiagara striée, plateau supérieur étendu, greniers à toit conique, togu-na, cotonnades indigo & dunes rouges
                 bank(B.sandDark);
                 [-1, 1].forEach((s, si) => {
                     const mats = [B.cliffDark, B.cliffOchre, B.cliffLight, B.cliffOchre, B.cliffDark];
                     for (let k = 0; k < 5; k++) bPut(g, 'box', [6.4 - k * 0.5, 2.7, 22.6], mats[k], s * (22.2 - k * 0.5), 1.45 + k * 2.65, 0);
+                    // Plateau gréseux supérieur et buttes arrière s'étendant loin derrière la falaise
+                    bPut(g, 'box', [28.0, 14.5, 22.8], B.cliffOchre, s * 38.0, 7.2, 0);
+                    bPut(g, 'box', [14.0, 6.5, 14.0], B.cliffDark, s * 44.0, 17.5, si ? 3.5 : -3.5);
                     for (let k = 0; k < 3; k++) {
                         const gz = -7 + k * 6.5 + si * 1.5;
                         bPut(g, 'cyl', [0.95, 1.05, 1.7, 8], B.mud, s * 17.2, 1.1, gz);
@@ -11550,46 +11849,79 @@ function initGame() {
                     bPut(g, 'box', [4.2, 0.45, 4.2], B.mudDark, tx, 3.5, tz);
                     bPut(g, 'box', [0.1, 1.6, 1.3], B.indigo, tx - s * 1.75, 1.9, tz);
                     if (m2 === 0) baobab(s * 14.8, 7.5 - si * 3, 0.85, true);
+                    else camel(s * 14.4, -7.2 + si * 2.5, s > 0 ? Math.PI : 0);
                 });
             } else if (zid === 'GN_FOUTA_WATERFALLS') {
-                // Fouta-Djalon : mesas de grès rouge à sommet vert, chutes d'eau, bassins turquoise, pins de Dalaba & orangers
-                bank(B.fGreen);
+                // Fouta-Djalon authentique (Guinée) : terre rouge latérite, hautes mesas en gradins, cascades de Kambadaga/Ditinn, cases peules rondes à grand toit de paille en dôme descendant, étendoirs de tissu indigo Léppi, pins de Dalaba & orangers
+                bank(B.bauxite);
                 [-1, 1].forEach((s, si) => {
-                    const mh = 7 + (i % 3) * 1.4;
-                    bPut(g, 'box', [9, mh, 10], B.fRed, s * 20, mh / 2, -1 + si * 2);
-                    bPut(g, 'box', [9.5, 0.8, 10.5], B.fGreen, s * 20, mh + 0.2, -1 + si * 2);
+                    // Tapis d'herbe d'altitude sur les replats des hauts plateaux + mesas en gradins de grès rouge
+                    bPut(g, 'box', [18.0, 0.24, 22.8], B.fGreen, s * 21.0, 0.14, 0);
+                    const mh = 8.4 + (i % 3) * 1.6;
+                    bPut(g, 'box', [11.5, mh, 12.0], B.fRed, s * 24.0, mh / 2, -1 + si * 2);
+                    bPut(g, 'box', [12.0, 0.9, 12.6], B.fGreen, s * 24.0, mh + 0.25, -1 + si * 2);
+                    // Second gradin montagneux du Fouta-Djalon à l'arrière-plan
+                    bPut(g, 'box', [16.0, mh + 5.2, 18.0], B.cliffDark, s * 37.5, (mh + 5.2) * 0.5, si ? 2.5 : -2.5);
+                    bPut(g, 'box', [16.4, 0.95, 18.4], B.pine, s * 37.5, mh + 5.4, si ? 2.5 : -2.5);
+
                     if (m2 === (si ? 0 : 1) || m3 === 0) {
-                        bPut(g, 'box', [0.4, mh - 0.4, 1.5], B.foam, s * 15.4, mh / 2 + 0.1, -1 + si * 2);
-                        bPut(g, 'box', [1.3, 0.4, 2.6], B.foam, s * 14.9, 0.45, -1 + si * 2);
-                        bPut(g, 'box', [4.2, 0.12, 5.4], B.pool, s * 13.2, 0.22, -1 + si * 2);
+                        // Cascade cristalline du Fouta-Djalon (Kambadaga / Ditinn) + bassin turquoise
+                        bPut(g, 'box', [0.45, mh - 0.3, 2.2], B.foam, s * 18.1, mh / 2 + 0.1, -1 + si * 2);
+                        bPut(g, 'box', [1.6, 0.45, 3.2], B.foam, s * 17.4, 0.45, -1 + si * 2);
+                        bPut(g, 'box', [5.2, 0.14, 6.4], B.pool, s * 15.0, 0.24, -1 + si * 2);
                     }
+
+                    // Case peule ronde emblématique du Fouta-Djalon : toit de paille en grand dôme tressé descendant très bas !
+                    const hx = s * 12.6, hz = -4.2 + si * 7.2;
+                    bPut(g, 'cyl', [1.85, 1.95, 1.45, 10], B.fRed, hx, 0.90, hz);
+                    bPut(g, 'cone', [2.85, 2.75, 10], B.thatch, hx, 2.35, hz);
+                    bPut(g, 'cyl', [2.55, 2.95, 0.55, 10], B.thatch, hx, 1.15, hz);
+                    bPut(g, 'box', [0.48, 0.95, 0.20], B.tBlack, hx - s * 1.90, 0.72, hz);
+
+                    // Étendoirs de tissus indigo Léppi (artisanat emblématique du Fouta-Djalon)
+                    if ((i + si) % 2 === 0) {
+                        const lx = s * 10.6, lz = hz + (si ? -4.2 : 4.2);
+                        bPut(g, 'cyl', [0.08, 0.10, 2.0, 5], matTrunk, lx, 1.15, lz - 1.4);
+                        bPut(g, 'cyl', [0.08, 0.10, 2.0, 5], matTrunk, lx, 1.15, lz + 1.4);
+                        bPut(g, 'box', [0.10, 1.25, 2.75], B.indigo, lx, 1.45, lz);
+                        bPut(g, 'box', [0.12, 0.22, 2.75], B.tWhite, lx, 1.45, lz);
+                    }
+
+                    // Pins élancés de Dalaba & orangers chargés de fruits
                     for (let k = 0; k < 2; k++) {
-                        const px = s * (12.0 + k * 1.8), pz = -7 + k * 12 + si * 2;
-                        bPut(g, 'cyl', [0.2, 0.26, 1.2, 6], matTrunk, px, 0.85, pz);
-                        bPut(g, 'cone', [1.6, 2.2, 7], B.pine, px, 2.6, pz);
-                        bPut(g, 'cone', [1.25, 1.9, 7], B.pine, px, 3.7, pz);
-                        bPut(g, 'cone', [0.9, 1.6, 7], B.pine, px, 4.6, pz);
+                        const px = s * (13.4 + k * 2.2), pz = -7.2 + k * 12.8 + si * 1.8;
+                        bPut(g, 'cyl', [0.22, 0.28, 1.5, 6], matTrunk, px, 0.95, pz);
+                        bPut(g, 'cone', [1.75, 2.4, 7], B.pine, px, 2.85, pz);
+                        bPut(g, 'cone', [1.35, 2.0, 7], B.pine, px, 4.05, pz);
+                        bPut(g, 'cone', [0.95, 1.7, 7], B.pine, px, 5.05, pz);
                     }
-                    tree(s * 15.5, 6.5 - si * 3, 3.4, 2.8);
-                    for (let k = 0; k < 3; k++) bPut(g, 'sph', [0.22], B.orange, s * 15.5 + (k - 1) * 0.55, 3.0 + (k % 2) * 0.4, 6.5 - si * 3 + 0.9);
-                    hut(s * 11.2, -4 + si * 7, B.fRed, B.thatch, 1.3);
+                    tree(s * 16.2, 6.2 - si * 3.0, 3.6, 3.0);
+                    for (let k = 0; k < 3; k++) bPut(g, 'sph', [0.24], B.orange, s * 16.2 + (k - 1) * 0.55, 3.1 + (k % 2) * 0.4, 6.2 - si * 3.0 + 0.9);
                 });
             } else if (zid === 'GN_BAUXITE_COAST') {
-                // Côte guinéenne : falaises de bauxite rouge, convoyeur minier, hangars, cargos et palmiers sur l'océan
+                // Côte guinéenne (Kamsar / Conakry / Îles de Loos) : falaises de bauxite rouge étagées, convoyeur minier, mangroves côtières, pirogues & cargos
                 bank(B.bauxite, [1]);
                 bPut(g, 'box', [0.7, 0.9, 22.4], matStoneCurb, -10.6, 0.65, 0);
                 [-1, 1].forEach((s, si) => {
                     if (s < 0) {
-                        palm(-11.6, -6 + m2 * 4, 5.6);
-                        palm(-11.8, 5 - m2 * 3, 5.0);
+                        palm(-11.6, -6 + m2 * 4, 5.8);
+                        palm(-11.8, 5 - m2 * 3, 5.2);
+                        // Touffes de palétuviers / mangroves côtières & pirogue de pêche guinéenne
+                        bPut(g, 'sph', [1.5], B.pine, -14.2, 0.35, -3.5 + m2 * 6.5);
                         if (m2 === 0) {
                             bPut(g, 'box', [11, 2.2, 3.4], B.hull, -27, -0.9, -2);
                             bPut(g, 'box', [3.2, 2.4, 2.6], B.deckWhite, -30, 1.3, -2);
                             bPut(g, 'box', [0.45, 7, 0.45], B.steel, -25, 3.5, -2);
                             bPut(g, 'box', [5.2, 0.35, 0.35], B.steel, -23, 6.8, -2);
+                        } else {
+                            const gnBoat = createSenegalBeachPirogueMesh(i + 2);
+                            gnBoat.position.set(-22.5, -1.75, 2.5);
+                            gnBoat.rotation.y = 0.25;
+                            g.add(gnBoat);
                         }
                     } else {
-                        for (let k = 0; k < 3; k++) bPut(g, 'box', [6.5 - k * 1.4, 2.4, 7.5 - k * 1.5], B.bauxite, 19 + k * 0.4, 1.4 + k * 2.2, -2 + si);
+                        for (let k = 0; k < 4; k++) bPut(g, 'box', [8.5 - k * 1.4, 2.8, 10.5 - k * 1.4], B.bauxite, 20.5 + k * 1.8, 1.5 + k * 2.5, -2 + si);
+                        bPut(g, 'box', [18.0, 11.0, 22.8], B.fRed, 36.0, 5.4, 0);
                         for (let k = 0; k < 6; k++) bPut(g, 'box', [0.4, 5.2, 0.4], B.steel, 13.6, 2.6, -9.5 + k * 3.8);
                         bPut(g, 'box', [1.1, 0.5, 22.4], B.conveyor, 13.6, 5.3, 0);
                         bPut(g, 'box', [1.2, 0.12, 22.4], B.lava, 13.6, 5.62, 0);
@@ -11974,6 +12306,25 @@ function initGame() {
                     // Vieille lanterne coloniale & quelques dalles de basalte bordant le pied des façades
                     bPut(g, 'cyl', [0.09, 0.12, 3.3, 5], B.tBlack, s * 9.25, 1.85, -2.2 + si * 4.4, 0, -s * 0.04);
                     bPut(g, 'box', [0.38, 0.48, 0.38], B.lantern, s * 9.35, 3.65, -2.2 + si * 4.4);
+
+                    // Arrière-plan montant en terrasses de l'île de Gorée (pente basaltique + maisons haut perchées + arbres)
+                    const slopeH1 = 4.6 + ((i + si) % 2) * 1.2;
+                    const slopeH2 = 9.4 + (i % 3) * 1.6;
+                    bPut(g, 'box', [12.0, slopeH1, 22.8], B.cliffDark, s * 24.5, slopeH1 * 0.5 - 0.1, 0);
+                    bPut(g, 'box', [18.0, slopeH2, 23.0], B.stone, s * 37.5, slopeH2 * 0.5 - 0.1, 0);
+                    bPut(g, 'box', [18.2, 0.65, 23.0], matForestLush, s * 37.5, slopeH2 + 0.15, 0);
+                    const upHouseMat = wallSet[(i + si + 2) % 6];
+                    const upH = 4.6 + ((i + si) % 2) * 1.1;
+                    bPut(g, 'box', [5.2, upH, 7.6], upHouseMat, s * 23.8, slopeH1 + upH * 0.5 - 0.15, si ? -3.4 : 3.4);
+                    bPut(g, 'box', [5.6, 0.42, 7.9], B.gRoof, s * 23.8, slopeH1 + upH + 0.05, si ? -3.4 : 3.4);
+                    if ((i + si) % 2 === 0) {
+                        const ridgeHouse = wallSet[(i + 4) % 6];
+                        bPut(g, 'box', [5.8, 5.2, 8.2], ridgeHouse, s * 34.5, slopeH2 + 2.5, si ? 4.2 : -4.2);
+                        bPut(g, 'box', [6.2, 0.46, 8.5], B.gRoof, s * 34.5, slopeH2 + 5.25, si ? 4.2 : -4.2);
+                    }
+                    const hillTree = createPolishedCubicTree(5.2, 4.2, matForestDeep, matForestLush, false);
+                    hillTree.position.set(s * 28.5, slopeH1 + 0.1, si ? 5.8 : -5.8);
+                    g.add(hillTree);
                 });
 
             } else if (zid === 'SN_GOREE_SLAVE_RUINS') {
@@ -12031,6 +12382,17 @@ function initGame() {
                         bPut(g, 'box', [0.26, 2.85, 0.34], matForestLush, rx - s * 3.16, 2.75, rz + v * 1.9);
                     }
                     if (m2 === si) baobab(s * 19.8, -rz * 2.0, 1.02);
+
+                    // Relief volcanique montant derrière les ruines (escarpement vers le Castel de Gorée)
+                    const rSlope1 = 5.2 + (i % 2) * 1.4;
+                    const rSlope2 = 10.6 + ((i + si) % 3) * 1.8;
+                    bPut(g, 'box', [12.5, rSlope1, 22.8], B.cliffDark, s * 26.2, rSlope1 * 0.5 - 0.1, 0);
+                    bPut(g, 'box', [18.5, rSlope2, 23.0], B.spire, s * 39.2, rSlope2 * 0.5 - 0.1, 0);
+                    bPut(g, 'box', [18.8, 0.85, 23.0], matForestDeep, s * 39.2, rSlope2 + 0.25, 0);
+                    const castelWall = bPut(g, 'box', [4.2, 3.6, 9.5], B.stone, s * 35.0, rSlope2 + 1.8, si ? -3.2 : 3.2);
+                    const rHillTree = createPolishedCubicTree(6.0, 4.6, matForestDeep, matForestLush, false);
+                    rHillTree.position.set(s * 27.0, rSlope1 + 0.1, si ? 4.8 : -4.8);
+                    g.add(rHillTree);
                 });
 
             } else if (zid === 'SN_GOREE_SAND_BEACH') {
@@ -12092,6 +12454,19 @@ function initGame() {
                         bPut(g, 'box', [0.12, 1.20, 0.78], B.gBlue, 19.35, 1.75, 2.2 + wz);
                     });
                 }
+
+                // Côté droit (terre) : relief montant de l'île de Gorée derrière les maisons de plage
+                const bSlope1 = 5.4 + (i % 2) * 1.3;
+                const bSlope2 = 11.2 + (i % 3) * 1.6;
+                bPut(g, 'box', [13.0, bSlope1, 22.8], B.cliffDark, 33.5, bSlope1 * 0.5 - 0.1, 0);
+                bPut(g, 'box', [20.0, bSlope2, 23.0], B.stone, 47.5, bSlope2 * 0.5 - 0.1, 0);
+                bPut(g, 'box', [20.2, 0.75, 23.0], matForestLush, 47.5, bSlope2 + 0.2, 0);
+                const beachUpMat = (i % 2 === 0) ? B.gOchre : B.gTerra;
+                bPut(g, 'box', [5.4, 5.0, 7.8], beachUpMat, 33.0, bSlope1 + 2.4, (i % 2 === 0) ? 4.0 : -4.0);
+                bPut(g, 'box', [5.8, 0.44, 8.1], B.gRoof, 33.0, bSlope1 + 5.05, (i % 2 === 0) ? 4.0 : -4.0);
+                const beachHillTree = createPolishedCubicTree(5.8, 4.4, matForestDeep, matForestLush, false);
+                beachHillTree.position.set(42.5, bSlope2 + 0.15, (i % 2 === 0) ? -4.5 : 4.5);
+                g.add(beachHillTree);
 
                 // Pirogues de pêcheurs colorées AU LOIN sur l'océan
                 const farBoatNear = createSenegalBeachPirogueMesh(i + 1);
@@ -12243,6 +12618,7 @@ function initGame() {
             { id: 'TOUBA_PAVED_PALMS', label: '🌴 PAVED WALKWAYS & PALM GROVES', surface: 'slabs', minDay: 4, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'TOUBA_CITY', label: '🕌 GREAT MOSQUE & BOULEVARDS', surface: 'asphalt', minDay: 7, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'THIES_GARDENS', label: '🌿 ASPHALT ROAD • GARDENS & PROMENADE', surface: 'asphalt', minDay: 7, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'THIES_LAKE_PARK', label: '🌳 THIÈS WOODED PARK • BIG TREES & GROVES', surface: 'asphalt', minDay: 7, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'THIES_CITY', label: '🏛️ HISTORIC RAIL STATION & PAVED AVENUES', surface: 'slabs', minDay: 7, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'THIES_PLATEAU_FALAISE', label: '⛰️ STEEP PLATEAU & OCHRE TRACK', surface: 'dirt', minDay: 7, showOcean: false, showMamelles: true, showBridges: false },
             { id: 'DAKAR_ALLEYS', label: '🏘️ LIVELY ALLEYS • MARKETS & MURALS', surface: 'slabs', minDay: 7, showOcean: false, showMamelles: false, showBridges: false },
@@ -12346,8 +12722,9 @@ function initGame() {
             TOUBA_ESPLANADE:       ['TOUBA_PAVED_PALMS', 'TOUBA_CITY', 'VILLAGE_SLABS', 'TOUBA_RURAL_OUTSKIRTS'],
             TOUBA_PAVED_PALMS:     ['TOUBA_ESPLANADE', 'VILLAGE_SLABS', 'WOODEN_WATER_BRIDGE', 'THIES_GARDENS'],
             TOUBA_CITY:            ['TOUBA_ESPLANADE', 'URBAN', 'DAKAR_ALLEYS', 'VILLAGE_SLABS'],
-            THIES_GARDENS:         ['THIES_CITY', 'DAKAR_ALLEYS', 'URBAN', 'RURAL_BAMBOO_FLAMBOYANT', 'VDN'],
-            THIES_CITY:            ['THIES_GARDENS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS'],
+            THIES_GARDENS:         ['THIES_LAKE_PARK', 'THIES_CITY', 'DAKAR_ALLEYS', 'URBAN', 'RURAL_BAMBOO_FLAMBOYANT', 'VDN'],
+            THIES_LAKE_PARK:       ['THIES_GARDENS', 'THIES_CITY', 'THIES_PLATEAU_FALAISE'],
+            THIES_CITY:            ['THIES_LAKE_PARK', 'THIES_GARDENS', 'VILLAGE_SLABS', 'DAKAR_ALLEYS'],
             THIES_PLATEAU_FALAISE: ['RURAL_WOODED_FOREST', 'MAMELLES', 'THIES_GARDENS', 'CAMPAGNE_DIRT'],
             SALY_BEACH_LIFE:       ['SALY_FISH_MARKET', 'SALY_SHORE_WAVES', 'DAKAR_BEACH', 'SN_LAC_ROSE_SALT', 'WOODEN_WATER_BRIDGE'],
             SALY_FISH_MARKET:      ['SALY_SHORE_WAVES', 'SALY_BEACH_LIFE', 'DAKAR_BEACH', 'SN_LAC_ROSE_SALT'],
@@ -13323,11 +13700,14 @@ function initGame() {
         function rollHairpinDifficultyProfile() {
             const effDay = getEffectiveHairpinDay();
             let allowedMaxTierIdx = 0; // Jour 2 : Généreux uniquement
-            if (effDay >= 8) {
-                // À partir du Jour 8 : aléatoire de Généreux (0) à Très serré (3)
+            if (effDay >= 12) {
+                // À partir du Jour 12 : niveau Pro (Très serré = 3) débloqué
                 allowedMaxTierIdx = 3;
+            } else if (effDay >= 8) {
+                // Du Jour 8 au Jour 11 : jusqu'à Exigeant (2), pas encore Pro
+                allowedMaxTierIdx = 2;
             } else if (effDay >= 3) {
-                // Du Jour 3 jusqu'au Jour 8 (Jours 3 à 7) : aléatoire entre Généreux (0) et Moyen (1)
+                // Du Jour 3 au Jour 7 : aléatoire entre Généreux (0) et Moyen (1)
                 allowedMaxTierIdx = 1;
             }
 
@@ -16922,18 +17302,103 @@ function initGame() {
                 thiesGardensBothSidesGroup.add(lawn, border, flowerBed1, flowerBed2, gardenTree);
             });
 
-            // 6C. Thiès • Gare Historique, Avenues coloniales & Kiosques d'artisanat
+            // 6C. Thiès • Gare Historique (rangée courte de maisons au toit vert alternée avec places arborées)
             const thiesBothSidesGroup = new THREE.Group();
             thiesBothSidesGroup.visible = false;
-            const thiesL = createThiesStationLandmark(i % 2 === 0);
-            thiesL.position.set(-14.8, 0, 0);
-            const thiesR = createThiesStationLandmark(i % 3 === 1);
-            thiesR.position.set(14.8, 0, 1);
+            if (i % 3 !== 2) {
+                const thiesL = createThiesStationLandmark(i % 2 === 0);
+                thiesL.position.set(-14.8, 0, 0);
+                thiesBothSidesGroup.add(thiesL);
+            } else {
+                const plazaTreeL = createPolishedCubicTree(4.6, 3.8, matForestLush, matFoliage, true);
+                plazaTreeL.position.set(-12.2, 0, -2.5);
+                const plazaBenchL = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 3.2), matWoodHandrail);
+                plazaBenchL.position.set(-10.2, 0.28, 3.2);
+                thiesBothSidesGroup.add(plazaTreeL, plazaBenchL);
+            }
+            if (i % 3 === 0) {
+                const thiesR = createThiesStationLandmark(i % 2 === 1);
+                thiesR.position.set(14.8, 0, 1);
+                thiesBothSidesGroup.add(thiesR);
+            } else {
+                const plazaTreeR = createPolishedCubicTree(4.4, 3.6, matForestDeep, matFoliage, true);
+                plazaTreeR.position.set(12.6, 0, 2.0);
+                const plazaStallR = createAfricanWaxMarketStall(i + 2);
+                plazaStallR.position.set(10.6, 0, -4.0);
+                thiesBothSidesGroup.add(plazaTreeR, plazaStallR);
+            }
             const thiesTreeR = createPolishedCubicTree(3.8, 3.2, matForestDeep, matFoliage, true);
             thiesTreeR.position.set(9.8, 0, -5);
             const thiesStallL = createAfricanWaxMarketStall(i + 1);
             thiesStallL.position.set(-9.8, 0, 5.2);
-            thiesBothSidesGroup.add(thiesL, thiesR, thiesTreeR, thiesStallL);
+            thiesBothSidesGroup.add(thiesTreeR, thiesStallL);
+
+            // 6C-bis. Thiès • Parc Urbain Boisé avec Grands Arbres, Bosquets Denses, Promenade & Bancs
+            const thiesLakeParkGroup = new THREE.Group();
+            thiesLakeParkGroup.visible = false;
+            // Côté gauche : grande pelouse boisée bordée d'une promenade, bancs, grands arbres et bosquets denses
+            const parkWalkL = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 20), matThiesBrick);
+            parkWalkL.position.set(-10.2, 0.11, 0);
+            const parkLawnL = new THREE.Mesh(new THREE.BoxGeometry(28.0, 0.24, 20.4), matForestMeadow);
+            parkLawnL.position.set(-25.8, 0.12, 0);
+            const parkBenchL = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.52, 2.8), matWoodHandrail);
+            parkBenchL.position.set(-10.6, 0.42, -3.5);
+            const parkBigTreeL1 = createPolishedCubicTree(7.4 + (i % 3) * 0.6, 5.4, matForestDeep, matForestLush, true);
+            parkBigTreeL1.position.set(-14.2, 0.18, 4.6);
+            const parkBigTreeL2 = createPolishedCubicTree(8.2, 5.8, (i % 3 === 0 ? matFlamboyantRed : matForestLush), matFoliage, true);
+            parkBigTreeL2.position.set(-22.5, 0.18, -4.2);
+            const parkBigTreeL3 = createPolishedCubicTree(6.8, 4.9, matForestDeep, matFoliage, true);
+            parkBigTreeL3.position.set(-29.0, 0.18, 5.4);
+            // Bosquet gauche : massif d'arbustes étagés et floraisons
+            const parkGroveL1 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.85, 5.4), matForestDeep);
+            parkGroveL1.position.set(-15.8, 1.02, -3.8);
+            const parkGroveL2 = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.35, 3.8), matForestLush);
+            parkGroveL2.position.set(-17.4, 1.28, -1.6);
+            const parkGroveL3 = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.45, 3.2), matFoliage);
+            parkGroveL3.position.set(-13.8, 0.84, -1.2);
+            const parkGroveBloomL = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.72, 2.6), (i % 2 === 0 ? matEmissiveYellow : matBrightRed));
+            parkGroveBloomL.position.set(-13.2, 0.56, -4.8);
+            thiesLakeParkGroup.add(
+                parkWalkL, parkLawnL, parkBenchL,
+                parkBigTreeL1, parkBigTreeL2, parkBigTreeL3,
+                parkGroveL1, parkGroveL2, parkGroveL3, parkGroveBloomL
+            );
+            if (i % 2 === 0) {
+                const parkGroveDeepL = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.2, 6.2), matForestDeep);
+                parkGroveDeepL.position.set(-24.8, 1.2, 2.6);
+                const parkTreeDeepL = createPolishedCubicTree(7.8, 5.6, matForestLush, matFoliage, true);
+                parkTreeDeepL.position.set(-20.4, 0.18, 6.8);
+                thiesLakeParkGroup.add(parkGroveDeepL, parkTreeDeepL);
+            }
+            // Côté droit : pelouse de parc arborée, parterres fleuris, grands arbres et bosquets ombragés
+            const parkLawnR = new THREE.Mesh(new THREE.BoxGeometry(24.0, 0.24, 20.4), matForestMeadow);
+            parkLawnR.position.set(20.6, 0.12, 0);
+            const parkCurbR = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.38, 20), matThiesBrick);
+            parkCurbR.position.set(8.9, 0.19, 0);
+            const parkFlowersR = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.34, 6.2), (i % 2 === 0 ? matEmissiveYellow : matBrightRed));
+            parkFlowersR.position.set(10.8, 0.28, -4.0);
+            const parkTreeR1 = createPolishedCubicTree(7.2, 5.2, matForestDeep, matFoliage, true);
+            parkTreeR1.position.set(13.2, 0.18, 4.6);
+            const parkTreeR2 = createPolishedCubicTree(8.0 + (i % 2) * 0.6, 5.6, matForestLush, matFoliage, true);
+            parkTreeR2.position.set(20.5, 0.18, -3.8);
+            const parkGroveR1 = new THREE.Mesh(new THREE.BoxGeometry(4.6, 1.9, 5.6), matForestDeep);
+            parkGroveR1.position.set(18.6, 1.05, 3.6);
+            const parkGroveR2 = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.4, 3.6), matForestLush);
+            parkGroveR2.position.set(16.4, 1.32, 1.4);
+            const parkGroveR3 = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.35, 3.4), matFoliage);
+            parkGroveR3.position.set(13.6, 0.78, -0.8);
+            thiesLakeParkGroup.add(
+                parkLawnR, parkCurbR, parkFlowersR,
+                parkTreeR1, parkTreeR2,
+                parkGroveR1, parkGroveR2, parkGroveR3
+            );
+            if (i % 2 === 1) {
+                const parkTreeR3 = createPolishedCubicTree(7.6, 5.4, matFlamboyantRed, matOrange, true);
+                parkTreeR3.position.set(25.2, 0.18, 4.2);
+                const parkGroveDeepR = new THREE.Mesh(new THREE.BoxGeometry(5.0, 2.1, 5.8), matForestLush);
+                parkGroveDeepR.position.set(24.6, 1.15, -4.2);
+                thiesLakeParkGroup.add(parkTreeR3, parkGroveDeepR);
+            }
 
             // 6D. Ruelles Populaires & Grands Marchés Africains (Sandaga, Adjamé, Madina, Makola, Rood-Wooko, Mokolo)
             const alleysBothSidesGroup = new THREE.Group();
@@ -18750,7 +19215,7 @@ function initGame() {
                 universalHillRoadUnder, universalHillLeftUnder, universalHillRightUnder,
                 cornicheGroup, urbanLeftGroup, sahelLeftGroup, vdnLeftGroup,
                 toubaBothSidesGroup, thiesRailBothSidesGroup, thiesGardensBothSidesGroup,
-                thiesBothSidesGroup, alleysBothSidesGroup, cityRightGroup, ruralBothSidesGroup,
+                thiesBothSidesGroup, thiesLakeParkGroup, alleysBothSidesGroup, cityRightGroup, ruralBothSidesGroup,
                 woodenWaterBridgeGroup, djilorBougainvilleaGroup, djilorJettyGroup, djilorHighStreetGroup, djilorAerodromeGroup,
                 widePlainsBothSidesGroup, woodedForestBothSidesGroup, forestTallGrassBothSidesGroup, forestFordBothSidesGroup, bambooFlamboyantBothSidesGroup, forestStreamBothSidesGroup, ruralMarketBothSidesGroup, scenicLakeBothSidesGroup,
                 abjBridgeBothSidesGroup, skyscrapersBothSidesGroup, dakarBeachBothSidesGroup, salyBeachLifeGroup, salyFishMarketGroup, salyShoreWavesGroup,
@@ -18787,6 +19252,7 @@ function initGame() {
                 thiesRailBothSidesGroup: thiesRailBothSidesGroup,
                 thiesGardensBothSidesGroup: thiesGardensBothSidesGroup,
                 thiesBothSidesGroup: thiesBothSidesGroup,
+                thiesLakeParkGroup: thiesLakeParkGroup,
                 alleysBothSidesGroup: alleysBothSidesGroup,
                 cityRightGroup: cityRightGroup,
                 ruralBothSidesGroup: ruralBothSidesGroup,
@@ -18869,12 +19335,13 @@ function initGame() {
             const isToubaPalms = (zoneId === 'TOUBA_PAVED_PALMS');
             const isThiesRail = (zoneId === 'THIES_RAIL_CROSSING');
             const isThiesGardens = (zoneId === 'THIES_GARDENS' || isToubaPalms);
+            const isThiesLakePark = (zoneId === 'THIES_LAKE_PARK');
             const isThies = (zoneId === 'THIES_CITY');
             const isAlleys = (zoneId === 'DAKAR_ALLEYS');
             const isStandardCity = (
                 !isCountryBiome && !isWoodenWaterBridge && !isAnyDjilorCustom && !isAnyCiExclusive && !isWidePlains && !isAnyCoveredForest && !isForestStreams && !isRuralMarket && !isScenicLakes && !isPlateauFalaise &&
                 !isRuralVillage && !isTouba && !isToubaPalms && !isThiesRail &&
-                !isThiesGardens && !isThies && !isAlleys && !isAbjBridge && !isSkyscraperCBD && !isDakarBeach && !isSalyBeachLife
+                !isThiesGardens && !isThiesLakePark && !isThies && !isAlleys && !isAbjBridge && !isSkyscraperCBD && !isDakarBeach && !isSalyBeachLife
             );
 
             const rIdx = row.userData.rowIndex || 0;
@@ -18893,6 +19360,7 @@ function initGame() {
                 row.userData.thiesGardensBothSidesGroup.visible = isThiesGardens || (isLushTropicalCity && zoneId === 'URBAN' && rIdx % 3 === 2);
             }
             row.userData.thiesBothSidesGroup.visible = (activeCountryId === 'SENEGAL') && isThies;
+            if (row.userData.thiesLakeParkGroup) row.userData.thiesLakeParkGroup.visible = (activeCountryId === 'SENEGAL') && isThiesLakePark;
             if (row.userData.alleysBothSidesGroup) row.userData.alleysBothSidesGroup.visible = isAlleys;
             row.userData.cityRightGroup.visible = isStandardCity && !(isSahelOpenLayout && rIdx % 4 === 2);
             row.userData.ruralBothSidesGroup.visible = (isRuralVillage || isPlateauFalaise);
@@ -19541,12 +20009,10 @@ function initGame() {
             if (rowLocal < 8.0 || rowLocal > SPLIT_TOTAL_SPAN - 18.0) return false;
             if (splitTrackState.committed || Math.abs(playerTrackElevOffset) > 0.35) {
                 // Dégage la route principale uniquement sur le cœur du raccourci : réaffiche le décor normal dès la fin de la rampe de sortie !
-                return (rowLocal >= 10.0 && rowLocal <= SPLIT_TOTAL_SPAN - 24.0);
-            } else {
-                // À l'approche et à la sortie (hors engagement) : garde tout le décor de sortie visible
-                return (rowLocal >= 18.0 && rowLocal < DETOUR_RAMP_LEN * 0.65) ||
-                       (rowLocal > SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN * 0.55 && rowLocal <= SPLIT_TOTAL_SPAN - 28.0);
+                return (rowLocal >= 10.0 && rowLocal <= SPLIT_TOTAL_SPAN - 42.0);
             }
+            // Hors engagement : ne jamais masquer les décors de la route principale !
+            return false;
         }
 
         function createMiniFishermanMesh(sideSign) {
@@ -19886,7 +20352,24 @@ function initGame() {
                 uRailOut.position.set(0.14, 0.96, 0);
                 rampUrbanWallOut.add(uParapetOut, uRailOut);
 
-                innerMount.add(rampRuralIn, rampUrbanWallIn);
+                // Falaise rocheuse stratifiée bien définie séparant le départ du raccourci de la route principale
+                const rampCliffIn = new THREE.Group();
+                const cliffBase = new THREE.Mesh(new THREE.BoxGeometry(2.3, 4.4, segDepth), matCliffRock);
+                cliffBase.position.set(1.22, 1.9, 0);
+                const cliffMid = new THREE.Mesh(new THREE.BoxGeometry(1.95, 3.6, segDepth), matCliffOchre);
+                cliffMid.position.set(1.38, 4.9, 0);
+                const cliffCap = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.75, segDepth), matForestDeep);
+                cliffCap.position.set(1.42, 6.85, 0);
+                const cliffLedge = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.55, segDepth * 0.92), matCornicheWall);
+                cliffLedge.position.set(0.26, 2.85 + (s % 2) * 0.55, 0);
+                rampCliffIn.add(cliffBase, cliffMid, cliffCap, cliffLedge);
+                if (s % 2 === 0) {
+                    const cliffBush = createPolishedCubicTree(2.9, 2.3, matForestLush, matFoliage, false);
+                    cliffBush.position.set(1.85, 6.95, -0.8);
+                    rampCliffIn.add(cliffBush);
+                }
+
+                innerMount.add(rampRuralIn, rampUrbanWallIn, rampCliffIn);
                 outerMount.add(rampRuralOut, rampUrbanWallOut);
 
                 // =============================================================
@@ -20349,41 +20832,92 @@ function initGame() {
                     grpOldAlleyOverhead.add(highBranch, highFoliage, bougainvilleaBloom1, bougainvilleaBloom2);
                 }
 
-                // THÈME H (GORÉE BAS) : GROTTE CÔTIÈRE AVEC LAC INTÉRIEUR & LÉGÈRE CHUTE D'EAU AU-DESSUS DE LA VOIE
+                // THÈME H (GORÉE BAS) : GROTTE CÔTIÈRE ORGANIQUE & LUMINEUSE (ROCHES SCULPTÉES, STALACTITES, PUITS DE LUMIÈRE & LAC TURQUOISE)
                 const grpGoreeCaveCenter = new THREE.Group();
                 const grpGoreeCaveOut = new THREE.Group();
                 const grpGoreeCaveIn = new THREE.Group();
-                const caveLakePlane = new THREE.Mesh(new THREE.PlaneGeometry(fullDeckW + 2.8, segDepth + 0.35), matLagoonWater);
+
+                // Bassin d'eau turquoise translucide + chaussée de sable doré légèrement visible au centre pour une lecture parfaite des 2 voies
+                const caveLakePlane = new THREE.Mesh(new THREE.PlaneGeometry(fullDeckW + 4.4, segDepth + 0.35), matLagoonWater);
                 caveLakePlane.rotation.x = -Math.PI / 2;
                 caveLakePlane.position.set(0, 0.08, 0);
-                const caveVault = new THREE.Mesh(new THREE.BoxGeometry(fullDeckW + 2.2, 1.15, segDepth + 0.15), matBasalt);
-                caveVault.position.set(0, 7.85, 0);
-                grpGoreeCaveCenter.add(caveLakePlane, caveVault);
+                const caveGuideStrip = new THREE.Mesh(new THREE.PlaneGeometry(fullDeckW - 1.2, segDepth + 0.25), BIOME_MATS.sand);
+                caveGuideStrip.rotation.x = -Math.PI / 2;
+                caveGuideStrip.position.set(0, 0.11, 0);
+                grpGoreeCaveCenter.add(caveLakePlane, caveGuideStrip);
 
-                const caveWallOut = new THREE.Mesh(new THREE.BoxGeometry(2.2, 8.2, segDepth + 0.12), matBasalt);
-                caveWallOut.position.set(1.15, 3.9, 0);
-                const caveLedgeOut = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.1, segDepth * 0.65), matStoneCurb);
-                caveLedgeOut.position.set(0.15, 1.4 + (s % 2) * 1.1, (s % 2 === 0 ? -0.9 : 0.9));
-                const caveGlowOut = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.55, 0.55), matSubNeon);
-                caveGlowOut.position.set(-0.02, 2.8, 0);
-                grpGoreeCaveOut.add(caveWallOut, caveLedgeOut, caveGlowOut);
+                // Voûte naturelle organique haute : arche rocheuse sculptée avec puits de lumière naturelle 1 segment sur 3 !
+                const hasCaveSkylight = (s % 3 === 1);
+                if (!hasCaveSkylight) {
+                    const vaultMain = new THREE.Mesh(new THREE.DodecahedronGeometry(fullDeckW * 0.62, 0), (s % 2 === 0) ? BIOME_MATS.cliffOchre : matStoneCurb);
+                    vaultMain.scale.set(1.35, 0.34, 1.15);
+                    vaultMain.position.set((s % 2 === 0 ? -0.45 : 0.45), 9.15 + (s % 2) * 0.4, 0);
+                    vaultMain.rotation.set(0.18, s * 0.7, 0.12);
+                    grpGoreeCaveCenter.add(vaultMain);
 
-                const caveWallIn = new THREE.Mesh(new THREE.BoxGeometry(2.2, 8.2, segDepth + 0.12), matBasalt);
-                caveWallIn.position.set(1.15, 3.9, 0);
-                const caveGlowIn = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.55, 0.55), matSubNeon);
-                caveGlowIn.position.set(-0.02, 2.8, 0);
-                grpGoreeCaveIn.add(caveWallIn, caveGlowIn);
+                    // Stalactites coniques naturelles pendant de la voûte (bien au-dessus de la caméra)
+                    [-2.2, 0.3, 2.5].forEach((sx, si) => {
+                        const stalH = 1.05 + ((s + si) % 3) * 0.38;
+                        const stal = new THREE.Mesh(new THREE.ConeGeometry(0.32 + (si % 2) * 0.12, stalH, 6), BIOME_MATS.cliffLight);
+                        stal.rotation.x = Math.PI;
+                        stal.position.set(sx, 8.25 - stalH * 0.45, (si - 1) * 1.1);
+                        grpGoreeCaveCenter.add(stal);
+                    });
+                } else {
+                    // Puits de lumière naturelle : deux roches en arche ouverte laissant passer un faisceau solaire doux sur le lac
+                    [-1, 1].forEach((sideS) => {
+                        const rimRock = new THREE.Mesh(new THREE.DodecahedronGeometry(2.3, 0), BIOME_MATS.cliffOchre);
+                        rimRock.scale.set(1.15, 0.55, 1.4);
+                        rimRock.position.set(sideS * (fullDeckW * 0.48), 8.65, 0);
+                        grpGoreeCaveCenter.add(rimRock);
+                    });
+                    const sunShaftMat = new THREE.MeshBasicMaterial({
+                        color: 0xfef9c3, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false
+                    });
+                    const sunShaft = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 3.1, 8.6, 10, 1, true), sunShaftMat);
+                    sunShaft.position.set(0, 4.4, 0);
+                    grpGoreeCaveCenter.add(sunShaft);
+                }
 
-                if (s % 3 === 1) {
-                    // Légère chute d'eau cristalline tombant de la voûte sous laquelle passe le Car Rapide
-                    const wfCurtainMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.56, side: THREE.DoubleSide, depthWrite: false });
-                    const wfCurtain = new THREE.Mesh(new THREE.PlaneGeometry(fullDeckW + 0.4, 7.1), wfCurtainMat);
-                    wfCurtain.position.set(0, 3.75, 0);
-                    const wfMistMat = new THREE.MeshBasicMaterial({ color: 0xf0f9ff, transparent: true, opacity: 0.45, depthWrite: false });
-                    const wfMist = new THREE.Mesh(new THREE.PlaneGeometry(fullDeckW + 0.8, 1.3), wfMistMat);
+                // Parois rocheuses organiques (blocs volcaniques & grès ocre irréguliers, mousse côtière, cristaux/lanternes chaudes de balisage)
+                const buildOrganicCaveWall = (targetGrp, seedOff) => {
+                    const rockMats = [BIOME_MATS.cliffOchre, matStoneCurb, BIOME_MATS.cliffDark, BIOME_MATS.cliffLight];
+                    // Massif rocheux de fond en strates irrégulières (pas un mur plat de tunnel !)
+                    for (let r = 0; r < 3; r++) {
+                        const rRad = 2.4 + ((s + r + seedOff) % 3) * 0.45;
+                        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(rRad, 0), rockMats[(s + r + seedOff) % rockMats.length]);
+                        rock.scale.set(0.95 + (r % 2) * 0.25, 1.35 + (r === 1 ? 0.35 : 0), 1.35);
+                        rock.position.set(2.15 + (r % 2) * 0.55, 1.9 + r * 2.55, (r - 1) * 1.45);
+                        rock.rotation.set(r * 0.4, (s + seedOff) * 0.6, r * 0.25);
+                        targetGrp.add(rock);
+                    }
+                    // Rocher moussu / stalagmite au ras de l'eau en bordure extérieure
+                    const boulder = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05, 0), BIOME_MATS.cliffLight);
+                    boulder.scale.set(1.1, 0.72, 1.3);
+                    boulder.position.set(0.82, 0.55, ((s + seedOff) % 2 === 0 ? -1.2 : 1.2));
+                    const mossPatch = new THREE.Mesh(new THREE.DodecahedronGeometry(0.68, 0), matForestLush);
+                    mossPatch.scale.set(1.2, 0.42, 1.15);
+                    mossPatch.position.set(0.76, 1.08, ((s + seedOff) % 2 === 0 ? -1.2 : 1.2));
+                    // Balise cristalline chaude/turquoise qui délimite clairement le bord de la piste
+                    const crystal = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.85, 5), ((s + seedOff) % 2 === 0) ? matEmissiveYellow : matSubNeon);
+                    crystal.position.set(0.42, 1.45, 0);
+                    crystal.rotation.z = 0.22;
+                    targetGrp.add(boulder, mossPatch, crystal);
+                };
+                buildOrganicCaveWall(grpGoreeCaveOut, 0);
+                buildOrganicCaveWall(grpGoreeCaveIn, 2);
+
+                if (s % 3 === 2) {
+                    // Cascade latérale légère et cristalline tombant le long de la paroi rocheuse (ne bloque plus jamais la vue !)
+                    const wfCurtainMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.30, side: THREE.DoubleSide, depthWrite: false });
+                    const wfCurtain = new THREE.Mesh(new THREE.PlaneGeometry(1.85, 7.6), wfCurtainMat);
+                    wfCurtain.position.set(0.55, 3.9, 0);
+                    wfCurtain.rotation.y = Math.PI * 0.42;
+                    const wfMistMat = new THREE.MeshBasicMaterial({ color: 0xf0f9ff, transparent: true, opacity: 0.36, depthWrite: false });
+                    const wfMist = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), wfMistMat);
                     wfMist.rotation.x = -Math.PI / 2;
-                    wfMist.position.set(0, 0.14, 0);
-                    grpGoreeCaveCenter.add(wfCurtain, wfMist);
+                    wfMist.position.set(0.55, 0.14, 0);
+                    grpGoreeCaveOut.add(wfCurtain, wfMist);
                 }
 
                 // THÈME I (GORÉE HAUT) : QUARTIER COLONIAL COLORÉ, CORDES À LINGE & JOLIS BOSQUETS FLEURIS
@@ -20481,6 +21015,7 @@ function initGame() {
                     rampRuralOut: rampRuralOut,
                     rampUrbanWallIn: rampUrbanWallIn,
                     rampUrbanWallOut: rampUrbanWallOut,
+                    rampCliffIn: rampCliffIn,
                     grpUpMountainOut: grpUpMountainOut,
                     grpUpMountainIn: grpUpMountainIn,
                     grpUpSavannaOut: grpUpSavannaOut,
@@ -20577,14 +21112,28 @@ function initGame() {
             u.entryArrowsUp.visible = isEntryBoostZone && isUp;
             u.entryArrowsDown.visible = isEntryBoostZone && !isUp;
 
-            // PENDANT LA MONTÉE / DESCENTE DE LA RAMPE : arbres en rurale OU grand mur en urbain côté voie inactive !
-            u.rampRuralIn.visible = isRampPhase && isRuralSurface;
-            u.rampRuralOut.visible = isRampPhase && isRuralSurface;
-            u.rampUrbanWallIn.visible = isRampPhase && !isRuralSurface;
-            u.rampUrbanWallOut.visible = isRampPhase && !isRuralSurface;
+            // Séparation bien matérialisée (mur, arbres ou falaise) dès le départ de la rampe d'entrée
+            // pour voir clairement d'où part le raccourci, sans jamais empiéter sur la route principale.
+            // Les décors complets (panoramas, bordures extérieures, sortie) ne se positionnent que si le joueur prend le raccourci !
+            const isCommitted = Boolean(splitTrackState.committed);
+            const isEntrySeparation = (localDist >= 18.0 && localDist <= DETOUR_RAMP_LEN && ratio > 0.06);
+            const inSafeRampDecorZone = isRampPhase && localDist >= 26.0 && localDist <= (SPLIT_TOTAL_SPAN - 50.0);
+            const allowInnerSeparator = (isCommitted && inSafeRampDecorZone && ratio > 0.14) || (!isCommitted && isEntrySeparation);
+            const allowOuterRampDecor = isCommitted && inSafeRampDecorZone;
 
-            // UNE FOIS ARRIVÉ SUR LA SECTION DÉTACHÉE À 2 VOIES : ouverture totale sur les panoramas !
-            const showPano = !isRampPhase;
+            const useCliffSeparator = (themeId === 'UP_MOUNTAIN' || themeId === 'UP_OCEAN_CLIFF' || themeId === 'DOWN_GOREE_CAVE');
+            const useTreeSeparator = !useCliffSeparator && isRuralSurface;
+            const useWallSeparator = !useCliffSeparator && !isRuralSurface;
+
+            if (u.rampCliffIn) u.rampCliffIn.visible = allowInnerSeparator && useCliffSeparator;
+            u.rampRuralIn.visible = allowInnerSeparator && useTreeSeparator;
+            u.rampUrbanWallIn.visible = allowInnerSeparator && useWallSeparator;
+
+            u.rampRuralOut.visible = allowOuterRampDecor && isRuralSurface;
+            u.rampUrbanWallOut.visible = allowOuterRampDecor && !isRuralSurface;
+
+            // UNE FOIS ENGAGÉ SUR LA SECTION DÉTACHÉE À 2 VOIES : ouverture totale sur les panoramas !
+            const showPano = isCommitted && !isRampPhase;
             const isMtn = showPano && (themeId === 'UP_MOUNTAIN');
             const isSav = showPano && (themeId === 'UP_SAVANNA');
             const isMng = showPano && (themeId === 'DOWN_MANGROVE');
@@ -20621,15 +21170,13 @@ function initGame() {
             if (u.grpGoreeColIn) u.grpGoreeColIn.visible = isGorCol;
             if (u.grpGoreeColOverhead) u.grpGoreeColOverhead.visible = isGorCol && !hideRoofNearCam;
 
-            // HABILLAGE DES CÔTÉS AU LOIN DÈS L'APPROCHE DU RACCOURCI (zéro décor vide avant de s'y engager !)
-            // - Côté extérieur : visible dès que la rampe apparaît à l'horizon, sans attendre splitTrackState.committed
-            // - Côté intérieur : visible dès que la rampe s'écarte de la chaussée principale (ratio > 0.22) ou que le joueur est engagé
-            const showFarOut = (
-                (isRampPhase && localDist >= 8.0 && localDist <= SPLIT_TOTAL_SPAN - 8.0) || isSav || isMng || isAly || isGorCol
+            // HABILLAGE DES CÔTÉS AU LOIN : actif uniquement quand le joueur est engagé sur le raccourci,
+            // et dégagé à l'approche de la fin pour une reconnexion propre sur la route principale !
+            const showFarOut = isCommitted && (
+                (isRampPhase && localDist >= 28.0 && localDist <= SPLIT_TOTAL_SPAN - 54.0) || isSav || isMng || isAly || isGorCol
             );
-            const showFarIn = (
-                (isRampPhase && ratio > 0.10) ||
-                (splitTrackState.committed && (isSav || isOcn || isMng || isQuy || isAly || isGorCol)) ||
+            const showFarIn = isCommitted && (
+                (isRampPhase && ratio > 0.24 && localDist >= 38.0 && localDist <= SPLIT_TOTAL_SPAN - 60.0) ||
                 (!isRampPhase && (isSav || isOcn || isMng || isQuy || isAly || isGorCol))
             );
 
@@ -20823,8 +21370,8 @@ function initGame() {
                 roadsideProps.forEach(updateBuildingVisibility);
             }
 
-            // Si le joueur a ignoré la rampe (resté sur la route normale), inutile d'afficher le milieu détaché à 22m
-            const hideSkippedMid = (!splitTrackState.committed && playerLocalDist > 88.0);
+            // Si le joueur a ignoré la rampe (resté sur la route normale), on efface la suite et la sortie pour ne jamais gêner la route principale
+            const skippedDetour = (!splitTrackState.committed && playerLocalDist > 88.0);
 
             for (let s = 0; s < DETOUR_POOL_COUNT; s++) {
                 const seg = detourSegments[s];
@@ -20839,7 +21386,7 @@ function initGame() {
                     seg.visible = false;
                     continue;
                 }
-                if (hideSkippedMid && localDist > DETOUR_RAMP_LEN * 0.85 && localDist < SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN * 0.85) {
+                if (skippedDetour && localDist > DETOUR_RAMP_LEN * 0.45) {
                     seg.visible = false;
                     continue;
                 }
@@ -21174,8 +21721,9 @@ function initGame() {
             forest:     new THREE.Group(),
             city:       new THREE.Group(),
             ocean:      new THREE.Group(),
-            savanna:    new THREE.Group(),
-            lone_peaks: new THREE.Group()
+            savanna:      new THREE.Group(),
+            lone_peaks:   new THREE.Group(),
+            goree_island: new THREE.Group()
         };
         voxelFarHorizonGroup.add(
             horizonBackdropModes.mountains,
@@ -21185,7 +21733,8 @@ function initGame() {
             horizonBackdropModes.city,
             horizonBackdropModes.ocean,
             horizonBackdropModes.savanna,
-            horizonBackdropModes.lone_peaks
+            horizonBackdropModes.lone_peaks,
+            horizonBackdropModes.goree_island
         );
 
         // Constructeur de sommets montagneux sombres variés (pic escarpé, mesa tabulaire, double crête, colline basse)
@@ -21354,6 +21903,32 @@ function initGame() {
             addVariedDarkMountain(horizonBackdropModes.lone_peaks, 108,  -17, 36, 25, 17, 'twin',   1);
             addSparseDarkTreeSilhouette(horizonBackdropModes.lone_peaks, -48, -5, 1.05);
             addSparseDarkTreeSilhouette(horizonBackdropModes.lone_peaks, 52,  -5, 0.90);
+
+            // I) Île de Gorée montante au loin (plateau du Castel en gradins progressifs, falaises basaltiques & maisons perchées)
+            const gHor = horizonBackdropModes.goree_island;
+            [
+                // Flanc gauche montant vers un promontoire volcanique
+                { x: -112, z: -18, w: 58, h: 24, d: 20, type: 'mesa',   tone: 1 },
+                { x: -64,  z: -22, w: 46, h: 17, d: 18, type: 'mesa',   tone: 0 },
+                // Promontoire central-droit du Castel qui monte nettement plus haut
+                { x: 26,   z: -24, w: 52, h: 19, d: 18, type: 'mesa',   tone: 2 },
+                { x: 78,   z: -19, w: 68, h: 31, d: 22, type: 'mesa',   tone: 1 },
+                { x: 132,  z: -16, w: 58, h: 38, d: 22, type: 'jagged', tone: 0 }
+            ].forEach((m) => addVariedDarkMountain(gHor, m.x, m.z, m.w, m.h, m.d, m.type, m.tone));
+            // Bastion / fortin du Castel & silhouettes de bâtisses coloniales étagées sur la crête montante
+            [
+                { x: 74,  y: 31, w: 16, h: 6.5, d: 10 },
+                { x: 96,  y: 31, w: 10, h: 5.2, d: 9 },
+                { x: 34,  y: 19, w: 11, h: 4.8, d: 9 },
+                { x: -96, y: 24, w: 12, h: 5.5, d: 9 }
+            ].forEach((b) => {
+                const bm = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), matHorizonDarkPeak);
+                bm.position.set(b.x, b.y + b.h * 0.5 - 0.8, -19);
+                gHor.add(bm);
+            });
+            addSparseDarkTreeSilhouette(gHor, -72, -6, 1.15);
+            addSparseDarkTreeSilhouette(gHor, 46,  -7, 1.25);
+            addSparseDarkTreeSilhouette(gHor, 112, -8, 1.35);
 
             freezeStaticSubtree(voxelFarHorizonGroup, new Set(Object.values(horizonBackdropModes)));
         } catch (e) {}
@@ -24140,16 +24715,68 @@ function initGame() {
             const sideWinR = sideWinL.clone();
             sideWinR.position.x = 0.84;
 
-            const numChecks = 10;
-            const checkLen = 3.5 / numChecks;
-            for (let c = 0; c < numChecks; c++) {
-                const sqMat = (c % 2 === 0) ? matBlack : matWhite;
-                const zOff = -1.75 + checkLen * (c + 0.5);
-                const cL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, checkLen * 0.96), sqMat);
-                cL.position.set(-0.99, 0.68, zOff);
-                const cR = cL.clone();
-                cR.position.x = 0.99;
-                group.add(cL, cR);
+            // Bandes latérales & marquages distinctifs selon le pays (fini le même damier partout !)
+            if (activeCountryId === 'SENEGAL') {
+                // Damier noir & blanc iconique des taxis de Dakar
+                const numChecks = 10;
+                const checkLen = 3.5 / numChecks;
+                for (let c = 0; c < numChecks; c++) {
+                    const sqMat = (c % 2 === 0) ? matBlack : matWhite;
+                    const zOff = -1.75 + checkLen * (c + 0.5);
+                    const cL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, checkLen * 0.96), sqMat);
+                    cL.position.set(-0.99, 0.68, zOff);
+                    const cR = cL.clone();
+                    cR.position.x = 0.99;
+                    group.add(cL, cR);
+                }
+            } else if (activeCountryId === 'CAMEROUN') {
+                // Taxi jaune vif de Douala/Yaoundé : plaque numéro de portière noire/blanche + bandeau vert-rouge-jaune discret
+                const doorNumL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.28, 0.85), matWhite);
+                doorNumL.position.set(-0.99, 0.66, -0.05);
+                const doorNumR = doorNumL.clone(); doorNumR.position.x = 0.99;
+                const stripeL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.09, 3.65), matForestLush);
+                stripeL.position.set(-0.99, 0.45, 0);
+                const stripeR = stripeL.clone(); stripeR.position.x = 0.99;
+                group.add(doorNumL, doorNumR, stripeL, stripeR);
+            } else if (activeCountryId === 'COTE_DIVOIRE') {
+                // Taxi-compteur orange d'Abidjan : bande blanche épurée sur les flancs
+                const sL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.12, 3.6), matWhite);
+                sL.position.set(-0.99, 0.66, 0);
+                const sR = sL.clone(); sR.position.x = 0.99;
+                group.add(sL, sR);
+            } else if (activeCountryId === 'GUINEE') {
+                // Taxi de Conakry : bande tricolore rouge-jaune-vert sur le flanc
+                const gCols = [matBrightRed, matYellow, matForestLush];
+                for (let k = 0; k < 3; k++) {
+                    const gL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.15, 1.15), gCols[k]);
+                    gL.position.set(-0.99, 0.66, -1.15 + k * 1.15);
+                    const gR = gL.clone(); gR.position.x = 0.99;
+                    group.add(gL, gR);
+                }
+            } else if (activeCountryId === 'MALI') {
+                // Taxi de Bamako : double bande jaune vif & verte
+                const mL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, 3.55), matYellow);
+                mL.position.set(-0.99, 0.66, 0);
+                const mR = mL.clone(); mR.position.x = 0.99;
+                group.add(mL, mR);
+            } else if (activeCountryId === 'BURKINA') {
+                // Taxi vert de Ouagadougou : bande jaune or sur les portières
+                const bL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 3.55), matYellow);
+                bL.position.set(-0.99, 0.66, 0);
+                const bR = bL.clone(); bR.position.x = 0.99;
+                group.add(bL, bR);
+            } else if (activeCountryId === 'GHANA') {
+                // Taxi d'Accra : damier jaune/noir sur flancs sombres
+                const numChecks = 8;
+                const checkLen = 3.2 / numChecks;
+                for (let c = 0; c < numChecks; c++) {
+                    const sqMat = (c % 2 === 0) ? matYellow : matBlack;
+                    const zOff = -1.6 + checkLen * (c + 0.5);
+                    const cL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, checkLen * 0.94), sqMat);
+                    cL.position.set(-0.99, 0.66, zOff);
+                    const cR = cL.clone(); cR.position.x = 0.99;
+                    group.add(cL, cR);
+                }
             }
 
             const taxiSignBase = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.06, 0.28), matBlack);
@@ -24213,7 +24840,16 @@ function initGame() {
         function createCivilianCarMesh(lane, inJam = false, forcedSubType = null) {
             const group = new THREE.Group();
             const subType = (typeof forcedSubType === 'number') ? forcedSubType : Math.floor(Math.random() * 3);
-            const palette = (typeof forcedSubType === 'number') ? modernSuvAndSedanColors : civilianCarColors;
+            const countryCarPalettes = {
+                SENEGAL:      [0xf8fafc, 0xcbd5e1, 0x2563eb, 0x0f172a, 0xdc2626, 0x64748b],
+                CAMEROUN:     [0xfacc15, 0x16a34a, 0xdc2626, 0xf8fafc, 0x1e3a8a, 0x475569],
+                COTE_DIVOIRE: [0xf97316, 0xf8fafc, 0x0284c7, 0x1e293b, 0x16a34a, 0x94a3b8],
+                MALI:         [0xd97706, 0xe2e8f0, 0x78350f, 0x15803d, 0x334155, 0xfef08a],
+                GUINEE:       [0xb91c1c, 0xfacc15, 0x15803d, 0xf1f5f9, 0x475569, 0x0369a1],
+                BURKINA:      [0x15803d, 0xd97706, 0xe2e8f0, 0x991b1b, 0x334155, 0xfacc15],
+                GHANA:        [0x1d4ed8, 0x991b1b, 0xfacc15, 0xf8fafc, 0x111827, 0x047857]
+            };
+            const palette = (typeof forcedSubType === 'number') ? modernSuvAndSedanColors : (countryCarPalettes[activeCountryId] || civilianCarColors);
             const bodyHex = palette[Math.floor(Math.random() * palette.length)];
             const matBody = getSharedLambertColorMat(bodyHex);
             const matRoof = (subType === 0 && Math.random() > 0.45) ? matBlack : matBody;
@@ -24403,8 +25039,17 @@ function initGame() {
 
         function createMototaxiObstacleMesh(lane) {
             const group = new THREE.Group();
-            // Couleurs ultra-visibles à fort contraste (zéro réservoir noir invisible sur l'asphalte !)
-            const tankColors = [matBrightRed, matYellow, matOrange, matWhite, matEmissiveYellow];
+            // Style & couleurs authentiques des motos-taxis selon le pays (Jakarta, Bendskin, Okada, Conakry...)
+            const countryMotoTankPalettes = {
+                SENEGAL:      [matBrightRed, matBlue, matWhite],
+                CAMEROUN:     [matYellow, matBrightRed, matBlue, matEmissiveYellow],
+                COTE_DIVOIRE: [matOrange, matWhite, matForestLush],
+                MALI:         [matBrightRed, matWhite, matYellow],
+                GUINEE:       [matBrightRed, matYellow, matForestLush],
+                BURKINA:      [matForestLush, matBrightRed, matWhite],
+                GHANA:        [matYellow, matBlue, matBrightRed]
+            };
+            const tankColors = countryMotoTankPalettes[activeCountryId] || [matBrightRed, matYellow, matOrange, matWhite];
             const tankMat = tankColors[Math.floor(Math.random() * tankColors.length)];
 
             // Gabarit élargi et plus robuste (+32% d'envergure visuelle) pour qu'on voie toujours la moto de loin !
@@ -24500,9 +25145,11 @@ function initGame() {
                 group.add(stem, mirror);
             });
 
-            // Conducteur moto-taxi avec gilet fluo large à bandes réfléchissantes blanches & casque jaune vif
+            // Conducteur moto-taxi habillé selon le pays (chasuble Bendskin jaune/vert au Cameroun, gilet orange en CI/Guinée, gilet clair au Sénégal/Mali)
+            const countryVestMat = (activeCountryId === 'COTE_DIVOIRE' || activeCountryId === 'GUINEE') ? matOrange : ((activeCountryId === 'GHANA' || activeCountryId === 'BURKINA') ? matForestLush : matHiVisVest);
+            const countryHelmetMat = (activeCountryId === 'SENEGAL' || activeCountryId === 'MALI') ? matWhite : ((activeCountryId === 'GUINEE') ? matBrightRed : matEmissiveYellow);
             const rider = new THREE.Group();
-            const rTorso = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.68, 0.36), matHiVisVest);
+            const rTorso = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.68, 0.36), countryVestMat);
             rTorso.position.set(0, 1.38, -0.10);
             rTorso.rotation.x = 0.14;
             const rReflectBand = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.12, 0.38), matEmissiveWhite);
@@ -24510,10 +25157,10 @@ function initGame() {
             rReflectBand.rotation.x = 0.14;
             const rLegs = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.52, 0.32), matLightSandPants);
             rLegs.position.set(0, 0.88, -0.16);
-            const rArms = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.16, 0.44), matHiVisVest);
+            const rArms = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.16, 0.44), countryVestMat);
             rArms.position.set(0, 1.36, -0.40);
             rArms.rotation.x = -0.32;
-            const rHelmet = new THREE.Mesh(new THREE.SphereGeometry(0.27, 12, 12), matEmissiveYellow);
+            const rHelmet = new THREE.Mesh(new THREE.SphereGeometry(0.27, 12, 12), countryHelmetMat);
             rHelmet.position.set(0, 1.88, -0.14);
             const rVisor = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.15, 0.16), matDarkGlass);
             rVisor.position.set(0, 1.86, -0.34);
@@ -24539,13 +25186,14 @@ function initGame() {
             pax.add(pTorso, pLegs, pHead, pHelmetBand);
             group.add(pax);
 
-            // Parasol coloré typique des moto-taxis africains (toujours présent en Cameroun/Guinée et fréquent ailleurs pour une visibilité maximale de loin)
-            if (activeCountryId === 'CAMEROUN' || activeCountryId === 'GUINEE' || Math.random() < 0.65) {
+            // Parasol typique des Bendskins du Cameroun (systématique) et fréquent en Guinée, mais absent sur les Jakarta du Sénégal/Mali !
+            const hasMotoUmbrella = (activeCountryId === 'CAMEROUN') || (activeCountryId === 'GUINEE' && Math.random() < 0.72) || (activeCountryId === 'COTE_DIVOIRE' && Math.random() < 0.25);
+            if (hasMotoUmbrella) {
                 const umbPole = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.55, 0.06), matSilver);
                 umbPole.position.set(0, 1.86, -0.42);
                 const umbTop = new THREE.Mesh(
                     new THREE.ConeGeometry(1.06, 0.42, 8),
-                    (activeCountryId === 'CAMEROUN' || Math.random() < 0.5) ? matAfricanWaxCanopy : matBrightRed
+                    (activeCountryId === 'CAMEROUN') ? matAfricanWaxCanopy : ((activeCountryId === 'GUINEE') ? matBrightRed : matOrange)
                 );
                 umbTop.position.set(0, 2.66, -0.10);
                 group.add(umbPole, umbTop);
@@ -26089,8 +26737,8 @@ function initGame() {
             const r = Math.random();
             if (r < 0.30) return enableShadowCast(createDonkeyCartObstacleMesh(lane, inJam));
             if (r < 0.48) return enableShadowCast(createBicycleObstacleMesh(lane, inJam));
-            if (r < 0.66) return enableShadowCast(createMototaxiObstacleMesh(lane));
-            if (r < 0.84) return enableShadowCast(createTricycleObstacleMesh(lane, inJam));
+            if (r < 0.595) return enableShadowCast(createMototaxiObstacleMesh(lane));
+            if (r < 0.80) return enableShadowCast(createTricycleObstacleMesh(lane, inJam));
             return enableShadowCast(createSmallTaxiObstacleMesh(lane, inJam));
         }
 
@@ -26192,8 +26840,8 @@ function initGame() {
                 if (r < 0.68) return Math.random() < 0.55 ? createFarmersRuralTruckMesh(lane, inJam) : enableShadowCast(createTruckObstacleMesh(lane, inJam));
                 return createHorseRiderObstacleMesh(lane, inJam);
             }
-            if (r < 0.72) return enableShadowCast(createMototaxiObstacleMesh(lane));
-            if (r < 0.88) return enableShadowCast(createDakarTaxiMesh(lane, inJam));
+            if (r < 0.461) return enableShadowCast(createMototaxiObstacleMesh(lane));
+            if (r < 0.74) return enableShadowCast(createDakarTaxiMesh(lane, inJam));
             return enableShadowCast(createCivilianCarMesh(lane, inJam, 1));
         }
 
@@ -28068,8 +28716,19 @@ function initGame() {
             const skinHex = skinEntry.hex;
             const hairHex = hairPalette[Math.floor(Math.random() * hairPalette.length)];
             const initialExpr = Math.random() < 0.65 ? 'happy' : 'neutral';
-            const mainMat = pickRandomMat(outfitColors);
-            const accentMat = pickRandomMat(outfitColors);
+            // Palettes vestimentaires authentiques selon le pays actif (Wax Dakar, Toghu Cameroun, Kita CI, Bazin Mali, Léppi Guinée, Faso Dan Fani Burkina, Kente Ghana)
+            const countryClientPalettes = {
+                SENEGAL:      [0x2563eb, 0xfacc15, 0xec4899, 0x06b6d4, 0xf97316, 0x16a34a],
+                CAMEROUN:     [0x111827, 0xfacc15, 0xdc2626, 0x15803d, 0x7c3aed, 0xf97316],
+                COTE_DIVOIRE: [0xf97316, 0x16a34a, 0xf8fafc, 0xfacc15, 0x0284c7, 0xdb2777],
+                MALI:         [0x1e3a8a, 0xf8fafc, 0xd97706, 0xfef08a, 0x312e81, 0x0f766e],
+                GUINEE:       [0x1e3a8a, 0x38bdf8, 0xf8fafc, 0xdc2626, 0xfacc15, 0x15803d],
+                BURKINA:      [0xb45309, 0xf8fafc, 0xdc2626, 0x15803d, 0xf59e0b, 0x1e293b],
+                GHANA:        [0xfacc15, 0x15803d, 0xdc2626, 0x111827, 0x2563eb, 0xf97316]
+            };
+            const cOutfits = countryClientPalettes[activeCountryId];
+            const mainMat = cOutfits ? getSharedLambertColorMat(cOutfits[Math.floor(Math.random() * cOutfits.length)]) : pickRandomMat(outfitColors);
+            const accentMat = cOutfits ? getSharedLambertColorMat(cOutfits[Math.floor(Math.random() * cOutfits.length)]) : pickRandomMat(outfitColors);
 
             const padMesh = new THREE.Mesh(clientFilledPadGeo, destPadMaterials[destId]);
             padMesh.position.y = 0.045;
@@ -28761,6 +29420,11 @@ function initGame() {
                 startBtn.style.background = 'linear-gradient(180deg, #facc15 0%, #eab308 100%)';
                 startBtn.style.color = '#111827';
                 newCareerBtn.style.display = 'inline-block';
+                const titleMapBtn = document.getElementById('btn-title-africa-map');
+                if (titleMapBtn) {
+                    titleMapBtn.style.display = africaMapUnlocked ? 'block' : 'none';
+                    titleMapBtn.innerText = hasFreshCityUnlock() ? '🌍 OPEN AFRICA MAP 🆕' : '🌍 OPEN AFRICA MAP';
+                }
             } else {
                 driverName = '';
                 hasCompletedOnboarding = false;
@@ -28787,6 +29451,8 @@ function initGame() {
                 startBtn.style.background = 'linear-gradient(180deg, #4ade80 0%, #16a34a 100%)';
                 startBtn.style.color = '#052e16';
                 newCareerBtn.style.display = 'none';
+                const titleMapBtn = document.getElementById('btn-title-africa-map');
+                if (titleMapBtn) titleMapBtn.style.display = 'none';
             }
 
             playTime = getDayDuration(currentDay);
@@ -30200,7 +30866,7 @@ function initGame() {
                 obs = createVariedCrossingObstacleMesh();
             } else if (r < 0.62) {
                 obs = createDetailedPotholeObstacleMesh(lane, onDirtRoad);
-            } else if (r < 0.91) {
+            } else if (r < 0.942) {
                 obs = isDakarOnwardsTrafficActive() ? createDakarOnwardsRoadVehicle(lane, false) : createRandomRoadVehicle(lane, false);
             } else if (isFeatureUnlockedDay(10)) {
                 obs = createMototaxiObstacleMesh(lane);
@@ -31234,6 +31900,9 @@ function initGame() {
                 const monS = pendingMonCfg.humanScale ? -59.5 : -70.0;
                 monMesh.position.set(0, 0.36, monS);
                 carrefourObj.add(monMesh);
+                carrefourObj.userData.cityMonumentMesh = monMesh;
+                carrefourObj.userData.cityMonumentId = pendingMonCfg.id;
+                carrefourObj.userData.cityMonumentLabel = pendingMonCfg.label;
                 showFloatingGain(pendingMonCfg.label, '#fde047');
                 if (pendingMonCfg.id) unlockBadge('monument_' + pendingMonCfg.id);
             }
@@ -32102,8 +32771,10 @@ function initGame() {
                         'data-country': c.id,
                         transform: `translate(${podPos.x}, ${podPos.y})`
                     });
+                    const cardInner = mk('g', { 'class': 'map-pin-inner' });
+                    cardG.appendChild(cardInner);
                     const boxW = 48, boxH = online ? 24.0 : 18.0;
-                    cardG.appendChild(mk('rect', {
+                    cardInner.appendChild(mk('rect', {
                         x: -boxW / 2, y: -boxH / 2, width: boxW, height: boxH, rx: 3.2,
                         fill: 'rgba(9, 14, 26, 0.90)',
                         stroke: isCurrent ? '#4ade80' : (unlocked ? '#facc15' : '#64748b'),
@@ -32116,7 +32787,7 @@ function initGame() {
                         'pointer-events': 'none'
                     });
                     headerTxt.textContent = `${c.flag} ${c.name.toUpperCase()}${unlocked ? '' : ' 🔒'}`;
-                    cardG.appendChild(headerTxt);
+                    cardInner.appendChild(headerTxt);
 
                     if (online) {
                         const top3 = getCountryLeaderboard(c.id).slice(0, 3);
@@ -32132,7 +32803,7 @@ function initGame() {
                             });
                             const shortName = p.name.length > 10 ? p.name.slice(0, 9) + '…' : p.name;
                             rowTxt.textContent = `${medals[idx]} ${shortName} • ${(p.pts / 1000).toFixed(1)}k`;
-                            cardG.appendChild(rowTxt);
+                            cardInner.appendChild(rowTxt);
                         });
                     } else {
                         const st = countryStats[c.id] || {};
@@ -32147,28 +32818,29 @@ function initGame() {
                             fill: '#cbd5e1', 'font-size': 3.2, 'font-weight': 700, 'pointer-events': 'none'
                         });
                         offTxt2.textContent = `${pts.toLocaleString('en-US')} pts`;
-                        cardG.appendChild(offTxt1);
-                        cardG.appendChild(offTxt2);
+                        cardInner.appendChild(offTxt1);
+                        cardInner.appendChild(offTxt2);
                     }
                     podiumsLayer.appendChild(cardG);
                 }
 
                 // Épingle du pays + nom sans boîte directement sur le continent
                 const g = mk('g', { 'class': 'map-pin-node', 'data-country': c.id, transform: `translate(${c.mapX}, ${c.mapY})`, 'pointer-events': 'none' });
-                if (!unlocked) { g.setAttribute('filter', 'url(#amGray)'); g.setAttribute('opacity', '0.92'); }
+                const inner = mk('g', { 'class': 'map-pin-inner' });
+                if (!unlocked) { inner.setAttribute('filter', 'url(#amGray)'); inner.setAttribute('opacity', '0.92'); }
 
-                g.appendChild(mk('circle', { r: 13.5, fill: unlocked ? (isCurrent ? 'rgba(74,222,128,0.28)' : 'rgba(250,204,21,0.20)') : 'rgba(71,85,105,0.45)', stroke: unlocked ? 'rgba(253,224,71,0.55)' : 'rgba(148,163,184,0.5)', 'stroke-width': 0.85, 'stroke-dasharray': '3 2' }));
+                inner.appendChild(mk('circle', { r: 13.5, fill: unlocked ? (isCurrent ? 'rgba(74,222,128,0.28)' : 'rgba(250,204,21,0.20)') : 'rgba(71,85,105,0.45)', stroke: unlocked ? 'rgba(253,224,71,0.55)' : 'rgba(148,163,184,0.5)', 'stroke-width': 0.85, 'stroke-dasharray': '3 2' }));
                 if (isCurrent) {
                     const pulse = mk('circle', { r: 11.5, fill: 'rgba(74,222,128,0.35)', stroke: '#4ade80', 'stroke-width': 1.8 });
                     pulse.appendChild(mk('animate', { attributeName: 'r', values: '10.5;15.5;10.5', dur: '1.6s', repeatCount: 'indefinite' }));
-                    g.appendChild(pulse);
+                    inner.appendChild(pulse);
                 }
-                if (isSel) g.appendChild(mk('circle', { r: 13, fill: 'rgba(250,204,21,0.25)', stroke: '#facc15', 'stroke-width': 2.2 }));
+                if (isSel) inner.appendChild(mk('circle', { r: 13, fill: 'rgba(250,204,21,0.25)', stroke: '#facc15', 'stroke-width': 2.2 }));
 
-                g.appendChild(mk('circle', { r: 8.5, fill: isCurrent ? '#16a34a' : (unlocked ? '#facc15' : '#475569'), stroke: '#090d16', 'stroke-width': 1.8 }));
+                inner.appendChild(mk('circle', { r: 8.5, fill: isCurrent ? '#16a34a' : (unlocked ? '#facc15' : '#475569'), stroke: '#090d16', 'stroke-width': 1.8 }));
                 const flag = mk('text', { x: 0, y: 3.6, 'text-anchor': 'middle', 'font-size': 10 });
                 flag.textContent = c.flag;
-                g.appendChild(flag);
+                inner.appendChild(flag);
 
                 if (!amShowPodiums) {
                     const lbl = mk('text', {
@@ -32178,23 +32850,24 @@ function initGame() {
                         'font-size': 4.1, 'font-weight': 800
                     });
                     lbl.textContent = c.name.toUpperCase();
-                    g.appendChild(lbl);
+                    inner.appendChild(lbl);
                 }
 
                 if (!unlocked) {
-                    g.appendChild(mk('circle', { cx: 7, cy: -7, r: 4.5, fill: '#0f172a', stroke: '#94a3b8', 'stroke-width': 1 }));
+                    inner.appendChild(mk('circle', { cx: 7, cy: -7, r: 4.5, fill: '#0f172a', stroke: '#94a3b8', 'stroke-width': 1 }));
                     const lock = mk('text', { x: 7, y: -4.8, 'text-anchor': 'middle', 'font-size': 6 });
                     lock.textContent = '🔒';
-                    g.appendChild(lock);
+                    inner.appendChild(lock);
                 }
                 const pr = cityProgress[c.id];
                 if (unlocked && pr && pr.fresh >= 0) {
-                    g.appendChild(mk('circle', { cx: 7, cy: -7, r: 4.5, fill: '#ef4444', stroke: '#fff', 'stroke-width': 1 }));
+                    inner.appendChild(mk('circle', { cx: 7, cy: -7, r: 4.5, fill: '#ef4444', stroke: '#fff', 'stroke-width': 1 }));
                     const nw = mk('text', { x: 7, y: -4.9, 'text-anchor': 'middle', 'font-size': 5.8, fill: '#fff', 'font-weight': 800 });
                     nw.textContent = '!';
-                    g.appendChild(nw);
+                    inner.appendChild(nw);
                 }
 
+                g.appendChild(inner);
                 g.appendChild(mk('circle', { r: 13.5, fill: 'transparent', 'pointer-events': 'all' }));
                 pinsLayer.appendChild(g);
             });
@@ -32407,13 +33080,174 @@ function initGame() {
             }
         }, 15000);
 
-        function openAfricaMapModal() {
+        // =========================================================================
+        // PHOTOGRAPHIE DES MONUMENTS RARES IN-GAME & GALERIE CARTE D'AFRIQUE
+        // =========================================================================
+        const monumentPhotoBtnEl = document.getElementById('monument-photo-btn');
+        const cameraShutterFlashEl = document.getElementById('camera-shutter-flash');
+        const _monProjVec = new THREE.Vector3();
+        let activePhotoMonumentId = null;
+        let amMonumentsOpen = false;
+
+        function sfxCameraShutter() {
+            if (isAudioMuted) return;
+            ensureAudio();
+            playTone(1400, 320, 0.05, 'square', 0.08, 0);
+            playTone(950, 1800, 0.07, 'triangle', 0.07, 0.055);
+        }
+
+        function captureActiveMonumentPhoto(ev) {
+            if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+            if (!activePhotoMonumentId || screenMode !== 'playing' || isPaused || isGameOver) return;
+            const monId = activePhotoMonumentId;
+            const entry = RARE_MONUMENT_GUIDE.find(m => m.id === monId);
+            const already = Boolean(photographedMonuments[monId]);
+            photographedMonuments[monId] = { day: currentDay, capturedAt: Date.now() };
+            unlockBadge('monument_' + monId);
+            saveCareerToStorage();
+            sfxCameraShutter();
+
+            if (cameraShutterFlashEl) {
+                cameraShutterFlashEl.classList.add('flash');
+                setTimeout(() => cameraShutterFlashEl.classList.remove('flash'), 90);
+            }
+            if (monumentPhotoBtnEl) {
+                monumentPhotoBtnEl.classList.add('captured');
+                monumentPhotoBtnEl.innerText = '✅ PHOTOGRAPHED';
+            }
+            const monTitle = entry ? entry.name.toUpperCase() : monId;
+            showFloatingGain(already ? `📸 ${monTitle} • PHOTO SAVED!` : `📸 MONUMENT PHOTOGRAPHED! (${monTitle})`, '#4ade80');
+        }
+
+        if (monumentPhotoBtnEl) {
+            monumentPhotoBtnEl.addEventListener('pointerdown', captureActiveMonumentPhoto);
+            monumentPhotoBtnEl.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
+        }
+
+        function updateInGameMonumentPhotoButton() {
+            if (!monumentPhotoBtnEl) return;
+            if (screenMode !== 'playing' || isPaused || isGameOver) {
+                monumentPhotoBtnEl.style.display = 'none';
+                activePhotoMonumentId = null;
+                return;
+            }
+            let targetObj = null;
+            let monId = null;
+            let yOffset = 10.0;
+
+            if (carrefourObj && carrefourObj.visible && carrefourObj.userData && carrefourObj.userData.cityMonumentMesh) {
+                const mMesh = carrefourObj.userData.cityMonumentMesh;
+                mMesh.getWorldPosition(_monProjVec);
+                if (_monProjVec.z < -6 && _monProjVec.z > -220) {
+                    targetObj = mMesh;
+                    monId = carrefourObj.userData.cityMonumentId;
+                    yOffset = (monId === 'GOREE_SLAVE_STATUE') ? 5.5 : 13.0;
+                }
+            }
+            if (!targetObj && renaissanceActive && renaissanceMonumentGroup && renaissanceMonumentGroup.visible) {
+                renaissanceMonumentGroup.getWorldPosition(_monProjVec);
+                if (_monProjVec.z < -10 && _monProjVec.z > -230) {
+                    targetObj = renaissanceMonumentGroup;
+                    monId = 'DAKAR_RENAISSANCE';
+                    yOffset = 22.0;
+                }
+            }
+
+            if (!targetObj || !monId) {
+                monumentPhotoBtnEl.style.display = 'none';
+                activePhotoMonumentId = null;
+                return;
+            }
+
+            _monProjVec.y += yOffset;
+            _monProjVec.project(camera);
+            if (_monProjVec.z > 1.0) {
+                monumentPhotoBtnEl.style.display = 'none';
+                activePhotoMonumentId = null;
+                return;
+            }
+
+            const w = window.innerWidth || 360;
+            const h = window.innerHeight || 640;
+            const sx = Math.max(88, Math.min(w - 88, (_monProjVec.x * 0.5 + 0.5) * w));
+            const sy = Math.max(92, Math.min(h - 135, (-_monProjVec.y * 0.5 + 0.5) * h));
+
+            activePhotoMonumentId = monId;
+            const isCap = Boolean(photographedMonuments[monId]);
+            monumentPhotoBtnEl.classList.toggle('captured', isCap);
+            monumentPhotoBtnEl.innerText = isCap ? '✅ PHOTOGRAPHED' : '📸 PHOTO';
+            monumentPhotoBtnEl.style.left = sx.toFixed(0) + 'px';
+            monumentPhotoBtnEl.style.top = sy.toFixed(0) + 'px';
+            monumentPhotoBtnEl.style.display = 'inline-flex';
+        }
+
+        function renderAfricaMonumentsGallery() {
+            const grid = document.getElementById('am-mon-grid');
+            const cnt = document.getElementById('am-mon-counter');
+            if (!grid) return;
+            const capturedCount = RARE_MONUMENT_GUIDE.filter(m => Boolean(photographedMonuments[m.id])).length;
+            if (cnt) cnt.innerText = `${capturedCount} / ${RARE_MONUMENT_GUIDE.length} photographed in-game`;
+
+            grid.innerHTML = RARE_MONUMENT_GUIDE.map(m => {
+                const cap = photographedMonuments[m.id];
+                const isCap = Boolean(cap);
+                return `
+                    <div class="am-mon-card ${isCap ? 'captured' : ''}">
+                        <div class="am-mon-photo-wrap">
+                            <img src="${m.photoUrl}" alt="${m.name}" loading="lazy"
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display:none; width:100%; height:100%; align-items:center; justify-content:center; flex-direction:column; gap:4px; color:#fde047;">
+                                <span style="font-size:2.6rem;">${m.icon}</span>
+                                <span style="font-size:0.72rem; font-weight:700; color:#cbd5e1;">${m.flag} ${m.city}</span>
+                            </div>
+                            <span class="am-mon-badge ${isCap ? 'ok' : 'lock'}">${isCap ? '📸 PHOTOGRAPHED' : '🔒 TO PHOTOGRAPH'}</span>
+                        </div>
+                        <div style="padding:10px 11px; display:flex; flex-direction:column; gap:5px;">
+                            <div style="font-size:0.7rem; font-weight:800; color:#38bdf8;">${m.flag} ${m.city.toUpperCase()}</div>
+                            <div style="font-family:var(--font-display); font-size:0.98rem; color:#fde047; line-height:1.15;">${m.icon} ${m.name}</div>
+                            <p style="margin:0; font-size:0.74rem; line-height:1.42; color:#e2e8f0;">${m.history}</p>
+                            <div style="font-size:0.62rem; color:#94a3b8; margin-top:2px;">Photo: ${m.credit}${isCap && cap.day ? ' • Captured Day ' + cap.day : ''}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        const btnAmMon = document.getElementById('btn-am-menu-monuments');
+        const amMonDrawer = document.getElementById('am-monuments-drawer');
+        const btnCloseAmMon = document.getElementById('btn-close-am-monuments');
+        if (btnAmMon && amMonDrawer) {
+            btnAmMon.addEventListener('click', () => {
+                sfxLaneChange();
+                amMonumentsOpen = !amMonumentsOpen;
+                if (amMonumentsOpen) renderAfricaMonumentsGallery();
+                amMonDrawer.classList.toggle('open', amMonumentsOpen);
+                btnAmMon.classList.toggle('active', amMonumentsOpen);
+            });
+        }
+        if (btnCloseAmMon && amMonDrawer) {
+            btnCloseAmMon.addEventListener('click', () => {
+                sfxLaneChange();
+                amMonumentsOpen = false;
+                amMonDrawer.classList.remove('open');
+                if (btnAmMon) btnAmMon.classList.remove('active');
+            });
+        }
+
+        let africaMapReturnTo = 'garage';
+        function openAfricaMapModal(returnTo = 'garage') {
             if (!africaMapUnlocked) return;
+            africaMapReturnTo = returnTo;
+            const closeMapBtn = document.getElementById('btn-close-africa-map');
+            if (closeMapBtn) closeMapBtn.innerText = (returnTo === 'title') ? '◀ HOME' : '◀ GARAGE';
             selectedMapCountryId = activeCountryId;
             amSelectedId = null;
             amBilanOpen = false;
+            amMonumentsOpen = false;
             document.getElementById('am-bilan-popover')?.classList.remove('open');
             document.getElementById('btn-am-menu-bilan')?.classList.remove('active');
+            document.getElementById('am-monuments-drawer')?.classList.remove('open');
+            document.getElementById('btn-am-menu-monuments')?.classList.remove('active');
             syncOnlineLeaderboard(true);
             renderAfricaMapUI();
             sfxSlidePopup('open');
@@ -32753,7 +33587,8 @@ function initGame() {
             if (!panel || !city) return;
             const isSen = (cmCountryId === 'SENEGAL');
             const unlocked = isCityUnlocked(cmCountryId, cmSelectedCity);
-            const canTravel = (pauseReason === 'dayEnd');
+            const fromTitleMenu = (screenMode === 'title' || africaMapReturnTo === 'title');
+            const canTravel = (pauseReason === 'dayEnd' || fromTitleMenu);
 
             if (!unlocked) {
                 panel.innerHTML = `
@@ -32790,7 +33625,7 @@ function initGame() {
             let actionButtonsHtml = '';
             if (!canTravel) {
                 actionButtonsHtml = `<button id="cm-play-btn" class="btn-arcade cm-play-btn" disabled>▶ OPEN FROM GARAGE</button>`;
-            } else if (!motorboyPaid) {
+            } else if (!fromTitleMenu && !motorboyPaid) {
                 const canPay = getTotalAvailableFunds() >= MOTORBOY_SALARY;
                 actionButtonsHtml = `
                     <button id="cm-pay-btn" class="btn-arcade cm-pay-btn" ${canPay ? '' : 'disabled'}>🧑🏾‍🔧 MOTORBOY ${MOTORBOY_SALARY} F</button>
@@ -32840,7 +33675,8 @@ function initGame() {
         }
 
         function launchFromCountryMap() {
-            if (pauseReason !== 'dayEnd' || !motorboyPaid) return;
+            const fromTitleMenu = (screenMode === 'title' || africaMapReturnTo === 'title');
+            if (!fromTitleMenu && (pauseReason !== 'dayEnd' || !motorboyPaid)) return;
             const cities = getCountryCities(cmCountryId);
             if (!cities[cmSelectedCity] || !isCityUnlocked(cmCountryId, cmSelectedCity)) return;
             if (score > 0) {
@@ -32867,7 +33703,11 @@ function initGame() {
             africaMapOverlay.style.display = 'none';
             sfxTurnSuccess();
             saveCareerToStorage();
-            resetLevel('mapStart');
+            if (fromTitleMenu) {
+                startGameplayFromHome('mapStart');
+            } else {
+                resetLevel('mapStart');
+            }
         }
 
         const btnCloseCmBottom = document.getElementById('btn-close-country-map');
@@ -32889,13 +33729,22 @@ function initGame() {
 
         document.getElementById('btn-open-africa-map').addEventListener('click', () => {
             sfxLaneChange();
-            openAfricaMapModal();
+            openAfricaMapModal('garage');
         });
+
+        const btnTitleAfricaMapEl = document.getElementById('btn-title-africa-map');
+        if (btnTitleAfricaMapEl) {
+            btnTitleAfricaMapEl.addEventListener('click', () => {
+                ensureAudio();
+                sfxLaneChange();
+                openAfricaMapModal('title');
+            });
+        }
 
         document.getElementById('btn-close-africa-map').addEventListener('click', () => {
             sfxLaneChange();
             africaMapOverlay.style.display = 'none';
-            if (pauseReason === 'dayEnd') {
+            if (africaMapReturnTo === 'garage' && pauseReason === 'dayEnd') {
                 refreshGarageUI();
             }
         });
@@ -33611,26 +34460,30 @@ function initGame() {
         }
 
         function continueWithBitakola() {
-            if (!isGameOver || bitakolas <= 0 || playTime <= 0) return;
+            if (!isGameOver || (!UNLIMITED_BITAKOLAS && bitakolas <= 0) || playTime <= 0) return;
             bitakolaJustUnlockedByTimer = false;
-            bitakolas = Math.max(0, bitakolas - 1);
+            if (!UNLIMITED_BITAKOLAS) {
+                bitakolas = Math.max(0, bitakolas - 1);
+                if (bitakolas === 0 && !bitakolaRefillAt) bitakolaRefillAt = Date.now() + BITAKOLA_WAIT_MS;
+            }
             trackBadge('bitakolasUsed');
-            if (bitakolas === 0 && !bitakolaRefillAt) bitakolaRefillAt = Date.now() + BITAKOLA_WAIT_MS;   // démarre l'attente de 30 min
             saveCareerToStorage();
-            performRevive(`🌰 Bitakola (${bitakolas})`);
+            performRevive(UNLIMITED_BITAKOLAS ? '🌰 Bitakola (∞)' : `🌰 Bitakola (${bitakolas})`);
         }
 
         function retryDayWithBitakola() {
-            if (!isGameOver || bitakolas <= 0) return;
+            if (!isGameOver || (!UNLIMITED_BITAKOLAS && bitakolas <= 0)) return;
             ensureAudio();
             bitakolaJustUnlockedByTimer = false;
-            bitakolas = Math.max(0, bitakolas - 1);
+            if (!UNLIMITED_BITAKOLAS) {
+                bitakolas = Math.max(0, bitakolas - 1);
+                if (bitakolas === 0 && !bitakolaRefillAt) bitakolaRefillAt = Date.now() + BITAKOLA_WAIT_MS;
+            }
             trackBadge('bitakolasUsed');
-            if (bitakolas === 0 && !bitakolaRefillAt) bitakolaRefillAt = Date.now() + BITAKOLA_WAIT_MS;
             saveCareerToStorage();
             sfxBitakolaRevive();
             resetLevel('retryDay');
-            showFloatingGain(`🔄🌰 Bitakola (${bitakolas})`, '#fde047');
+            showFloatingGain(UNLIMITED_BITAKOLAS ? '🔄🌰 Bitakola (∞)' : `🔄🌰 Bitakola (${bitakolas})`, '#fde047');
         }
 
         function retryDayWithAd() {
@@ -35294,7 +36147,7 @@ function initGame() {
                 const inCoveredShortcutZone = Boolean(
                     splitTrackState.active &&
                     splitTrackState.committed &&
-                    (splitTrackState.theme === 'DOWN_TUNNEL' || splitTrackState.theme === 'DOWN_MANGROVE' || splitTrackState.theme === 'DOWN_OLD_ALLEY') &&
+                    (splitTrackState.theme === 'DOWN_TUNNEL' || splitTrackState.theme === 'DOWN_MANGROVE' || splitTrackState.theme === 'DOWN_OLD_ALLEY' || splitTrackState.theme === 'DOWN_GOREE_CAVE' || splitTrackState.theme === 'UP_GOREE_COLONIAL') &&
                     splitTrackState.leadZ >= (DETOUR_RAMP_LEN - 48.0) &&
                     splitTrackState.leadZ <= ((SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN) + 28.0)
                 );
@@ -35362,7 +36215,7 @@ function initGame() {
                 const inSubCoveredShortcutCamZone = Boolean(
                     splitTrackState.active &&
                     splitTrackState.committed &&
-                    (splitTrackState.theme === 'DOWN_TUNNEL' || splitTrackState.theme === 'DOWN_MANGROVE' || splitTrackState.theme === 'DOWN_OLD_ALLEY') &&
+                    (splitTrackState.theme === 'DOWN_TUNNEL' || splitTrackState.theme === 'DOWN_MANGROVE' || splitTrackState.theme === 'DOWN_OLD_ALLEY' || splitTrackState.theme === 'DOWN_GOREE_CAVE' || splitTrackState.theme === 'UP_GOREE_COLONIAL') &&
                     splitTrackState.leadZ >= subTunnelEntryDist &&
                     splitTrackState.leadZ <= subTunnelExitDist
                 );
@@ -35413,6 +36266,7 @@ function initGame() {
                 camera.lookAt(smoothedCamLookX, finalLookY, finalLookZ);
             }
 
+            updateInGameMonumentPhotoButton();
             updateRoofCargoAnimations(now, delta, carRapide.userData.lastLateralVel || 0);
 
             const minVisibleRoadY = Math.min(getRoadElevationY(0), getRoadElevationY(-75), getRoadElevationY(-165));
