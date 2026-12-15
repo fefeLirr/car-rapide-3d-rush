@@ -4508,8 +4508,8 @@ function initGame() {
             MALI: [
                 { id: 'ML_SIBY',       name: 'Desert & Djenné',  icon: '🏜️', stage: 'rural',      color: '#d97706', blurb: 'Arid desert, ochre dunes, banco & camels' },
                 { id: 'ML_BANDIAGARA', name: 'Arid Bandiagara',  icon: '🧗', stage: 'rural_town', color: '#b45309', blurb: 'Dry cliffs, rocky plains & Dogon granaries' },
-                { id: 'ML_SEGOU',      name: 'Ségou Riverfront', icon: '🛶', stage: 'rural_town', color: '#38bdf8', blurb: 'Niger River banks, jetties & pirogues' },
-                { id: 'ML_SIKASSO',    name: 'Sikasso',       icon: '🌿', stage: 'regional',   color: '#22c55e', blurb: 'Green city, orchards & paved esplanades' },
+                { id: 'ML_SEGOU',      name: 'Ségou Riverfront', icon: '🛶', stage: 'rural_town', color: '#2a6f4e', blurb: 'Niger River, vast dry-grass plains, grazing cattle, mud houses & stratified mountains' },
+                { id: 'ML_SIKASSO',    name: 'Sikasso',       icon: '🌾', stage: 'regional',   color: '#22c55e', blurb: 'Wide dry-grass plains, grazing cattle, mud huts, stream bridges & stratified mountains' },
                 { id: 'ML_BAMAKO',     name: 'Bamako',        icon: '🏙️', stage: 'metropolis', color: '#ef4444', blurb: 'Niger River capital (2-day rotating districts)' }
             ],
             GUINEE: [
@@ -6750,13 +6750,13 @@ function initGame() {
                     },
                     ML_SEGOU: {
                         biomeId: 'ML_RIVES_NIGER',
-                        toast: '🛶 SÉGOU • NIGER RIVERBANKS, JETTIES & PIROGUES',
-                        zones: ['WOODEN_WATER_BRIDGE', 'RURAL_SCENIC_LAKES', 'DJILOR_SINE_SALOUM_JETTY']
+                        toast: '🛶 SÉGOU • GREEN NIGER RIVER, DRY-GRASS PLAINS, GRAZING CATTLE & MUD ARCHITECTURE',
+                        zones: ['ML_SEGOU_RIVER', 'ML_MAIZE_STREAM_BRIDGES']
                     },
                     ML_SIKASSO: {
                         biomeId: 'ML_SIKASSO_VERGERS',
-                        toast: '🌿 SIKASSO • GREEN CITY, GARDENS & PAVED AVENUES',
-                        zones: ['THIES_GARDENS', 'VILLAGE_SLABS', 'RURAL_BAMBOO_FLAMBOYANT']
+                        toast: '🌾 SIKASSO • VAST DRY-GRASS PLAINS, GRAZING CATTLE, STREAM BRIDGES & MOUNTAINS',
+                        zones: ['ML_MAIZE_STREAM_BRIDGES', 'THIES_GARDENS', 'VILLAGE_SLABS']
                     }
                 },
                 urbanLoop: [
@@ -11598,6 +11598,8 @@ function initGame() {
             ML_DESERT_DUNES:        { country: 'MALI',     greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['buttes', 'lone_peaks'] },
             ML_DJENNE_MUD_MOSQUE:   { country: 'MALI',     greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['buttes', 'lone_peaks'] },
             ML_DOGON_CLIFF:         { country: 'MALI',     greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['buttes', 'lone_peaks'] },
+            ML_SEGOU_RIVER:         { country: 'MALI',     greenFlank: false, urbanFlank: false, leftSea: false, noFlip: true, horizon: ['savanna', 'buttes'] },
+            ML_MAIZE_STREAM_BRIDGES:{ country: 'MALI',     greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['savanna', 'buttes'] },
             GN_FOUTA_WATERFALLS:    { country: 'GUINEE',   greenFlank: true,  urbanFlank: false, leftSea: false, horizon: ['mountains', 'buttes', 'ridges'] },
             GN_BAUXITE_COAST:       { country: 'GUINEE',   greenFlank: false, urbanFlank: false, leftSea: true,  horizon: ['ocean', 'lone_peaks'] },
             BF_TIEBELE_PAINTED:     { country: 'BURKINA',  greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['savanna', 'buttes'] },
@@ -11623,6 +11625,9 @@ function initGame() {
                 baoTrunk: mk(0x8b7b6a, texVoxelBark), baoLeaf: mk(0x6f9a2a, texVoxelFoliage),
                 thatch: mk(0xc9a24a, texVoxelThatch), indigo: mk(0x1e3a8a), camel: mk(0xc8a060),
                 fRed: mk(0xb5461f, texVoxelDirt), fGreen: mk(0x4f9a2e, texVoxelFoliage), foam: mk(0xf0f9ff, null, 0x7dd3fc), pool: mk(0x22d3ee, null, 0x0e7490),
+                segouRiverGreen: new THREE.MeshPhongMaterial({ color: 0x2d6a4f, emissive: 0x0b2619, specular: 0xd9f99d, shininess: 115, flatShading: false }),
+                segouRiverReflect: new THREE.MeshBasicMaterial({ color: 0xd9f99d, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+                segouRiverTreeReflect: new THREE.MeshBasicMaterial({ color: 0x163828, transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide }),
                 orange: mk(0xfb923c, null, 0xc2410c), pine: mk(0x14532d, texVoxelFoliage),
                 bauxite: mk(0x9a2f1c, texVoxelDirt), steel: mk(0x6b7280), conveyor: mk(0x374151), hull: mk(0x1e3a8a), deckWhite: mk(0xe5e7eb),
                 tWhite: mk(0xf3ecdc, texVoxelWallStucco), tBlack: mk(0x1c1917), tRed: mk(0xb3301d), tRoof: mk(0xa9744a, texVoxelDirt),
@@ -11852,6 +11857,470 @@ function initGame() {
                         bPut(g, 'box', [6.2, 4.6, 6.0], B.mud, s * 30.0, 2.5, z);
                     }
                 });
+            } else if (zid === 'ML_SEGOU_RIVER') {
+                // Ségou (Mali) : immense plaine sableuse aride, rares baobabs majestueux, belles montagnes & bâtisses ancestrales maliennes au loin, fleuve Niger vert et calme !
+                const addDistantMaliMountain = (mx, mz, scW, scH) => {
+                    const mg = new THREE.Group();
+                    const strata = [B.cliffDark, B.cliffOchre, B.sandDark, B.cliffLight, B.cliffOchre, B.cliffDark];
+                    let curY = 0;
+                    for (let st = 0; st < strata.length; st++) {
+                        const w = (28.0 - st * 3.5) * scW;
+                        const d = (25.0 - st * 2.9) * scW;
+                        const h = (2.6 + (st % 2) * 0.65) * scH;
+                        bPut(mg, 'box', [w, h, d], strata[st], (st % 2 === 0 ? 0.5 : -0.5) * scW, curY + h * 0.5, 0);
+                        curY += h * 0.94;
+                    }
+                    const mesaCap = bPut(mg, 'box', [8.5 * scW, 1.4 * scH, 9.2 * scW], B.cliffLight, 0, curY + 0.65 * scH, 0);
+                    mesaCap.rotation.y = 0.12;
+                    mg.position.set(mx, 0.0, mz);
+                    mg.userData.noOrganicJitter = true;
+                    g.add(mg);
+                };
+                const addDistantAncestralMaliBuilding = (bx, bz, sc) => {
+                    const ag = new THREE.Group();
+                    bPut(ag, 'box', [9.0, 5.2, 8.2], B.mud, 0, 2.6, 0);
+                    bPut(ag, 'box', [9.5, 0.55, 8.7], B.mudDark, 0, 5.45, 0);
+                    [-3.2, 0, 3.2].forEach((tz, ti) => {
+                        const th = ti === 1 ? 11.4 : 8.6;
+                        bPut(ag, 'box', [2.2, th, 2.2], B.mud, -3.4, th * 0.5, tz);
+                        bPut(ag, 'box', [1.4, 1.1, 1.4], B.mudDark, -3.4, th + 0.45, tz);
+                        bPut(ag, 'sph', [0.42], matWhite, -3.4, th + 1.25, tz);
+                        for (let tk = 0; tk < 3; tk++) {
+                            bPut(ag, 'box', [3.0, 0.16, 0.16], matTrunk, -3.4, 2.6 + tk * 2.1, tz);
+                        }
+                    });
+                    for (let cr = -3; cr <= 3; cr++) {
+                        bPut(ag, 'box', [0.55, 1.2, 0.55], B.mud, 2.2, 6.2, cr * 1.15);
+                    }
+                    ag.scale.setScalar(sc || 1.0);
+                    ag.position.set(bx, 0.18, bz);
+                    ag.userData.noOrganicJitter = true;
+                    g.add(ag);
+                };
+
+                // Côté droit (+X) : vaste plaine sableuse aride en continuité directe avec la piste (zéro bordure)
+                const rPlain = bPut(g, 'box', [100.0, 0.34, 22.8], B.sand, 56.0, -0.17, 0);
+                rPlain.userData.noOrganicJitter = true;
+
+                // Côté gauche (-X) : berge sableuse douce au ras de la piste + rivière Niger calme, plate, sans vague, couleur verte avec reflets + vaste rive aride lointaine
+                const lBankSlope = bPut(g, 'box', [5.6, 0.34, 22.8], B.sand, -10.8, -0.17, 0);
+                lBankSlope.userData.noOrganicJitter = true;
+                const riverPlane = new THREE.Mesh(new THREE.PlaneGeometry(34.0, 22.8), B.segouRiverGreen);
+                riverPlane.rotation.x = -Math.PI / 2;
+                riverPlane.position.set(-29.5, -0.18, 0);
+                riverPlane.receiveShadow = true;
+                riverPlane.userData.noOrganicJitter = true;
+                g.add(riverPlane);
+
+                // Reflets lumineux calmes (ciel / soleil) à la surface de l'eau verte
+                for (let rf = 0; rf < 3; rf++) {
+                    const rx = -17.0 - rf * 7.2 + ((i + rf) % 2) * 1.4;
+                    const rz = -6.5 + rf * 6.2;
+                    const refl = new THREE.Mesh(new THREE.PlaneGeometry(3.8 + (rf % 2) * 1.6, 5.2 + rf * 1.2), B.segouRiverReflect);
+                    refl.rotation.x = -Math.PI / 2;
+                    refl.position.set(rx, -0.15, rz);
+                    refl.userData.noOrganicJitter = true;
+                    g.add(refl);
+                }
+                // Vaste plaine sableuse aride opposée au loin (jusqu'à -105m)
+                const farBank = bPut(g, 'box', [62.0, 0.42, 22.8], B.sandDark, -76.5, 0.02, 0);
+                farBank.userData.noOrganicJitter = true;
+
+                // Présence fortement réduite de baobabs : seulement quelques silhouettes isolées et majestueuses
+                if (i % 4 === 0) {
+                    baobab(-12.2, -3.5, 1.42, false);
+                    const treeRefl = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 4.4), B.segouRiverTreeReflect);
+                    treeRefl.rotation.x = -Math.PI / 2;
+                    treeRefl.position.set(-16.0, -0.16, -3.5);
+                    treeRefl.userData.noOrganicJitter = true;
+                    g.add(treeRefl);
+                }
+                if (i % 5 === 2) {
+                    baobab(29.0, 4.2, 1.55, false);
+                }
+
+                // Belles montagnes stratifiées & grandes bâtisses ancestrales maliennes au loin sur l'horizon
+                if (i % 2 === 0) {
+                    addDistantMaliMountain(84.0, (i % 4 === 0 ? -3.0 : 3.5), 1.15, 1.15);
+                } else {
+                    addDistantMaliMountain(-86.0, 2.5, 1.05, 1.05);
+                }
+                if (i % 3 === 0) {
+                    addDistantAncestralMaliBuilding(52.0, -2.5, 1.22);
+                } else if (i % 3 === 1) {
+                    addDistantAncestralMaliBuilding(-60.0, 2.0, 1.18);
+                }
+
+                // Bâtisses toujours en terre (banco soudano-sahélien de Ségou : maisons carrées à torons, murets en terre, greniers en banco)
+                const buildSegouMudHouse = (hx, hz, w, h, d, withTorons) => {
+                    const mh = new THREE.Group();
+                    bPut(mh, 'box', [w, h, d], B.mud, 0, h * 0.5, 0);
+                    bPut(mh, 'box', [w + 0.35, 0.36, d + 0.35], B.mudDark, 0, h + 0.16, 0);
+                    // Créneaux d'angle en terre
+                    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([cx, cz]) => {
+                        bPut(mh, 'box', [0.46, 0.72, 0.46], B.mud, cx * (w * 0.44), h + 0.56, cz * (d * 0.44));
+                    });
+                    if (withTorons) {
+                        for (let tk = 0; tk < 3; tk++) {
+                            bPut(mh, 'box', [w + 0.9, 0.13, 0.13], matTrunk, 0, h * 0.42 + tk * 0.75, -d * 0.25 + tk * (d * 0.25));
+                        }
+                    }
+                    mh.position.set(hx, 0.24, hz);
+                    g.add(mh);
+                };
+
+                // Touffes de grandes herbes souvent asséchées parsemées sur la vaste plaine de Ségou
+                const matDryTallGrassA = matSavannaGold;
+                const matDryTallGrassB = B.thatch;
+                const matDryOliveGrass = getSharedLambertColorMat(0x8a9244);
+                const addSegouDryGrassTuft = (gx, gz, sc, gSeed) => {
+                    const tg = new THREE.Group();
+                    const gm = (gSeed % 5 === 0) ? matDryOliveGrass : ((gSeed % 2 === 0) ? matDryTallGrassA : matDryTallGrassB);
+                    for (let bl = 0; bl < 4; bl++) {
+                        const a = bl * 1.57 + (gSeed * 0.37);
+                        const bh = (1.15 + ((gSeed + bl) % 3) * 0.36) * sc;
+                        const blade = bPut(tg, 'box', [0.16, bh, 0.16], gm, Math.cos(a) * 0.28, bh * 0.48, Math.sin(a) * 0.28);
+                        blade.rotation.z = Math.cos(a) * 0.34;
+                        blade.rotation.x = Math.sin(a) * 0.34;
+                    }
+                    tg.position.set(gx, 0.18, gz);
+                    g.add(tg);
+                };
+                for (let gi = 0; gi < 7; gi++) {
+                    const gx = 12.0 + ((i * 7 + gi * 11) % 34) * 1.15;
+                    const gz = -8.5 + ((i * 5 + gi * 3) % 17);
+                    addSegouDryGrassTuft(gx, gz, 0.95 + (gi % 3) * 0.22, i + gi);
+                }
+                // Bétail qui broute çà et là dans la plaine sèche de Ségou
+                if (m2 === 0) {
+                    const z1 = createZebuMesh(false);
+                    z1.position.set(17.5 + m3 * 3.5, 0.24, 3.6);
+                    z1.rotation.set(0, 0.7 + m3 * 0.8, -0.14);
+                    const z2 = createZebuMesh(true);
+                    z2.position.set(21.2 + m3 * 3.5, 0.24, 5.4);
+                    z2.rotation.set(0, -1.2 + m3 * 0.5, -0.12);
+                    g.add(z1, z2);
+                }
+
+                // Petites cases en terre et grandes bâtisses en boue (banco)
+                if (m3 === 0) {
+                    buildSegouMudHouse(15.2, -2.8, 6.2, 4.4, 6.8, true);
+                    hut(24.5, 4.2, B.mud, B.thatch, 1.55);
+                    hut(28.0, 1.6, B.mud, B.mudDark, 1.35);
+                    bPut(g, 'box', [0.55, 1.55, 6.2], B.mud, 11.6, 1.0, 4.2);
+                } else if (m3 === 1) {
+                    buildSegouMudHouse(16.4, 2.4, 6.8, 4.8, 7.2, true);
+                    hut(12.4, -5.2, B.mud, B.thatch, 1.45);
+                    buildSegouMudHouse(30.5, -3.4, 5.8, 3.8, 5.6, true);
+                } else {
+                    hut(13.8, 1.2, B.mud, B.thatch, 1.50);
+                    hut(16.8, -3.8, B.mud, B.mudDark, 1.35);
+                    buildSegouMudHouse(24.8, 3.2, 6.4, 4.6, 6.6, true);
+                    buildSegouMudHouse(-54.5, -3.5, 6.0, 4.2, 5.8, false);
+                }
+            } else if (zid === 'ML_MAIZE_STREAM_BRIDGES') {
+                // Ségou & Sikasso (Mali) :
+                // - Petits ponts qui traversent des ruisseaux avec des personnes dans les ruisseaux qui lavent des habits
+                // - Grandes plaines de champs de culture de maïs à perte de vue + bâtisses en terre & baobabs
+                const mHash = (seed) => {
+                    const x = Math.sin((i + 1) * 23.7 + seed * 59.3) * 43758.5453;
+                    return x - Math.floor(x);
+                };
+                const matMaizeStalk = B.fGreen;
+                const matMaizeLeaf = matForestLush;
+                const matMaizeCob = getSharedLambertColorMat(0xfacc15);
+                const matMaizeSoil = B.sandDark;
+                const matSkinWasher = getSharedLambertColorMat(0x5c361e);
+                const clothWashPal = [0xef4444, 0xfacc15, 0x38bdf8, 0xec4899, 0x22c55e, 0xf97316, 0xf8fafc];
+
+                // Helper : personne dans le ruisseau en train de laver des habits (+ bassine & linge coloré)
+                const addStreamLaundryPerson = (px, pz, facingYaw, pSeed) => {
+                    const wg = new THREE.Group();
+                    const pagneMat = getSharedLambertColorMat(clothWashPal[(i + pSeed) % clothWashPal.length]);
+                    const topMat = getSharedLambertColorMat(clothWashPal[(i + pSeed + 2) % clothWashPal.length]);
+                    const scarfMat = getSharedLambertColorMat(clothWashPal[(i + pSeed + 4) % clothWashPal.length]);
+
+                    // Jambes partiellement immergées dans l'eau du ruisseau
+                    bPut(wg, 'box', [0.20, 0.55, 0.20], matSkinWasher, -0.14, 0.14, 0);
+                    bPut(wg, 'box', [0.20, 0.55, 0.20], matSkinWasher, 0.14, 0.14, 0);
+                    // Pagne noué autour de la taille
+                    bPut(wg, 'box', [0.56, 0.52, 0.40], pagneMat, 0, 0.58, 0);
+                    // Buste légèrement penché vers l'avant pour frotter le linge dans le ruisseau
+                    const torso = bPut(wg, 'box', [0.50, 0.56, 0.32], topMat, 0, 0.98, 0.14);
+                    torso.rotation.x = 0.42;
+                    // Tête + foulard coloré
+                    bPut(wg, 'sph', [0.22], matSkinWasher, 0, 1.32, 0.30);
+                    bPut(wg, 'sph', [0.235], scarfMat, 0, 1.38, 0.26);
+                    // Bras tendus vers l'eau en train de laver un habit
+                    const armL = bPut(wg, 'box', [0.13, 0.48, 0.13], matSkinWasher, -0.28, 0.80, 0.36);
+                    armL.rotation.x = 0.82;
+                    const armR = bPut(wg, 'box', [0.13, 0.48, 0.13], matSkinWasher, 0.28, 0.80, 0.36);
+                    armR.rotation.x = 0.82;
+                    // Habit coloré trempé/frotté dans l'eau
+                    const washCloth = bPut(wg, 'box', [0.46, 0.08, 0.36], scarfMat, 0, 0.54, 0.56);
+                    washCloth.rotation.y = 0.25;
+                    // Bassine posée sur l'eau / pierre à côté, remplie de linge coloré
+                    bPut(wg, 'cyl', [0.46, 0.34, 0.28, 8], getSharedLambertColorMat(0x2563eb), 0.72, 0.12, 0.44);
+                    bPut(wg, 'box', [0.44, 0.18, 0.36], pagneMat, 0.72, 0.30, 0.44);
+
+                    wg.position.set(px, -0.14, pz);
+                    wg.rotation.y = facingYaw;
+                    wg.userData.noOrganicJitter = true;
+                    g.add(wg);
+                };
+
+                // Helper : touffe de plants de maïs 3D (tiges vertes + feuilles + épis jaunes dorés)
+                const addMaizeCluster = (mx, mz, scaleH, cSeed) => {
+                    const cg = new THREE.Group();
+                    const stalks = 3;
+                    for (let st = 0; st < stalks; st++) {
+                        const sx = (st - 1) * 0.52;
+                        const sz = (st % 2 === 0 ? -0.28 : 0.28);
+                        const h = (1.95 + mHash(cSeed * 7 + st) * 0.75) * scaleH;
+                        bPut(cg, 'box', [0.14, h, 0.14], matMaizeStalk, sx, h * 0.5, sz);
+                        // Feuilles latérales arquées
+                        const lf1 = bPut(cg, 'box', [0.68, 0.10, 0.22], matMaizeLeaf, sx + 0.22, h * 0.62, sz);
+                        lf1.rotation.z = -0.35;
+                        const lf2 = bPut(cg, 'box', [0.64, 0.10, 0.22], matMaizeLeaf, sx - 0.22, h * 0.44, sz);
+                        lf2.rotation.z = 0.38;
+                        // Épi de maïs jaune d'or bien visible
+                        const cob = bPut(cg, 'box', [0.18, 0.42, 0.18], matMaizeCob, sx + 0.14, h * 0.66, sz + 0.10);
+                        cob.rotation.z = -0.24;
+                    }
+                    cg.position.set(mx, 0.16, mz);
+                    cg.rotation.y = mHash(cSeed * 11) * Math.PI * 2;
+                    g.add(cg);
+                };
+
+                // Immenses plaines de terre étendues jusqu'à l'horizon (±105m) en continuité directe avec la piste (zéro bordure)
+                [-1, 1].forEach((sideSign) => {
+                    const plainFloor = bPut(g, 'box', [100.0, 0.34, 22.8], matMaizeSoil, sideSign * 56.0, -0.17, 0);
+                    plainFloor.userData.noOrganicJitter = true;
+                });
+
+                // Montagnes sahéliennes & grandes bâtisses ancestrales maliennes au loin (Ségou & Sikasso)
+                const addFarPlainMountain = (mx, mz, scW, scH) => {
+                    const mg = new THREE.Group();
+                    const strata = [B.cliffDark, B.cliffOchre, B.sandDark, B.cliffLight, B.cliffOchre, B.cliffDark];
+                    let curY = 0;
+                    for (let st = 0; st < strata.length; st++) {
+                        const w = (28.0 - st * 3.5) * scW;
+                        const d = (24.0 - st * 2.8) * scW;
+                        const h = (2.6 + (st % 2) * 0.65) * scH;
+                        bPut(mg, 'box', [w, h, d], strata[st], (st % 2 === 0 ? 0.5 : -0.5) * scW, curY + h * 0.5, 0);
+                        curY += h * 0.94;
+                    }
+                    bPut(mg, 'box', [8.4 * scW, 1.4 * scH, 8.8 * scW], B.cliffLight, 0, curY + 0.65 * scH, 0);
+                    mg.position.set(mx, 0.0, mz);
+                    mg.userData.noOrganicJitter = true;
+                    g.add(mg);
+                };
+                const addFarAncestralCitadel = (bx, bz, sc) => {
+                    const ag = new THREE.Group();
+                    bPut(ag, 'box', [9.2, 5.4, 8.4], B.mud, 0, 2.7, 0);
+                    bPut(ag, 'box', [9.7, 0.55, 8.9], B.mudDark, 0, 5.6, 0);
+                    [-3.0, 0, 3.0].forEach((tz, ti) => {
+                        const th = ti === 1 ? 11.2 : 8.4;
+                        bPut(ag, 'box', [2.1, th, 2.1], B.mud, -3.4, th * 0.5, tz);
+                        bPut(ag, 'box', [1.35, 1.05, 1.35], B.mudDark, -3.4, th + 0.45, tz);
+                        bPut(ag, 'sph', [0.40], matWhite, -3.4, th + 1.2, tz);
+                    });
+                    ag.scale.setScalar(sc || 1.15);
+                    ag.position.set(bx, 0.16, bz);
+                    ag.userData.noOrganicJitter = true;
+                    g.add(ag);
+                };
+                if (i % 2 === 0) {
+                    addFarPlainMountain(86.0, -2.5, 1.15, 1.12);
+                    addFarPlainMountain(-88.0, 3.0, 1.05, 1.02);
+                }
+                if (i % 3 === 0) {
+                    addFarAncestralCitadel(58.0, 2.5, 1.22);
+                } else if (i % 3 === 2) {
+                    addFarAncestralCitadel(-58.0, -2.5, 1.18);
+                }
+
+                const hasCrossStreamBridge = (m2 === 0);
+                if (hasCrossStreamBridge) {
+                    // 1) RUISSEAU TRANSVERSAL passant sous un PETIT PONT traversé par la route !
+                    const streamW = 6.2;
+                    const streamY = -0.18;
+
+                    // Eau calme verte avec reflets de part et d'autre du petit pont (étendue loin dans la plaine)
+                    [-1, 1].forEach((sideSign) => {
+                        const sWater = new THREE.Mesh(new THREE.PlaneGeometry(88.0, streamW), B.segouRiverGreen);
+                        sWater.rotation.x = -Math.PI / 2;
+                        sWater.position.set(sideSign * 51.2, streamY, 0);
+                        sWater.receiveShadow = true;
+                        sWater.userData.noOrganicJitter = true;
+                        g.add(sWater);
+
+                        const sRefl = new THREE.Mesh(new THREE.PlaneGeometry(24.0, 2.2), B.segouRiverReflect);
+                        sRefl.rotation.x = -Math.PI / 2;
+                        sRefl.position.set(sideSign * 24.0, streamY + 0.03, (sideSign > 0 ? 0.6 : -0.6));
+                        sRefl.userData.noOrganicJitter = true;
+                        g.add(sRefl);
+
+                        // Berges sableuses & pierres plates de lavage
+                        [-1, 1].forEach((bzSign) => {
+                            const bankTrim = bPut(g, 'box', [88.0, 0.24, 1.35], B.sand, sideSign * 51.2, 0.04, bzSign * (streamW * 0.5 + 0.55));
+                            bankTrim.userData.noOrganicJitter = true;
+                        });
+                        // Galets et habits colorés étendus à sécher sur les rochers de la berge
+                        for (let rk = 0; rk < 2; rk++) {
+                            const rx = sideSign * (11.8 + rk * 4.8);
+                            const rz = (rk === 0 ? -3.4 : 3.5);
+                            const stone = bPut(g, 'box', [1.45, 0.34, 1.15], matStoneCurb, rx, 0.14, rz);
+                            stone.userData.noOrganicJitter = true;
+                            const dryCloth = bPut(g, 'box', [0.95, 0.06, 0.72], getSharedLambertColorMat(clothWashPal[(i + rk * 2 + (sideSign > 0 ? 1 : 0)) % clothWashPal.length]), rx, 0.34, rz);
+                            dryCloth.userData.noOrganicJitter = true;
+                        }
+                    });
+
+                    // Petit pont en bois & piliers en pierre/terre traversant le ruisseau sur la route
+                    const deckPlankCount = 7;
+                    for (let dp = 0; dp < deckPlankCount; dp++) {
+                        const pz = -3.0 + dp * 1.0;
+                        const plank = bPut(g, 'box', [14.8, 0.10, 0.84], (dp % 2 === 0 ? matTrunk : B.mudDark), 0, 0.04, pz);
+                        plank.userData.noOrganicJitter = true;
+                    }
+                    [-1, 1].forEach((sideSign) => {
+                        const railX = sideSign * 7.65;
+                        // Lisse supérieure et inférieure du garde-corps du petit pont
+                        const topRail = bPut(g, 'box', [0.28, 0.22, 7.6], matTrunk, railX, 1.18, 0);
+                        const midRail = bPut(g, 'box', [0.22, 0.16, 7.6], B.mudDark, railX, 0.68, 0);
+                        const curbBeam = bPut(g, 'box', [0.56, 0.34, 7.8], B.mud, railX, 0.20, 0);
+                        topRail.userData.noOrganicJitter = true;
+                        midRail.userData.noOrganicJitter = true;
+                        curbBeam.userData.noOrganicJitter = true;
+                        // 4 poteaux + culées en terre plongeant dans le ruisseau
+                        [-3.4, -1.15, 1.15, 3.4].forEach((pz) => {
+                            const post = bPut(g, 'box', [0.34, 1.55, 0.34], matTrunk, railX, 0.62, pz);
+                            post.userData.noOrganicJitter = true;
+                        });
+                    });
+
+                    // Personnes dans le ruisseau des deux côtés du petit pont qui lavent des habits !
+                    addStreamLaundryPerson(-11.4, -0.6, 0.6, 1);
+                    addStreamLaundryPerson(-15.2, 1.1, -0.8, 2);
+                    addStreamLaundryPerson(11.6, 0.8, -0.7, 3);
+                    addStreamLaundryPerson(16.0, -0.9, 0.9, 4);
+
+                    // Grandes plaines d'herbes hautes souvent asséchées, bétail qui broute, petites cases & grandes bâtisses en boue autour du ruisseau
+                    const matDryGrassGold = matSavannaGold;
+                    const matDryGrassStraw = B.thatch;
+                    const matDryGrassOlive = getSharedLambertColorMat(0x889142);
+                    const addDrySavannaGrassTuft = (gx, gz, sc, gSeed) => {
+                        const tg = new THREE.Group();
+                        const gm = (gSeed % 5 === 0) ? matDryGrassOlive : ((gSeed % 2 === 0) ? matDryGrassGold : matDryGrassStraw);
+                        for (let bl = 0; bl < 4; bl++) {
+                            const a = bl * 1.57 + (gSeed * 0.41);
+                            const bh = (1.20 + mHash(gSeed * 7 + bl) * 0.85) * sc;
+                            const blade = bPut(tg, 'box', [0.16, bh, 0.16], gm, Math.cos(a) * 0.28, bh * 0.48, Math.sin(a) * 0.28);
+                            blade.rotation.z = Math.cos(a) * 0.36;
+                            blade.rotation.x = Math.sin(a) * 0.36;
+                        }
+                        tg.position.set(gx, 0.16, gz);
+                        g.add(tg);
+                    };
+                    const addGrazingCattle = (cx, cz, yaw, isBr) => {
+                        const zb = createZebuMesh(isBr);
+                        zb.position.set(cx, 0.22, cz);
+                        zb.rotation.set(0, yaw, -0.14); // Tête baissée en train de brouter
+                        g.add(zb);
+                    };
+
+                    [-1, 1].forEach((sideSign, sIdx) => {
+                        [-7.6, 7.6].forEach((cz, czi) => {
+                            // Herbes hautes asséchées parsemées sur les vastes plaines
+                            for (let gt = 0; gt < 4; gt++) {
+                                const gx = sideSign * (11.8 + gt * 7.4 + mHash(czi * 9 + gt + sIdx * 5) * 4.5);
+                                const gz = cz + (mHash(czi * 3 + gt * 7) - 0.5) * 3.0;
+                                addDrySavannaGrassTuft(gx, gz, 0.95 + mHash(gt + czi) * 0.45, i * 5 + gt + czi + sIdx);
+                            }
+                            // Très rare petit carré de culture (fortement réduit)
+                            if (i % 6 === 0 && czi === 0 && sIdx === 1) {
+                                addMaizeCluster(sideSign * 14.5, cz, 1.0, czi + 1);
+                                addMaizeCluster(sideSign * 17.6, cz + 0.8, 1.05, czi + 2);
+                            }
+                        });
+                    });
+                    // Bétail qui broute près de la berge & petite case en terre
+                    addGrazingCattle(-18.5, -7.8, 0.65, false);
+                    addGrazingCattle(-22.2, -6.5, -0.95, true);
+                    hut(19.5, 7.8, B.mud, B.thatch, 1.55);
+                } else {
+                    // 2) GRANDES PLAINES PARSEMÉES DE GRANDES HERBES ASSÉCHÉES, BÉTAIL QUI BROUTE, PETITES CASES & GRANDES BÂTISSES EN BOUE
+                    const matDryGrassGold = matSavannaGold;
+                    const matDryGrassStraw = B.thatch;
+                    const matDryGrassOlive = getSharedLambertColorMat(0x889142);
+                    const addDrySavannaGrassTuft = (gx, gz, sc, gSeed) => {
+                        const tg = new THREE.Group();
+                        const gm = (gSeed % 5 === 0) ? matDryGrassOlive : ((gSeed % 2 === 0) ? matDryGrassGold : matDryGrassStraw);
+                        for (let bl = 0; bl < 4; bl++) {
+                            const a = bl * 1.57 + (gSeed * 0.41);
+                            const bh = (1.25 + mHash(gSeed * 7 + bl) * 0.95) * sc;
+                            const blade = bPut(tg, 'box', [0.16, bh, 0.16], gm, Math.cos(a) * 0.30, bh * 0.48, Math.sin(a) * 0.30);
+                            blade.rotation.z = Math.cos(a) * 0.36;
+                            blade.rotation.x = Math.sin(a) * 0.36;
+                        }
+                        tg.position.set(gx, 0.16, gz);
+                        g.add(tg);
+                    };
+                    const addLargeMudBuilding = (bx, bz, w, h, d) => {
+                        const mb = new THREE.Group();
+                        bPut(mb, 'box', [w, h, d], B.mud, 0, h * 0.5, 0);
+                        bPut(mb, 'box', [w + 0.4, 0.42, d + 0.4], B.mudDark, 0, h + 0.18, 0);
+                        // Tourelles / contreforts d'angle en boue + torons en bois
+                        [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([cx, cz]) => {
+                            bPut(mb, 'box', [0.68, h + 1.15, 0.68], B.mud, cx * (w * 0.46), (h + 1.15) * 0.5, cz * (d * 0.46));
+                        });
+                        for (let tk = 0; tk < 3; tk++) {
+                            bPut(mb, 'box', [w + 1.0, 0.14, 0.14], matTrunk, 0, h * 0.40 + tk * 0.85, -d * 0.25 + tk * (d * 0.25));
+                        }
+                        mb.position.set(bx, 0.18, bz);
+                        g.add(mb);
+                    };
+
+                    [-1, 1].forEach((sideSign, sIdx) => {
+                        // Grandes herbes sèches parsemées de façon organique de ±11m jusqu'à ±52m dans la plaine
+                        for (let gt = 0; gt < 9; gt++) {
+                            const gx = sideSign * (11.2 + gt * 4.4 + mHash(gt * 7 + sIdx * 13) * 3.8);
+                            const gz = -8.6 + mHash(gt * 11 + sIdx * 5) * 17.2;
+                            addDrySavannaGrassTuft(gx, gz, 0.95 + mHash(gt * 3 + sIdx) * 0.55, i * 11 + gt + sIdx * 3);
+                        }
+                        // Nappes d'herbes sèches lointaines basses sur la plaine pour enrichir la profondeur sans jamais ressembler à un champ de riz
+                        const dryPatch = bPut(g, 'box', [18.0, 0.28, 7.5], (sIdx === m2 ? matDryGrassStraw : B.sand), sideSign * (34.0 + sIdx * 6.0), 0.20, (sIdx === 0 ? -4.0 : 4.2));
+                        dryPatch.userData.noOrganicJitter = true;
+
+                        // Bétail qui broute çà et là dans les plaines (1 à 3 zébus par côté selon la rangée)
+                        const cattleCount = ((i + sIdx) % 3 === 0) ? 2 : 1;
+                        for (let ci = 0; ci < cattleCount; ci++) {
+                            const zb = createZebuMesh((i + ci + sIdx) % 2 === 0);
+                            const zx = sideSign * (14.5 + ci * 5.8 + mHash(ci * 17 + sIdx * 7) * 9.5);
+                            const zz = -6.2 + mHash(ci * 23 + sIdx * 11) * 12.4;
+                            zb.position.set(zx, 0.22, zz);
+                            zb.rotation.set(0, mHash(ci * 5 + sIdx * 19) * Math.PI * 2, -0.14);
+                            g.add(zb);
+                        }
+                    });
+
+                    // Baobab très ponctuel
+                    if (i % 5 === 1) {
+                        baobab((m3 === 0 ? -26.5 : 26.5), (m3 === 1 ? -4.5 : 4.5), 1.52, false);
+                    }
+                    // Alternance naturelle de petites cases rondes en terre et de grandes bâtisses en boue (banco)
+                    const mainSide = (m3 === 0 ? 1 : -1);
+                    addLargeMudBuilding(mainSide * 18.8, (m3 === 1 ? -2.2 : 2.2), 6.4, 4.6, 7.0);
+                    hut(mainSide * 13.4, -5.2, B.mud, B.thatch, 1.55);
+                    hut(mainSide * 25.5, 5.4, B.mud, B.mudDark, 1.40);
+                    // Hameau de petites cases & bâtisse en boue sur le côté opposé
+                    hut(-mainSide * 15.2, 4.0, B.mud, B.thatch, 1.60);
+                    hut(-mainSide * 19.6, 0.5, B.mud, B.thatch, 1.35);
+                    if (m3 !== 2) {
+                        addLargeMudBuilding(-mainSide * 31.0, -3.5, 7.2, 5.2, 7.4);
+                    }
+                }
             } else if (zid === 'ML_DOGON_CLIFF') {
                 // Pays Dogon : falaise de Bandiagara striée, plateau supérieur étendu, greniers à toit conique, togu-na, cotonnades indigo & dunes rouges
                 bank(B.sandDark);
@@ -12691,6 +13160,8 @@ function initGame() {
             { id: 'ML_DESERT_DUNES', label: '🏜️ MALI DESERT • OCHRE DUNES & CAMEL CARAVANS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'ML_DJENNE_MUD_MOSQUE', label: '🕌 ARID DJENNÉ • BANCO MUD WALLS, SAND & CAMELS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'ML_DOGON_CLIFF', label: '🧗 DOGON COUNTRY • BANDIAGARA CLIFF & GRANARIES', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'ML_SEGOU_RIVER', label: '🌳 SÉGOU • SANDY ARID PLAINS, BAOBABS, MUD HOUSES & GREEN NIGER RIVER', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'ML_MAIZE_STREAM_BRIDGES', label: '🌾 MALI PLAINS • DRY GRASS, GRAZING CATTLE, MUD HOUSES & STREAM BRIDGES', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'GN_FOUTA_WATERFALLS', label: '💧 FOUTA-DJALON • RED MESAS, FALLS & PINES', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'GN_BAUXITE_COAST', label: '⚓ BAUXITE COAST • CONVEYORS, CARGO SHIPS & PALMS', surface: 'asphalt', minDay: 1, showOcean: true, showMamelles: false, showBridges: false },
             { id: 'BF_TIEBELE_PAINTED', label: '🎨 TIÉBÉLÉ • PAINTED KASSENA COMPOUNDS & ACACIAS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
@@ -12796,6 +13267,8 @@ function initGame() {
             ML_DESERT_DUNES:             ['ML_DJENNE_MUD_MOSQUE', 'ML_DOGON_CLIFF'],
             ML_DJENNE_MUD_MOSQUE:        ['ML_DESERT_DUNES', 'ML_DOGON_CLIFF', 'WOODEN_WATER_BRIDGE', 'VILLAGE_SLABS'],
             ML_DOGON_CLIFF:              ['ML_DESERT_DUNES', 'ML_DJENNE_MUD_MOSQUE', 'VILLAGE_SLABS'],
+            ML_SEGOU_RIVER:              ['ML_MAIZE_STREAM_BRIDGES', 'ML_SEGOU_RIVER'],
+            ML_MAIZE_STREAM_BRIDGES:     ['ML_SEGOU_RIVER', 'THIES_GARDENS', 'VILLAGE_SLABS'],
             GN_FOUTA_WATERFALLS:         ['RURAL_FOREST_STREAMS', 'RURAL_BAMBOO_FLAMBOYANT', 'RURAL_FOREST_FORD', 'THIES_GARDENS', 'VILLAGE_SLABS'],
             GN_BAUXITE_COAST:            ['WOODEN_WATER_BRIDGE', 'CORNICHE', 'SKYSCRAPER_CBD', 'VILLAGE_SLABS', 'URBAN'],
             BF_TIEBELE_PAINTED:          ['BF_BANFORA_DOMES', 'RURAL_WIDE_PLAINS', 'RURAL_LOCAL_MARKET', 'VILLAGE_SLABS', 'THIES_GARDENS', 'URBAN'],
@@ -12851,22 +13324,22 @@ function initGame() {
                     : ((sameFamily.length > 0 && Math.random() < 0.65)
                         ? sameFamily
                         : (gentleStep.length > 0 ? gentleStep : neighbors));
-                const chosenId = pickList[sceneryCycleCursor % pickList.length];
+                const chosenId = pickList[Math.floor(Math.random() * pickList.length)];
                 sceneryCycleCursor++;
                 const found = SCENERY_ZONES.find(z => z.id === chosenId);
                 if (found) return found;
             }
 
-            // 2) Repli ordonné dans preferredZones en suivant l'ordre séquentiel naturel de la ville
+            // 2) Repli organique non-séquentiel dans preferredZones (évite la boucle fixe A -> B -> C -> A)
             const orderedPool = preferredIds.map(id => SCENERY_ZONES.find(z => z.id === id)).filter(Boolean);
             if (orderedPool.length > 1) {
-                const curPos = orderedPool.findIndex(z => z.id === curId);
-                if (curPos >= 0) {
-                    return orderedPool[(curPos + 1) % orderedPool.length];
+                const others = orderedPool.filter(z => z.id !== curId);
+                const sameFamPool = others.filter(z => getCanonicalSurfaceFamily(z.surface) === fromFam);
+                if (sameFamPool.length > 0 && Math.random() < 0.65) {
+                    return sameFamPool[Math.floor(Math.random() * sameFamPool.length)];
                 }
-                const sameFamPool = orderedPool.filter(z => z.id !== curId && getCanonicalSurfaceFamily(z.surface) === fromFam);
-                if (sameFamPool.length > 0) {
-                    return sameFamPool[sceneryCycleCursor++ % sameFamPool.length];
+                if (others.length > 0) {
+                    return others[Math.floor(Math.random() * others.length)];
                 }
             }
             return orderedPool.find(z => z.id !== curId) || fromZone || SCENERY_ZONES[0];
@@ -14835,7 +15308,16 @@ function initGame() {
             );
         }
 
-        function isUntracedVillageRoadActive(surfaceType = 'dirt') {
+        function isMaliSegouOrSikassoActive(curZoneId = '') {
+            if (curZoneId === 'ML_SEGOU_RIVER' || curZoneId === 'ML_MAIZE_STREAM_BRIDGES') return true;
+            if (activeCountryId !== 'MALI') return false;
+            const mCities = (typeof getCountryCities === 'function') ? getCountryCities('MALI') : [];
+            const cObj = mCities[Math.max(0, Math.min(mCities.length - 1, activeCityIndex || 0))];
+            return Boolean(cObj && (cObj.id === 'ML_SEGOU' || cObj.id === 'ML_SIKASSO'));
+        }
+
+        function isUntracedVillageRoadActive(surfaceType = 'dirt', curZoneId = '') {
+            if (isMaliSegouOrSikassoActive(curZoneId)) return true;
             if (surfaceType !== 'dirt') return false;
             const localDay = (typeof getCountryLocalDayNumber === 'function')
                 ? getCountryLocalDayNumber(activeCountryId, currentDay)
@@ -14878,10 +15360,11 @@ function initGame() {
                 slice.userData.vergeGrassInst.updateMatrix();
             }
 
-            if (surfaceType === 'dirt') {
+            const isMaliSeamlessPlain = isMaliSegouOrSikassoActive(curZoneId);
+            if (surfaceType === 'dirt' || isMaliSeamlessPlain) {
                 const isGoreeSandBeach = (curZoneId === 'SN_GOREE_SAND_BEACH');
                 const isGoreeIslandZone = (isGoreeSandBeach || curZoneId === 'SN_GOREE_COLONIAL' || curZoneId === 'SN_GOREE_SLAVE_RUINS');
-                const untracedVillage = isUntracedVillageRoadActive(surfaceType) && !isGoreeIslandZone;
+                const untracedVillage = (isMaliSeamlessPlain || isUntracedVillageRoadActive(surfaceType, curZoneId)) && !isGoreeIslandZone;
                 slice.userData.untracedVillageRoad = untracedVillage;
                 if (slice.userData.roadMesh) {
                     slice.userData.roadMesh.scale.set(untracedVillage ? 2.25 : 1, 1, 1);
@@ -14895,9 +15378,11 @@ function initGame() {
                 const isRedLateriteCountry = !isGoreeIslandZone && (activeCountryId === 'COTE_DIVOIRE' || activeCountryId === 'GUINEE');
                 const isOchreSahelCountry = !isGoreeIslandZone && (activeCountryId === 'MALI' || activeCountryId === 'BURKINA');
                 const isDarkVolcanicCountry = !isGoreeIslandZone && (activeCountryId === 'CAMEROUN' || activeCountryId === 'GHANA');
-                slice.userData.roadMesh.material = isGoreeIslandZone
-                    ? BIOME_MATS.sand
-                    : (isRedLateriteCountry ? matLateriteRed : (isOchreSahelCountry ? matSudanoAdobe : (isDarkVolcanicCountry ? matDirtRut : matDirtRoad)));
+                slice.userData.roadMesh.material = isMaliSeamlessPlain
+                    ? (curZoneId === 'ML_SEGOU_RIVER' ? BIOME_MATS.sand : BIOME_MATS.sandDark)
+                    : (isGoreeIslandZone
+                        ? BIOME_MATS.sand
+                        : (isRedLateriteCountry ? matLateriteRed : (isOchreSahelCountry ? matSudanoAdobe : (isDarkVolcanicCountry ? matDirtRut : matDirtRoad))));
                 // Bordures : sable humide sur la plage, ou sable bordé de quelques pierres anciennes par intermittence dans les ruelles de Gorée
                 const goreeCurbMat = (!isGoreeSandBeach && (idx % 4 === 0)) ? matStoneCurb : BIOME_MATS.sandDark;
                 slice.userData.curbL.material = isGoreeIslandZone ? goreeCurbMat : (isRedLateriteCountry ? matSudanoDarkClay : matDirtRut);
@@ -14913,7 +15398,7 @@ function initGame() {
                 slice.userData.sideR.material = vergeBlockMats;
                 slice.userData.dashes.visible = false;
                 slice.userData.slabJoints.visible = false;
-                slice.userData.dirtDetails.visible = !isGoreeSandBeach;
+                slice.userData.dirtDetails.visible = !isGoreeSandBeach && !isMaliSeamlessPlain;
                 slice.userData.hideVergeGrass = hideVergeGrass;
                 if (slice.userData.vergeGrassInst) slice.userData.vergeGrassInst.visible = !hideVergeGrass;
                 if (slice.userData.goreeSandSlabsGroup) {
@@ -17257,8 +17742,13 @@ function initGame() {
             const basaltRock = new THREE.Mesh(new THREE.BoxGeometry(2.2 + (i % 3) * 0.6, 1.6, 2.4), matBasalt);
             basaltRock.position.set(-13.4 - (i % 2) * 1.1, -1.1, (i % 2 === 0 ? 4 : -4));
             basaltRock.rotation.y = 0.35 * i;
-            const palmL = createPolishedCubicPalm(4.5);
-            palmL.position.set(-9.5, 0, 5);
+            const orgH = (seed) => {
+                const v = Math.sin((i + 1) * 17.31 + seed * 41.73) * 43758.5453;
+                return v - Math.floor(v);
+            };
+            const palmL = createPolishedCubicPalm(4.1 + orgH(1) * 1.15);
+            palmL.position.set(-9.4 - orgH(2) * 0.75, 0, (orgH(3) - 0.5) * 14.0);
+            palmL.rotation.y = orgH(4) * Math.PI * 2;
             cornicheGroup.add(seaWall, wallCap, wallPillar, basaltRock, palmL);
 
             // 2. Urbain modulable sans répétition (hauteurs, retraits de façade & gabarits variés en quinconce !)
@@ -17289,11 +17779,12 @@ function initGame() {
             // 3. Sahel / Mamelles / Collines Ocres (baobabs sculptés, rochers de latérite & herbes dorées)
             const sahelLeftGroup = new THREE.Group();
             const sahelStepped = createMinecraftSteppedTerrainAndGrass(i, 'savanna', 15.2);
-            const baobabTreeL = createPolishedCubicTree(3.4, 3.8, matForestDeep, matFoliage, true);
-            baobabTreeL.position.set(-11.6, 0, -3);
-            const latRock = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.25, 1.9), matLateriteRed);
-            latRock.position.set(-14.2, 0.55, 5.0);
-            latRock.rotation.y = 0.4;
+            const baobabTreeL = createPolishedCubicTree(3.0 + orgH(5) * 1.2, 3.3 + orgH(6) * 1.1, matForestDeep, matFoliage, true);
+            baobabTreeL.position.set(-11.2 - orgH(7) * 2.2, 0, (orgH(8) - 0.5) * 13.0);
+            baobabTreeL.rotation.y = orgH(9) * Math.PI * 2;
+            const latRock = new THREE.Mesh(new THREE.BoxGeometry(1.7 + orgH(10) * 1.0, 1.0 + orgH(11) * 0.65, 1.6 + orgH(12) * 0.9), matLateriteRed);
+            latRock.position.set(-13.4 - orgH(13) * 2.6, 0.55, (orgH(14) - 0.5) * 14.0);
+            latRock.rotation.y = orgH(15) * Math.PI * 2;
             sahelLeftGroup.add(sahelStepped, baobabTreeL, latRock);
 
             // 4. VDN & Grands Boulevards Africains (lampadaires doubles, haies taillées & drapeaux/fanions)
@@ -17317,10 +17808,12 @@ function initGame() {
             toubaL.position.set(-15.2, 0, 0);
             const toubaR = createToubaMosqueLandmark(i % 4 === 1);
             toubaR.position.set(15.2, 0, -2);
-            const palmToubaL = createPolishedCubicPalm(4.8);
-            palmToubaL.position.set(-9.6, 0, 6);
-            const palmToubaR = createPolishedCubicPalm(4.6);
-            palmToubaR.position.set(9.6, 0, -6);
+            const palmToubaL = createPolishedCubicPalm(4.2 + orgH(16) * 1.3);
+            palmToubaL.position.set(-9.4 - orgH(17) * 1.1, 0, (orgH(18) - 0.5) * 14.0);
+            palmToubaL.rotation.y = orgH(19) * Math.PI * 2;
+            const palmToubaR = createPolishedCubicPalm(4.1 + orgH(20) * 1.3);
+            palmToubaR.position.set(9.4 + orgH(21) * 1.1, 0, (orgH(22) - 0.5) * 14.0);
+            palmToubaR.rotation.y = orgH(23) * Math.PI * 2;
             toubaBothSidesGroup.add(toubaL, toubaR, palmToubaL, palmToubaR);
 
             // 6A. Thiès • Voie Ferrée & Passage à niveau (rails parallèles, traverses, wagons stationnés & croix de Saint-André)
@@ -17613,7 +18106,8 @@ function initGame() {
             gbShadow.rotation.x = -Math.PI / 2;
             gbShadow.position.set(0.65, 0.03, -0.35);
             giantBaobab.add(gbShadow, gbTrunk, gbCrown1, gbCrown2);
-            giantBaobab.position.set(i % 2 === 0 ? 12.5 : -12.5, 0, -6);
+            giantBaobab.position.set((orgH(24) < 0.5 ? 1 : -1) * (11.8 + orgH(25) * 2.8), 0, (orgH(26) - 0.5) * 14.0);
+            giantBaobab.rotation.y = orgH(27) * Math.PI * 2;
             ruralBothSidesGroup.add(giantBaobab);
 
             if (i % 3 === 0) {
@@ -19420,6 +19914,76 @@ function initGame() {
                 rowIndex: i
             };
 
+            // Indexation organique des groupes symétriques et des éléments discrets (zéro coût par frame !)
+            const organicFlippableGroups = [
+                ruralBothSidesGroup, widePlainsBothSidesGroup, woodedForestBothSidesGroup,
+                forestTallGrassBothSidesGroup, forestFordBothSidesGroup, bambooFlamboyantBothSidesGroup,
+                forestStreamBothSidesGroup, ruralMarketBothSidesGroup, djilorBougainvilleaGroup,
+                djilorHighStreetGroup, skyscrapersBothSidesGroup, alleysBothSidesGroup,
+                toubaBothSidesGroup, thiesGardensBothSidesGroup, thiesBothSidesGroup,
+                thiesLakeParkGroup, ciKongSudanoGroup, ciManValleyGroup,
+                ciBouakeArcadesGroup, ciYakroBoulevardGroup,
+                ruralFarFlanksGroup, urbanFarFlanksBothGroup
+            ].filter(Boolean);
+            for (const bzid in countryBiomeGroups) {
+                const bCfgTmp = COUNTRY_BIOME_ZONES[bzid];
+                if (bCfgTmp && !bCfgTmp.leftSea && !bCfgTmp.noFlip && countryBiomeGroups[bzid]) {
+                    organicFlippableGroups.push(countryBiomeGroups[bzid]);
+                }
+            }
+            const overheadSet = new Set(rowOverheadItems || []);
+            const fixedWaterSet = new Set(fixedLevelWaterGroups || []);
+            const organicSkipGroups = new Set([
+                universalHillRoadUnder, universalHillLeftUnder, universalHillRightUnder,
+                leftCoastalWaterGroup, leftWideBeachWaterGroup, leftLakeWaterGroup,
+                woodenWaterBridgeGroup, abjBridgeBothSidesGroup, thiesRailBothSidesGroup,
+                djilorJettyGroup, scenicLakeBothSidesGroup, salyFishMarketGroup, salyShoreWavesGroup
+            ].filter(Boolean));
+
+            const organicPropsByGroup = new Map();
+            const _tmpBox = new THREE.Box3();
+            const _tmpSize = new THREE.Vector3();
+            row.children.forEach((grp) => {
+                if (!grp || organicSkipGroups.has(grp)) return;
+                const prevVis = grp.visible;
+                grp.visible = true;
+                grp.updateMatrixWorld(true);
+                const list = [];
+                for (let ci = 0; ci < grp.children.length; ci++) {
+                    const ch = grp.children[ci];
+                    if (!ch || overheadSet.has(ch) || fixedWaterSet.has(ch)) continue;
+                    if (ch.userData && (ch.userData.onlyCoteDIvoire || ch.userData.noOrganicJitter)) continue;
+                    const absX = Math.abs(ch.position.x);
+                    if (absX < 8.4) continue; // Garde la chaussée, les bords immédiats et les arches intacts
+                    _tmpBox.setFromObject(ch);
+                    if (_tmpBox.isEmpty()) continue;
+                    _tmpBox.getSize(_tmpSize);
+                    // Ignore les sols, talus, murets ou fils continus qui couvrent toute la longueur de la rangée
+                    if (_tmpSize.z >= 14.5 || _tmpSize.x >= 18.0) continue;
+                    const isSmall = (_tmpSize.x < 5.6 && _tmpSize.z < 5.6 && _tmpSize.y < 7.8);
+                    const isIsotropic = (_tmpSize.x < 6.2 && _tmpSize.z < 6.2 && Math.abs(_tmpSize.x - _tmpSize.z) < 2.0 && absX > 9.6);
+                    list.push({
+                        node: ch,
+                        baseX: ch.position.x,
+                        baseY: ch.position.y,
+                        baseZ: ch.position.z,
+                        baseRotY: ch.rotation.y,
+                        baseSX: ch.scale.x,
+                        baseSY: ch.scale.y,
+                        baseSZ: ch.scale.z,
+                        isSmall: isSmall,
+                        canFreeRotate: isIsotropic
+                    });
+                }
+                grp.visible = prevVis;
+                if (list.length > 0) {
+                    organicPropsByGroup.set(grp, list);
+                }
+            });
+            row.userData.organicFlippableGroups = organicFlippableGroups;
+            row.userData.organicPropsByGroup = organicPropsByGroup;
+            row.userData.organicCycleSeed = (i * 13 + 7);
+
             freezeStaticSubtree(row, new Set([...(ruralFarFlanksGroup.userData.rareWaterfallNodes || []), ...fixedLevelWaterGroups]));
             row.position.z = 12 - i * PROP_STEP;
             row.position.x = getRoadCurveX(row.position.z);
@@ -19428,6 +19992,88 @@ function initGame() {
             enableShadowCast(row);
             enableShadowReceive(row);
             roadsideProps.push(row);
+        }
+
+        let organicRecycleCounter = 1;
+        function organicPseudoRand(seed) {
+            const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+            return x - Math.floor(x);
+        }
+
+        function applyOrganicRowVariation(row, zoneId) {
+            if (!row || !row.userData) return;
+            const u = row.userData;
+            organicRecycleCounter++;
+            const seedBase = organicRecycleCounter * 37 + (u.rowIndex || 0) * 19 + (zoneId ? zoneId.length * 7 : 0);
+            u.organicCycleSeed = seedBase;
+
+            // Onde lente de densité naturelle : alterne doucement passages touffus/denses et clairières/espaces aérés
+            const densityWave = 0.5 + 0.5 * Math.sin(organicRecycleCounter * 0.41 + (u.rowIndex || 0) * 0.3);
+
+            // 1) Retournement 180° (gauche<->droite + avant<->arrière) sur les groupes symétriques visibles (zéro inversion de normales !)
+            const flippables = u.organicFlippableGroups;
+            if (flippables) {
+                for (let fi = 0; fi < flippables.length; fi++) {
+                    const fg = flippables[fi];
+                    if (!fg || !fg.visible) continue;
+                    const flip = organicPseudoRand(seedBase + fi * 11 + 3) < 0.5;
+                    fg.rotation.y = flip ? Math.PI : 0;
+                    fg.updateMatrix();
+                }
+            }
+
+            // 2) Variation organique individuelle sur chaque prop discret des groupes visibles
+            const propMap = u.organicPropsByGroup;
+            if (propMap) {
+                let grpIdx = 0;
+                propMap.forEach((items, grp) => {
+                    grpIdx++;
+                    if (!grp || !grp.visible) return;
+                    const count = items.length;
+                    for (let pi = 0; pi < count; pi++) {
+                        const it = items[pi];
+                        const n = it.node;
+                        const k = seedBase + grpIdx * 29 + pi * 13;
+
+                        // Respirations / clairières naturelles sur éléments secondaires (sans jamais vider totalement la rangée)
+                        const allowHide = (count >= 3 && (it.isSmall || pi > 0));
+                        const hideChance = it.isSmall ? (0.12 + (1.0 - densityWave) * 0.22) : (0.06 + (1.0 - densityWave) * 0.14);
+                        if (allowHide && organicPseudoRand(k + 1) < hideChance) {
+                            n.visible = false;
+                            continue;
+                        }
+                        n.visible = true;
+
+                        // Décalage longitudinal Z non linéaire (casse le rythme rigide de 22m)
+                        const zSpan = it.isSmall ? 3.2 : 2.1;
+                        const newZ = Math.max(-10.2, Math.min(10.2, it.baseZ + (organicPseudoRand(k + 2) - 0.5) * 2.0 * zSpan));
+
+                        // Recul / avancée latérale X (toujours sécurisé hors de la chaussée)
+                        const sgnX = it.baseX >= 0 ? 1 : -1;
+                        const baseAbsX = Math.abs(it.baseX);
+                        const xShift = (organicPseudoRand(k + 3) - 0.28) * (it.isSmall ? 2.6 : 1.9);
+                        const safeAbsX = Math.max(8.7, baseAbsX + xShift);
+                        n.position.set(sgnX * safeAbsX, it.baseY, newZ);
+
+                        // Rotation organique (libre pour végétation/rochers, subtile pour bâtiments)
+                        if (it.canFreeRotate) {
+                            n.rotation.y = it.baseRotY + organicPseudoRand(k + 4) * Math.PI * 2;
+                        } else {
+                            n.rotation.y = it.baseRotY + (organicPseudoRand(k + 4) - 0.5) * 0.13;
+                        }
+
+                        // Variations naturelles d'échelle (hauteur de canopée / skyline vivante)
+                        const sY = it.isSmall
+                            ? (0.78 + organicPseudoRand(k + 5) * 0.46)
+                            : (0.86 + organicPseudoRand(k + 5) * 0.30);
+                        const sXZ = it.isSmall
+                            ? (0.84 + organicPseudoRand(k + 6) * 0.36)
+                            : (0.93 + organicPseudoRand(k + 6) * 0.15);
+                        n.scale.set(it.baseSX * sXZ, it.baseSY * sY, it.baseSZ * sXZ);
+                        n.updateMatrix();
+                    }
+                });
+            }
         }
 
         function applyZoneStyleToRow(row, zoneId) {
@@ -19481,19 +20127,26 @@ function initGame() {
             const isLushTropicalCity = (activeCountryId === 'GUINEE' || activeCountryId === 'CAMEROUN');
             const isModernBoulevardCity = (activeCountryId === 'COTE_DIVOIRE' || activeCountryId === 'GHANA');
 
+            const orgMixRoll = organicPseudoRand((organicRecycleCounter + 1) * 23 + rIdx * 17);
+            const orgMixRoll2 = organicPseudoRand((organicRecycleCounter + 1) * 31 + rIdx * 13);
+            const sahelOpenSlot = isSahelOpenLayout && zoneId === 'URBAN' && orgMixRoll < 0.34;
+            const modernBlvdSlot = isModernBoulevardCity && zoneId === 'URBAN' && orgMixRoll < 0.46;
+            const lushGardenSlot = isLushTropicalCity && zoneId === 'URBAN' && orgMixRoll < 0.36;
+            const urbanPocketPark = (zoneId === 'URBAN' && !isSahelOpenLayout && !isLushTropicalCity && orgMixRoll2 < 0.16);
+
             row.userData.cornicheGroup.visible = (zoneId === 'CORNICHE' || zoneId === 'ABIDJAN_LAGUNE');
-            row.userData.urbanLeftGroup.visible = (zoneId === 'URBAN' || zoneId === 'VILLAGE_SLABS') && !(isSahelOpenLayout && rIdx % 3 === 1);
-            row.userData.sahelLeftGroup.visible = (zoneId === 'MAMELLES' || isPlateauFalaise || (isSahelOpenLayout && zoneId === 'URBAN' && rIdx % 3 === 1));
-            row.userData.vdnLeftGroup.visible = (zoneId === 'VDN' || (isModernBoulevardCity && zoneId === 'URBAN' && rIdx % 2 === 0));
+            row.userData.urbanLeftGroup.visible = (zoneId === 'URBAN' || zoneId === 'VILLAGE_SLABS') && !sahelOpenSlot && !urbanPocketPark;
+            row.userData.sahelLeftGroup.visible = (zoneId === 'MAMELLES' || isPlateauFalaise || sahelOpenSlot);
+            row.userData.vdnLeftGroup.visible = (zoneId === 'VDN' || modernBlvdSlot);
             row.userData.toubaBothSidesGroup.visible = (activeCountryId === 'SENEGAL') && (isTouba || isToubaPalms);
             if (row.userData.thiesRailBothSidesGroup) row.userData.thiesRailBothSidesGroup.visible = (activeCountryId === 'SENEGAL') && isThiesRail;
             if (row.userData.thiesGardensBothSidesGroup) {
-                row.userData.thiesGardensBothSidesGroup.visible = isThiesGardens || (isLushTropicalCity && zoneId === 'URBAN' && rIdx % 3 === 2);
+                row.userData.thiesGardensBothSidesGroup.visible = isThiesGardens || lushGardenSlot || urbanPocketPark;
             }
             row.userData.thiesBothSidesGroup.visible = (activeCountryId === 'SENEGAL') && isThies;
             if (row.userData.thiesLakeParkGroup) row.userData.thiesLakeParkGroup.visible = (activeCountryId === 'SENEGAL') && isThiesLakePark;
             if (row.userData.alleysBothSidesGroup) row.userData.alleysBothSidesGroup.visible = isAlleys;
-            row.userData.cityRightGroup.visible = isStandardCity && !(isSahelOpenLayout && rIdx % 4 === 2);
+            row.userData.cityRightGroup.visible = isStandardCity && !urbanPocketPark && !(isSahelOpenLayout && orgMixRoll2 < 0.28);
             row.userData.ruralBothSidesGroup.visible = (isRuralVillage || isPlateauFalaise);
             if (row.userData.woodenWaterBridgeGroup) row.userData.woodenWaterBridgeGroup.visible = isWoodenWaterBridge;
             if (row.userData.djilorBougainvilleaGroup) row.userData.djilorBougainvilleaGroup.visible = isDjilorBougainvillea;
@@ -19518,7 +20171,7 @@ function initGame() {
                 }
             }
             const isBigMetropolis = !isCurrentStageRural(activeCountryId, currentDay) && ((activeCountryId === 'SENEGAL' && currentDay >= 11) || (activeCountryId !== 'SENEGAL' && activeCityIndex >= 3));
-            const showMetroTowersMix = isBigMetropolis && ((zoneId === 'VDN' && rIdx % 2 === 1) || (zoneId === 'ABIDJAN_LAGUNE' && rIdx % 3 === 0));
+            const showMetroTowersMix = isBigMetropolis && ((zoneId === 'VDN' && orgMixRoll < 0.48) || (zoneId === 'ABIDJAN_LAGUNE' && orgMixRoll < 0.34));
             if (row.userData.skyscrapersBothSidesGroup) {
                 const showSky = (isSkyscraperCBD || showMetroTowersMix);
                 row.userData.skyscrapersBothSidesGroup.visible = showSky;
@@ -19609,6 +20262,9 @@ function initGame() {
                     row.userData.cityLandmarksByCountry[cid].visible = (allowCityMonument && cid === activeCountryId);
                 }
             }
+
+            // Applique la variation organique dynamique à chaque apparition / recyclage de la rangée
+            applyOrganicRowVariation(row, zoneId);
         }
 
         // =========================================================================
@@ -20500,8 +21156,73 @@ function initGame() {
                     rampCliffIn.add(cliffBush);
                 }
 
-                innerMount.add(rampRuralIn, rampUrbanWallIn, rampCliffIn);
-                outerMount.add(rampRuralOut, rampUrbanWallOut);
+                // Séparateur & bordure de rampe ARIDE / SAHEL / MALI (talus sable/terre, muret banco, herbes sèches & rochers ocre)
+                const rampAridIn = new THREE.Group();
+                const rampAridOut = new THREE.Group();
+                const aridBermIn = new THREE.Mesh(new THREE.BoxGeometry(2.5, 7.2, segDepth), BIOME_MATS.sandDark);
+                aridBermIn.position.set(1.30, 2.1, 0);
+                const aridMudWallIn = new THREE.Mesh(new THREE.BoxGeometry(0.75, 2.4, segDepth * 0.96), BIOME_MATS.mud);
+                aridMudWallIn.position.set(0.42, 1.2, 0);
+                const aridCapIn = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.55, segDepth), BIOME_MATS.sand);
+                aridCapIn.position.set(1.32, 5.85, 0);
+                rampAridIn.add(aridBermIn, aridMudWallIn, aridCapIn);
+                if (s % 2 === 0) {
+                    const dryTuftIn = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.35, 0.95), matSavannaGold);
+                    dryTuftIn.position.set(1.15, 6.65, -0.9);
+                    const aridRockIn = new THREE.Mesh(new THREE.DodecahedronGeometry(0.92, 0), BIOME_MATS.cliffOchre);
+                    aridRockIn.position.set(0.95, 2.7, 1.4);
+                    rampAridIn.add(dryTuftIn, aridRockIn);
+                }
+                const aridRailOut = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.62, segDepth), BIOME_MATS.mud);
+                aridRailOut.position.set(0.18, 0.30, 0);
+                rampAridOut.add(aridRailOut);
+                if (s % 2 === 0) {
+                    const dryTuftOut = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.25, 0.85), BIOME_MATS.thatch);
+                    dryTuftOut.position.set(1.65, 0.55, 0.4);
+                    rampAridOut.add(dryTuftOut);
+                }
+
+                // Séparateur & bordure de rampe CÔTIER / PLAGE / GORÉE (dune de sable, muret pierre/corail, bois flotté & cocotiers)
+                const rampCoastalIn = new THREE.Group();
+                const rampCoastalOut = new THREE.Group();
+                const coastDuneIn = new THREE.Mesh(new THREE.BoxGeometry(2.5, 6.8, segDepth), BIOME_MATS.sand);
+                coastDuneIn.position.set(1.30, 1.9, 0);
+                const coastStoneIn = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.45, segDepth * 0.95), matCornicheWall);
+                coastStoneIn.position.set(0.36, 0.72, 0);
+                rampCoastalIn.add(coastDuneIn, coastStoneIn);
+                if (s % 2 === 0) {
+                    const coastPalmIn = createPolishedCubicPalm(4.4 + (s % 3) * 0.45);
+                    coastPalmIn.position.set(1.55, 0.2, 0);
+                    rampCoastalIn.add(coastPalmIn);
+                }
+                const coastRailOut = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.64, segDepth), matTrunk);
+                coastRailOut.position.set(0.12, 0.32, 0);
+                rampCoastalOut.add(coastRailOut);
+                if (s % 3 === 0) {
+                    const coastPalmOut = createPolishedCubicPalm(4.2);
+                    coastPalmOut.position.set(2.05, -0.2, 0);
+                    rampCoastalOut.add(coastPalmOut);
+                }
+
+                // Séparateur & bordure de rampe LATÉRITE ROUGE (talus rouge latérite + arbres tropicaux)
+                const rampLateriteIn = new THREE.Group();
+                const rampLateriteOut = new THREE.Group();
+                const latBermIn = new THREE.Mesh(new THREE.BoxGeometry(2.5, 7.2, segDepth), matLateriteRed);
+                latBermIn.position.set(1.30, 2.1, 0);
+                const latCapIn = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.55, segDepth), matForestLush);
+                latCapIn.position.set(1.32, 5.85, 0);
+                rampLateriteIn.add(latBermIn, latCapIn);
+                if (s % 2 === 0) {
+                    const latTreeIn = createPolishedCubicTree(4.3, 3.2, matForestDeep, matForestLush, false);
+                    latTreeIn.position.set(1.55, 0.1, -0.8);
+                    rampLateriteIn.add(latTreeIn);
+                }
+                const latRailOut = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.62, segDepth), matSudanoDarkClay);
+                latRailOut.position.set(0.16, 0.31, 0);
+                rampLateriteOut.add(latRailOut);
+
+                innerMount.add(rampRuralIn, rampAridIn, rampCoastalIn, rampLateriteIn, rampUrbanWallIn, rampCliffIn);
+                outerMount.add(rampRuralOut, rampAridOut, rampCoastalOut, rampLateriteOut, rampUrbanWallOut);
 
                 // =============================================================
                 // PANORAMAS DE LA SECTION DÉTACHÉE À 2 VOIES (165m .. 555m)
@@ -21367,6 +22088,12 @@ function initGame() {
                     entryArrowsDown: entryArrowsDown,
                     rampRuralIn: rampRuralIn,
                     rampRuralOut: rampRuralOut,
+                    rampAridIn: rampAridIn,
+                    rampAridOut: rampAridOut,
+                    rampCoastalIn: rampCoastalIn,
+                    rampCoastalOut: rampCoastalOut,
+                    rampLateriteIn: rampLateriteIn,
+                    rampLateriteOut: rampLateriteOut,
                     rampUrbanWallIn: rampUrbanWallIn,
                     rampUrbanWallOut: rampUrbanWallOut,
                     rampCliffIn: rampCliffIn,
@@ -21447,49 +22174,103 @@ function initGame() {
             );
             const showTwoLaneDash = (ratio > 0.58);
 
-            const isZoneRural = Boolean(!activeSceneryZone || activeSceneryZone.surface === 'dirt' || isCurrentStageRural(activeCountryId, currentDay));
+            const curZoneId = activeSceneryZone ? activeSceneryZone.id : '';
+            const curSurf = activeSceneryZone ? activeSceneryZone.surface : 'dirt';
+            const isZoneRural = Boolean(!activeSceneryZone || curSurf === 'dirt' || isCurrentStageRural(activeCountryId, currentDay));
             const hasOceanCue = Boolean(activeSceneryZone && activeSceneryZone.showOcean);
-            const isForestCue = Boolean(activeSceneryZone && (isCoveredCanopyForestZone(activeSceneryZone.id) || activeSceneryZone.id === 'RURAL_FOREST_STREAMS' || activeSceneryZone.id === 'CI_MAN_MOUNTAIN_VALLEY' || activeSceneryZone.id === 'GN_FOUTA_WATERFALLS' || activeSceneryZone.id === 'CM_MOUNT_PLANTATION'));
+            const isForestCue = Boolean(activeSceneryZone && (isCoveredCanopyForestZone(curZoneId) || curZoneId === 'RURAL_FOREST_STREAMS' || curZoneId === 'CI_MAN_MOUNTAIN_VALLEY' || curZoneId === 'GN_FOUTA_WATERFALLS' || curZoneId === 'CM_MOUNT_PLANTATION'));
+            const isCoastalDecorCue = Boolean(
+                hasOceanCue || curZoneId === 'DAKAR_BEACH' || curZoneId === 'SALY_BEACH_LIFE' ||
+                curZoneId === 'SALY_FISH_MARKET' || curZoneId === 'SALY_SHORE_WAVES' ||
+                curZoneId === 'DJILOR_SINE_SALOUM_JETTY' || curZoneId === 'SN_GOREE_SAND_BEACH' ||
+                curZoneId === 'SN_GOREE_COLONIAL' || curZoneId === 'SN_GOREE_SLAVE_RUINS' ||
+                curZoneId === 'GH_CAPE_COAST_FORT' || curZoneId === 'GN_BAUXITE_COAST'
+            );
+            const isAridDecorCue = Boolean(
+                themeId === 'MALI_DESERT_BANCO' ||
+                activeCountryId === 'MALI' ||
+                curZoneId === 'ML_DESERT_DUNES' || curZoneId === 'ML_DJENNE_MUD_MOSQUE' ||
+                curZoneId === 'ML_DOGON_CLIFF' || curZoneId === 'ML_SEGOU_RIVER' ||
+                curZoneId === 'ML_MAIZE_STREAM_BRIDGES' || curZoneId === 'SN_BAOL_SAHEL_BAOBAB' ||
+                curZoneId === 'DJILOR_RURAL' || curZoneId === 'RURAL_WIDE_PLAINS' ||
+                curZoneId === 'DJILOR_BOUGAINVILLEA_LODGE' || curZoneId === 'BF_TIEBELE_PAINTED' ||
+                curZoneId === 'CI_KONG_SUDANO' || curZoneId === 'CM_RHUMSIKI_NEEDLES' || curZoneId === 'MAMELLES'
+            );
+            const isLateriteCue = Boolean(
+                !isAridDecorCue && !isCoastalDecorCue && isZoneRural &&
+                (activeCountryId === 'COTE_DIVOIRE' || activeCountryId === 'GUINEE' || activeCountryId === 'BURKINA')
+            );
+            const rampStyleKey = isCoastalDecorCue
+                ? 'coastal'
+                : (isAridDecorCue ? 'arid' : (isLateriteCue ? 'laterite' : (isZoneRural ? 'forest' : 'urban')));
             const ruralBackdropKind = (hasOceanCue && sideSign < 0) ? 'sea' : (isForestCue ? 'forest' : 'village');
             const ruralInnerKind = isForestCue ? 'village' : ((hasOceanCue && sideSign > 0) ? 'sea' : 'forest');
             const committedBit = splitTrackState.committed ? 1 : 0;
 
             const nearSubPortalZone = (localDist < DETOUR_RAMP_LEN + 24.0) || (localDist > (SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN - 24.0));
             const roofNearCamBit = (sz > 6.5 && nearSubPortalZone) ? 1 : 0;
-            const phaseSig = `${themeId}|${sideSign}|${isRampPhase ? 1 : 0}|${isEntryBoostZone ? 1 : 0}|${isPortalZone ? 1 : 0}|${showTwoLaneDash ? 1 : 0}|${roofNearCamBit}|${committedBit}|${isZoneRural ? 1 : 0}|${ruralBackdropKind}|${ruralInnerKind}`;
+            const phaseSig = `${themeId}|${sideSign}|${isRampPhase ? 1 : 0}|${isEntryBoostZone ? 1 : 0}|${isPortalZone ? 1 : 0}|${showTwoLaneDash ? 1 : 0}|${roofNearCamBit}|${committedBit}|${isZoneRural ? 1 : 0}|${ruralBackdropKind}|${ruralInnerKind}|${rampStyleKey}|${curSurf}`;
             if (u.lastPhaseSig === phaseSig) return;
             u.lastPhaseSig = phaseSig;
 
-            u.deckDirt.visible = isRuralSurface;
-            u.deckAsphalt.visible = !isRuralSurface;
-            u.underSubBaseDirt.visible = isRuralSurface && isUp;
-            u.underSubBaseUrban.visible = !isRuralSurface && isUp;
+            // Les entrées et sorties de raccourci épousent le revêtement et les couleurs exactes du décor traversé !
+            const showRuralDeck = isRampPhase ? (curSurf === 'dirt' || curSurf === 'slabs') : isRuralSurface;
+            if (showRuralDeck) {
+                if (curSurf === 'slabs') {
+                    u.deckDirt.material = matSlabRoad;
+                    u.underSubBaseDirt.material = matStoneCurb;
+                } else if (isAridDecorCue) {
+                    u.deckDirt.material = (activeCountryId === 'MALI' || curZoneId === 'SN_BAOL_SAHEL_BAOBAB') ? BIOME_MATS.sandDark : matSudanoAdobe;
+                    u.underSubBaseDirt.material = BIOME_MATS.mud;
+                } else if (isCoastalDecorCue) {
+                    u.deckDirt.material = BIOME_MATS.sand;
+                    u.underSubBaseDirt.material = BIOME_MATS.sandDark;
+                } else if (isLateriteCue) {
+                    u.deckDirt.material = matLateriteRed;
+                    u.underSubBaseDirt.material = matSudanoDarkClay;
+                } else {
+                    u.deckDirt.material = matDirtRoad;
+                    u.underSubBaseDirt.material = matCliffOchre;
+                }
+            }
 
-            u.centerDashDirt.visible = isRuralSurface && showTwoLaneDash;
-            u.centerDashAsphalt.visible = !isRuralSurface && showTwoLaneDash;
+            u.deckDirt.visible = showRuralDeck;
+            u.deckAsphalt.visible = !showRuralDeck;
+            u.underSubBaseDirt.visible = showRuralDeck && isUp;
+            u.underSubBaseUrban.visible = !showRuralDeck && isUp;
+
+            u.centerDashDirt.visible = showRuralDeck && showTwoLaneDash;
+            u.centerDashAsphalt.visible = !showRuralDeck && showTwoLaneDash;
 
             u.entryArrowsUp.visible = isEntryBoostZone && isUp;
             u.entryArrowsDown.visible = isEntryBoostZone && !isUp;
 
-            // Séparation bien matérialisée (mur, arbres ou falaise) dès le départ de la rampe d'entrée
-            // pour voir clairement d'où part le raccourci, sans jamais empiéter sur la route principale.
-            // Les décors complets (panoramas, bordures extérieures, sortie) ne se positionnent que si le joueur prend le raccourci !
+            // Séparation d'entrée et de sortie assortie au décor actif (aride/banco, côtier/palmiers, latérite, forêt, falaise ou mur urbain)
             const isCommitted = Boolean(splitTrackState.committed);
             const isEntrySeparation = (localDist >= 18.0 && localDist <= DETOUR_RAMP_LEN && ratio > 0.06);
             const inSafeRampDecorZone = isRampPhase && localDist >= 26.0 && localDist <= (SPLIT_TOTAL_SPAN - 50.0);
             const allowInnerSeparator = (isCommitted && inSafeRampDecorZone && ratio > 0.14) || (!isCommitted && isEntrySeparation);
             const allowOuterRampDecor = isCommitted && inSafeRampDecorZone;
 
-            const useCliffSeparator = (themeId === 'UP_MOUNTAIN' || themeId === 'UP_OCEAN_CLIFF' || themeId === 'DOWN_GOREE_CAVE');
-            const useTreeSeparator = !useCliffSeparator && isRuralSurface;
-            const useWallSeparator = !useCliffSeparator && !isRuralSurface;
+            const useCliffSeparator = (themeId === 'UP_MOUNTAIN' || themeId === 'UP_OCEAN_CLIFF' || themeId === 'DOWN_GOREE_CAVE') && !isAridDecorCue && !isCoastalDecorCue;
+            const useAridRamp = !useCliffSeparator && (rampStyleKey === 'arid');
+            const useCoastalRamp = !useCliffSeparator && (rampStyleKey === 'coastal');
+            const useLateriteRamp = !useCliffSeparator && (rampStyleKey === 'laterite');
+            const useForestRamp = !useCliffSeparator && (rampStyleKey === 'forest');
+            const useUrbanRamp = !useCliffSeparator && (rampStyleKey === 'urban');
 
             if (u.rampCliffIn) u.rampCliffIn.visible = allowInnerSeparator && useCliffSeparator;
-            u.rampRuralIn.visible = allowInnerSeparator && useTreeSeparator;
-            u.rampUrbanWallIn.visible = allowInnerSeparator && useWallSeparator;
+            if (u.rampAridIn) u.rampAridIn.visible = allowInnerSeparator && useAridRamp;
+            if (u.rampCoastalIn) u.rampCoastalIn.visible = allowInnerSeparator && useCoastalRamp;
+            if (u.rampLateriteIn) u.rampLateriteIn.visible = allowInnerSeparator && useLateriteRamp;
+            u.rampRuralIn.visible = allowInnerSeparator && useForestRamp;
+            u.rampUrbanWallIn.visible = allowInnerSeparator && useUrbanRamp;
 
-            u.rampRuralOut.visible = allowOuterRampDecor && isRuralSurface;
-            u.rampUrbanWallOut.visible = allowOuterRampDecor && !isRuralSurface;
+            if (u.rampAridOut) u.rampAridOut.visible = allowOuterRampDecor && useAridRamp;
+            if (u.rampCoastalOut) u.rampCoastalOut.visible = allowOuterRampDecor && useCoastalRamp;
+            if (u.rampLateriteOut) u.rampLateriteOut.visible = allowOuterRampDecor && useLateriteRamp;
+            u.rampRuralOut.visible = allowOuterRampDecor && (useForestRamp || useCliffSeparator);
+            u.rampUrbanWallOut.visible = allowOuterRampDecor && useUrbanRamp;
 
             // UNE FOIS ENGAGÉ SUR LA SECTION DÉTACHÉE À 2 VOIES : ouverture totale sur les panoramas !
             const showPano = isCommitted && !isRampPhase;
@@ -22413,7 +23194,7 @@ function initGame() {
             scenerySwitchTimer = 0;
             // Ponts nettement plus courts (~4.5s..6.2s au lieu de 12s..16s) pour des traversées dynamiques
             const isShortBridgeZone = (zoneObj.id === 'WOODEN_WATER_BRIDGE' || zoneObj.id === 'ABIDJAN_NEW_BRIDGE');
-            nextSceneryInterval = isShortBridgeZone ? (4.5 + Math.random() * 1.7) : (11.5 + Math.random() * 4.5);
+            nextSceneryInterval = isShortBridgeZone ? (4.5 + Math.random() * 1.8) : (8.5 + Math.random() * 8.5);
 
             const locCtx = getLocationContextForDay(currentDay, activeCountryId);
             const hudFlagEl = document.getElementById('hud-city-flag');
@@ -22520,7 +23301,7 @@ function initGame() {
             'SN_BAOL_SAHEL_BAOBAB', 'DJILOR_RURAL', 'RURAL_WIDE_PLAINS',
             'DJILOR_BOUGAINVILLEA_LODGE', 'DJILOR_VILLAGE_HIGH_STREET', 'DJILOR_AERODROME_POUT',
             'TOUBA_RURAL_OUTSKIRTS', 'THIES_PLATEAU_FALAISE', 'CAMPAGNE_DIRT',
-            'CI_KONG_SUDANO', 'ML_DESERT_DUNES', 'ML_DJENNE_MUD_MOSQUE', 'ML_DOGON_CLIFF',
+            'CI_KONG_SUDANO', 'ML_DESERT_DUNES', 'ML_DJENNE_MUD_MOSQUE', 'ML_DOGON_CLIFF', 'ML_SEGOU_RIVER', 'ML_MAIZE_STREAM_BRIDGES',
             'BF_TIEBELE_PAINTED', 'CM_RHUMSIKI_NEEDLES', 'RURAL_LOCAL_MARKET'
         ]);
         const WET_FOREST_OR_WATER_ZONE_IDS = new Set([
