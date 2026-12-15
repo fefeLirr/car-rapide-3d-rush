@@ -4669,8 +4669,8 @@ function initGame() {
         function isScheduledLineDayForCountry(countryId = activeCountryId, dayNum = currentDay) {
             if (countryId === 'SENEGAL') {
                 const d = Math.max(1, dayNum | 0);
-                if (d < 8) return false; // Jamais avant le Jour 8 au Sénégal
-                const offset = d - 8;
+                if (d < 9) return false; // Jamais avant le Jour 9 au Sénégal
+                const offset = d - 9;
                 const blockIdx = Math.floor(offset / 15);
                 const slotIn15 = offset % 15;
                 const activeSlots = ensureLineBlockSlots('SENEGAL', blockIdx, 3); // 3 jours aléatoires sur 15
@@ -11123,6 +11123,9 @@ function initGame() {
             const mats = [sideHairMat, sideHairMat, topHairMat, bottomSkinMat, sideHairMat, backHairMat];
             if (frontSide === 'px') {
                 mats[0] = faceMat;
+            } else if (frontSide === 'nz') {
+                mats[5] = faceMat;
+                mats[4] = backHairMat;
             } else {
                 mats[4] = faceMat;
             }
@@ -11132,7 +11135,7 @@ function initGame() {
         function setMinecraftHeadExpression(headMesh, expression, skinHex, hairHex, frontSide = 'pz', options = {}) {
             if (!headMesh || !Array.isArray(headMesh.material)) return;
             const faceMat = getVoxelFaceMaterial(expression, skinHex, hairHex, options);
-            const idx = frontSide === 'px' ? 0 : 4;
+            const idx = frontSide === 'px' ? 0 : (frontSide === 'nz' ? 5 : 4);
             if (headMesh.material[idx] !== faceMat) {
                 headMesh.material[idx] = faceMat;
                 headMesh.material.needsUpdate = true;
@@ -11721,6 +11724,23 @@ function initGame() {
                     const duneFar = bPut(g, 'sph', [12.5], (m2 === 0 ? B.cliffOchre : B.sandDark), s * 44.5, -2.5, -z * 0.9);
                     duneFar.scale.set(1.95, 0.78, 1.55);
 
+                    // Grandes montagnes de pierres stratifiées du Sahara malien (Adrar / Hombori) en strates géologiques alternées
+                    const strataMats = [B.cliffDark, B.cliffOchre, B.cliffLight, B.mudDark, B.cliffOchre, B.cliffDark];
+                    const mBaseX = s * (46.0 + (m2 === si ? 4.0 : 0));
+                    const mBaseZ = (si ? 2.5 : -2.5);
+                    for (let st = 0; st < 6; st++) {
+                        const w = 18.0 - st * 2.15;
+                        const d = 19.5 - st * 1.95;
+                        const h = 3.2 + (st === 0 ? 1.0 : 0);
+                        bPut(g, 'box', [w, h, d], strataMats[st], mBaseX + s * (st * 0.45), 1.6 + st * 3.1, mBaseZ);
+                    }
+                    if (m3 === 1) {
+                        // Éperon rocheux stratifié secondaire plus proche de la piste
+                        for (let st = 0; st < 4; st++) {
+                            bPut(g, 'box', [9.5 - st * 1.5, 2.5, 11.0 - st * 1.4], strataMats[(st + 1) % 6], s * 33.5, 1.25 + st * 2.4, -mBaseZ * 1.8);
+                        }
+                    }
+
                     // Rochers érodés, dalles de grès sec & buissons épineux du Sahel en bord de piste
                     bPut(g, 'box', [2.8, 1.15, 2.2], B.cliffLight, s * 12.2, 0.65, z * 0.7, 0.35 * s, 0.08 * s);
                     bPut(g, 'box', [1.8, 0.82, 1.6], B.mudDark, s * 11.2, 0.48, -z * 0.9, -0.25 * s, 0);
@@ -11789,10 +11809,14 @@ function initGame() {
                 bank(B.sand);
                 [-1, 1].forEach((s, si) => {
                     const z = si ? 3.0 : -3.2;
-                    // Extension sable & dunes arrière jusqu'à ±50m
-                    bPut(g, 'box', [42.0, 0.28, 22.8], B.sand, s * 32.0, 0.06, 0);
+                    // Extension sable, dunes arrière & grandes montagnes de pierres stratifiées jusqu'à ±54m
+                    bPut(g, 'box', [46.0, 0.28, 22.8], B.sand, s * 34.0, 0.06, 0);
                     const farDune = bPut(g, 'sph', [10.0], B.sandDark, s * 38.0, -2.4, -z * 1.1);
                     farDune.scale.set(1.85, 0.62, 1.45);
+                    const djStrata = [B.cliffDark, B.cliffOchre, B.cliffLight, B.cliffOchre, B.cliffDark];
+                    for (let st = 0; st < 5; st++) {
+                        bPut(g, 'box', [16.5 - st * 2.1, 3.0, 17.5 - st * 1.8], djStrata[st], s * 49.0, 1.5 + st * 2.95, z * 0.8);
+                    }
 
                     if (m3 === 0) {
                         const x = s * 16.5;
@@ -11887,6 +11911,9 @@ function initGame() {
                         bPut(g, 'box', [0.12, 0.22, 2.75], B.tWhite, lx, 1.45, lz);
                     }
 
+                    // Ravines et chutes du Fouta-Djalon : relief d'altitude abrupt et bassins encaissés.
+                    bPut(g, 'box', [4.2, 0.18, 18.0], B.pool, s * 17.0, 0.18, 0);
+                    for (let k = 0; k < 3; k++) bPut(g, 'box', [0.38, 5.2 + (k % 2) * 1.4, 0.46], B.foam, s * (18.7 + k * 0.72), 2.7, -5.2 + k * 5.0);
                     // Pins élancés de Dalaba & orangers chargés de fruits
                     for (let k = 0; k < 2; k++) {
                         const px = s * (13.4 + k * 2.2), pz = -7.2 + k * 12.8 + si * 1.8;
@@ -11906,7 +11933,16 @@ function initGame() {
                     if (s < 0) {
                         palm(-11.6, -6 + m2 * 4, 5.8);
                         palm(-11.8, 5 - m2 * 3, 5.2);
-                        // Touffes de palétuviers / mangroves côtières & pirogue de pêche guinéenne
+                        // Estuaire guinéen : vasières, chenaux de marée et mangrove à racines échasses.
+                        bPut(g, 'box', [13.5, 0.16, 22.4], B.mudDark, -20.0, 0.10, 0);
+                        bPut(g, 'box', [4.6, 0.10, 22.0], B.pool, -16.2, 0.20, 0);
+                        for (let k=0;k<4;k++) {
+                            const mz=-8.0+k*5.2, mx=-13.6-(k%2)*1.4;
+                            bPut(g,'cyl',[0.18,0.30,2.6,6],B.baoTrunk,mx,1.35,mz);
+                            for(let root=-1;root<=1;root++){const rr=bPut(g,'box',[0.13,1.25,0.13],B.baoTrunk,mx+root*.55,.62,mz+root*.48);rr.rotation.z=root*.42;}
+                            bPut(g,'sph',[1.15],B.fGreen,mx,2.75,mz);
+                        }
+                        // Pirogue de pêche guinéenne et débarcadère de l'estuaire.
                         bPut(g, 'sph', [1.5], B.pine, -14.2, 0.35, -3.5 + m2 * 6.5);
                         if (m2 === 0) {
                             bPut(g, 'box', [11, 2.2, 3.4], B.hull, -27, -0.9, -2);
@@ -11925,6 +11961,10 @@ function initGame() {
                         for (let k = 0; k < 6; k++) bPut(g, 'box', [0.4, 5.2, 0.4], B.steel, 13.6, 2.6, -9.5 + k * 3.8);
                         bPut(g, 'box', [1.1, 0.5, 22.4], B.conveyor, 13.6, 5.3, 0);
                         bPut(g, 'box', [1.2, 0.12, 22.4], B.lava, 13.6, 5.62, 0);
+                        // Tas de bauxite rouge et quai de chargement du bassin minier de Boké-Kamsar.
+                        for(let k=0;k<3;k++){const ore=bPut(g,'sph',[2.0+k*.25],B.bauxite,25.0+k*3.2,.45,-5.5+k*5.2);ore.scale.set(1.55,.48,1.0);}
+                        bPut(g,'box',[8.5,.42,2.0],B.steel,31.5,.45,7.0);
+                        for(let k=0;k<4;k++)bPut(g,'box',[.18,3.8,.18],B.steel,28.0+k*2.3,2.2,7.0);
                         if (m2 === 1) {
                             bPut(g, 'box', [7.5, 5.0, 9.5], B.steel, 17.5, 2.75, 6);
                             bPut(g, 'box', [7.9, 0.5, 9.9], B.conveyor, 17.5, 5.5, 6);
@@ -12233,6 +12273,16 @@ function initGame() {
                 }
                 bPut(g, 'box', [5.5, 3.2, 6.5], B.mud, 15.8, 1.85, 4 - m2 * 6);
                 bPut(g, 'box', [5.8, 0.4, 6.8], B.salt, 15.8, 3.6, 4 - m2 * 6);
+                // Cocotiers, cabane et petite chute d'eau comblant la plaine sablonneuse arrière
+                palm(13.8, -6.4, 5.0);
+                palm(22.0, 5.2, 5.6);
+                palm(29.5, -3.5, 5.2);
+                hut(23.5, -4.5 + m2 * 7, B.mud, B.thatch, 1.45);
+                if (m2 === 0) {
+                    bPut(g, 'box', [4.4, 3.8, 4.8], B.cliffDark, 26.5, 1.9, 5.4);
+                    bPut(g, 'box', [0.32, 3.6, 1.2], B.foam, 24.2, 1.85, 5.4);
+                    bPut(g, 'box', [3.2, 0.14, 3.8], B.pool, 22.8, 0.18, 5.4);
+                }
             } else if (zid === 'SN_GOREE_COLONIAL') {
                 // Ruelles ensablées de Gorée entre HAUTES bâtisses coloniales colorées & délabrées (2 à 3 niveaux : ~6.4m à 8.6m), arbres ombragés & grands cocotiers !
                 bank(B.sand);
@@ -15321,11 +15371,23 @@ function initGame() {
             const tier3 = new THREE.Mesh(new THREE.BoxGeometry(crownW * 0.46, 0.85, crownW * 0.46), crownMatB);
             tier3.position.set(-0.1, height + 2.18, 0.08);
 
-            tg.add(baseRoot, trunk, tier1, tier2, tier3);
+            // Branches latérales et touffes de feuillage secondaires pour enrichir la silhouette
+            const branchL = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.26, 0.26), matTrunk);
+            branchL.position.set(-0.52, height * 0.68, 0.08);
+            branchL.rotation.z = 0.36;
+            const branchR = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.24, 0.24), matTrunk);
+            branchR.position.set(0.48, height * 0.76, -0.10);
+            branchR.rotation.z = -0.32;
+            const tuftL = new THREE.Mesh(new THREE.BoxGeometry(crownW * 0.44, 0.76, crownW * 0.44), crownMatB);
+            tuftL.position.set(-crownW * 0.44, height + 0.15, 0.16);
+            const tuftR = new THREE.Mesh(new THREE.BoxGeometry(crownW * 0.40, 0.72, crownW * 0.40), crownMatA);
+            tuftR.position.set(crownW * 0.42, height + 0.42, -0.18);
+
+            tg.add(baseRoot, trunk, branchL, branchR, tier1, tier2, tier3, tuftL, tuftR);
             return tg;
         }
 
-        // Constructeur de palmier cubique poli (stipe segmenté + couronne de palmes cubiques arquées)
+        // Constructeur de palmier cubique poli (stipe annelé, noix de coco & couronne de 8 palmes arquées)
         function createPolishedCubicPalm(height = 4.6) {
             const pg = new THREE.Group();
             const sh = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6), matSoftShadowBlob);
@@ -15335,8 +15397,20 @@ function initGame() {
             trunkLow.position.y = height * 0.275;
             const trunkHigh = new THREE.Mesh(new THREE.BoxGeometry(0.40, height * 0.52, 0.40), matTrunk);
             trunkHigh.position.set(0.08, height * 0.76, 0);
+            // Anneaux d'écorce sur le stipe + grappe de noix de coco sous la couronne
+            for (let ri = 1; ri <= 3; ri++) {
+                const ring = new THREE.Mesh(new THREE.BoxGeometry(0.58 - ri * 0.04, 0.12, 0.58 - ri * 0.04), matDirtRut);
+                ring.position.set(ri > 1 ? 0.06 : 0, height * (0.22 * ri), 0);
+                pg.add(ring);
+            }
             const crownHub = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.65, 0.85), matForestDeep);
             crownHub.position.set(0.1, height + 0.1, 0);
+            for (let ci = 0; ci < 3; ci++) {
+                const ang = ci * 2.1;
+                const coco = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22, 0), matDirtRut);
+                coco.position.set(0.1 + Math.cos(ang) * 0.34, height - 0.18, Math.sin(ang) * 0.34);
+                pg.add(coco);
+            }
 
             const frondGeoX = new THREE.BoxGeometry(2.8, 0.24, 0.68);
             const frondGeoZ = new THREE.BoxGeometry(0.68, 0.24, 2.8);
@@ -15352,8 +15426,16 @@ function initGame() {
             const fB = new THREE.Mesh(frondGeoZ, matForestLush);
             fB.position.set(0.1, height + 0.05, -1.25);
             fB.rotation.x = -0.24;
+            // Palmes diagonales supérieures pour une couronne bien fournie
+            const diagFrondGeo = new THREE.BoxGeometry(2.3, 0.18, 0.52);
+            const fD1 = new THREE.Mesh(diagFrondGeo, matForestLush);
+            fD1.position.set(0.1, height + 0.36, 0);
+            fD1.rotation.set(0.16, Math.PI / 4, 0);
+            const fD2 = new THREE.Mesh(diagFrondGeo, matFoliage);
+            fD2.position.set(0.1, height + 0.36, 0);
+            fD2.rotation.set(-0.16, -Math.PI / 4, 0);
 
-            pg.add(sh, trunkLow, trunkHigh, crownHub, fL, fR, fF, fB);
+            pg.add(sh, trunkLow, trunkHigh, crownHub, fL, fR, fF, fB, fD1, fD2);
             return pg;
         }
 
@@ -15415,10 +15497,24 @@ function initGame() {
             const door = new THREE.Mesh(new THREE.BoxGeometry(0.64, 1.18, 0.26), matTrunk);
             door.position.set(0, 0.76, w * 0.5 + 0.06);
 
+            // Détails architecturaux : faîtière de toit, fenêtres à volets, poteaux d'auvent & jarre en terre cuite
+            const finial = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.22, 0.36, 6), matThiesBrick);
+            finial.position.y = h + 1.80;
+            const winL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.56, 0.56), matTrunk);
+            winL.position.set(-w * 0.5 - 0.02, h * 0.58 + 0.20, 0);
+            const winR = winL.clone();
+            winR.position.x = w * 0.5 + 0.02;
+            const postL = new THREE.Mesh(new THREE.BoxGeometry(0.14, h * 0.92, 0.14), matTrunk);
+            postL.position.set(-w * 0.44, h * 0.46 + 0.20, w * 0.5 + 0.28);
+            const postR = postL.clone();
+            postR.position.x = w * 0.44;
+            const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.28, 0.44, 7), matThiesBrick);
+            pot.position.set(w * 0.38, 0.42, w * 0.5 + 0.22);
+
             const hutShadow = new THREE.Mesh(new THREE.PlaneGeometry(w * 2.1, w * 2.1), matSoftShadowBlob);
             hutShadow.rotation.x = -Math.PI / 2;
             hutShadow.position.set(0.45, 0.03, -0.25);
-            hut.add(hutShadow, plinth, wall, belt, roof1, roof2, roof3, doorFrame, door);
+            hut.add(hutShadow, plinth, wall, belt, roof1, roof2, roof3, finial, doorFrame, door, winL, winR, postL, postR, pot);
             return hut;
         }
 
@@ -18401,16 +18497,28 @@ function initGame() {
                 reedR.position.set(12.8, 0.65, -rz);
                 scenicLakeBothSidesGroup.add(reedL, reedR);
             }
-            if (i % 2 === 1) {
-                const lTreeX = (i % 4 === 1) ? 11.2 : -10.8;
-                const lSh = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 5.8), matSoftShadowBlob);
-                lSh.rotation.x = -Math.PI / 2;
-                lSh.position.set(lTreeX + 0.5, 0.16, 0);
-                const lTr = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.42, 4.5, 7), matTrunk);
-                lTr.position.set(lTreeX, 2.25, 0);
-                const lCr = new THREE.Mesh(new THREE.DodecahedronGeometry(2.15, 1), matForestLush);
-                lCr.position.set(lTreeX, 4.8, 0);
-                scenicLakeBothSidesGroup.add(lSh, lTr, lCr);
+            // Cocotiers, cabanes de pêcheurs & petites chutes d'eau comblant les berges du lac
+            const lkPalmL1 = createPolishedCubicPalm(4.9);
+            lkPalmL1.position.set(-13.8, 0, -5.2);
+            const lkPalmL2 = createPolishedCubicPalm(5.5);
+            lkPalmL2.position.set(-21.5, 0, 4.6);
+            const lkPalmR1 = createPolishedCubicPalm(4.6);
+            lkPalmR1.position.set(11.6, 0, (i % 2 === 0 ? -4.8 : 4.8));
+            const lkHutL = createHutMesh(i % 2 === 0);
+            lkHutL.position.set(-18.2, 0, (i % 2 === 0 ? 1.5 : -3.8));
+            lkHutL.rotation.y = Math.PI / 2;
+            scenicLakeBothSidesGroup.add(lkPalmL1, lkPalmL2, lkPalmR1, lkHutL);
+            if (i % 2 === 0) {
+                // Petite chute d'eau rocheuse côté gauche se jetant dans un bassin clair
+                const lkRock = new THREE.Mesh(new THREE.BoxGeometry(5.0, 4.8, 5.4), matBasalt);
+                lkRock.position.set(-25.5, 2.4, -2.5);
+                const lkCap = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.48, 5.6), matForestMeadow);
+                lkCap.position.set(-25.5, 4.9, -2.5);
+                const lkFall = new THREE.Mesh(new THREE.BoxGeometry(0.32, 4.5, 1.4), matSeaFoam);
+                lkFall.position.set(-22.9, 2.3, -2.5);
+                const lkPool = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.14, 4.4), matFordWater);
+                lkPool.position.set(-21.4, 0.12, -2.5);
+                scenicLakeBothSidesGroup.add(lkRock, lkCap, lkFall, lkPool);
             }
             if (i % 4 === 2) {
                 const canoe = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.45, 4.8), matTrunk);
@@ -18757,7 +18865,30 @@ function initGame() {
             coastalVilla.position.set(14.8, 0, (i % 2 === 0 ? 1.2 : -1.2));
             const beachPalmR = createPolishedCubicPalm(4.5);
             beachPalmR.position.set(9.6, 0, 5.2);
-            dakarBeachBothSidesGroup.add(beachHillGroundR, beachRoadBedUnder, beachDeepHillFillR, coastalVilla, beachPalmR);
+            // Comble la plaine côtière côté droit avec une cocoteraie fournie, des cabanes de plage et de petites chutes d'eau rocheuses
+            const beachPalmR2 = createPolishedCubicPalm(5.4);
+            beachPalmR2.position.set(22.5, 0, -5.8);
+            beachPalmR2.rotation.z = -0.10;
+            const beachPalmR3 = createPolishedCubicPalm(4.9);
+            beachPalmR3.position.set(29.0, 0, 4.4);
+            const beachPalmR4 = createPolishedCubicPalm(5.6);
+            beachPalmR4.position.set(38.0, 0, -2.0);
+            const beachHutR = createHutMesh(i % 2 === 0);
+            beachHutR.position.set(25.2, 0, (i % 2 === 0 ? -0.5 : 5.2));
+            beachHutR.rotation.y = -Math.PI / 2;
+            dakarBeachBothSidesGroup.add(beachHillGroundR, beachRoadBedUnder, beachDeepHillFillR, coastalVilla, beachPalmR, beachPalmR2, beachPalmR3, beachPalmR4, beachHutR);
+            if (i % 2 === 0) {
+                // Petite chute d'eau douce dévalant un rocher côtier dans un bassin turquoise
+                const wfRock = new THREE.Mesh(new THREE.BoxGeometry(4.6, 4.4, 5.2), matBasalt);
+                wfRock.position.set(22.2, 2.2, 5.8);
+                const wfTopGrass = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.45, 5.4), matForestMeadow);
+                wfTopGrass.position.set(22.2, 4.5, 5.8);
+                const wfStream = new THREE.Mesh(new THREE.BoxGeometry(0.32, 4.1, 1.35), matSeaFoam);
+                wfStream.position.set(19.8, 2.1, 5.8);
+                const wfPool = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.14, 4.2), matFordWater);
+                wfPool.position.set(18.6, 0.10, 5.8);
+                dakarBeachBothSidesGroup.add(wfRock, wfTopGrass, wfStream, wfPool);
+            }
             if (i % 3 === 0) {
                 const grillStall = createAfricanWaxMarketStall(i);
                 grillStall.position.set(10.0, 0, -4.6);
@@ -20671,10 +20802,22 @@ function initGame() {
                 ocCliffSide.position.set(13.0, -8.6, 0);
                 grpUpOceanIn.add(ocGuardIn, ocCliffSide);
 
+                // Belle plage remplie de cocotiers & cabanes bordant l'océan sur chaque tronçon du raccourci
+                const covePalmA = createPolishedCubicPalm(4.6 + (s % 2) * 0.7);
+                covePalmA.position.set(4.8, -8.6, -2.4);
+                covePalmA.rotation.z = -0.10;
+                const covePalmB = createPolishedCubicPalm(5.1);
+                covePalmB.position.set(7.8, -8.6, 2.2);
+                covePalmB.rotation.z = 0.08;
+                const covePalmIn = createPolishedCubicPalm(4.8);
+                covePalmIn.position.set(4.6, -8.45, (s % 2 === 0 ? -2.0 : 2.0));
+                grpUpOceanOut.add(covePalmA, covePalmB);
+                grpUpOceanIn.add(covePalmIn);
                 if (s % 2 === 0) {
-                    const covePalm = createPolishedCubicPalm(4.4);
-                    covePalm.position.set(5.5, -8.6, 0.8);
-                    grpUpOceanOut.add(covePalm);
+                    const coveHut = createHutMesh(false);
+                    coveHut.scale.set(0.85, 0.85, 0.85);
+                    coveHut.position.set(6.4, -8.55, 0.2);
+                    grpUpOceanOut.add(coveHut);
                     if (s % 4 === 0) {
                         const farIslet = new THREE.Mesh(new THREE.BoxGeometry(11.0, 3.2, segDepth * 0.85), matMamellesHill);
                         farIslet.position.set(46.0 + (s % 3) * 6.0, -7.4, 0);
@@ -20920,55 +21063,266 @@ function initGame() {
                     grpGoreeCaveOut.add(wfCurtain, wfMist);
                 }
 
-                // THÈME I (GORÉE HAUT) : QUARTIER COLONIAL COLORÉ, CORDES À LINGE & JOLIS BOSQUETS FLEURIS
+                // THÈME I (GORÉE HAUT) & THÈME K (QUARTIER POPULAIRE URBAIN) :
+                // Architecture organique non linéaire, fenêtres à volets ouverts, cordes à linge & lueurs de soleil !
                 const grpGoreeColOut = new THREE.Group();
                 const grpGoreeColIn = new THREE.Group();
                 const grpGoreeColOverhead = new THREE.Group();
-                const colPalette = [0xf97316, 0xec4899, 0x38bdf8, 0xfacc15, 0xfb7185, 0x34d399];
-                const colMatOut = getSharedVoxelWallMat(colPalette[s % colPalette.length]);
-                const colMatIn  = getSharedVoxelWallMat(colPalette[(s + 2) % colPalette.length]);
+                const grpPopQuarterOut = new THREE.Group();
+                const grpPopQuarterIn = new THREE.Group();
+                const grpPopQuarterOverhead = new THREE.Group();
 
-                const colHouseOut = new THREE.Mesh(new THREE.BoxGeometry(3.4, 5.8 + (s % 2) * 1.1, segDepth), colMatOut);
-                colHouseOut.position.set(1.75, 2.9 + (s % 2) * 0.55, 0);
-                const colRoofOut = new THREE.Mesh(new THREE.BoxGeometry(3.7, 0.36, segDepth), matThiesBrick);
-                colRoofOut.position.set(1.65, 5.95 + (s % 2) * 1.1, 0);
-                const colShut1 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.4, 0.80), matWhite);
-                colShut1.position.set(0.02, 2.3, -1.5);
-                const colShut2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.4, 0.80), matTeal);
-                colShut2.position.set(0.02, 2.3, 1.5);
-                const groveOut = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95, 0), matForestLush);
-                groveOut.position.set(-0.42, 0.82, 0.3);
-                const groveBloomOut = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.46, 0.62), (s % 2 === 0) ? matPurple : matFlamboyantRed);
-                groveBloomOut.position.set(-0.42, 1.42, 0.3);
-                grpGoreeColOut.add(colHouseOut, colRoofOut, colShut1, colShut2, groveOut, groveBloomOut);
+                const qHash = (seed) => {
+                    const x = Math.sin((s + 1) * 19.13 + seed * 73.71) * 43758.5453;
+                    return x - Math.floor(x);
+                };
+                const matOpenWinDark = getSharedLambertColorMat(0x231710);
+                const matOpenWinWarm = getSharedLambertColorMat(0x52341c);
+                const matSunBeamGlow = new THREE.MeshBasicMaterial({
+                    color: 0xffe8a3,
+                    transparent: true,
+                    opacity: 0.16,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false,
+                    side: THREE.DoubleSide
+                });
+                const matSunPoolGlow = new THREE.MeshBasicMaterial({
+                    color: 0xfef08a,
+                    transparent: true,
+                    opacity: 0.22,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false,
+                    side: THREE.DoubleSide
+                });
+                const buildOpenWindowOnFacade = (parent, faceX, winY, winZ, shutMat, warmInner) => {
+                    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.10, 1.18, 0.88), matWhite);
+                    frame.position.set(faceX - 0.02, winY, winZ);
+                    const cavity = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.00, 0.72), warmInner ? matOpenWinWarm : matOpenWinDark);
+                    cavity.position.set(faceX - 0.05, winY, winZ);
+                    const sill = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.10, 0.98), matWhite);
+                    sill.position.set(faceX - 0.08, winY - 0.58, winZ);
+                    // Deux volets battants ouverts en 3D vers l'extérieur de la ruelle
+                    const leafL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.02, 0.36), shutMat);
+                    leafL.position.set(faceX - 0.18, winY, winZ - 0.48);
+                    leafL.rotation.y = 0.92;
+                    const leafR = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.02, 0.36), shutMat);
+                    leafR.position.set(faceX - 0.18, winY, winZ + 0.48);
+                    leafR.rotation.y = -0.92;
+                    parent.add(frame, cavity, sill, leafL, leafR);
+                };
 
-                const colHouseIn = new THREE.Mesh(new THREE.BoxGeometry(2.8, 5.6 + ((s + 1) % 2) * 1.0, segDepth), colMatIn);
-                colHouseIn.position.set(1.45, 2.8 + ((s + 1) % 2) * 0.5, 0);
-                const colRoofIn = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.34, segDepth), matThiesBrick);
-                colRoofIn.position.set(1.40, 5.75 + ((s + 1) % 2) * 1.0, 0);
-                const groveIn = new THREE.Mesh(new THREE.DodecahedronGeometry(0.88, 0), matFoliage);
-                groveIn.position.set(-0.38, 0.78, -0.7);
-                const groveBloomIn = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.42, 0.56), matYellow);
-                groveBloomIn.position.set(-0.38, 1.32, -0.7);
-                grpGoreeColIn.add(colHouseIn, colRoofIn, groveIn, groveBloomIn);
+                const buildOrganicQuarterSide = (targetGrp, style, sideSeed) => {
+                    const isColonial = (style === 'colonial');
+                    const wallPal = isColonial
+                        ? [0xf97316, 0xec4899, 0x38bdf8, 0xfacc15, 0xfb7185, 0xd97706, 0xfde68a]
+                        : [0xe2c799, 0xd97706, 0x38bdf8, 0x22c55e, 0xf59e0b, 0xef4444, 0xcbd5e1, 0xf97316];
+                    const shutPal = isColonial
+                        ? [matWhite, matTeal, matBlue, matForestLush]
+                        : [matTeal, matBlue, matTrunk, matYellow, matRed];
+                    const roofPopPal = [0x64748b, 0x9a3412, 0x475569, 0x78350f];
 
-                // Cordes à linge colorées tendues entre les maisons coloniales au-dessus de la ruelle
-                const lineCord = new THREE.Mesh(new THREE.BoxGeometry(fullDeckW + 0.8, 0.04, 0.04), matBlack);
-                lineCord.position.set(0, 5.55, 0);
-                grpGoreeColOverhead.add(lineCord);
-                const clothHexes = [0xef4444, 0xfacc15, 0x38bdf8, 0xf8fafc, 0x4ade80, 0xf472b6];
-                for (let ci = 0; ci < 5; ci++) {
-                    const cx = -2.4 + ci * 1.2;
-                    const clothMat = getSharedLambertColorMat(clothHexes[(s + ci) % clothHexes.length]);
-                    const cloth = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.72 + (ci % 2) * 0.16, 0.06), clothMat);
-                    cloth.position.set(cx, 5.14 - (ci % 2) * 0.08, 0);
-                    cloth.rotation.z = ((ci % 2 === 0) ? 0.06 : -0.06);
-                    grpGoreeColOverhead.add(cloth);
-                }
+                    // Espacements non linéaires : parfois une ruelle/cour ouverte (gap), parfois 1 grande ou 2 petites bâtisses décalées
+                    const rGap = qHash(sideSeed * 11 + 1);
+                    const rLayout = qHash(sideSeed * 11 + 2);
+                    const count = (rGap < 0.24) ? 1 : (rLayout < 0.46 ? 2 : 1);
 
-                centerSceneMount.add(grpDownMangroveCenter, grpDownTunnelCenter, grpDownQuayCenter, grpOldAlleyOverhead, grpGoreeCaveCenter, grpGoreeColOverhead);
-                outerMount.add(grpUpMountainOut, grpUpSavannaOut, grpDownMangroveOut, grpUpCityOut, grpUpOceanOut, grpDownTunnelOut, grpDownQuayOut, grpOldAlleyOut, grpGoreeCaveOut, grpGoreeColOut);
-                innerMount.add(grpUpMountainIn, grpUpSavannaIn, grpDownMangroveIn, grpUpCityIn, grpUpOceanIn, grpDownTunnelIn, grpDownQuayIn, grpOldAlleyIn, grpGoreeCaveIn, grpGoreeColIn);
+                    if (rGap < 0.24) {
+                        // Petite ruelle transversale / cour ensoleillée entre deux maisons avec muret bas et bougainvillier/palmier
+                        const lowWall = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.55, segDepth * 0.42), getSharedVoxelWallMat(wallPal[(s + sideSeed) % wallPal.length]));
+                        lowWall.position.set(1.15 + qHash(sideSeed + 5) * 0.9, 0.78, -segDepth * 0.26);
+                        const courtTree = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 0), matForestLush);
+                        courtTree.position.set(2.8, 2.1, -segDepth * 0.24);
+                        const courtBloom = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.58, 0.85), (sideSeed % 2 === 0) ? matPurple : matFlamboyantRed);
+                        courtBloom.position.set(2.4, 2.85, -segDepth * 0.24);
+                        targetGrp.add(lowWall, courtTree, courtBloom);
+                    }
+
+                    for (let hi = 0; hi < count; hi++) {
+                        const k = sideSeed * 17 + hi * 7;
+                        const hW = (isColonial ? 2.8 : 2.5) + qHash(k + 1) * 1.4;
+                        const hH = (isColonial ? 4.8 : 3.5) + qHash(k + 2) * (isColonial ? 2.6 : 2.8);
+                        const hD = (count === 2)
+                            ? (segDepth * (0.36 + qHash(k + 3) * 0.11))
+                            : (segDepth * (rGap < 0.24 ? 0.52 : (0.64 + qHash(k + 3) * 0.24)));
+                        const setbackX = (qHash(k + 4) - 0.22) * 1.35; // Avancées et retraits organiques
+                        const houseX = hW * 0.5 + 0.18 + Math.max(0, setbackX);
+                        const houseZ = (count === 2)
+                            ? (hi === 0 ? -segDepth * 0.26 + (qHash(k + 5) - 0.5) * 0.55 : segDepth * 0.26 + (qHash(k + 5) - 0.5) * 0.55)
+                            : ((rGap < 0.24 ? segDepth * 0.18 : 0) + (qHash(k + 5) - 0.5) * 1.1);
+                        const yaw = (qHash(k + 6) - 0.5) * 0.085; // Légère inclinaison organique
+
+                        const hGrp = new THREE.Group();
+                        hGrp.position.set(houseX, 0, houseZ);
+                        hGrp.rotation.y = yaw;
+
+                        const wMat = getSharedVoxelWallMat(wallPal[(s * 2 + sideSeed + hi * 3) % wallPal.length]);
+                        const body = new THREE.Mesh(new THREE.BoxGeometry(hW, hH, hD), wMat);
+                        body.position.y = hH * 0.5;
+                        hGrp.add(body);
+
+                        // Toit tuiles (colonial) ou tôle ondulée inclinée / parapet béton (populaire)
+                        if (isColonial) {
+                            const roof = new THREE.Mesh(new THREE.BoxGeometry(hW + 0.36, 0.34, hD + 0.26), matThiesBrick);
+                            roof.position.set(-0.08, hH + 0.16, 0);
+                            hGrp.add(roof);
+                        } else {
+                            const roofMat = getSharedLambertColorMat(roofPopPal[(s + sideSeed + hi) % roofPopPal.length]);
+                            const roof = new THREE.Mesh(new THREE.BoxGeometry(hW + 0.32, 0.18, hD + 0.20), roofMat);
+                            roof.position.set(-0.06, hH + 0.12, 0);
+                            roof.rotation.z = 0.08;
+                            hGrp.add(roof);
+                            // Auvent de petite boutique populaire en bas de façade
+                            if (qHash(k + 8) < 0.55) {
+                                const awn = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.10, hD * 0.65), (hi % 2 === 0) ? matAfricanWaxCanopy : matOrange);
+                                awn.position.set(-hW * 0.5 - 0.38, 2.35, 0);
+                                awn.rotation.z = 0.22;
+                                hGrp.add(awn);
+                            }
+                        }
+
+                        // Fenêtres ouvertes avec volets battants ouverts (rez-de-chaussée & étage si assez haut)
+                        const shutMat = shutPal[(s + sideSeed + hi) % shutPal.length];
+                        const faceLocalX = -hW * 0.5;
+                        buildOpenWindowOnFacade(hGrp, faceLocalX, 1.95, 0, shutMat, qHash(k + 9) < 0.5);
+                        if (hH > 4.6) {
+                            buildOpenWindowOnFacade(hGrp, faceLocalX, hH - 1.35, (hD > 4.2 ? -0.95 : 0), shutMat, qHash(k + 10) < 0.5);
+                            if (hD > 4.2) {
+                                buildOpenWindowOnFacade(hGrp, faceLocalX, hH - 1.35, 0.95, shutMat, false);
+                            }
+                        }
+
+                        // Bosquet fleuri ou pot en terre devant la façade
+                        if (qHash(k + 11) < 0.68) {
+                            const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.68 + qHash(k + 12) * 0.35, 0), matForestLush);
+                            bush.position.set(faceLocalX - 0.38, 0.65, (hi % 2 === 0 ? 1 : -1) * Math.min(1.4, hD * 0.32));
+                            hGrp.add(bush);
+                            if (isColonial || qHash(k + 13) < 0.45) {
+                                const bloom = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.38, 0.50), (s + hi) % 2 === 0 ? matPurple : matYellow);
+                                bloom.position.set(faceLocalX - 0.38, 1.18, bush.position.z);
+                                hGrp.add(bloom);
+                            }
+                        }
+                        targetGrp.add(hGrp);
+                    }
+                };
+
+                const buildOrganicQuarterOverhead = (targetGrp, style, seedOff) => {
+                    const clothHexes = (style === 'colonial')
+                        ? [0xef4444, 0xfacc15, 0x38bdf8, 0xf8fafc, 0x4ade80, 0xf472b6]
+                        : [0xf97316, 0x22c55e, 0xfacc15, 0xec4899, 0x38bdf8, 0xf8fafc, 0xa855f7];
+
+                    // 1 à 2 cordes à linge obliques et organiques à hauteurs variées
+                    const lineCount = (qHash(seedOff + 21) < 0.55) ? 2 : 1;
+                    for (let li = 0; li < lineCount; li++) {
+                        const cordY = 4.95 + qHash(seedOff + li * 5 + 22) * 1.15;
+                        const cordZ = (lineCount === 2 ? (li === 0 ? -1.8 : 1.8) : 0) + (qHash(seedOff + li * 5 + 23) - 0.5) * 1.2;
+                        const cordYaw = (qHash(seedOff + li * 5 + 24) - 0.5) * 0.24;
+                        const linePivot = new THREE.Group();
+                        linePivot.position.set(0, cordY, cordZ);
+                        linePivot.rotation.y = cordYaw;
+                        const cord = new THREE.Mesh(new THREE.BoxGeometry(fullDeckW + 1.4, 0.035, 0.035), matBlack);
+                        linePivot.add(cord);
+                        const numCloth = 4 + ((s + li) % 3);
+                        for (let ci = 0; ci < numCloth; ci++) {
+                            const frac = (ci + 0.5) / numCloth;
+                            const cx = -2.85 + frac * 5.7 + (qHash(seedOff + ci * 3 + li) - 0.5) * 0.22;
+                            const sag = Math.sin(frac * Math.PI) * 0.24; // Légère flèche naturelle de la corde
+                            const cH = 0.56 + qHash(seedOff + ci * 7 + 30) * 0.36;
+                            const cW = 0.44 + qHash(seedOff + ci * 7 + 31) * 0.26;
+                            const clothMat = getSharedLambertColorMat(clothHexes[(s + ci * 2 + li) % clothHexes.length]);
+                            const cloth = new THREE.Mesh(new THREE.BoxGeometry(cW, cH, 0.05), clothMat);
+                            cloth.position.set(cx, -cH * 0.5 - sag, 0);
+                            cloth.rotation.z = (qHash(seedOff + ci + 40) - 0.5) * 0.22;
+                            linePivot.add(cloth);
+                        }
+                        targetGrp.add(linePivot);
+                    }
+
+                    // Lueurs de soleil obliques pénétrant dans le quartier entre les maisons + tache dorée au sol (occurrence réduite de 50%)
+                    if (qHash(seedOff + 50) < 0.41) {
+                        const beamX = (qHash(seedOff + 51) - 0.5) * 3.0;
+                        const beamZ = (qHash(seedOff + 52) - 0.5) * 3.2;
+                        const sunRay = new THREE.Mesh(new THREE.PlaneGeometry(2.6 + qHash(seedOff + 53) * 1.4, 8.8), matSunBeamGlow);
+                        sunRay.position.set(beamX, 4.1, beamZ);
+                        sunRay.rotation.z = 0.38;
+                        sunRay.rotation.y = (qHash(seedOff + 54) - 0.5) * 0.45;
+                        sunRay.userData.noShadow = true;
+
+                        const sunPool = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.8), matSunPoolGlow);
+                        sunPool.rotation.x = -Math.PI / 2;
+                        sunPool.position.set(beamX - 1.25, 0.06, beamZ);
+                        sunPool.userData.noShadow = true;
+                        targetGrp.add(sunRay, sunPool);
+                    }
+                };
+
+                buildOrganicQuarterSide(grpGoreeColOut, 'colonial', 1);
+                buildOrganicQuarterSide(grpGoreeColIn, 'colonial', 2);
+                buildOrganicQuarterOverhead(grpGoreeColOverhead, 'colonial', 3);
+
+                buildOrganicQuarterSide(grpPopQuarterOut, 'popular', 4);
+                buildOrganicQuarterSide(grpPopQuarterIn, 'popular', 5);
+                buildOrganicQuarterOverhead(grpPopQuarterOverhead, 'popular', 6);
+
+                // THÈME J (MALI RURAL) : BELLES ÉTENDUES DU DÉSERT & GRANDES ARCHITECTURES EN BOUE (DJENNÉ / TOMBOUCTOU)
+                const grpMaliDesertOut = new THREE.Group();
+                const grpMaliDesertIn = new THREE.Group();
+                const buildMaliDesertShortcutSide = (targetGrp, seedOff) => {
+                    // Vaste étendue de sable doré & grandes dunes ondulantes à perte de vue
+                    const sandFloor = new THREE.Mesh(new THREE.BoxGeometry(44.0, 0.35, segDepth + 0.35), BIOME_MATS.sand);
+                    sandFloor.position.set(22.5, -0.05, 0);
+                    const duneA = new THREE.Mesh(new THREE.SphereGeometry(7.2, 8, 6), BIOME_MATS.sandDark);
+                    duneA.scale.set(1.65, 0.45, 1.25);
+                    duneA.position.set(15.5, -1.6, ((s + seedOff) % 2 === 0 ? -1.2 : 1.2));
+                    const duneB = new THREE.Mesh(new THREE.SphereGeometry(10.5, 8, 6), BIOME_MATS.sand);
+                    duneB.scale.set(1.85, 0.62, 1.35);
+                    duneB.position.set(32.0, -2.0, ((s + seedOff) % 2 === 0 ? 1.4 : -1.4));
+                    targetGrp.add(sandFloor, duneA, duneB);
+
+                    // Grande architecture monumentale en boue (banco soudano-sahélien : tours coniques, torons de bois, créneaux & œufs d'autruche)
+                    if ((s + seedOff) % 2 === 0) {
+                        const mudBase = new THREE.Mesh(new THREE.BoxGeometry(6.8, 5.2, segDepth * 0.88), BIOME_MATS.mud);
+                        mudBase.position.set(5.6, 2.6, 0);
+                        const mudTrim = new THREE.Mesh(new THREE.BoxGeometry(7.1, 0.45, segDepth * 0.90), BIOME_MATS.mudDark);
+                        mudTrim.position.set(5.6, 5.35, 0);
+                        const tower = new THREE.Mesh(new THREE.BoxGeometry(2.3, 9.6, 2.3), BIOME_MATS.mud);
+                        tower.position.set(2.8, 4.8, 0);
+                        const towerCap = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.2, 1.5), BIOME_MATS.mudDark);
+                        towerCap.position.set(2.8, 10.1, 0);
+                        const eggFinial = new THREE.Mesh(new THREE.SphereGeometry(0.42, 7, 6), matWhite);
+                        eggFinial.position.set(2.8, 11.05, 0);
+                        targetGrp.add(mudBase, mudTrim, tower, towerCap, eggFinial);
+                        for (let tk = 0; tk < 4; tk++) {
+                            const toron = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.16, 0.16), matTrunk);
+                            toron.position.set(2.8, 2.2 + tk * 1.9, 0);
+                            targetGrp.add(toron);
+                        }
+                        for (let cr = -2; cr <= 2; cr++) {
+                            const merlon = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.15, 0.55), BIOME_MATS.mud);
+                            merlon.position.set(2.5, 6.0, cr * 1.25);
+                            targetGrp.add(merlon);
+                        }
+                    } else {
+                        // Rempart crénelé en banco + grande montagne de pierres stratifiées au loin
+                        const wall = new THREE.Mesh(new THREE.BoxGeometry(1.4, 3.2, segDepth * 0.92), BIOME_MATS.mud);
+                        wall.position.set(3.2, 1.6, 0);
+                        const archTop = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.45, segDepth * 0.94), BIOME_MATS.mudDark);
+                        archTop.position.set(3.2, 3.35, 0);
+                        targetGrp.add(wall, archTop);
+                        const mStrata = [BIOME_MATS.cliffDark, BIOME_MATS.cliffOchre, BIOME_MATS.cliffLight, BIOME_MATS.cliffOchre];
+                        for (let st = 0; st < 4; st++) {
+                            const mSlab = new THREE.Mesh(new THREE.BoxGeometry(12.5 - st * 1.8, 3.2, segDepth * 1.4 - st * 0.6), mStrata[st]);
+                            mSlab.position.set(29.0 + st * 0.5, 1.6 + st * 3.1, 0);
+                            targetGrp.add(mSlab);
+                        }
+                    }
+                };
+                buildMaliDesertShortcutSide(grpMaliDesertOut, 0);
+                buildMaliDesertShortcutSide(grpMaliDesertIn, 1);
+
+                centerSceneMount.add(grpDownMangroveCenter, grpDownTunnelCenter, grpDownQuayCenter, grpOldAlleyOverhead, grpGoreeCaveCenter, grpGoreeColOverhead, grpPopQuarterOverhead);
+                outerMount.add(grpUpMountainOut, grpUpSavannaOut, grpDownMangroveOut, grpUpCityOut, grpUpOceanOut, grpDownTunnelOut, grpDownQuayOut, grpOldAlleyOut, grpGoreeCaveOut, grpGoreeColOut, grpPopQuarterOut, grpMaliDesertOut);
+                innerMount.add(grpUpMountainIn, grpUpSavannaIn, grpDownMangroveIn, grpUpCityIn, grpUpOceanIn, grpDownTunnelIn, grpDownQuayIn, grpOldAlleyIn, grpGoreeCaveIn, grpGoreeColIn, grpPopQuarterIn, grpMaliDesertIn);
 
                 // Supports panoramiques stabilisés à l'horizontale au niveau du sol naturel (habillent tous les côtés vides des rampes & raccourcis !)
                 const farPanoOutMount = new THREE.Group();
@@ -21043,7 +21397,12 @@ function initGame() {
                     grpGoreeCaveIn: grpGoreeCaveIn,
                     grpGoreeColOut: grpGoreeColOut,
                     grpGoreeColIn: grpGoreeColIn,
-                    grpGoreeColOverhead: grpGoreeColOverhead
+                    grpGoreeColOverhead: grpGoreeColOverhead,
+                    grpPopQuarterOut: grpPopQuarterOut,
+                    grpPopQuarterIn: grpPopQuarterIn,
+                    grpPopQuarterOverhead: grpPopQuarterOverhead,
+                    grpMaliDesertOut: grpMaliDesertOut,
+                    grpMaliDesertIn: grpMaliDesertIn
                 };
 
                 // Fige toutes les sous-hiérarchies statiques pour une fluidité maximale sur mobile !
@@ -21061,7 +21420,7 @@ function initGame() {
             const u = seg.userData;
             const sideSign = splitTrackState.sideSign;
             const themeId = splitTrackState.theme;
-            const isRuralSurface = (themeId === 'UP_MOUNTAIN' || themeId === 'UP_SAVANNA' || themeId === 'DOWN_MANGROVE' || themeId === 'DOWN_OLD_ALLEY' || themeId === 'DOWN_GOREE_CAVE' || themeId === 'UP_GOREE_COLONIAL');
+            const isRuralSurface = (themeId === 'UP_MOUNTAIN' || themeId === 'UP_SAVANNA' || themeId === 'DOWN_MANGROVE' || themeId === 'DOWN_OLD_ALLEY' || themeId === 'DOWN_GOREE_CAVE' || themeId === 'UP_GOREE_COLONIAL' || themeId === 'MALI_DESERT_BANCO');
             const isUp = (splitTrackState.dir > 0);
 
             // Largeur progressive exacte : 3.42m (1 voie) à l'entrée -> 6.84m (2 voies) sur la section détachée !
@@ -21144,6 +21503,8 @@ function initGame() {
             const isAly = showPano && (themeId === 'DOWN_OLD_ALLEY');
             const isGorCave = showPano && (themeId === 'DOWN_GOREE_CAVE');
             const isGorCol = showPano && (themeId === 'UP_GOREE_COLONIAL');
+            const isPopQ = showPano && (themeId === 'UP_POPULAR_QUARTER');
+            const isMaliDes = showPano && (themeId === 'MALI_DESERT_BANCO');
 
             u.grpUpMountainOut.visible = isMtn; u.grpUpMountainIn.visible = isMtn;
             u.grpUpSavannaOut.visible = isSav;  u.grpUpSavannaIn.visible = isSav;
@@ -21169,15 +21530,20 @@ function initGame() {
             if (u.grpGoreeColOut) u.grpGoreeColOut.visible = isGorCol;
             if (u.grpGoreeColIn) u.grpGoreeColIn.visible = isGorCol;
             if (u.grpGoreeColOverhead) u.grpGoreeColOverhead.visible = isGorCol && !hideRoofNearCam;
+            if (u.grpPopQuarterOut) u.grpPopQuarterOut.visible = isPopQ;
+            if (u.grpPopQuarterIn) u.grpPopQuarterIn.visible = isPopQ;
+            if (u.grpPopQuarterOverhead) u.grpPopQuarterOverhead.visible = isPopQ && !hideRoofNearCam;
+            if (u.grpMaliDesertOut) u.grpMaliDesertOut.visible = isMaliDes;
+            if (u.grpMaliDesertIn) u.grpMaliDesertIn.visible = isMaliDes;
 
             // HABILLAGE DES CÔTÉS AU LOIN : actif uniquement quand le joueur est engagé sur le raccourci,
             // et dégagé à l'approche de la fin pour une reconnexion propre sur la route principale !
             const showFarOut = isCommitted && (
-                (isRampPhase && localDist >= 28.0 && localDist <= SPLIT_TOTAL_SPAN - 54.0) || isSav || isMng || isAly || isGorCol
+                (isRampPhase && localDist >= 28.0 && localDist <= SPLIT_TOTAL_SPAN - 54.0) || isSav || isMng || isAly || isGorCol || isPopQ
             );
             const showFarIn = isCommitted && (
                 (isRampPhase && ratio > 0.24 && localDist >= 38.0 && localDist <= SPLIT_TOTAL_SPAN - 60.0) ||
-                (!isRampPhase && (isSav || isOcn || isMng || isQuy || isAly || isGorCol))
+                (!isRampPhase && (isSav || isOcn || isMng || isQuy || isAly || isGorCol || isPopQ))
             );
 
             u.farOutUrban.visible   = showFarOut && !isZoneRural;
@@ -21199,8 +21565,20 @@ function initGame() {
                 return { id: 'UP_GOREE_COLONIAL', label: '🏘️ COLONIAL QUARTER SHORTCUT • CLOTHESLINES & GROVES' };
             }
             const zid = activeSceneryZone ? activeSceneryZone.id : '';
-            const hasWaterContext = Boolean(activeSceneryZone && activeSceneryZone.showOcean);
+            if (isRural && (activeCountryId === 'MALI' || zid === 'ML_DESERT_DUNES' || zid === 'ML_DJENNE_MUD_MOSQUE' || zid === 'ML_DOGON_CLIFF')) {
+                return { id: 'MALI_DESERT_BANCO', label: '🏜️ MALI DESERT SHORTCUT • GRAND MUD ARCHITECTURE & DUNES' };
+            }
+            const isDay5Coastal = (activeCountryId === 'SENEGAL' && (currentDay === 5 || currentDay === 6)) ||
+                zid === 'DAKAR_BEACH' || zid === 'DJILOR_SINE_SALOUM_JETTY' || zid === 'WOODEN_WATER_BRIDGE' ||
+                zid === 'SN_LAC_ROSE_SALT' || zid === 'RURAL_SCENIC_LAKES' || zid === 'SALY_BEACH_LIFE' ||
+                zid === 'SALY_FISH_MARKET' || zid === 'SALY_SHORE_WAVES';
+            const hasWaterContext = Boolean((activeSceneryZone && activeSceneryZone.showOcean) || isDay5Coastal);
             const isForestContext = isCoveredCanopyForestZone(zid);
+            if (isDay5Coastal) {
+                return (dirSign > 0)
+                    ? { id: 'UP_OCEAN_CLIFF', label: '🌴 BEACH & OCEAN SHORTCUT • COCONUT PALMS & SEA VIEW' }
+                    : { id: 'DOWN_QUAY', label: '🏖️ COASTAL BEACH SHORTCUT • SEA VIEW & FISHERMEN QUAY' };
+            }
             if (dirSign > 0) {
                 if (hasWaterContext) {
                     return { id: 'UP_OCEAN_CLIFF', label: '🌊 HIGH CLIFF SHORTCUT • OCEAN & PIROGUE VIEW' };
@@ -21209,7 +21587,9 @@ function initGame() {
                     return { id: 'UP_MOUNTAIN', label: '🌳 OVERLOOK SHORTCUT • VALLEY & FOREST CANOPY' };
                 }
                 if (!isRural) {
-                    return { id: 'UP_CITY', label: '🏙️ VIADUCT SHORTCUT • CITY SKYLINE VIEW' };
+                    return (Math.random() < 0.55)
+                        ? { id: 'UP_POPULAR_QUARTER', label: '🏘️ POPULAR QUARTER SHORTCUT • SUNLIT ALLEYS & CLOTHESLINES' }
+                        : { id: 'UP_CITY', label: '🏙️ VIADUCT SHORTCUT • CITY SKYLINE VIEW' };
                 }
                 return (zid === 'RURAL_WIDE_PLAINS')
                     ? { id: 'UP_SAVANNA', label: '🌄 RIDGE SHORTCUT • SAVANNA & BAOBAB OVERLOOK' }
@@ -21226,10 +21606,13 @@ function initGame() {
                     : { id: 'DOWN_QUAY', label: '⚓ LOWER HARBOR SHORTCUT • FISHERMEN QUAY & LAGOON' };
             }
             const rPick = Math.random();
-            if (rPick < 0.42) {
+            if (rPick < 0.34) {
+                return { id: 'UP_POPULAR_QUARTER', label: '🏘️ POPULAR QUARTER SHORTCUT • SUNLIT ALLEYS & CLOTHESLINES' };
+            }
+            if (rPick < 0.60) {
                 return { id: 'DOWN_OLD_ALLEY', label: '🏘️ HISTORIC ALLEY SHORTCUT • OLD HOUSES & BOUGAINVILLEA' };
             }
-            return (rPick < 0.78)
+            return (rPick < 0.82)
                 ? { id: 'DOWN_TUNNEL', label: '🚇 UNDERPASS SHORTCUT • 2-LANE EXPRESS TUNNEL' }
                 : { id: 'DOWN_QUAY', label: '⚓ LOWER HARBOR SHORTCUT • FISHERMEN QUAY' };
         }
@@ -22202,6 +22585,12 @@ function initGame() {
                 getCountryLocalDayNumber('MALI', currentDay) >= 2 &&
                 isCurrentBiomeDryRural()
             );
+        }
+        function getCountryRainMultiplier() {
+            if (activeCountryId === 'SENEGAL') return 0.25;      // Forte réduction au Sénégal (-75%)
+            if (activeCountryId === 'MALI') return 0.20;         // Forte réduction au Mali (-80%)
+            if (activeCountryId === 'COTE_DIVOIRE') return 0.60; // Réduction modérée en Côte d'Ivoire (-40%)
+            return 1.0;
         }
         function styleWeatherBannerAndHud(mode) {
             if (mode === 'mist') {
@@ -23399,9 +23788,12 @@ function initGame() {
         const wheelRimMeshes = [];
 
         const DAILY_TARGET_MAX = 5000; // objectif journalier atteint au Jour 15 (5 000 FCFA)
-        function getDayTarget(day) {
-            // Jour 1 : 800 F -> Jour 15 : 5 000 F (progression régulière arrondie aux 50 F)
+        function getDayTarget(day, countryId = activeCountryId) {
+            // Jour 1 : 800 F -> Jour 15 : 5 000 F ; toujours 2 800 F lors des journées à lignes spécifiques !
             const d = Math.max(1, day | 0);
+            if (isScheduledLineDayForCountry(countryId, d)) {
+                return 2800;
+            }
             const steps = Math.min(14, d - 1);
             const raw = 800 + (4200 * steps) / 14;
             return Math.min(DAILY_TARGET_MAX, Math.round(raw / 50) * 50);
@@ -23733,6 +24125,120 @@ function initGame() {
                 headR.position.set(0.7, 1.1, -2.25);
                 chassis.add(brakeL, brakeR, headL, headR);
             }
+
+            // ================================================================
+            // CAR RAPIDE : KIT DE CARROSSERIE DÉTAILLÉ (style low-poly premium)
+            // Face avant orientée vers -Z ; les éléments suivent les trois modèles.
+            // ================================================================
+            const trimMat = (hex, rough = 0.72) => new THREE.MeshLambertMaterial({ color: hex });
+            const detailBox = (name, w, h, d, x, y, z, material, bevelLike = false) => {
+                const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+                mesh.name = name;
+                mesh.position.set(x, y, z);
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                chassis.add(mesh);
+                return mesh;
+            };
+            const chromeMat = trimMat(0xd6e0e8);
+            const darkRubberMat = trimMat(0x202a35);
+            const blackGlassMat = new THREE.MeshLambertMaterial({ color: 0x102c43, transparent: true, opacity: 0.92 });
+            const lampMat = new THREE.MeshLambertMaterial({ color: 0xfff0b0, emissive: 0x6b4b12, emissiveIntensity: 0.32 });
+            const redLampMat = new THREE.MeshLambertMaterial({ color: 0xff4b43, emissive: 0x5a0909, emissiveIntensity: 0.25 });
+            const frontZ = modelId === 'ndiaga' ? -2.72 : (modelId === 'minibus' ? -2.76 : -2.30);
+            const rearZ = modelId === 'ndiaga' ? 2.76 : (modelId === 'minibus' ? 2.76 : 2.25);
+            const bodyWidth = modelId === 'minibus' ? 2.32 : (modelId === 'ndiaga' ? 2.25 : 2.18);
+            const upperY = modelId === 'ndiaga' ? 2.15 : (modelId === 'minibus' ? 2.22 : 2.05);
+
+            // Pare-chocs sculptés en deux niveaux et calandre profonde.
+            detailBox('front_bumper_chrome', bodyWidth * .92, .16, .16, 0, .63, frontZ - .08, chromeMat);
+            detailBox('front_bumper_guard', bodyWidth * .64, .11, .10, 0, .54, frontZ - .16, darkRubberMat);
+            detailBox('front_grille_shadow', bodyWidth * .42, .34, .055, 0, 1.05, frontZ - .075, darkRubberMat);
+            detailBox('front_grille_bar_1', bodyWidth * .38, .035, .035, 0, .96, frontZ - .11, chromeMat);
+            detailBox('front_grille_bar_2', bodyWidth * .38, .035, .035, 0, 1.05, frontZ - .11, chromeMat);
+            detailBox('front_grille_bar_3', bodyWidth * .38, .035, .035, 0, 1.14, frontZ - .11, chromeMat);
+
+            // Optiques à facettes, clignotants et feux antibrouillard.
+            for (const side of [-1, 1]) {
+                const hx = side * bodyWidth * .32;
+                detailBox('headlamp_bezel', .48, .34, .10, hx, 1.20, frontZ - .09, darkRubberMat);
+                detailBox('headlamp_lens', .38, .24, .045, hx, 1.21, frontZ - .15, lampMat);
+                detailBox('headlamp_highlight', .055, .19, .025, hx - side * .12, 1.21, frontZ - .18, chromeMat);
+                detailBox('front_indicator', .13, .10, .05, side * bodyWidth * .43, .94, frontZ - .10, trimMat(0xffa52f));
+                detailBox('fog_lamp', .17, .11, .06, side * bodyWidth * .31, .69, frontZ - .17, lampMat);
+
+                // Rétroviseurs sur bras courts, avec face réfléchissante.
+                const mirrorArm = detailBox('mirror_arm', .24, .055, .055, side * (bodyWidth * .53 + .09), 1.92, frontZ + .38, darkRubberMat);
+                mirrorArm.rotation.z = side * .12;
+                detailBox('mirror_shell', .20, .17, .24, side * (bodyWidth * .57 + .12), 1.99, frontZ + .38, matRoofHeader);
+                detailBox('mirror_glass', .035, .115, .17, side * (bodyWidth * .57 + .225), 2.00, frontZ + .38, chromeMat);
+
+                // Poignées, montants de portes et petites baguettes de finition.
+                for (let z = -1.12; z <= 1.15; z += 1.12) {
+                    detailBox('door_handle', .035, .07, .22, side * (bodyWidth * .505), 1.77, z, chromeMat);
+                }
+                detailBox('side_sill', .07, .12, modelId === 'ndiaga' ? 4.9 : 4.95,
+                    side * (bodyWidth * .49), .66, .05, darkRubberMat);
+                detailBox('side_livery_pinstripe', .035, .065, modelId === 'ndiaga' ? 4.95 : 5.0,
+                    side * (bodyWidth * .508), 1.34, .05, matTribalAccent);
+            }
+
+            // Feux arrière, hayon, marchepied et garde-boue.
+            detailBox('rear_bumper_chrome', bodyWidth * .92, .15, .15, 0, .62, rearZ + .08, chromeMat);
+            detailBox('rear_plate', .62, .20, .045, 0, 1.10, rearZ + .085, trimMat(0xf4f1df));
+            detailBox('rear_plate_dark', .40, .035, .025, 0, 1.10, rearZ + .12, darkRubberMat);
+            for (const side of [-1, 1]) {
+                detailBox('rear_lamp_housing', .34, .40, .08, side * bodyWidth * .34, 1.22, rearZ + .08, darkRubberMat);
+                detailBox('rear_lamp_red', .25, .25, .04, side * bodyWidth * .34, 1.27, rearZ + .13, redLampMat);
+                detailBox('rear_lamp_amber', .25, .09, .04, side * bodyWidth * .34, 1.09, rearZ + .13, trimMat(0xffbd4a));
+            }
+
+            // Encadrement de vitres, pare-soleil, essuie-glaces et panneau de destination.
+            const windshieldY = modelId === 'ndiaga' ? 2.16 : (modelId === 'minibus' ? 2.24 : 2.10);
+            const windshieldZ = modelId === 'ndiaga' ? -1.76 : (modelId === 'minibus' ? -2.59 : -2.11);
+            const windshieldW = modelId === 'minibus' ? 2.0 : (modelId === 'ndiaga' ? 1.82 : 1.75);
+            detailBox('windshield_top_frame', windshieldW + .12, .075, .11, 0, windshieldY + .34, windshieldZ - .045, darkRubberMat);
+            detailBox('windshield_bottom_frame', windshieldW + .12, .075, .11, 0, windshieldY - .34, windshieldZ - .045, darkRubberMat);
+            detailBox('destination_sign_outer', 1.58, .34, .13, 0, upperY + .68, frontZ + 1.05, darkRubberMat);
+            detailBox('destination_sign_face', 1.43, .23, .06, 0, upperY + .69, frontZ + .96, trimMat(0xffdf72));
+            // Essuie-glaces stylisés, visibles en vue rapprochée.
+            for (const side of [-1, 1]) {
+                const wiper = detailBox('windshield_wiper', .68, .035, .045, side * .36, windshieldY - .23, windshieldZ - .12, darkRubberMat);
+                wiper.rotation.z = side * -.12;
+            }
+
+            // Enjoliveurs circulaires facettés sur chaque roue cubique.
+            localWheels.forEach((wheel, index) => {
+                const hub = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, .055, 8), chromeMat);
+                hub.rotation.z = Math.PI / 2;
+                hub.position.set(wheel.position.x < 0 ? -.24 : .24, 0, 0);
+                wheel.add(hub);
+                const hubCap = new THREE.Mesh(new THREE.CylinderGeometry(.105, .105, .07, 6), matTribalAccent);
+                hubCap.rotation.z = Math.PI / 2;
+                hubCap.position.set(wheel.position.x < 0 ? -.275 : .275, 0, 0);
+                wheel.add(hubCap);
+                for (let spoke = 0; spoke < 4; spoke++) {
+                    const bar = new THREE.Mesh(new THREE.BoxGeometry(.035, .28, .035), chromeMat);
+                    bar.rotation.x = spoke * Math.PI / 4;
+                    bar.position.set(wheel.position.x < 0 ? -.285 : .285, 0, 0);
+                    hub.add(bar);
+                }
+            });
+
+            // Galerie de toit plus crédible : rails, traverses et bagages attachés.
+            if (modelId === 'ndiaga' || modelId !== 'minibus') {
+                for (const side of [-1, 1]) {
+                    detailBox('roof_rail', .075, .12, 3.65, side * .88, 2.98, .40, darkRubberMat);
+                }
+                for (let z = -1.05; z <= 1.55; z += 1.30) {
+                    detailBox('roof_crossbar', 1.82, .055, .07, 0, 2.98, z, chromeMat);
+                }
+                // Galerie de toit dégagée (les bagages statiques au-dessus du Car Rapide ont été retirés).
+            }
+
+            // Logo/emblème de calandre et ornements de capot.
+            detailBox('front_brand_badge', .20, .16, .055, 0, 1.39, frontZ - .11, matTribalAccent);
+            detailBox('hood_centerline', .045, .035, .78, 0, 1.95, frontZ + .52, chromeMat);
 
             chassis.scale.set(scaleFactor, scaleFactor, scaleFactor);
             targetGroup.add(chassis);
@@ -24181,7 +24687,7 @@ function initGame() {
             headGroup.position.set(0, 1.82, 0);
             const head = new THREE.Mesh(
                 new THREE.BoxGeometry(0.52, 0.52, 0.52),
-                buildMinecraftHeadMaterials('sad', '#8d5524', '#111827', 'px')
+                buildMinecraftHeadMaterials('sad', '#8d5524', '#111827', 'nz')
             );
             const cap = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.18, 0.56), matMbCap);
             cap.position.set(0, 0.30, 0);
@@ -24241,6 +24747,80 @@ function initGame() {
             waouwSprite.visible = false;
             waouwSprite.renderOrder = 12;
             waouwSprite.userData.noShadow = true;
+
+            // MOTORBOY : silhouette plus expressive, vêtements superposés et visage lisible.
+            const mbMat = (hex) => new THREE.MeshLambertMaterial({ color: hex });
+            const mbBox = (parent, name, w, h, d, x, y, z, mat, rz = 0) => {
+                const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+                m.name = name; m.position.set(x, y, z); m.rotation.z = rz;
+                m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+            };
+            const matVest = mbMat(0x173e59);
+            const matVestTrim = mbMat(0xffd447);
+            const matSole = mbMat(0x26323c);
+            const matSkinLight = mbMat(0x9b613e);
+            const matEyeWhite = mbMat(0xfff4df);
+            const matEyeDark = mbMat(0x171923);
+            const matMouth = mbMat(0x542b24);
+            const matCapDark = mbMat(0xd99a00);
+            const matCapBand = mbMat(0x9f2f20);
+
+            // Gilet de travail ouvert sur la chemise orange, avec bandes réfléchissantes.
+            mbBox(bodyPivot, 'motorboy_vest_left', .14, .78, .72, -.19, 1.12, .02, matVest);
+            mbBox(bodyPivot, 'motorboy_vest_right', .14, .78, .72, .19, 1.12, .02, matVest);
+            mbBox(bodyPivot, 'motorboy_vest_lower', .43, .13, .69, 0, .77, .02, matVest);
+            mbBox(bodyPivot, 'vest_reflective_band', .035, .11, .74, -.255, 1.02, .02, matVestTrim);
+            mbBox(bodyPivot, 'vest_reflective_band', .035, .11, .74, .255, 1.02, .02, matVestTrim);
+            // Poches plaquées, rabats et boutons.
+            for (const side of [-1, 1]) {
+                mbBox(bodyPivot, 'vest_pocket', .17, .20, .075, side * .14, .91, .385, matVest);
+                mbBox(bodyPivot, 'vest_pocket_flap', .19, .055, .09, side * .14, 1.025, .39, matVestTrim);
+                mbBox(bodyPivot, 'vest_button', .045, .045, .035, side * .14, .99, .445, matVestTrim);
+            }
+            // Ceinture utilitaire et petite sacoche de monnaie.
+            mbBox(bodyPivot, 'motorboy_belt', .48, .10, .72, 0, .69, .015, matSole);
+            mbBox(bodyPivot, 'motorboy_buckle', .13, .12, .055, 0, .69, .40, matVestTrim);
+            mbBox(bodyPivot, 'motorboy_coin_pouch', .20, .23, .16, -.29, .72, .16, matCapDark);
+            mbBox(bodyPivot, 'motorboy_pouch_flap', .22, .07, .17, -.29, .85, .17, matVestTrim);
+
+            // Col de chemise, foulard court et badge de transport.
+            mbBox(bodyPivot, 'shirt_collar_left', .16, .18, .18, -.12, 1.52, .30, matVestTrim, -.18);
+            mbBox(bodyPivot, 'shirt_collar_right', .16, .18, .18, .12, 1.52, .30, matVestTrim, .18);
+            mbBox(bodyPivot, 'motorboy_badge', .13, .15, .045, .27, 1.30, .36, mbMat(0xf5f1df));
+            mbBox(bodyPivot, 'badge_center', .065, .075, .025, .27, 1.30, .39, mbMat(0x16865b));
+
+            // Visage expressif orienté vers l'avant de la route (-Z) : oreilles, yeux, sourcils et sourire en volumes cubiques.
+            mbBox(headGroup, 'motorboy_ear_left', .11, .19, .16, -.30, -.04, -.02, matSkinLight);
+            mbBox(headGroup, 'motorboy_ear_right', .11, .19, .16, .30, -.04, -.02, matSkinLight);
+            for (const side of [-1, 1]) {
+                mbBox(headGroup, 'motorboy_eye_white', .13, .12, .045, side * .12, -.035, -.268, matEyeWhite);
+                mbBox(headGroup, 'motorboy_eye_pupil', .055, .075, .025, side * .12, -.035, -.298, matEyeDark);
+                mbBox(headGroup, 'motorboy_eyebrow', .15, .045, .035, side * .12, .075, -.278, matVest);
+            }
+            mbBox(headGroup, 'motorboy_nose', .09, .11, .09, 0, -.13, -.30, matSkinLight);
+            mbBox(headGroup, 'motorboy_smile', .19, .045, .035, 0, -.22, -.275, matMouth);
+            // Casquette à calotte, bande frontale et vraie visière avancée vers l'avant (-Z).
+            cap.visible = false;
+            visor.visible = false;
+            mbBox(headGroup, 'cap_crown', .58, .17, .58, 0, .29, 0, matCapDark);
+            mbBox(headGroup, 'cap_front_band', .56, .075, .045, 0, .24, -.285, matCapBand);
+            mbBox(headGroup, 'cap_peak', .66, .075, .42, 0, .20, -.36, matMbCap);
+            mbBox(headGroup, 'cap_badge', .14, .12, .045, 0, .30, -.32, matVestTrim);
+            // Chaussures avec semelles épaisses et empiècements colorés.
+            for (const side of [-1, 1]) {
+                mbBox(bodyPivot, 'motorboy_shoe_sole', .31, .07, .34, .04, .015, side * .17, matSole);
+                mbBox(bodyPivot, 'motorboy_shoe_toe', .29, .10, .25, .08, .095, side * .17, matWhite);
+                mbBox(bodyPivot, 'motorboy_shoe_stripe', .045, .055, .22, .20, .10, side * .17, matVestTrim);
+            }
+            // Manchettes, poignets et doigts simplifiés, pour une lecture claire en mouvement.
+            mbBox(gripArmPivot, 'motorboy_grip_cuff', .25, .13, .25, -.14, .02, 0, matVestTrim);
+            mbBox(waveArmPivot, 'motorboy_wave_cuff', .25, .13, .25, 0, -.68, 0, matVestTrim);
+            mbBox(waveArmPivot, 'motorboy_hand', .25, .22, .25, 0, -.83, 0, matSkinLight);
+            // Liseré orange sur les côtés du pantalon et genouillères.
+            for (const side of [-1, 1]) {
+                mbBox(bodyPivot, 'trouser_side_stripe', .035, .59, .035, .135, .36, side * .17, matVestTrim);
+                mbBox(bodyPivot, 'trouser_knee_patch', .26, .12, .285, 0, .27, side * .17, mbMat(0x0647b8));
+            }
 
             bodyPivot.add(legL, legR, shoeL, shoeR, torso, vipTie, headGroup, gripArmPivot, waveArmPivot, scarf, waouwSprite);
             root.add(bodyPivot);
@@ -24303,7 +24883,7 @@ function initGame() {
                 }
                 if (desiredExpr !== currentMotorboyExpression && carMotorboyRefs.headMesh) {
                     currentMotorboyExpression = desiredExpr;
-                    setMinecraftHeadExpression(carMotorboyRefs.headMesh, desiredExpr, '#8d5524', '#111827', 'px');
+                    setMinecraftHeadExpression(carMotorboyRefs.headMesh, desiredExpr, '#8d5524', '#111827', 'nz');
                 }
 
                 if (carMotorboyRefs.waouwSprite) {
@@ -26435,6 +27015,10 @@ function initGame() {
         function createDakarOnwardsRoadVehicle(lane, inJam = false) {
             if (typeof isGoreeIslandActiveNow === 'function' && isGoreeIslandActiveNow()) return createGoreeRoadVehicle(lane, inJam);
             if (activeCountryId === 'MALI') return createMaliRoadVehicle(lane, inJam);
+            if (activeCountryId === 'SENEGAL' || activeCountryId === 'CAMEROUN' || activeCountryId === 'GUINEE' || activeCountryId === 'COTE_DIVOIRE') {
+                const regionalVehicle = createCountryRoadVehicle(lane, inJam);
+                if (regionalVehicle) return regionalVehicle;
+            }
             const pick = Math.random();
             if (canSpawnHeavyTransitBusHere() && pick < 0.22) {
                 return enableShadowCast(createPublicTransitBusMesh(lane, inJam));
@@ -26843,6 +27427,103 @@ function initGame() {
             if (r < 0.461) return enableShadowCast(createMototaxiObstacleMesh(lane));
             if (r < 0.74) return enableShadowCast(createDakarTaxiMesh(lane, inJam));
             return enableShadowCast(createCivilianCarMesh(lane, inJam, 1));
+        }
+
+
+        // Véhicules de transport collectif avec silhouettes régionales distinctes.
+        function createRegionalMinibusMesh(lane, inJam = false) {
+            const c=({
+                SENEGAL:{w:2.02,h:2.42,l:5.35,body:0xf5f2e8,roof:0x2563eb,stripe:0xdc2626,accent:0xfacc15,label:'NDIAGA NDIAYE'},
+                COTE_DIVOIRE:{w:1.92,h:2.22,l:4.65,body:0x15803d,roof:0xf8fafc,stripe:0xf97316,accent:0x16a34a,label:'GBAKA'},
+                GUINEE:{w:1.98,h:2.48,l:5.05,body:0xf8fafc,roof:0xdc2626,stripe:0xfacc15,accent:0x15803d,label:'MAGBANA'},
+                CAMEROUN:{w:2.08,h:2.72,l:6.15,body:0xf8fafc,roof:0x0369a1,stripe:0xfacc15,accent:0x16a34a,label:'COASTER'}
+            })[activeCountryId];
+            const g=new THREE.Group(), M=x=>getSharedLambertColorMat(x);
+            const add=(w,hh,d,x,y,z,mat)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,hh,d),M(mat));o.position.set(x,y,z);g.add(o);return o;};
+            add(c.w,1.12,c.l,0,.86,0,c.body); add(c.w*.94,c.h-1.1,c.l*.66,0,1.72,.18,c.roof);
+            add(c.w*.98,.12,c.l*.70,0,c.h+.02,.18,c.body); add(c.w+.025,.22,c.l*.96,0,1.05,0,c.stripe);
+            for(const side of [-1,1]){
+                for(let k=0;k<3;k++)add(.08,Math.max(.48,c.h*.27),c.l*.15,side*c.w*.48,1.86,-c.l*.22+k*c.l*.22,0x172f45);
+                add(.07,.12,c.l*.78,side*c.w*.505,.72,0,c.accent);
+            }
+            add(c.w*.78,.62,.09,0,1.75,-c.l*.505,0x172f45); add(c.w*.70,.66,.08,0,1.72,c.l*.505,0x172f45);
+            add(c.w*1.04,.18,.16,0,.35,c.l*.51,0x20252b);
+            if(activeCountryId==='SENEGAL'||activeCountryId==='GUINEE'){
+                add(c.w*.78,.10,c.l*.62,0,c.h+.20,.20,0x30343b);
+                for(const x of [-c.w*.34,c.w*.34])add(.08,.32,c.l*.62,x,c.h+.35,.20,0x30343b);
+                if(activeCountryId==='GUINEE')add(.62,.38,.72,-.28,c.h+.43,.12,0xb88952);
+            }
+            for(const x of [-c.w*.51,c.w*.51])for(const z of [-c.l*.32,c.l*.32]){
+                const wh=buildDetailedWheel(.39,.24,matAlloyHub);wh.position.set(x,.42,z);g.add(wh);
+            }
+            add(.035,.28,c.l*.43,-c.w*.515,1.35,.12,c.accent);
+
+            // Détails de carrosserie : pare-brise segmenté, calandre, optiques et portes lisibles.
+            const frontZ = -c.l * .505;
+            add(c.w*.56,.045,.045,0,1.40,frontZ-.025,0x9fb7c7);
+            add(.16,.20,.055,-c.w*.34,.78,frontZ-.04,0xffe6a3);
+            add(.16,.20,.055,c.w*.34,.78,frontZ-.04,0xffe6a3);
+            add(c.w*.34,.20,.055,0,.76,frontZ-.045,0x263746);
+            for(let k=0;k<4;k++) add(.055,.10,.06,-c.w*.12+k*c.w*.08,.76,frontZ-.08,0xaebbc4);
+            // Bandeau de pare-chocs et feux arrière bicolores.
+            add(c.w*.92,.13,.16,0,.48,frontZ-.02,0x303943);
+            add(.17,.22,.07,-c.w*.37,.76,c.l*.505,0xef554d);
+            add(.17,.22,.07,c.w*.37,.76,c.l*.505,0xffc56a);
+            add(c.w*.92,.12,.15,0,.46,c.l*.505,0x303943);
+            // Portes latérales, poignées et rétroviseurs cubiques.
+            for(const side of [-1,1]){
+                add(.035,.68,c.l*.27,side*c.w*.515,1.36,.02,0x526879);
+                add(.045,.055,.18,side*c.w*.545,1.43,-.18,0xf5d27a);
+                const mirror=add(.20,.12,.22,side*c.w*.59,1.78,-c.l*.37,0x253746);
+                add(.08,.10,.10,side*c.w*.56,1.70,-c.l*.37,0x9bb5c6);
+                // Filet décoratif qui souligne la livrée propre à chaque pays.
+                add(.045,.07,c.l*.72,side*c.w*.523,.98,.02,c.accent);
+            }
+            // Enjoliveurs métalliques contrastés et garde-boue.
+            for(const x of [-c.w*.51,c.w*.51]) for(const z of [-c.l*.32,c.l*.32]){
+                const hub = new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.035,8),M(0xd9e1e8));
+                hub.rotation.z=Math.PI/2; hub.position.set(x*1.015,.42,z); g.add(hub);
+                const hubCore = new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.045,6),M(c.accent));
+                hubCore.rotation.z=Math.PI/2; hubCore.position.set(x*1.025,.42,z); g.add(hubCore);
+            }
+            // Signalétique latérale stylisée, sans texte dépendant d'une police externe.
+            add(c.w*.44,.22,.045,0,1.20,c.l*.18,c.accent);
+            add(c.w*.24,.07,.05,0,1.20,c.l*.18,0xf8f4e8);
+            // Galerie de toit et chargement distinctif sur les modèles qui en sont équipés.
+            if(activeCountryId==='SENEGAL'||activeCountryId==='GUINEE'){
+                for(const z of [-c.l*.27,c.l*.27]) add(.07,.13,c.w*.76,0,c.h+.23,z,0x30343b);
+                add(c.w*.70,.06,.08,0,c.h+.31,0,0x30343b);
+            }
+            g.position.x=lane;g.userData={type:'regional_minibus',countryTag:activeCountryId,regionalLabel:c.label,lane,width:c.w*1.15,length:c.l*1.08,speed:inJam?.07:.13+Math.random()*.06,inJam,crashLabel:'HIT A '+c.label+'!'};
+            return enableShadowCast(g);
+        }
+        function createCountryRoadVehicle(lane,inJam=false){
+            const r=Math.random();
+            if(activeCountryId==='SENEGAL'){
+                if(r<.30)return createRegionalMinibusMesh(lane,inJam);
+                if(r<.54)return enableShadowCast(createDakarTaxiMesh(lane,inJam));
+                if(r<.78)return enableShadowCast(createMototaxiObstacleMesh(lane));
+                return enableShadowCast(createTricycleObstacleMesh(lane,inJam));
+            }
+            if(activeCountryId==='CAMEROUN'){
+                if(r<.28)return createRegionalMinibusMesh(lane,inJam);
+                if(r<.64)return enableShadowCast(createMototaxiObstacleMesh(lane));
+                if(r<.82)return enableShadowCast(createDakarTaxiMesh(lane,inJam));
+                return enableShadowCast(createTruckObstacleMesh(lane,inJam));
+            }
+            if(activeCountryId==='GUINEE'){
+                if(r<.34)return createRegionalMinibusMesh(lane,inJam);
+                if(r<.58)return enableShadowCast(createDakarTaxiMesh(lane,inJam));
+                if(r<.82)return enableShadowCast(createMototaxiObstacleMesh(lane));
+                return enableShadowCast(createTruckObstacleMesh(lane,inJam));
+            }
+            if(activeCountryId==='COTE_DIVOIRE'){
+                if(r<.30)return createRegionalMinibusMesh(lane,inJam);
+                if(r<.55)return enableShadowCast(createDakarTaxiMesh(lane,inJam));
+                if(r<.78)return enableShadowCast(createMototaxiObstacleMesh(lane));
+                return enableShadowCast(createTricycleObstacleMesh(lane,inJam));
+            }
+            return null;
         }
 
         function createRandomRoadVehicle(lane, inJam = false) {
@@ -28707,6 +29388,19 @@ function initGame() {
             return mat;
         }
 
+        function createLowPolyTrimBox(width, height, depth, color, x = 0, y = 0, z = 0) {
+            const group = new THREE.Group();
+            const core = new THREE.Mesh(
+                new THREE.BoxGeometry(width, height, depth),
+                new THREE.MeshLambertMaterial({ color })
+            );
+            core.position.set(x, y, z);
+            core.castShadow = true;
+            core.receiveShadow = true;
+            group.add(core);
+            return group;
+        }
+
         function createClientCharacterMesh(side, destId) {
             const person = new THREE.Group();
             const archetype = Math.floor(Math.random() * 5);
@@ -28722,7 +29416,7 @@ function initGame() {
                 CAMEROUN:     [0x111827, 0xfacc15, 0xdc2626, 0x15803d, 0x7c3aed, 0xf97316],
                 COTE_DIVOIRE: [0xf97316, 0x16a34a, 0xf8fafc, 0xfacc15, 0x0284c7, 0xdb2777],
                 MALI:         [0x1e3a8a, 0xf8fafc, 0xd97706, 0xfef08a, 0x312e81, 0x0f766e],
-                GUINEE:       [0x1e3a8a, 0x38bdf8, 0xf8fafc, 0xdc2626, 0xfacc15, 0x15803d],
+                GUINEE:       [0x172554, 0x1e40af, 0x0f766e, 0xf8fafc, 0x64748b, 0x0e7490],
                 BURKINA:      [0xb45309, 0xf8fafc, 0xdc2626, 0x15803d, 0xf59e0b, 0x1e293b],
                 GHANA:        [0xfacc15, 0x15803d, 0xdc2626, 0x111827, 0x2563eb, 0xf97316]
             };
@@ -28859,6 +29553,109 @@ function initGame() {
                 person.scale.set(0.7, 0.7, 0.7);
                 waveSpeed = 10.5;
                 bubbleHeight = 2.55;
+            }
+
+            // Finition low-poly cubique : détails de silhouette, couture et accessoires.
+            // Ces pièces restent volontairement géométriques pour conserver le langage visuel du jeu.
+            const detailMat = (hex) => new THREE.MeshLambertMaterial({ color: hex });
+            const addDetailBox = (w, h, d, hex, x, y, z, rz = 0) => {
+                const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), detailMat(hex));
+                mesh.position.set(x, y, z);
+                mesh.rotation.z = rz;
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                person.add(mesh);
+                return mesh;
+            };
+            const addDetailCylinder = (radius, height, hex, x, y, z, segments = 6) => {
+                const mesh = new THREE.Mesh(
+                    new THREE.CylinderGeometry(radius * 0.88, radius, height, segments),
+                    detailMat(hex)
+                );
+                mesh.position.set(x, y, z);
+                mesh.castShadow = true;
+                person.add(mesh);
+                return mesh;
+            };
+
+            // Chaussures cubiques et semelles contrastées, adaptées à la stature de chaque archétype.
+            const isChild = archetype === 4;
+            const footY = isChild ? 0.045 : 0.07;
+            const footScale = isChild ? 0.72 : 1;
+            [-1, 1].forEach((sx) => {
+                addDetailBox(0.34 * footScale, 0.16 * footScale, 0.43 * footScale,
+                    0x292d35, sx * 0.17 * footScale, footY, 0.055);
+                addDetailBox(0.35 * footScale, 0.045 * footScale, 0.44 * footScale,
+                    0xd6c9ad, sx * 0.17 * footScale, footY - 0.065 * footScale, 0.055);
+            });
+
+            // Col, poignets et finitions du vêtement : touches graphiques nettes, sans surcharge.
+            const torsoY = isChild ? 1.06 : (archetype === 2 || archetype === 3 ? 1.48 : 1.43);
+            const torsoW = archetype === 3 ? 0.76 : (archetype === 0 ? 0.48 : 0.42);
+            addDetailBox(torsoW, 0.11, 0.045, 0xf3dfb0, 0, torsoY + 0.31, 0.225);
+            [-1, 1].forEach((sx) => {
+                addDetailBox(0.10, 0.16, 0.08, 0xf3dfb0, sx * (archetype === 3 ? 0.64 : 0.34), torsoY - 0.10, 0.04);
+            });
+
+            // Petits boutons, poche et liseré frontal pour donner de la lecture aux tenues.
+            if (archetype !== 4) {
+                for (let b = 0; b < 3; b++) {
+                    addDetailBox(0.055, 0.055, 0.035, 0xf5d27a, 0.08, torsoY + 0.12 - b * 0.15, 0.235);
+                }
+                addDetailBox(0.20, 0.17, 0.045, 0x263b52, -0.19, torsoY - 0.05, 0.225);
+                addDetailBox(0.22, 0.035, 0.055, 0xf0c96a, -0.19, torsoY + 0.045, 0.25);
+            } else {
+                addDetailBox(0.18, 0.16, 0.045, 0xf4d06f, 0.17, torsoY - 0.03, 0.225);
+            }
+
+            // Accessoires variables : sacoche, bracelet, boucles et mèches cubiques.
+            if (Math.random() < 0.42) {
+                const bag = addDetailBox(0.34, 0.38, 0.18, 0x8b5a35, side * 0.42, isChild ? 0.96 : 1.0, -0.28);
+                bag.rotation.z = side * -0.12;
+                addDetailBox(0.20, 0.06, 0.035, 0xe8bd69, side * 0.42, isChild ? 0.98 : 1.02, -0.175);
+            }
+            if (Math.random() < 0.55) {
+                addDetailBox(0.25, 0.09, 0.24, 0xe4b85e, side * 0.40, isChild ? 0.92 : 1.38, 0.02);
+            }
+            if (Math.random() < 0.35) {
+                [-1, 1].forEach((sx) => addDetailBox(0.09, 0.13, 0.10, 0xd9a441, sx * 0.29, archetype === 4 ? 1.77 : 2.10, 0.03));
+            }
+            // Coiffure plus sculptée : mèches latérales et petit volume arrière.
+            if (archetype !== 0 && Math.random() < 0.72) {
+                const hairMat = detailMat(hairHex);
+                [-1, 1].forEach((sx) => {
+                    const lock = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.25, 0.48), hairMat);
+                    lock.position.set(sx * 0.25, archetype === 4 ? 1.92 : 2.20, -0.015);
+                    person.add(lock);
+                });
+            }
+
+            // Enrichissement graphique : motifs wax/broderies sur les tenues, lunettes de soleil et bagage à main
+            const trimGoldHex = (archetype === 0 || archetype === 3) ? 0xfacc15 : 0xfef3c7;
+            if (archetype === 0) {
+                // Galon brodé sur le moussor et bande wax contrastée sur la jupe
+                addDetailBox(0.66, 0.06, 0.66, trimGoldHex, 0, 2.38, 0);
+                addDetailBox(0.95, 0.08, 0.73, 0xf97316, 0, 0.42, 0);
+            } else if (archetype === 3) {
+                // Broderie dorée en V sur le grand boubou + pompon sur la chéchia
+                addDetailBox(0.56, 0.08, 0.90, trimGoldHex, 0, 1.76, 0);
+                addDetailBox(0.10, 0.14, 0.10, 0x111827, 0.28, 2.66, 0);
+            } else if (archetype === 2 && Math.random() < 0.45) {
+                // Lunettes de soleil stylisées pour les passagers urbains
+                addDetailBox(0.42, 0.11, 0.05, 0x0f172a, 0, 2.20, 0.275);
+                addDetailBox(0.14, 0.07, 0.06, 0x38bdf8, -0.11, 2.20, 0.28);
+                addDetailBox(0.14, 0.07, 0.06, 0x38bdf8, 0.11, 2.20, 0.28);
+            }
+            if (!isChild && Math.random() < 0.36) {
+                // Valise ou panier de marché posé au côté du client
+                const propX = side * 0.64;
+                if (archetype === 0 || archetype === 1) {
+                    addDetailCylinder(0.24, 0.32, 0xd97706, propX, 0.18, 0.05, 8);
+                    addDetailCylinder(0.20, 0.10, 0x16a34a, propX, 0.36, 0.05, 7);
+                } else {
+                    addDetailBox(0.22, 0.44, 0.36, 0x1e3a8a, propX, 0.24, 0.02);
+                    addDetailBox(0.10, 0.10, 0.16, 0xfacc15, propX, 0.50, 0.02);
+                }
             }
 
             const wrapper = new THREE.Group();
@@ -29780,13 +30577,14 @@ function initGame() {
 
             // Tirage météo d'ouverture : Tempête de sable au Mali dès le Jour 2, Brouillard & Pluie dès le Jour 5
             const initWeatherRoll = Math.random();
-            if (isMaliSandstormEligible() && initWeatherRoll < 0.34) {
+            const initRainLimit = 0.154 + (0.14 * getCountryRainMultiplier());
+            if (isMaliSandstormEligible() && initWeatherRoll < 0.408) {
                 sandstormMix = 1;
                 setSandstormWeather(true, true);
-            } else if (currentDay >= 5 && initWeatherRoll < 0.22) {
+            } else if (currentDay >= 5 && initWeatherRoll < 0.154) {
                 mistMix = 1;
                 setMistWeather(true, true);
-            } else if (currentDay >= 5 && !isCurrentBiomeDryRural() && initWeatherRoll < 0.36) {
+            } else if (currentDay >= 5 && !isCurrentBiomeDryRural() && initWeatherRoll < initRainLimit) {
                 rainMix = 1;
                 setRainWeather(true, true);
             }
@@ -35142,11 +35940,12 @@ function initGame() {
                     if (isSandstorming) setSandstormWeather(false, true);
                 } else if (!anyClimateActive) {
                     const wRoll = Math.random();
-                    if (isMaliSandstormEligible() && wRoll < 0.38) {
+                    const dynRainLimit = 0.182 + (0.18 * getCountryRainMultiplier());
+                    if (isMaliSandstormEligible() && wRoll < 0.456) {
                         setSandstormWeather(true, true);
-                    } else if (currentDay >= 5 && wRoll < 0.26) {
+                    } else if (currentDay >= 5 && wRoll < 0.182) {
                         setMistWeather(true, true);
-                    } else if (currentDay >= 5 && !isCurrentBiomeDryRural() && wRoll < 0.44) {
+                    } else if (currentDay >= 5 && !isCurrentBiomeDryRural() && wRoll < dynRainLimit) {
                         setRainWeather(true, true);
                     } else {
                         const rollSky = Math.random();
@@ -36147,7 +36946,7 @@ function initGame() {
                 const inCoveredShortcutZone = Boolean(
                     splitTrackState.active &&
                     splitTrackState.committed &&
-                    (splitTrackState.theme === 'DOWN_TUNNEL' || splitTrackState.theme === 'DOWN_MANGROVE' || splitTrackState.theme === 'DOWN_OLD_ALLEY' || splitTrackState.theme === 'DOWN_GOREE_CAVE' || splitTrackState.theme === 'UP_GOREE_COLONIAL') &&
+                    (splitTrackState.theme === 'DOWN_TUNNEL' || splitTrackState.theme === 'DOWN_MANGROVE' || splitTrackState.theme === 'DOWN_OLD_ALLEY' || splitTrackState.theme === 'DOWN_GOREE_CAVE' || splitTrackState.theme === 'UP_GOREE_COLONIAL' || splitTrackState.theme === 'UP_POPULAR_QUARTER') &&
                     splitTrackState.leadZ >= (DETOUR_RAMP_LEN - 48.0) &&
                     splitTrackState.leadZ <= ((SPLIT_TOTAL_SPAN - DETOUR_RAMP_LEN) + 28.0)
                 );
@@ -36215,7 +37014,7 @@ function initGame() {
                 const inSubCoveredShortcutCamZone = Boolean(
                     splitTrackState.active &&
                     splitTrackState.committed &&
-                    (splitTrackState.theme === 'DOWN_TUNNEL' || splitTrackState.theme === 'DOWN_MANGROVE' || splitTrackState.theme === 'DOWN_OLD_ALLEY' || splitTrackState.theme === 'DOWN_GOREE_CAVE' || splitTrackState.theme === 'UP_GOREE_COLONIAL') &&
+                    (splitTrackState.theme === 'DOWN_TUNNEL' || splitTrackState.theme === 'DOWN_MANGROVE' || splitTrackState.theme === 'DOWN_OLD_ALLEY' || splitTrackState.theme === 'DOWN_GOREE_CAVE' || splitTrackState.theme === 'UP_GOREE_COLONIAL' || splitTrackState.theme === 'UP_POPULAR_QUARTER') &&
                     splitTrackState.leadZ >= subTunnelEntryDist &&
                     splitTrackState.leadZ <= subTunnelExitDist
                 );
