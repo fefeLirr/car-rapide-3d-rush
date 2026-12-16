@@ -6660,9 +6660,9 @@ function initGame() {
                     {
                         biomeId: 'SN_GOREE_ISLAND_J13',
                         fromDay: 13, toDay: 13,
-                        cityId: 'GOREE', cityName: 'Gorée Island • Village & Waterfront',
-                        subtitle: 'Calm Sandy Village Street, Low Pastel Colonial Houses, Open Sand Beach & Paved Teal Waterfront',
-                        toast: '🏝️ GORÉE (D13) • CALM VILLAGE, PASTEL HOUSES, SAND BEACH & TEAL WATERFRONT',
+                        cityId: 'GOREE', cityName: 'Gorée Island • Tropical Hills & Waterfront',
+                        subtitle: 'Lush Tropical Island Hills, Coconut Palms, Teal Lagoon, Open Sand Beach & Paved Waterfront',
+                        toast: '🏝️ GORÉE TROPICAL ISLAND (D13) • RISING EARTH & TREE HILLS, TEAL SEA & PALMS',
                         zones: ['SN_GOREE_COLONIAL_HILLS', 'SN_GOREE_SAND_BEACH', 'SN_GOREE_PAVED_WATERFRONT']
                     }
                 ],
@@ -11621,7 +11621,7 @@ function initGame() {
             SN_GOREE_COLONIAL:      { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['goree_island'] },
             SN_GOREE_SLAVE_RUINS:   { country: 'SENEGAL',  greenFlank: true,  urbanFlank: false, leftSea: false, horizon: ['goree_island'] },
             SN_GOREE_SAND_BEACH:      { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: true,  noFlip: true,  horizon: ['goree_island'] },
-            SN_GOREE_COLONIAL_HILLS:  { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, noFlip: true,  horizon: ['goree_island'] },
+            SN_GOREE_COLONIAL_HILLS:  { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: true,  noFlip: true,  horizon: ['goree_island'] },
             SN_GOREE_PAVED_WATERFRONT:{ country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: true,  noFlip: true,  horizon: ['goree_island'] },
             SN_DAKAR_BEIGE_CBD:        { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, noFlip: true,  horizon: ['city', 'buttes'] },
             SN_DAKAR_COLONIAL_TERRE:   { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, noFlip: true,  horizon: ['city', 'buttes'] },
@@ -11726,32 +11726,38 @@ function initGame() {
             };
             const palm = (x, z, h) => { const p = createPolishedCubicPalm(h || 5); p.position.set(x, 0.25, z); g.add(p); };
             const tree = (x, z, h, w) => { const t = createPolishedCubicTree(h || 3.6, w || 3.0, matForestDeep, matForestLush, true); t.position.set(x, 0.25, z); g.add(t); };
-            // Gorée (Jour 13) : flanc de colline de TERRE étagé (côté opposé à la mer) couvert de maisons coloniales pastel, de cocotiers & d'arbres => effet « île »
+            // Gorée (Jour 13) : HAUTES collines tropicales de terre rouge/ocre et d'arbres luxuriants (jusqu'à 34m) + maisons coloniales étagées côté terre (+X)
             const goreeEarthHill = (s, startX, seed) => {
-                const earth = [B.sandDark, B.gTerra, B.sandDark, B.cliffDark];
-                const walls = [B.gOchre, B.gPink, B.tWhite, B.gTerra, B.dkBeigeLight, B.gOchre];
+                const earth = [B.gTerra, B.dkTerraWarm, B.sandDark, B.cliffDark];
+                const walls = [B.dkBeigeLight, B.gOchre, B.gPink, B.gTerra, B.tWhite, B.dkBeigeWarm];
                 const tiers = [
-                    { x0: 0,  w: 14, h: 1.8 },
-                    { x0: 12, w: 14, h: 3.9 },
-                    { x0: 24, w: 14, h: 6.3 },
-                    { x0: 36, w: 14, h: 8.8 },
-                    { x0: 48, w: 14, h: 11.2 },
-                    { x0: 60, w: 30, h: 13.4 }
+                    { x0: 0,  w: 13, h: 3.8 },
+                    { x0: 10, w: 13, h: 8.2 },
+                    { x0: 20, w: 14, h: 13.0 },
+                    { x0: 31, w: 14, h: 18.2 },
+                    { x0: 42, w: 15, h: 23.6 },
+                    { x0: 54, w: 16, h: 29.0 },
+                    { x0: 66, w: 26, h: 34.0 }
                 ];
                 tiers.forEach((t, ti) => {
-                    const cx = s * (startX + t.x0 + t.w * 0.5);
-                    const hh = t.h + ((i + ti) % 2) * 0.35;
+                    const wave = Math.sin(i * 1.15 + ti * 0.85) * 1.8;
+                    const cx = s * (startX + t.x0 + t.w * 0.5 + wave * 0.35);
+                    const hh = t.h + ((i + ti) % 2) * 0.65 + Math.sin(i * 0.8 + ti) * 0.45;
+
+                    // Flanc de colline en terre/latérite montant franchement
                     bPut(g, 'box', [t.w, hh, 22.8], earth[(ti + i) % earth.length], cx, hh * 0.5 - 0.1, 0).userData.noOrganicJitter = true;
-                    // Bande d'herbe seulement sur l'arrière du palier : la terre reste visible sur le devant
-                    bPut(g, 'box', [t.w * 0.5, 0.26, 22.8], matForestLush, cx + s * t.w * 0.22, hh + 0.03, 0).userData.noOrganicJitter = true;
-                    // Maisons coloniales pastel posées sur le palier (face à la route)
-                    const nH = (ti < 4) ? 2 : 3;
+                    // Chapeau végétal tropical dense sur le dessus de chaque gradin (terre bien visible sur la tranche)
+                    const capMat = (ti % 2 === 0) ? matForestLush : B.fGreen;
+                    bPut(g, 'box', [t.w * 0.74, 0.55, 22.8], capMat, cx + s * t.w * 0.13, hh + 0.14, 0).userData.noOrganicJitter = true;
+
+                    // Maisons coloniales beiges/terre/pastel étagées sur les 5 premiers paliers
+                    const nH = (ti < 4) ? 2 : (ti === 4 ? 1 : 0);
                     for (let k = 0; k < nH; k++) {
                         const sd = seed + ti * 3 + k;
-                        const hz = -7.2 + k * (ti < 4 ? 9.4 : 7.2) + ((sd % 3) - 1) * 0.9;
-                        const hx = cx - s * t.w * 0.12 + ((sd % 2) ? 0.7 : -0.5);
-                        const bw = 4.6 + (sd % 2) * 0.9, bd = 5.8 + ((sd + 1) % 2) * 1.0;
-                        const bh = (ti > 3 ? 4.4 : 3.8) + (sd % 3) * 0.7;
+                        const hz = (nH === 2) ? (-6.2 + k * 10.6 + ((sd % 3) - 1) * 1.1) : (((sd % 3) - 1) * 4.2);
+                        const hx = cx - s * t.w * 0.14 + ((sd % 2) ? 0.7 : -0.6);
+                        const bw = 4.6 + (sd % 2) * 0.9, bd = 5.8 + ((sd + 1) % 2) * 0.9;
+                        const bh = 3.9 + (sd % 3) * 0.7;
                         const wm = walls[sd % walls.length];
                         const hg = new THREE.Group();
                         bPut(hg, 'box', [bw, bh, bd], wm, 0, bh * 0.5, 0);
@@ -11761,24 +11767,56 @@ function initGame() {
                             bPut(hg, 'box', [0.10, 1.1, 0.78], B.tBlack, fxx, bh * 0.45, wz);
                             bPut(hg, 'box', [0.12, 1.05, 0.36], B.gBlue, fxx - s * 0.04, bh * 0.45, wz + 0.42);
                         });
-                        if (sd % 2 === 0) bPut(hg, 'sph', [0.52], B.bougain, fxx - s * 0.5, bh * 0.62, 0);
-                        hg.position.set(hx, hh, hz);
-                        hg.rotation.y = ((sd % 5) - 2) * 0.04;
+                        if (sd % 2 === 0) bPut(hg, 'sph', [0.58], B.bougain, fxx - s * 0.48, bh * 0.62, 0);
+                        hg.position.set(hx, hh + 0.18, hz);
+                        hg.rotation.y = ((sd % 5) - 2) * 0.05;
                         hg.userData.noOrganicJitter = true;
                         g.add(hg);
                     }
-                    // Arbres & cocotiers entre les maisons
-                    const tz = (ti % 2 === 0) ? 8.6 : -8.6;
-                    const tt = createPolishedCubicTree(5.0 + (ti % 3) * 0.6, 4.2, matForestDeep, matForestLush, false);
-                    tt.position.set(cx + s * t.w * 0.18, hh + 0.1, tz);
-                    g.add(tt);
-                    if (ti % 2 === 1) {
-                        const pp = createPolishedCubicPalm(6.0 + (ti % 3) * 0.5);
-                        pp.position.set(cx - s * t.w * 0.28, hh + 0.1, -tz * 0.55);
-                        pp.rotation.z = -s * 0.08;
-                        g.add(pp);
+
+                    // Végétation tropicale luxuriante qui grimpe jusqu'au sommet des collines : grands arbres feuillus, cocotiers & buissons tropicaux !
+                    const t1 = createPolishedCubicTree(5.8 + ((ti + i) % 3) * 0.85, 4.7, matForestDeep, matForestLush, false);
+                    t1.position.set(cx + s * t.w * 0.14, hh + 0.24, (ti % 2 === 0) ? 7.4 : -7.4);
+                    t1.userData.noOrganicJitter = true;
+                    g.add(t1);
+
+                    const t2 = createPolishedCubicTree(5.4 + (ti % 3) * 0.75, 4.4, matForestLush, B.fGreen, false);
+                    t2.position.set(cx - s * t.w * 0.06, hh + 0.24, (ti % 2 === 0) ? -7.8 : 7.8);
+                    t2.userData.noOrganicJitter = true;
+                    g.add(t2);
+
+                    // Grand cocotier tropical penché vers la mer sur chaque gradin
+                    const pp = createPolishedCubicPalm(6.8 + ((ti + i) % 3) * 0.75);
+                    pp.position.set(cx - s * t.w * 0.24, hh + 0.24, (ti % 2 === 0) ? 1.8 : -1.8);
+                    pp.rotation.z = s * (0.11 + (ti % 2) * 0.05);
+                    pp.userData.noOrganicJitter = true;
+                    g.add(pp);
+
+                    // Touffes de végétation tropicale & fleurs sur la crête des paliers hauts
+                    if (ti >= 4) {
+                        const tPeak = createPolishedCubicTree(7.0 + (ti % 2) * 1.1, 5.4, matForestDeep, matForestLush, false);
+                        tPeak.position.set(cx + s * t.w * 0.22, hh + 0.24, ((i + ti) % 2 === 0) ? -1.4 : 2.0);
+                        tPeak.userData.noOrganicJitter = true;
+                        g.add(tPeak);
+                        bPut(g, 'sph', [1.65], B.fGreen, cx - s * t.w * 0.16, hh + 1.05, (ti % 2 === 0) ? -4.2 : 4.2).userData.noOrganicJitter = true;
                     }
                 });
+            };
+
+            // Fils électriques très rares et discrets, uniquement le long du côté opposé à la mer (X = +9.55m, jamais au-dessus de la route)
+            const addRareLandsideElectricLine = () => {
+                if (i % 7 !== 2) return;
+                const poleX = 9.55;
+                [-9.6, 9.6].forEach((pz) => {
+                    const woodPole = bPut(g, 'cyl', [0.09, 0.13, 5.8, 6], matTrunk, poleX, 2.9, pz);
+                    const crossArm = bPut(g, 'box', [0.72, 0.09, 0.09], matTrunk, poleX, 5.55, pz);
+                    woodPole.userData.noOrganicJitter = true;
+                    crossArm.userData.noOrganicJitter = true;
+                });
+                const w1 = bPut(g, 'box', [0.032, 0.032, 19.2], B.tBlack, poleX - 0.24, 5.54, 0);
+                const w2 = bPut(g, 'box', [0.032, 0.032, 19.2], B.tBlack, poleX + 0.24, 5.46, 0);
+                w1.userData.noOrganicJitter = true;
+                w2.userData.noOrganicJitter = true;
             };
             const hut = (x, z, wallMat, roofMat, r) => {
                 r = r || 1.5;
@@ -13475,82 +13513,97 @@ function initGame() {
                 });
 
             } else if (zid === 'SN_GOREE_COLONIAL_HILLS') {
-                // Gorée (Jour 13) : ruelle de village calme & chaleureuse. Petites maisons coloniales pastel (1 à 2 niveaux), sable doré,
-                // bougainvilliers, cocotiers & arbres d'ombrage, relief très doux (l'île est presque plate). Même langage visuel que le Jour 12.
-                [-1, 1].forEach((s) => {
-                    const baseSand = bPut(g, 'box', [76.0, 0.34, 22.8], B.sand, s * 46.5, -0.17, 0);
-                    baseSand.userData.noOrganicJitter = true;
+                // Gorée (Jour 13) : île tropicale authentique ! Côté mer (-X) ouvert sur le lagon bleu-vert, crique de sable doré,
+                // grands cocotiers penchés & pirogues ; côté terre (+X) : maisons coloniales beiges/terre au pied de HAUTES collines de terre et d'arbres tropicaux !
+                const rightSandBase = bPut(g, 'box', [82.0, 0.34, 22.8], B.sand, 49.5, -0.17, 0);
+                rightSandBase.userData.noOrganicJitter = true;
+
+                // Côté mer (-X) : petite berge sableuse tropicale plongeant vers l'eau turquoise/bleu-vert
+                const leftCoveSand = bPut(g, 'box', [6.2, 0.36, 22.8], B.sand, -11.4, -0.24, 0, 0, 0.12);
+                leftCoveSand.userData.noOrganicJitter = true;
+                const coveTealSea = bPut(g, 'box', [76.0, 0.24, 22.8], B.goreeTealWater, -52.2, -0.64, 0);
+                coveTealSea.userData.noOrganicJitter = true;
+                const coveFoam = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 22.8), matSeaFoam);
+                coveFoam.rotation.x = -Math.PI / 2;
+                coveFoam.position.set(-14.6 + (i % 2) * 0.4, -0.46, 0);
+                coveFoam.userData.noOrganicJitter = true;
+                g.add(coveFoam);
+
+                // Cocotiers penchés vers le lagon bleu-vert, buissons tropicaux & pirogues colorées côté mer (-X)
+                const seaPalm1 = createPolishedCubicPalm(6.8 + (i % 3) * 0.55);
+                seaPalm1.position.set(-10.5, 0.12, -5.2 + (i % 2) * 1.4);
+                seaPalm1.rotation.z = 0.16;
+                seaPalm1.userData.noOrganicJitter = true;
+                g.add(seaPalm1);
+                if (i % 2 === 0) {
+                    const seaPalm2 = createPolishedCubicPalm(6.1);
+                    seaPalm2.position.set(-11.8, -0.05, 5.4);
+                    seaPalm2.rotation.z = 0.20;
+                    seaPalm2.userData.noOrganicJitter = true;
+                    g.add(seaPalm2);
+                    const covePir = createSenegalBeachPirogueMesh(i + 1);
+                    covePir.position.set(-18.2 - (i % 3) * 2.5, -0.42, 1.8);
+                    covePir.rotation.y = 0.35;
+                    covePir.userData.noOrganicJitter = true;
+                    g.add(covePir);
+                } else {
+                    const farPir = createSenegalBeachPirogueMesh(i + 3);
+                    farPir.position.set(-27.0, -0.42, -3.5);
+                    farPir.rotation.y = -0.25;
+                    farPir.userData.noOrganicJitter = true;
+                    g.add(farPir);
+                }
+                [-7.8, 1.2, 8.0].forEach((bz, bi) => {
+                    bPut(g, 'sph', [0.78 + (bi % 2) * 0.25], (bi % 2 === 0 ? matForestLush : B.fGreen), -10.2 - (bi % 2) * 0.6, 0.42, bz);
+                    if (bi === 1) bPut(g, 'sph', [0.46], B.bougain, -10.4, 0.92, bz + 0.3);
                 });
-                bank(B.sand);
-                const warmWalls = [B.gOchre, B.gPink, B.gTerra, B.tWhite, B.dkBeigeLight, B.gOchre];
 
-                [-1, 1].forEach((s, si) => {
-                    for (let h = 0; h < 2; h++) {
-                        const hz = -5.8 + h * 11.6 + (si ? 0.7 : -0.7);
-                        const hx = s * (12.5 + ((i + h + si) % 2) * 0.7);
-                        const wm = warmWalls[(i * 2 + h + si) % warmWalls.length];
-                        const twoStory = ((i + h + si) % 3 !== 0);
-                        const bh = twoStory ? (5.4 + ((i + h) % 2) * 0.5) : 3.7;
-                        bPut(g, 'box', [5.4, bh, 7.6], wm, hx, 0.22 + bh * 0.5, hz);
-                        // Toiture en tuiles douces (pas de ruine : le village est vivant et entretenu)
-                        bPut(g, 'box', [5.75, 0.42, 7.9], B.gRoof, hx, 0.22 + bh + 0.20, hz);
-                        if (twoStory) bPut(g, 'box', [5.6, 0.20, 7.8], B.tWhite, hx, 3.0, hz);
+                // Côté terre (+X, opposé à la mer) : maisons coloniales beiges/terre/pastel + végétation tropicale + HAUTES collines de terre & d'arbres !
+                const warmWalls = [B.dkBeigeLight, B.gOchre, B.gTerra, B.gPink, B.dkBeigeWarm, B.tWhite];
+                for (let h = 0; h < 2; h++) {
+                    const hz = -5.8 + h * 11.6 + 0.6;
+                    const hx = 13.0 + ((i + h) % 2) * 0.8;
+                    const wm = warmWalls[(i * 2 + h) % warmWalls.length];
+                    const twoStory = ((i + h) % 3 !== 0);
+                    const bh = twoStory ? (5.5 + ((i + h) % 2) * 0.6) : 3.9;
+                    bPut(g, 'box', [5.4, bh, 7.6], wm, hx, 0.22 + bh * 0.5, hz);
+                    bPut(g, 'box', [5.75, 0.42, 7.9], B.gRoof, hx, 0.22 + bh + 0.20, hz);
+                    if (twoStory) bPut(g, 'box', [5.6, 0.20, 7.8], B.dkBeigeTrim, hx, 3.0, hz);
 
-                        const fx = hx - s * 2.74;
-                        // Porte en bois & petit perron
-                        bPut(g, 'box', [0.12, 2.1, 1.1], matTrunk, fx, 1.25, hz + (si ? 1.6 : -1.6));
-                        bPut(g, 'box', [0.55, 0.22, 1.6], B.stone, fx - s * 0.28, 0.30, hz + (si ? 1.6 : -1.6));
-                        // Fenêtres & volets bleus entretenus
-                        [-2.4, 2.4].forEach((wz, wIdx) => {
-                            bPut(g, 'box', [0.10, 1.25, 0.82], B.tBlack, fx, 1.55, hz + wz);
-                            bPut(g, 'box', [0.12, 1.20, 0.40], B.gBlue, fx - s * 0.04, 1.55, hz + wz + 0.46);
-                            if (twoStory) {
-                                bPut(g, 'box', [0.10, 1.25, 0.82], B.tBlack, fx, 4.05, hz + wz);
-                                bPut(g, 'box', [0.12, 1.20, 0.40], B.gBlue, fx - s * 0.04, 4.05, hz + wz - 0.46);
-                            }
-                        });
-                        // Balcon en bois d'étage & bougainvillier retombant
+                    const fx = hx - 2.74;
+                    bPut(g, 'box', [0.12, 2.1, 1.1], matTrunk, fx, 1.25, hz + 1.6);
+                    bPut(g, 'box', [0.55, 0.22, 1.6], B.stone, fx - 0.28, 0.30, hz + 1.6);
+                    [-2.4, 2.4].forEach((wz) => {
+                        bPut(g, 'box', [0.10, 1.25, 0.82], B.tBlack, fx, 1.55, hz + wz);
+                        bPut(g, 'box', [0.12, 1.20, 0.40], B.gBlue, fx - 0.04, 1.55, hz + wz + 0.46);
                         if (twoStory) {
-                            bPut(g, 'box', [1.05, 0.16, 4.6], matTrunk, fx - s * 0.46, 3.18, hz);
-                            bPut(g, 'box', [0.09, 0.55, 4.6], B.mudDark, fx - s * 0.94, 3.48, hz);
+                            bPut(g, 'box', [0.10, 1.25, 0.82], B.tBlack, fx, 4.05, hz + wz);
+                            bPut(g, 'box', [0.12, 1.20, 0.40], B.gBlue, fx - 0.04, 4.05, hz + wz - 0.46);
                         }
-                        for (let k = 0; k < 2; k++) {
-                            bPut(g, 'sph', [0.55 + (k % 2) * 0.16], B.bougain, fx - s * 0.55, (twoStory ? 3.7 : 2.3) + (k % 2) * 0.35, hz - 1.0 + k * 2.0);
-                        }
-                        // Petit muret blanc de cour
-                        bPut(g, 'box', [0.28, 0.85, 4.4], B.tWhite, s * 10.2, 0.62, hz + (si ? -0.9 : 0.9));
+                    });
+                    if (twoStory) {
+                        bPut(g, 'box', [1.05, 0.16, 4.6], matTrunk, fx - 0.46, 3.18, hz);
+                        bPut(g, 'box', [0.09, 0.55, 4.6], B.mudDark, fx - 0.94, 3.48, hz);
                     }
+                    for (let k = 0; k < 2; k++) {
+                        bPut(g, 'sph', [0.58 + (k % 2) * 0.18], B.bougain, fx - 0.55, (twoStory ? 3.7 : 2.3) + (k % 2) * 0.35, hz - 1.0 + k * 2.0);
+                    }
+                    bPut(g, 'box', [0.28, 0.85, 4.4], B.dkBeigeTrim, 10.3, 0.62, hz - 0.9);
+                }
 
-                    // Ombrage & douceur : cocotiers, arbre à palabres, banc en bois, lanterne
-                    if ((i + si) % 2 === 0) {
-                        const cPalm = createPolishedCubicPalm(6.0 + (i % 3) * 0.5);
-                        cPalm.position.set(s * 10.6, 0.22, si ? 0.4 : -0.4);
-                        cPalm.rotation.z = -s * 0.10;
-                        g.add(cPalm);
-                        tree(s * 17.2, si ? -5.4 : 5.4, 4.6, 3.8);
-                    } else {
-                        tree(s * 10.9, si ? -0.3 : 0.3, 4.4, 3.6);
-                        palm(s * 16.6, si ? 5.4 : -5.4, 6.4);
-                    }
-                    if (i % 3 === 1) {
-                        bPut(g, 'box', [0.55, 0.14, 1.9], matTrunk, s * 9.9, 0.55, si ? 3.4 : -3.4);
-                        bPut(g, 'box', [0.12, 0.45, 1.9], matTrunk, s * 10.15, 0.40, si ? 3.4 : -3.4);
-                    }
-                    bPut(g, 'cyl', [0.09, 0.12, 3.2, 5], B.tBlack, s * 9.25, 1.8, -2.2 + si * 4.4);
-                    bPut(g, 'box', [0.38, 0.46, 0.38], B.lantern, s * 9.35, 3.55, -2.2 + si * 4.4);
+                // Grands cocotiers & arbres tropicaux au pied de la colline côté terre (+X)
+                const landPalm = createPolishedCubicPalm(6.6 + (i % 3) * 0.5);
+                landPalm.position.set(10.8, 0.22, 0.4);
+                landPalm.rotation.z = -0.10;
+                landPalm.userData.noOrganicJitter = true;
+                g.add(landPalm);
+                tree(16.8, (i % 2 === 0) ? -5.6 : 5.6, 5.2, 4.2);
 
-                    if (s === -1) {
-                        // Côté mer (gauche) : très bas & dégagé, quelques toits et cocotiers
-                        const gentleH = 1.0 + ((i + si) % 2) * 0.5;
-                        bPut(g, 'box', [20.0, gentleH, 22.8], B.sandDark, s * 27.0, gentleH * 0.5 - 0.1, 0);
-                        bPut(g, 'box', [5.2, 3.8, 7.0], warmWalls[(i + 3) % warmWalls.length], s * 25.0, gentleH + 1.8, 3.4);
-                        bPut(g, 'box', [5.6, 0.40, 7.3], B.gRoof, s * 25.0, gentleH + 3.85, 3.4);
-                        palm(s * 33.0, -4.8, 7.0);
-                    } else {
-                        // Côté terre (droite) : colline de terre étagée couverte de maisons & d'arbres
-                        goreeEarthHill(1, 20.0, i * 4);
-                    }
-                });
+                // Colline tropicale montante en terre & arbres couvrant tout l'arrière-plan droit (+X)
+                goreeEarthHill(1, 19.5, i * 4);
+
+                // Fils électriques très rares uniquement le long du côté opposé à la mer (+X)
+                addRareLandsideElectricLine();
 
             } else if (zid === 'SN_GOREE_PAVED_WATERFRONT') {
                 // Gorée (Jour 13) : GRANDES maisons coloniales avec rue PAVÉE proche de l'eau de couleur BLEU-VERT !
@@ -13632,11 +13685,18 @@ function initGame() {
                     g.add(mg);
                 }
 
-                // Colline de terre étagée couverte de maisons pastel & d'arbres derrière le front de mer (côté opposé à la mer)
-                goreeEarthHill(1, 24.0, i * 4 + 1);
-                // Touches chaleureuses : cocotier & banc en bois face à la mer, bougainvillier sur le muret du quai
+                // Hautes collines tropicales de terre & d'arbres derrière les grandes maisons coloniales (côté opposé à la mer)
+                goreeEarthHill(1, 22.0, i * 4 + 1);
+                // Touches tropicales sur le quai pavé face à la mer bleu-vert
                 bPut(g, 'box', [0.55, 0.14, 1.9], matTrunk, -9.4, 0.78, (i % 2 === 0 ? 2.4 : -2.4));
-                bPut(g, 'sph', [0.62], B.bougain, -11.4, 1.35, (i % 2 === 0 ? -1.2 : 1.2));
+                bPut(g, 'sph', [0.68], B.bougain, -11.4, 1.35, (i % 2 === 0 ? -1.2 : 1.2));
+                const wfPalmR = createPolishedCubicPalm(6.8 + (i % 3) * 0.45);
+                wfPalmR.position.set(10.6, 0.22, (i % 2 === 0 ? 0.2 : -0.6));
+                wfPalmR.rotation.z = -0.09;
+                wfPalmR.userData.noOrganicJitter = true;
+                g.add(wfPalmR);
+                // Fils électriques très rares uniquement le long du côté opposé à la mer (+X)
+                addRareLandsideElectricLine();
 
             } else if (zid === 'SN_GOREE_SAND_BEACH') {
                 // Plage de sable de Gorée : route en sable parsemée de quelques dalles au ras de l'océan, pirogues garées & au large, cocotiers, arbres côtiers et hautes maisons coloniales en retrait !
@@ -13698,18 +13758,21 @@ function initGame() {
                     });
                 }
 
-                // Côté droit (terre) : relief montant de l'île de Gorée derrière les maisons de plage
-                const bSlope1 = 5.4 + (i % 2) * 1.3;
-                const bSlope2 = 11.2 + (i % 3) * 1.6;
-                bPut(g, 'box', [13.0, bSlope1, 22.8], B.cliffDark, 33.5, bSlope1 * 0.5 - 0.1, 0);
-                bPut(g, 'box', [20.0, bSlope2, 23.0], B.stone, 47.5, bSlope2 * 0.5 - 0.1, 0);
-                bPut(g, 'box', [20.2, 0.75, 23.0], matForestLush, 47.5, bSlope2 + 0.2, 0);
-                const beachUpMat = (i % 2 === 0) ? B.gOchre : B.gTerra;
-                bPut(g, 'box', [5.4, 5.0, 7.8], beachUpMat, 33.0, bSlope1 + 2.4, (i % 2 === 0) ? 4.0 : -4.0);
-                bPut(g, 'box', [5.8, 0.44, 8.1], B.gRoof, 33.0, bSlope1 + 5.05, (i % 2 === 0) ? 4.0 : -4.0);
-                const beachHillTree = createPolishedCubicTree(5.8, 4.4, matForestDeep, matForestLush, false);
-                beachHillTree.position.set(42.5, bSlope2 + 0.15, (i % 2 === 0) ? -4.5 : 4.5);
-                g.add(beachHillTree);
+                // Lagon bleu-vert tropical peu profond le long de la plage (-X) + cocotier penché vers les vagues
+                const beachTealLagoon = bPut(g, 'box', [68.0, 0.22, 22.8], B.goreeTealWater, -48.5, -1.02, 0);
+                beachTealLagoon.userData.noOrganicJitter = true;
+                if (i % 2 === 0) {
+                    const shorePalmL = createPolishedCubicPalm(6.4);
+                    shorePalmL.position.set(-10.4, -0.05, -5.8);
+                    shorePalmL.rotation.z = 0.22;
+                    shorePalmL.userData.noOrganicJitter = true;
+                    g.add(shorePalmL);
+                }
+
+                // Côté droit (terre) : HAUTES collines tropicales de terre et d'arbres dominant l'arrière-plage !
+                goreeEarthHill(1, 26.5, i * 4 + 2);
+                // Fils électriques très rares côté opposé à la mer (+X)
+                addRareLandsideElectricLine();
 
                 // Pirogues de pêcheurs colorées AU LOIN sur l'océan
                 const farBoatNear = createSenegalBeachPirogueMesh(i + 1);
@@ -13904,7 +13967,7 @@ function initGame() {
             { id: 'SN_GOREE_COLONIAL', label: '🏚️ GORÉE SANDY ALLEYS • COLONIAL HOUSES & PALMS', surface: 'dirt', minDay: 12, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'SN_GOREE_SLAVE_RUINS', label: '🌿 GORÉE HISTORIC RUINS • TREES, PALMS & SAND', surface: 'dirt', minDay: 12, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'SN_GOREE_SAND_BEACH', label: '🏖️ GORÉE BEACH • OPEN SAND ROAD, PALMS & PIROGUES', surface: 'dirt', minDay: 12, showOcean: true, showMamelles: false, showBridges: false },
-            { id: 'SN_GOREE_COLONIAL_HILLS', label: '🏘️ GORÉE VILLAGE • CALM SANDY STREET, LOW PASTEL HOUSES & SHADE TREES', surface: 'dirt', minDay: 13, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'SN_GOREE_COLONIAL_HILLS', label: '🏝️ GORÉE TROPICAL HILLS • LUSH EARTH & TREE HILLS, PALMS & TEAL SEA', surface: 'dirt', minDay: 13, showOcean: true, showMamelles: false, showBridges: false },
             { id: 'SN_GOREE_PAVED_WATERFRONT', label: '🌊 GORÉE WATERFRONT • PASTEL COLONIAL HOUSES, PAVED QUAY & TEAL SEA', surface: 'slabs', minDay: 13, showOcean: true, showMamelles: false, showBridges: false },
             { id: 'CAMPAGNE_DIRT', label: '🌾 PACKED DIRT TRACK & ROLLING HILLS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: true, showBridges: false },
             { id: 'VILLAGE_SLABS', label: '🧱 PAVED STONE DISTRICT', surface: 'slabs', minDay: 4, showOcean: false, showMamelles: false, showBridges: false }
@@ -21010,7 +21073,7 @@ function initGame() {
             if (row.userData.universalHillLeftUnder) row.userData.universalHillLeftUnder.visible = !hasLeftWaterZone;
             if (row.userData.universalHillRightUnder) row.userData.universalHillRightUnder.visible = !hasRightWaterZone;
             if (row.userData.urbanFarFlanksRightOnlyGroup) {
-                row.userData.urbanFarFlanksRightOnlyGroup.visible = (isLeftSeaZone && zoneId !== 'SN_GOREE_SAND_BEACH' && zoneId !== 'SN_GOREE_PAVED_WATERFRONT');
+                row.userData.urbanFarFlanksRightOnlyGroup.visible = (isLeftSeaZone && zoneId !== 'SN_GOREE_SAND_BEACH' && zoneId !== 'SN_GOREE_PAVED_WATERFRONT' && zoneId !== 'SN_GOREE_COLONIAL_HILLS');
             }
             if (row.userData.urbanFarFlanksBothGroup) {
                 row.userData.urbanFarFlanksBothGroup.visible = (!isSalyBeachLife && !isRuralFlankZone && !isLeftSeaZone && !isScenicLakes && !isDjilorJetty && !isWoodenWaterBridge && !isAbjBridge && !(isCountryBiome && !biomeCfg.urbanFlank));
