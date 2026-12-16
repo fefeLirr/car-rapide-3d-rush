@@ -6658,12 +6658,12 @@ function initGame() {
                         zones: ['SN_GOREE_COLONIAL', 'SN_GOREE_SLAVE_RUINS', 'SN_GOREE_SAND_BEACH']
                     },
                     {
-                        biomeId: 'SN_GOREE_DAY13',
+                        biomeId: 'SN_GOREE_ISLAND_J13',
                         fromDay: 13, toDay: 13,
-                        cityId: 'GOREE', cityName: 'Gorée Island',
-                        subtitle: 'Colonial Hills, Tree-Canopy Roads, Open Sand Beach & Paved Forest-Green Waterfront',
-                        toast: '🏝️ GORÉE ISLAND (D13) • COLONIAL HILLS, CANOPY TREES, OPEN SAND & FOREST-GREEN WATER',
-                        zones: ['SN_GOREE_COLONIAL_HILLS', 'SN_GOREE_OPEN_BEACH_SAND', 'SN_GOREE_PAVED_FOREST_WATER']
+                        cityId: 'GOREE', cityName: 'Gorée Island • Hills & Waterfront',
+                        subtitle: 'Tiered Beige/Earth Colonial Hills, Overhanging Branches, Open Sand Beach & Paved Teal Waterfront',
+                        toast: '🏝️ GORÉE (D13) • COLONIAL HILLS, OVERHANGING BRANCHES & TEAL WATERFRONT',
+                        zones: ['SN_GOREE_COLONIAL_HILLS', 'SN_GOREE_SAND_BEACH', 'SN_GOREE_PAVED_WATERFRONT']
                     }
                 ],
                 urbanLoop: [
@@ -11620,10 +11620,9 @@ function initGame() {
             SN_LAC_ROSE_SALT:       { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['savanna', 'lone_peaks'] },
             SN_GOREE_COLONIAL:      { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['goree_island'] },
             SN_GOREE_SLAVE_RUINS:   { country: 'SENEGAL',  greenFlank: true,  urbanFlank: false, leftSea: false, horizon: ['goree_island'] },
-            SN_GOREE_SAND_BEACH:        { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: true,  noFlip: true, horizon: ['goree_island'] },
-            SN_GOREE_COLONIAL_HILLS:    { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, noFlip: false, horizon: ['goree_island'] },
-            SN_GOREE_OPEN_BEACH_SAND:   { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: true,  noFlip: true, horizon: ['goree_island'] },
-            SN_GOREE_PAVED_FOREST_WATER:{ country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, noFlip: true, horizon: ['goree_island'] },
+            SN_GOREE_SAND_BEACH:      { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: true,  noFlip: true,  horizon: ['goree_island'] },
+            SN_GOREE_COLONIAL_HILLS:  { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, noFlip: false, horizon: ['goree_island'] },
+            SN_GOREE_PAVED_WATERFRONT:{ country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: true,  noFlip: true,  horizon: ['goree_island'] },
             SN_DAKAR_BEIGE_CBD:        { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, noFlip: true,  horizon: ['city', 'buttes'] },
             SN_DAKAR_COLONIAL_TERRE:   { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, noFlip: true,  horizon: ['city', 'buttes'] },
             SN_GREATER_DAKAR_POPULAIRE:{ country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, noFlip: false, horizon: ['buttes', 'city'] },
@@ -11656,7 +11655,7 @@ function initGame() {
                 dkBeigeLight: mk(0xeadbc4, texVoxelWallStucco), dkBeigeMid: mk(0xd8c3a0, texVoxelWallStucco), dkBeigeWarm: mk(0xc8ae86, texVoxelWallStucco), dkBeigeTrim: mk(0xf4ebd9), dkGlass: mk(0x264358),
                 dkTerraRed: mk(0xb5442b, texVoxelWallStucco), dkTerraDeep: mk(0x93331e, texVoxelWallStucco), dkTerraWarm: mk(0xc95a38, texVoxelWallStucco),
                 dkLightTar: mk(0x706c64, texVoxelAsphalt), dkOchreHouse: mk(0xd8a35d, texVoxelWallStucco), dkOchreWarm: mk(0xc78942, texVoxelWallStucco),
-                forestSea: mk(0x16533e, texVoxelWater), forestSeaDeep: mk(0x0f3d2e, texVoxelWater)
+                goreeTealWater: new THREE.MeshLambertMaterial({ color: 0x159a92, emissive: 0x064e4a })
             };
         })();
 
@@ -13259,264 +13258,6 @@ function initGame() {
                 [-7.0, 0.5, 7.2].forEach((gz, gi) => {
                     bPut(g, 'sph', [0.75 + (gi % 2) * 0.2], (gi % 2 === 0 ? B.baoLeaf : B.fGreen), 10.4 + (gi % 2) * 0.8, 0.40, gz);
                 });
-            } else if (zid === 'SN_GOREE_COLONIAL_HILLS') {
-                // Gorée Jour 13 : Maisons coloniales beiges & terre conçues les unes au-dessus des autres formant des collines étendues + arbres couvrant le dessus des routes !
-                const colWalls = [B.dkBeigeLight, B.dkTerraWarm, B.dkBeigeMid, B.gTerra, B.dkBeigeWarm, B.dkTerraRed, B.gOchre];
-
-                // Vaste sol de sable chaud jusqu'à ±84m
-                [-1, 1].forEach((s) => {
-                    const baseSand = bPut(g, 'box', [76.0, 0.34, 22.8], B.sand, s * 46.5, -0.17, 0);
-                    baseSand.userData.noOrganicJitter = true;
-                });
-
-                const addGoreeHillColonialHouse = (hx, hy, hz, s, seed, scaleMul = 1.0, isGrand = false) => {
-                    const hg = new THREE.Group();
-                    const wm = colWalls[seed % colWalls.length];
-                    const w = (isGrand ? 6.2 : 5.1) * scaleMul;
-                    const d = (isGrand ? 8.2 : 6.8) * scaleMul;
-                    const h = (isGrand ? (6.8 + (seed % 3) * 1.1) : (4.4 + (seed % 3) * 1.05)) * scaleMul;
-
-                    bPut(hg, 'box', [w, h, d], wm, 0, h * 0.5, 0);
-                    // Corniche claire + toit colonial en tuiles terre cuite
-                    bPut(hg, 'box', [w + 0.28, 0.24, d + 0.28], B.dkBeigeTrim, 0, h * 0.52, 0);
-                    bPut(hg, 'box', [w + 0.42, 0.44, d + 0.42], B.gRoof, 0, h + 0.22, 0);
-
-                    const fx = -s * (w * 0.5 + 0.05);
-                    // Fenêtres & volets coloniaux bleus / bois
-                    [-d * 0.25, d * 0.25].forEach((wz) => {
-                        bPut(hg, 'box', [0.10, 1.25 * scaleMul, 0.80 * scaleMul], B.tBlack, fx, 1.55 * scaleMul, wz);
-                        bPut(hg, 'box', [0.12, 1.22 * scaleMul, 0.38 * scaleMul], B.gBlue, fx - s * 0.04, 1.55 * scaleMul, wz + 0.45 * scaleMul);
-                        if (h > 4.8 * scaleMul) {
-                            bPut(hg, 'box', [0.10, 1.18 * scaleMul, 0.78 * scaleMul], B.tBlack, fx, 4.15 * scaleMul, wz);
-                            bPut(hg, 'box', [0.12, 1.16 * scaleMul, 0.38 * scaleMul], B.gBlue, fx - s * 0.04, 4.15 * scaleMul, wz - 0.45 * scaleMul);
-                        }
-                    });
-                    // Balcon colonial + bougainvilliers sur les maisons de 1er/2e rang
-                    if (scaleMul <= 1.08) {
-                        bPut(hg, 'box', [0.95, 0.16, d * 0.62], matTrunk, fx - s * 0.45, 3.10 * scaleMul, 0);
-                        if (seed % 2 === 0) {
-                            bPut(hg, 'sph', [0.62], B.bougain, fx - s * 0.55, 3.65 * scaleMul, -d * 0.18);
-                        }
-                    }
-
-                    hg.rotation.y = ((seed % 5) - 2) * 0.035;
-                    hg.position.set(hx, hy, hz);
-                    hg.userData.noOrganicJitter = true;
-                    g.add(hg);
-                };
-
-                [-1, 1].forEach((s, si) => {
-                    // 4 paliers ondulants formant des collines étendues de maisons coloniales superposées
-                    const hillBase = new THREE.Group();
-                    const waveX = Math.sin(i * 1.1 + si * 2.0) * 3.4;
-                    const t1H = 2.8 + ((i + si) % 2) * 0.65;
-                    const t2H = 6.2 + (i % 3) * 0.75;
-                    const t3H = 10.0 + ((i + si) % 3) * 0.85;
-                    const t4H = 14.0 + (si * 0.8);
-                    bPut(hillBase, 'box', [60.0, t1H, 22.8], B.sand,      s * (49.5 + waveX * 0.4), t1H * 0.5, 0);
-                    bPut(hillBase, 'box', [48.0, t2H, 22.8], B.cliffDark, s * (55.5 - waveX * 0.45), t2H * 0.5, 0);
-                    bPut(hillBase, 'box', [36.0, t3H, 22.8], B.stone,     s * (61.5 + waveX * 0.5), t3H * 0.5, 0);
-                    bPut(hillBase, 'box', [24.0, t4H, 22.8], B.cliffDark, s * (68.5 - waveX * 0.35), t4H * 0.5, 0);
-                    hillBase.userData.noOrganicJitter = true;
-                    g.add(hillBase);
-
-                    const j0 = Math.sin(i * 1.6 + si * 1.2) * 1.6;
-                    const j1 = Math.cos(i * 2.0 + si * 0.8) * 2.2;
-                    const j2 = Math.sin(i * 1.4 - si * 1.6) * 2.8;
-
-                    // Palier 0 (bord de route)
-                    addGoreeHillColonialHouse(s * (13.6 + j0 * 0.6), 0.04, -5.8 + (si ? 0.8 : -0.6), s, i * 3 + si, 1.0, (i + si) % 2 === 0);
-                    addGoreeHillColonialHouse(s * (14.4 - j0 * 0.6), 0.04,  5.6 - (si ? 0.6 : -0.8), s, i * 3 + si + 1, 0.96, false);
-
-                    // Palier 1 (au-dessus du 1er rang)
-                    addGoreeHillColonialHouse(s * (22.6 + j1), t1H, -6.5 + (i % 2) * 1.2, s, i * 5 + si + 2, 1.02, true);
-                    addGoreeHillColonialHouse(s * (24.0 - j0), t1H,  4.2 - (si * 1.1),    s, i * 5 + si + 4, 1.04, false);
-
-                    // Palier 2 (au-dessus du 2e rang)
-                    addGoreeHillColonialHouse(s * (33.8 + j2), t2H, -4.8, s, i * 7 + si + 1, 1.08, true);
-                    addGoreeHillColonialHouse(s * (35.2 - j1), t2H,  5.8, s, i * 7 + si + 3, 1.06, false);
-
-                    // Palier 3 & Palier 4 (sommet de colline étendue)
-                    addGoreeHillColonialHouse(s * (47.0 + j1), t3H, -2.5 + (si * 1.6), s, i * 9 + si + 2, 1.15, true);
-                    addGoreeHillColonialHouse(s * (60.5 - j2), t4H, (si === 0 ? 3.0 : -2.6), s, i * 11 + si + 1, 1.22, true);
-
-                    // Grands arbres d'ombrage dont les frondaisons couvrent le dessus de la route !
-                    const canopyGrp = new THREE.Group();
-                    const trunkH = 6.4 + (i % 2) * 0.45;
-                    bPut(canopyGrp, 'cyl', [0.34, 0.48, trunkH, 6], matTrunk, s * 9.8, trunkH * 0.5, (si === 0 ? -2.2 : 2.2), 0, s * 0.14);
-                    // Branche maîtresse s'étirant au-dessus de la chaussée
-                    bPut(canopyGrp, 'cyl', [0.20, 0.28, 7.6, 5], matTrunk, s * 5.8, trunkH + 0.55, (si === 0 ? -2.2 : 2.2), 0, s * 1.28);
-                    // Dôme de feuillage dense couvrant le dessus de la route (haut à y = 7.4..8.4m pour ne pas gêner la caméra)
-                    bPut(canopyGrp, 'box', [7.8, 1.75, 8.8], matForestLush, s * 3.8, trunkH + 1.35, (si === 0 ? -2.0 : 2.0));
-                    bPut(canopyGrp, 'box', [6.2, 1.45, 7.4], matForestDeep, s * 6.8, trunkH + 0.85, (si === 0 ? -2.6 : 2.6));
-                    if ((i + si) % 2 === 0) {
-                        bPut(canopyGrp, 'box', [6.4, 1.35, 6.8], B.fGreen, 0, trunkH + 1.75, (si === 0 ? -1.4 : 1.4));
-                    }
-                    canopyGrp.userData.noOrganicJitter = true;
-                    g.add(canopyGrp);
-                });
-
-            } else if (zid === 'SN_GOREE_OPEN_BEACH_SAND') {
-                // Gorée Jour 13 : Route en sable SANS DÉLIMITATIONS proche de la plage, pirogues, arbres couvrant la route & collines coloniales beiges/terre à droite !
-                const colWalls = [B.dkBeigeLight, B.dkTerraWarm, B.dkBeigeMid, B.gTerra, B.dkBeigeWarm, B.gOchre];
-
-                // Côté gauche (-X) : transition douce de sable doré sans bordure jusqu'à l'océan
-                const openSandLeft = bPut(g, 'box', [10.0, 0.30, 22.8], B.sand, -10.5, -0.18, 0, 0, 0.08);
-                openSandLeft.userData.noOrganicJitter = true;
-                const surfFoamA = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 22.8), matSeaFoam);
-                surfFoamA.rotation.x = -Math.PI / 2;
-                surfFoamA.position.set(-14.6 + (i % 2) * 0.4, -0.82, 0);
-                g.add(surfFoamA);
-
-                // Pirogues échouées sur le sable proche de l'eau
-                if (i % 2 === 0) {
-                    const shorePirogue = createSenegalBeachPirogueMesh(i + 2);
-                    shorePirogue.position.set(-11.8, -0.18, 2.4);
-                    shorePirogue.rotation.y = 1.05;
-                    shorePirogue.userData.noOrganicJitter = true;
-                    g.add(shorePirogue);
-                }
-
-                // Côté droit (+X) : vaste plage de sable continue puis collines de maisons coloniales beiges & terre
-                const openBeachRight = bPut(g, 'box', [76.0, 0.34, 22.8], B.sand, 46.5, -0.15, 0);
-                openBeachRight.userData.noOrganicJitter = true;
-
-                const beachPalm = createPolishedCubicPalm(6.4 + (i % 3) * 0.45);
-                beachPalm.position.set(11.6 + (i % 2) * 1.1, 0.04, -5.2);
-                beachPalm.rotation.z = 0.14;
-                beachPalm.userData.noOrganicJitter = true;
-                g.add(beachPalm);
-
-                // Arbre côtier étendant ses branches au-dessus de la route en sable tous les 2 segments
-                if (i % 2 === 0) {
-                    const overTree = new THREE.Group();
-                    bPut(overTree, 'cyl', [0.32, 0.44, 6.4, 6], matTrunk, 10.6, 3.2, 4.2, 0, 0.15);
-                    bPut(overTree, 'cyl', [0.18, 0.26, 8.0, 5], matTrunk, 6.2, 6.8, 4.2, 0, 1.32);
-                    bPut(overTree, 'box', [9.2, 1.65, 8.2], matForestLush, 2.5, 7.6, 4.2);
-                    bPut(overTree, 'box', [6.2, 1.35, 6.4], B.fGreen, -1.8, 7.9, 4.4);
-                    overTree.userData.noOrganicJitter = true;
-                    g.add(overTree);
-                }
-
-                // Collines étendues de maisons coloniales beiges & terre en retrait derrière la plage (+22m..+68m)
-                const bT1 = 3.0 + (i % 2) * 0.7;
-                const bT2 = 7.2 + (i % 3) * 0.8;
-                const bT3 = 11.6 + (i % 2) * 0.9;
-                const bHill = new THREE.Group();
-                bPut(bHill, 'box', [52.0, bT1, 22.8], B.sandDark,  48.0, bT1 * 0.5, 0);
-                bPut(bHill, 'box', [38.0, bT2, 22.8], B.cliffDark, 55.0, bT2 * 0.5, 0);
-                bPut(bHill, 'box', [24.0, bT3, 22.8], B.stone,     62.0, bT3 * 0.5, 0);
-                bHill.userData.noOrganicJitter = true;
-                g.add(bHill);
-
-                const putBeachCol = (bx, by, bz, seed, sc) => {
-                    const cg = new THREE.Group();
-                    const w = 5.4 * sc, h = (5.0 + (seed % 3) * 0.9) * sc, d = 7.2 * sc;
-                    bPut(cg, 'box', [w, h, d], colWalls[seed % colWalls.length], 0, h * 0.5, 0);
-                    bPut(cg, 'box', [w + 0.36, 0.42, d + 0.36], B.gRoof, 0, h + 0.20, 0);
-                    bPut(cg, 'box', [0.12, 1.15 * sc, 0.75 * sc], B.gBlue, -w * 0.5 - 0.05, h * 0.62, -1.5 * sc);
-                    bPut(cg, 'box', [0.12, 1.15 * sc, 0.75 * sc], B.gBlue, -w * 0.5 - 0.05, h * 0.62,  1.5 * sc);
-                    cg.position.set(bx, by, bz);
-                    cg.userData.noOrganicJitter = true;
-                    g.add(cg);
-                };
-                putBeachCol(22.4 + (i % 2) * 1.4, 0.06, -4.4, i * 3, 1.0);
-                putBeachCol(24.2 - (i % 2) * 1.2, 0.06,  5.6, i * 3 + 1, 0.95);
-                putBeachCol(32.5, bT1, -2.2, i * 5 + 2, 1.06);
-                putBeachCol(34.0, bT1,  6.8, i * 5 + 4, 1.02);
-                putBeachCol(44.5, bT2,  1.8, i * 7 + 1, 1.14);
-                putBeachCol(57.0, bT3, -3.0, i * 9 + 3, 1.22);
-
-            } else if (zid === 'SN_GOREE_PAVED_FOREST_WATER') {
-                // Gorée Jour 13 : GRANDES MAISONS COLONIALES avec RUE PAVÉE proche de l'EAU VERT FORÊT & arbres couvrant le dessus de la rue !
-                const grandWalls = [B.dkBeigeLight, B.dkTerraWarm, B.gTerra, B.dkBeigeWarm, B.gOchre, B.dkTerraRed];
-
-                // Côté gauche (-X) : muret de quai pavé + vaste étendue d'EAU VERT FORÊT !
-                const quayWall = bPut(g, 'box', [1.4, 1.35, 22.8], B.stone, -9.4, 0.38, 0);
-                quayWall.userData.noOrganicJitter = true;
-                const quayCap = bPut(g, 'box', [1.65, 0.24, 22.8], B.dkBeigeTrim, -9.4, 1.10, 0);
-                quayCap.userData.noOrganicJitter = true;
-
-                // Eau vert forêt calme et profonde (-10.2m à -96m) + liseré d'écume claire au pied du quai
-                const forestWaterMain = bPut(g, 'box', [86.0, 0.16, 22.8], B.forestSea, -53.2, -0.52, 0);
-                forestWaterMain.userData.noOrganicJitter = true;
-                const forestWaterDeep = bPut(g, 'box', [42.0, 0.18, 22.8], B.forestSeaDeep, -74.0, -0.50, 0);
-                forestWaterDeep.userData.noOrganicJitter = true;
-                const forestFoam = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 22.8), matSeaFoam);
-                forestFoam.rotation.x = -Math.PI / 2;
-                forestFoam.position.set(-10.8, -0.42, 0);
-                g.add(forestFoam);
-
-                // Barque / pirogue sur l'eau vert forêt
-                if (i % 2 === 1) {
-                    const waterBoat = createSenegalBeachPirogueMesh(i + 5);
-                    waterBoat.position.set(-16.5 - (i % 3) * 3.0, -0.34, (i % 2 === 0 ? -3.0 : 3.2));
-                    waterBoat.rotation.y = 0.22;
-                    waterBoat.userData.noOrganicJitter = true;
-                    g.add(waterBoat);
-                }
-
-                // Côté droit (+X) : trottoir pavé + GRANDES MAISONS COLONIALES (2 à 3 étages, 7.6m à 9.8m) + collines coloniales derrière
-                const rightPavedBase = bPut(g, 'box', [76.0, 0.34, 22.8], B.stone, 46.5, -0.15, 0);
-                rightPavedBase.userData.noOrganicJitter = true;
-
-                const addGrandColonialMansion = (mx, my, mz, seed, sc = 1.0) => {
-                    const mg = new THREE.Group();
-                    const wm = grandWalls[seed % grandWalls.length];
-                    const w = 6.8 * sc;
-                    const d = 9.2 * sc;
-                    const h = (7.8 + (seed % 3) * 1.05) * sc;
-                    bPut(mg, 'box', [w, h, d], wm, 0, h * 0.5, 0);
-                    // Corniches moulurées d'étages + grand toit en tuiles coloniales
-                    bPut(mg, 'box', [w + 0.34, 0.26, d + 0.34], B.dkBeigeTrim, 0, 3.15 * sc, 0);
-                    bPut(mg, 'box', [w + 0.34, 0.26, d + 0.34], B.dkBeigeTrim, 0, 6.05 * sc, 0);
-                    bPut(mg, 'box', [w + 0.52, 0.54, d + 0.52], B.gRoof, 0, h + 0.26, 0);
-
-                    const fx = -w * 0.5 - 0.05;
-                    // Arcades au rez-de-chaussée + longues galeries/balcons aux étages + volets bleus
-                    [-d * 0.28, 0, d * 0.28].forEach((wz) => {
-                        bPut(mg, 'box', [0.12, 2.05 * sc, 1.35 * sc], B.mudDark, fx, 1.05 * sc, wz);
-                        bPut(mg, 'box', [0.10, 1.35 * sc, 0.88 * sc], B.tBlack, fx, 4.45 * sc, wz);
-                        bPut(mg, 'box', [0.12, 1.32 * sc, 0.42 * sc], B.gBlue, fx - 0.04, 4.45 * sc, wz + 0.48 * sc);
-                        if (h >= 8.2 * sc) {
-                            bPut(mg, 'box', [0.10, 1.20 * sc, 0.84 * sc], B.tBlack, fx, 7.15 * sc, wz);
-                            bPut(mg, 'box', [0.12, 1.18 * sc, 0.40 * sc], B.gBlue, fx - 0.04, 7.15 * sc, wz - 0.46 * sc);
-                        }
-                    });
-                    bPut(mg, 'box', [1.25 * sc, 0.18, d * 0.78], matTrunk, fx - 0.58 * sc, 3.30 * sc, 0);
-                    bPut(mg, 'box', [0.10, 0.65 * sc, d * 0.78], B.mudDark, fx - 1.15 * sc, 3.68 * sc, 0);
-                    if (seed % 2 === 0) {
-                        bPut(mg, 'sph', [0.72 * sc], B.bougain, fx - 0.65 * sc, 4.10 * sc, -d * 0.22);
-                        bPut(mg, 'sph', [0.64 * sc], B.bougain, fx - 0.65 * sc, 4.25 * sc,  d * 0.24);
-                    }
-                    mg.position.set(mx, my, mz);
-                    mg.userData.noOrganicJitter = true;
-                    g.add(mg);
-                };
-
-                // Grandes maisons coloniales alignées en façade face à l'eau vert forêt
-                addGrandColonialMansion(14.8, 0.04, -5.6, i * 2, 1.0);
-                addGrandColonialMansion(15.2, 0.04,  5.8, i * 2 + 1, 0.96);
-
-                // Colline de maisons coloniales étagées à l'arrière (+25m..+64m)
-                const pT1 = 3.8 + (i % 2) * 0.7;
-                const pT2 = 8.4 + (i % 3) * 0.8;
-                const pHill = new THREE.Group();
-                bPut(pHill, 'box', [48.0, pT1, 22.8], B.cliffDark, 48.0, pT1 * 0.5, 0);
-                bPut(pHill, 'box', [32.0, pT2, 22.8], B.stone,     56.0, pT2 * 0.5, 0);
-                pHill.userData.noOrganicJitter = true;
-                g.add(pHill);
-                addGrandColonialMansion(28.5, pT1, -1.8, i * 3 + 2, 0.92);
-                addGrandColonialMansion(42.0, pT2,  3.2, i * 5 + 1, 1.05);
-
-                // Grands arbres feuillus en bord de quai et côté maisons couvrant le dessus de la rue pavée !
-                const roadCanopy = new THREE.Group();
-                bPut(roadCanopy, 'cyl', [0.34, 0.46, 6.6, 6], matTrunk, 10.4, 3.3, 0.2, 0, 0.14);
-                bPut(roadCanopy, 'cyl', [0.20, 0.28, 9.0, 5], matTrunk, 5.4, 7.0, 0.2, 0, 1.34);
-                bPut(roadCanopy, 'box', [10.4, 1.75, 9.0], matForestLush, 1.8, 7.8, 0.2);
-                bPut(roadCanopy, 'box', [7.2, 1.45, 7.2], matForestDeep, -3.2, 8.1, -0.4);
-                roadCanopy.userData.noOrganicJitter = true;
-                g.add(roadCanopy);
             } else if (zid === 'SN_GOREE_COLONIAL') {
                 // Ruelles ensablées de Gorée entre HAUTES bâtisses coloniales colorées & délabrées (2 à 3 niveaux : ~6.4m à 8.6m), arbres ombragés & grands cocotiers !
                 bank(B.sand);
@@ -13678,6 +13419,193 @@ function initGame() {
                     rHillTree.position.set(s * 27.0, rSlope1 + 0.1, si ? 4.8 : -4.8);
                     g.add(rHillTree);
                 });
+
+            } else if (zid === 'SN_GOREE_COLONIAL_HILLS') {
+                // Gorée (Jour 13) : collines étendues de maisons coloniales beiges & terre superposées + branches d'arbres couvrant le dessus de la route !
+                const goreeHillWalls = [B.dkBeigeLight, B.dkTerraWarm, B.dkBeigeMid, B.gTerra, B.dkBeigeWarm, B.gOchre];
+
+                [-1, 1].forEach((s) => {
+                    const baseSand = bPut(g, 'box', [76.0, 0.34, 22.8], B.sand, s * 46.5, -0.17, 0);
+                    baseSand.userData.noOrganicJitter = true;
+                });
+
+                const addGoreeColonialHillHouse = (hx, hy, hz, s, seed, scaleMul = 1.0) => {
+                    const hg = new THREE.Group();
+                    const wm = goreeHillWalls[seed % goreeHillWalls.length];
+                    const w = (5.0 + (seed % 2) * 1.1) * scaleMul;
+                    const d = (6.4 + ((seed + 1) % 2) * 1.2) * scaleMul;
+                    const h = (5.2 + (seed % 3) * 1.15) * scaleMul;
+
+                    bPut(hg, 'box', [w, h, d], wm, 0, h * 0.5, 0);
+                    bPut(hg, 'box', [w + 0.25, 0.22, d + 0.25], B.dkBeigeTrim, 0, h * 0.52, 0);
+                    bPut(hg, 'box', [w + 0.45, 0.44, d + 0.45], B.gRoof, 0, h + 0.20, 0);
+
+                    const fx = -s * (w * 0.5 + 0.04);
+                    // Fenêtres coloniales & volets bleus + balcon bois & bougainvilliers
+                    [-d * 0.26, d * 0.26].forEach((wz) => {
+                        bPut(hg, 'box', [0.10, 1.25 * scaleMul, 0.80 * scaleMul], B.tBlack, fx, h * 0.28, wz);
+                        bPut(hg, 'box', [0.10, 1.25 * scaleMul, 0.80 * scaleMul], B.tBlack, fx, h * 0.72, wz);
+                        bPut(hg, 'box', [0.12, 1.22 * scaleMul, 0.38 * scaleMul], B.gBlue, fx - s * 0.04, h * 0.72, wz + 0.44 * scaleMul);
+                    });
+                    bPut(hg, 'box', [0.95 * scaleMul, 0.16, d * 0.66], matTrunk, fx - s * 0.46 * scaleMul, h * 0.54, 0);
+                    if (seed % 2 === 0) {
+                        bPut(hg, 'sph', [0.58 * scaleMul], B.bougain, fx - s * 0.52 * scaleMul, h * 0.62, 0);
+                    }
+
+                    hg.rotation.y = ((seed % 5) - 2) * 0.045;
+                    hg.position.set(hx, hy, hz);
+                    hg.userData.noOrganicJitter = true;
+                    g.add(hg);
+                };
+
+                [-1, 1].forEach((s, si) => {
+                    // Collines étendues de maisons coloniales beiges & terre en 4 paliers étagés non-linéaires
+                    const hillGrp = new THREE.Group();
+                    const wOff = Math.sin(i * 1.2 + si * 2.0) * 3.2;
+                    const t1H = 2.8 + ((i + si) % 2) * 0.6;
+                    const t2H = 6.2 + (i % 3) * 0.7;
+                    const t3H = 10.0 + ((i + si) % 2) * 0.8;
+                    const t4H = 13.8 + (si * 0.7);
+                    bPut(hillGrp, 'box', [60.0, t1H, 22.8], B.sandDark, s * (48.0 + wOff * 0.4), t1H * 0.5, 0);
+                    bPut(hillGrp, 'box', [48.0, t2H, 22.8], B.sand,     s * (54.5 - wOff * 0.5), t2H * 0.5, 0);
+                    bPut(hillGrp, 'box', [36.0, t3H, 22.8], B.sandDark, s * (61.0 + wOff * 0.5), t3H * 0.5, 0);
+                    bPut(hillGrp, 'box', [24.0, t4H, 22.8], B.stone,    s * (67.5 - wOff * 0.4), t4H * 0.5, 0);
+                    hillGrp.userData.noOrganicJitter = true;
+                    g.add(hillGrp);
+
+                    const jA = Math.sin(i * 1.6 + si * 1.1) * 1.8;
+                    const jB = Math.cos(i * 1.9 - si * 1.5) * 2.4;
+
+                    // Palier 0 (bord de route sableuse)
+                    addGoreeColonialHillHouse(s * (13.4 + jA * 0.5), 0.04, -5.8 + (si ? 0.8 : -0.6), s, i * 3 + si, 0.96);
+                    addGoreeColonialHillHouse(s * (14.6 - jA * 0.6), 0.04,  5.6 + (si ? -0.7 : 0.9), s, i * 3 + si + 1, 1.00);
+
+                    // Palier 1 (au-dessus du 1er rang)
+                    addGoreeColonialHillHouse(s * (22.6 + jB * 0.8), t1H, -6.6, s, i * 5 + si + 1, 1.02);
+                    addGoreeColonialHillHouse(s * (24.0 - jA * 0.8), t1H,  4.4, s, i * 5 + si + 3, 1.04);
+
+                    // Palier 2 (au-dessus du 2e rang)
+                    addGoreeColonialHillHouse(s * (33.8 + jA),       t2H, -4.8 + (si * 1.2), s, i * 7 + si + 2, 1.08);
+                    addGoreeColonialHillHouse(s * (35.5 - jB * 0.9), t2H,  6.2 - (si * 1.1), s, i * 7 + si + 4, 1.06);
+
+                    // Paliers 3 & 4 (sommet des collines étendues de maisons)
+                    addGoreeColonialHillHouse(s * (47.0 + jB),       t3H, -2.5 + (si * 1.5), s, i * 9 + si + 1, 1.14);
+                    addGoreeColonialHillHouse(s * (59.5 - jA * 1.1), t4H, (si === 0 ? 2.4 : -2.6), s, i * 11 + si + 2, 1.20);
+
+                    // Tronc d'arbre feuillu en bord de route portant les grandes branches qui couvrent le dessus de la route !
+                    const archZ = (si === 0 ? -2.2 : 2.8);
+                    const trunk = bPut(g, 'cyl', [0.42, 0.58, 6.2, 7], matTrunk, s * 9.8, 3.1, archZ, 0, -s * 0.14);
+                    trunk.userData.noOrganicJitter = true;
+                });
+
+                // Branches feuillues & fleurs de bougainvilliers couvrant le dessus de la route (hauteur sûre ~6.0..7.2m)
+                const canopyBridge = new THREE.Group();
+                canopyBridge.userData.isOverhead = true;
+                canopyBridge.userData.isCanopy = true;
+                canopyBridge.userData.noOrganicJitter = true;
+                // Grosses branches croisées au-dessus de la chaussée
+                bPut(canopyBridge, 'cyl', [0.22, 0.34, 13.5, 6], matTrunk, -3.2, 6.15, -2.2, 0, Math.PI * 0.44);
+                bPut(canopyBridge, 'cyl', [0.22, 0.34, 13.5, 6], matTrunk,  3.2, 6.35,  2.8, 0, -Math.PI * 0.44);
+                // Feuillage dense & touches de bougainvilliers suspendus au-dessus de la route
+                [-6.8, -3.4, 0.0, 3.4, 6.8].forEach((bx, bi) => {
+                    const bz = (bi % 2 === 0 ? -1.8 : 2.2);
+                    bPut(canopyBridge, 'sph', [2.15 + (bi % 2) * 0.45], (bi % 2 === 0 ? matForestLush : matForestDeep), bx, 6.75 + (bi % 2) * 0.35, bz);
+                    if (bi % 2 === 1) {
+                        bPut(canopyBridge, 'sph', [0.95], B.bougain, bx + 0.5, 6.05, bz - 0.6);
+                    }
+                });
+                g.add(canopyBridge);
+
+            } else if (zid === 'SN_GOREE_PAVED_WATERFRONT') {
+                // Gorée (Jour 13) : GRANDES maisons coloniales avec rue PAVÉE proche de l'eau de couleur BLEU-VERT !
+                // Côté gauche (-X) : quai pavé en pierre + eau de mer BLEU-VERT turquoise + écume douce & pirogues
+                const quayWall = bPut(g, 'box', [3.2, 1.15, 22.8], B.stone, -10.4, 0.15, 0);
+                quayWall.userData.noOrganicJitter = true;
+                const quayCoping = bPut(g, 'box', [0.65, 0.62, 22.8], B.dkBeigeTrim, -11.75, 0.62, 0);
+                quayCoping.userData.noOrganicJitter = true;
+
+                // Vaste étendue d'eau BLEU-VERT (turquoise/émeraude) juste sous le quai pavé
+                const tealSea = bPut(g, 'box', [76.0, 0.24, 22.8], B.goreeTealWater, -49.8, -0.58, 0);
+                tealSea.userData.noOrganicJitter = true;
+                const tealFoam = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 22.8), matSeaFoam);
+                tealFoam.rotation.x = -Math.PI / 2;
+                tealFoam.position.set(-13.1 + (i % 2) * 0.3, -0.42, 0);
+                tealFoam.userData.noOrganicJitter = true;
+                g.add(tealFoam);
+
+                if (i % 2 === 0) {
+                    const mooredPir = createSenegalBeachPirogueMesh(i + 2);
+                    mooredPir.position.set(-16.4, -0.35, -2.5);
+                    mooredPir.rotation.y = 0.22;
+                    mooredPir.userData.noOrganicJitter = true;
+                    g.add(mooredPir);
+                }
+
+                // Lampadaires coloniaux & palmiers le long du quai pavé au bord de l'eau bleu-vert
+                bPut(g, 'cyl', [0.10, 0.13, 3.6, 6], B.tBlack, -11.4, 2.0, -5.5);
+                bPut(g, 'box', [0.42, 0.50, 0.42], B.lantern, -11.2, 3.95, -5.5);
+                if (i % 2 === 1) {
+                    const quayPalm = createPolishedCubicPalm(6.4);
+                    quayPalm.position.set(-10.8, 0.55, 5.2);
+                    quayPalm.rotation.z = 0.14;
+                    quayPalm.userData.noOrganicJitter = true;
+                    g.add(quayPalm);
+                }
+
+                // Côté droit (+X) : trottoir pavé + GRANDES maisons coloniales (beiges, terre, ocre) à colonnades & balcons + colline derrière
+                const rightQuayBase = bPut(g, 'box', [72.0, 0.38, 22.8], B.stone, 45.0, -0.10, 0);
+                rightQuayBase.userData.noOrganicJitter = true;
+
+                const grandWalls = [B.dkBeigeLight, B.gTerra, B.dkBeigeWarm, B.gOchre, B.dkTerraWarm];
+                for (let m = 0; m < 2; m++) {
+                    const mg = new THREE.Group();
+                    const mz = -5.6 + m * 11.4;
+                    const mw = 7.4;
+                    const md = 9.4;
+                    const mh = 8.4 + ((i + m) % 2) * 1.8; // Grandes demeures coloniales imposantes (8.4m .. 10.2m)
+                    const mMat = grandWalls[(i * 2 + m) % grandWalls.length];
+
+                    bPut(mg, 'box', [mw, mh, md], mMat, 0, mh * 0.5, 0);
+                    // Corniches & grand toit en tuiles coloniales
+                    bPut(mg, 'box', [mw + 0.4, 0.30, md + 0.4], B.dkBeigeTrim, 0, 3.6, 0);
+                    bPut(mg, 'box', [mw + 0.4, 0.30, md + 0.4], B.dkBeigeTrim, 0, 6.8, 0);
+                    bPut(mg, 'box', [mw + 0.7, 0.65, md + 0.7], B.gRoof, 0, mh + 0.30, 0);
+
+                    const fx = -mw * 0.5 - 0.04;
+                    // Colonnade d'entrée au rez-de-chaussée face à l'eau bleu-vert
+                    for (let c = -1; c <= 1; c++) {
+                        bPut(mg, 'cyl', [0.24, 0.28, 3.5, 8], B.dkBeigeTrim, fx - 0.95, 1.75, c * 3.1);
+                    }
+                    bPut(mg, 'box', [1.35, 0.24, md * 0.86], B.dkBeigeTrim, fx - 0.65, 3.62, 0);
+                    bPut(mg, 'box', [0.10, 0.75, md * 0.86], B.mudDark, fx - 1.25, 4.05, 0);
+
+                    // Hautes fenêtres & volets bleus sur 2 à 3 étages + bougainvilliers
+                    [-2.8, 0, 2.8].forEach((wz) => {
+                        bPut(mg, 'box', [0.12, 1.65, 1.05], B.tBlack, fx, 1.85, wz);
+                        bPut(mg, 'box', [0.12, 1.55, 1.00], B.tBlack, fx, 5.15, wz);
+                        bPut(mg, 'box', [0.14, 1.50, 0.46], B.gBlue, fx - 0.05, 5.15, wz + 0.56);
+                        if (mh > 9.0) {
+                            bPut(mg, 'box', [0.12, 1.35, 0.92], B.tBlack, fx, 8.05, wz);
+                            bPut(mg, 'box', [0.14, 1.30, 0.42], B.gBlue, fx - 0.05, 8.05, wz - 0.50);
+                        }
+                    });
+                    bPut(mg, 'sph', [0.75], B.bougain, fx - 0.8, 4.45, (m === 0 ? -1.8 : 1.8));
+
+                    mg.position.set(14.8 + (m % 2) * 0.8, 0.08, mz);
+                    mg.userData.noOrganicJitter = true;
+                    g.add(mg);
+                }
+
+                // Colline de maisons coloniales beiges/terre s'élevant derrière les grandes maisons du front de mer
+                const backSlope = bPut(g, 'box', [42.0, 5.2, 22.8], B.sandDark, 46.0, 2.5, 0);
+                backSlope.userData.noOrganicJitter = true;
+                const upM = new THREE.Group();
+                bPut(upM, 'box', [6.2, 6.2, 8.0], grandWalls[(i + 3) % grandWalls.length], 0, 3.1, 0);
+                bPut(upM, 'box', [6.6, 0.48, 8.4], B.gRoof, 0, 6.4, 0);
+                upM.position.set(32.5, 5.1, (i % 2 === 0 ? -3.0 : 3.2));
+                upM.userData.noOrganicJitter = true;
+                g.add(upM);
+                tree(26.5, (i % 2 === 0 ? 5.2 : -5.2), 5.4, 4.2);
 
             } else if (zid === 'SN_GOREE_SAND_BEACH') {
                 // Plage de sable de Gorée : route en sable parsemée de quelques dalles au ras de l'océan, pirogues garées & au large, cocotiers, arbres côtiers et hautes maisons coloniales en retrait !
@@ -13944,10 +13872,9 @@ function initGame() {
             { id: 'SN_GREATER_DAKAR_LAC_ROSE', label: '🩷 GREATER DAKAR • PINK LAKE, STRAW HOUSES & HUTS', surface: 'dirt', minDay: 14, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'SN_GOREE_COLONIAL', label: '🏚️ GORÉE SANDY ALLEYS • COLONIAL HOUSES & PALMS', surface: 'dirt', minDay: 12, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'SN_GOREE_SLAVE_RUINS', label: '🌿 GORÉE HISTORIC RUINS • TREES, PALMS & SAND', surface: 'dirt', minDay: 12, showOcean: false, showMamelles: false, showBridges: false },
-            { id: 'SN_GOREE_SAND_BEACH', label: '🏖️ GORÉE BEACH • GOLDEN SAND, PALMS & PIROGUES', surface: 'dirt', minDay: 12, showOcean: true, showMamelles: false, showBridges: false },
-            { id: 'SN_GOREE_COLONIAL_HILLS', label: '🏘️ GORÉE (D13) • COLONIAL HILLS & CANOPY TREES', surface: 'dirt', minDay: 13, showOcean: false, showMamelles: false, showBridges: false },
-            { id: 'SN_GOREE_OPEN_BEACH_SAND', label: '🏖️ GORÉE (D13) • OPEN SANDY ROAD & BEACH', surface: 'dirt', minDay: 13, showOcean: true, showMamelles: false, showBridges: false },
-            { id: 'SN_GOREE_PAVED_FOREST_WATER', label: '🏛️ GORÉE (D13) • PAVED COLONIAL STREET & FOREST-GREEN WATER', surface: 'slabs', minDay: 13, showOcean: true, showMamelles: false, showBridges: false },
+            { id: 'SN_GOREE_SAND_BEACH', label: '🏖️ GORÉE BEACH • OPEN SAND ROAD, PALMS & PIROGUES', surface: 'dirt', minDay: 12, showOcean: true, showMamelles: false, showBridges: false },
+            { id: 'SN_GOREE_COLONIAL_HILLS', label: '🏘️ GORÉE HILLS • BEIGE & EARTH COLONIAL HOUSES & OVERHANGING BRANCHES', surface: 'dirt', minDay: 13, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'SN_GOREE_PAVED_WATERFRONT', label: '🌊 GORÉE WATERFRONT • GRAND COLONIAL HOUSES, PAVED STREET & TEAL SEA', surface: 'slabs', minDay: 13, showOcean: true, showMamelles: false, showBridges: false },
             { id: 'CAMPAGNE_DIRT', label: '🌾 PACKED DIRT TRACK & ROLLING HILLS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: true, showBridges: false },
             { id: 'VILLAGE_SLABS', label: '🧱 PAVED STONE DISTRICT', surface: 'slabs', minDay: 4, showOcean: false, showMamelles: false, showBridges: false }
         ];
@@ -14059,10 +13986,9 @@ function initGame() {
             SN_LAC_ROSE_SALT:            ['SALY_BEACH_LIFE', 'DAKAR_BEACH', 'DJILOR_BOUGAINVILLEA_LODGE', 'WOODEN_WATER_BRIDGE', 'THIES_PLATEAU_FALAISE', 'SN_BAOL_SAHEL_BAOBAB', 'CAMPAGNE_DIRT', 'THIES_GARDENS', 'VILLAGE_SLABS'],
             SN_GOREE_COLONIAL:           ['SN_GOREE_SLAVE_RUINS', 'SN_GOREE_SAND_BEACH', 'DAKAR_ALLEYS', 'THIES_CITY', 'VILLAGE_SLABS'],
             SN_GOREE_SLAVE_RUINS:        ['SN_GOREE_SAND_BEACH', 'SN_GOREE_COLONIAL'],
-            SN_GOREE_SAND_BEACH:         ['SN_GOREE_COLONIAL', 'SN_GOREE_SLAVE_RUINS', 'CORNICHE', 'DAKAR_BEACH'],
-            SN_GOREE_COLONIAL_HILLS:     ['SN_GOREE_OPEN_BEACH_SAND', 'SN_GOREE_PAVED_FOREST_WATER'],
-            SN_GOREE_OPEN_BEACH_SAND:    ['SN_GOREE_PAVED_FOREST_WATER', 'SN_GOREE_COLONIAL_HILLS'],
-            SN_GOREE_PAVED_FOREST_WATER: ['SN_GOREE_COLONIAL_HILLS', 'SN_GOREE_OPEN_BEACH_SAND'],
+            SN_GOREE_SAND_BEACH:         ['SN_GOREE_PAVED_WATERFRONT', 'SN_GOREE_COLONIAL_HILLS', 'SN_GOREE_COLONIAL', 'SN_GOREE_SLAVE_RUINS'],
+            SN_GOREE_COLONIAL_HILLS:     ['SN_GOREE_SAND_BEACH', 'SN_GOREE_PAVED_WATERFRONT', 'SN_GOREE_COLONIAL'],
+            SN_GOREE_PAVED_WATERFRONT:   ['SN_GOREE_COLONIAL_HILLS', 'SN_GOREE_SAND_BEACH', 'SN_GOREE_COLONIAL'],
             CAMPAGNE_DIRT:               ['VILLAGE_SLABS', 'RURAL_WOODED_FOREST', 'THIES_PLATEAU_FALAISE', 'THIES_GARDENS'],
             VILLAGE_SLABS:               ['DAKAR_ALLEYS', 'THIES_GARDENS', 'TOUBA_PAVED_PALMS', 'URBAN']
         };
@@ -16155,11 +16081,11 @@ function initGame() {
 
             const isMaliSeamlessPlain = isMaliSegouOrSikassoActive(curZoneId);
             if (surfaceType === 'dirt' || isMaliSeamlessPlain) {
-                const isGoreeOpenBeachSand = (curZoneId === 'SN_GOREE_OPEN_BEACH_SAND');
-                const isGoreeSandBeach = (curZoneId === 'SN_GOREE_SAND_BEACH' || isGoreeOpenBeachSand);
+                const isGoreeSandBeach = (curZoneId === 'SN_GOREE_SAND_BEACH');
                 const isGoreeIslandZone = (isGoreeSandBeach || curZoneId === 'SN_GOREE_COLONIAL' || curZoneId === 'SN_GOREE_SLAVE_RUINS' || curZoneId === 'SN_GOREE_COLONIAL_HILLS');
                 const isGreaterDakarDirt = isGreaterDakarDirtZone(curZoneId);
-                const untracedVillage = isGoreeOpenBeachSand || ((isMaliSeamlessPlain || isGreaterDakarDirt || isUntracedVillageRoadActive(surfaceType, curZoneId)) && !isGoreeIslandZone);
+                // Sur la plage de Gorée (SN_GOREE_SAND_BEACH) : route en sable SANS DÉLIMITATIONS (ni bordures ni trottoirs) !
+                const untracedVillage = isGoreeSandBeach || ((isMaliSeamlessPlain || isGreaterDakarDirt || isUntracedVillageRoadActive(surfaceType, curZoneId)) && !isGoreeIslandZone);
                 slice.userData.untracedVillageRoad = untracedVillage;
                 if (slice.userData.roadMesh) {
                     slice.userData.roadMesh.scale.set(untracedVillage ? 2.25 : 1, 1, 1);
@@ -16200,8 +16126,8 @@ function initGame() {
                 slice.userData.hideVergeGrass = hideVergeGrass;
                 if (slice.userData.vergeGrassInst) slice.userData.vergeGrassInst.visible = !hideVergeGrass;
                 if (slice.userData.goreeSandSlabsGroup) {
-                    // Route en sable sans délimitations sur SN_GOREE_OPEN_BEACH_SAND (zéro dalles) ; parsemée ailleurs sur Gorée
-                    slice.userData.goreeSandSlabsGroup.visible = isGoreeIslandZone && !isGoreeOpenBeachSand && (!isGoreeSandBeach || (idx % 2 === 0));
+                    // Route en sable pur sans délimitations sur la plage de Gorée ; dalles éparses dans les ruelles coloniales
+                    slice.userData.goreeSandSlabsGroup.visible = isGoreeIslandZone && !isGoreeSandBeach;
                 }
                 if (slice.userData.railCrossingGroup) slice.userData.railCrossingGroup.visible = false;
             } else if (surfaceType === 'slabs') {
@@ -21036,14 +20962,14 @@ function initGame() {
                 row.userData.leftLakeWaterGroup.visible = isScenicLakes;
             }
             // Adapte les socles profonds de colline au type de zone (pleins sous toutes les maisons/villas, dégagés uniquement au-dessus des ponts ou de l'eau)
-            const hasLeftWaterZone = (isSalyShoreZone || zoneId === 'SN_GOREE_PAVED_FOREST_WATER' || zoneId === 'CORNICHE' || zoneId === 'ABIDJAN_LAGUNE' || isCiAbjMaquis || !!(biomeCfg && biomeCfg.leftSea) || isDakarBeach || isDjilorJetty || isScenicLakes || isWoodenWaterBridge || isAbjBridge);
+            const hasLeftWaterZone = (isSalyShoreZone || zoneId === 'CORNICHE' || zoneId === 'ABIDJAN_LAGUNE' || isCiAbjMaquis || !!(biomeCfg && biomeCfg.leftSea) || isDakarBeach || isDjilorJetty || isScenicLakes || isWoodenWaterBridge || isAbjBridge);
             const hasRightWaterZone = (isDjilorJetty || isScenicLakes || isWoodenWaterBridge || isAbjBridge);
             const isBridgeZone = (isWoodenWaterBridge || isAbjBridge);
             if (row.userData.universalHillRoadUnder) row.userData.universalHillRoadUnder.visible = !isBridgeZone;
             if (row.userData.universalHillLeftUnder) row.userData.universalHillLeftUnder.visible = !hasLeftWaterZone;
             if (row.userData.universalHillRightUnder) row.userData.universalHillRightUnder.visible = !hasRightWaterZone;
             if (row.userData.urbanFarFlanksRightOnlyGroup) {
-                row.userData.urbanFarFlanksRightOnlyGroup.visible = (isLeftSeaZone && zoneId !== 'SN_GOREE_SAND_BEACH');
+                row.userData.urbanFarFlanksRightOnlyGroup.visible = (isLeftSeaZone && zoneId !== 'SN_GOREE_SAND_BEACH' && zoneId !== 'SN_GOREE_PAVED_WATERFRONT');
             }
             if (row.userData.urbanFarFlanksBothGroup) {
                 row.userData.urbanFarFlanksBothGroup.visible = (!isSalyBeachLife && !isRuralFlankZone && !isLeftSeaZone && !isScenicLakes && !isDjilorJetty && !isWoodenWaterBridge && !isAbjBridge && !(isCountryBiome && !biomeCfg.urbanFlank));
@@ -32654,7 +32580,7 @@ function initGame() {
             if (activeCountryId === 'SENEGAL' && (currentDay === 12 || currentDay === 13)) return true;
             if (!activeSceneryZone) return false;
             const zid = activeSceneryZone.id;
-            return (zid === 'SN_GOREE_COLONIAL' || zid === 'SN_GOREE_SLAVE_RUINS' || zid === 'SN_GOREE_SAND_BEACH' || zid === 'SN_GOREE_COLONIAL_HILLS' || zid === 'SN_GOREE_OPEN_BEACH_SAND' || zid === 'SN_GOREE_PAVED_FOREST_WATER');
+            return (zid === 'SN_GOREE_COLONIAL' || zid === 'SN_GOREE_SLAVE_RUINS' || zid === 'SN_GOREE_SAND_BEACH' || zid === 'SN_GOREE_COLONIAL_HILLS' || zid === 'SN_GOREE_PAVED_WATERFRONT');
         }
 
         function isRuralForHerdCluster() {
@@ -34135,8 +34061,7 @@ function initGame() {
                 activeSceneryZone.id === 'SN_GOREE_SLAVE_RUINS' ||
                 activeSceneryZone.id === 'SN_GOREE_SAND_BEACH' ||
                 activeSceneryZone.id === 'SN_GOREE_COLONIAL_HILLS' ||
-                activeSceneryZone.id === 'SN_GOREE_OPEN_BEACH_SAND' ||
-                activeSceneryZone.id === 'SN_GOREE_PAVED_FOREST_WATER'
+                activeSceneryZone.id === 'SN_GOREE_PAVED_WATERFRONT'
             ));
 
             // Détermine de manière aléatoire (et une seule fois par journée) si ce carrefour Y porte le grand monument de la ville
