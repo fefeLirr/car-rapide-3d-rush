@@ -6644,10 +6644,10 @@ function initGame() {
                     {
                         biomeId: 'SN_DAKAR_ARRIVEE_J11',
                         fromDay: 11, toDay: 11,
-                        cityId: 'DAKAR', cityName: 'Dakar • Plateau CBD',
-                        subtitle: 'Grand Arrival in Dakar, Skyscrapers & Corniche',
-                        toast: '🏙️ DAKAR (D11) • ATLANTIC CAPITAL & EXPRESSWAY',
-                        zones: ['SKYSCRAPER_CBD', 'CORNICHE', 'VDN', 'URBAN']
+                        cityId: 'DAKAR', cityName: 'Dakar • Plateau & Mamelles',
+                        subtitle: 'Beige Skyscrapers, Red-Earth Colonial Quarters, Trees & Mamelles Lighthouse',
+                        toast: '🏙️ DAKAR (D11) • BEIGE SKYSCRAPERS, RED-EARTH COLONIAL QUARTERS & MAMELLES',
+                        zones: ['SN_DAKAR_BEIGE_CBD', 'SN_DAKAR_COLONIAL_TERRE', 'CORNICHE']
                     },
                     {
                         biomeId: 'SN_GOREE_ISLAND',
@@ -6661,24 +6661,24 @@ function initGame() {
                 urbanLoop: [
                     {
                         biomeId: 'SN_DAKAR_GRATTE_CIELS',
-                        cityId: 'DAKAR', cityName: 'Dakar • Plateau CBD',
-                        subtitle: 'Business District, Skyscrapers & VDN Overpasses',
-                        toast: '🏙️ DAKAR CBD • SKYSCRAPERS & EXPRESSWAY',
-                        zones: ['SKYSCRAPER_CBD', 'VDN', 'URBAN']
-                    },
-                    {
-                        biomeId: 'SN_DAKAR_CORNICHE_OCEAN',
-                        cityId: 'DAKAR', cityName: 'Dakar • Corniche',
-                        subtitle: 'Atlantic Corniche, Beaches & Mamelles Lighthouse',
-                        toast: '🌊 DAKAR CORNICHE • OCEAN, BEACHES & MAMELLES',
-                        zones: ['CORNICHE', 'MAMELLES', 'DAKAR_BEACH']
+                        cityId: 'DAKAR', cityName: 'Dakar • Plateau & Mamelles',
+                        subtitle: 'Beige Rectangular & Cubic Skyscrapers, Lush Trees & Mamelles Lighthouse',
+                        toast: '🏙️ DAKAR • BEIGE SKYSCRAPERS, LUSH TREES & MAMELLES LIGHTHOUSE',
+                        zones: ['SN_DAKAR_BEIGE_CBD', 'SN_DAKAR_COLONIAL_TERRE', 'VDN']
                     },
                     {
                         biomeId: 'SN_DAKAR_MEDINA_ALLEYS',
-                        cityId: 'DAKAR', cityName: 'Dakar • Médina',
-                        subtitle: 'Lively Alleys, Street Murals & Markets',
-                        toast: '🏘️ DAKAR MÉDINA • LIVELY ALLEYS & OCHRE STREETS',
-                        zones: ['DAKAR_ALLEYS', 'URBAN', 'THIES_GARDENS']
+                        cityId: 'DAKAR', cityName: 'Dakar • Colonial & Sandy Quarters',
+                        subtitle: 'Red-Earth Colonial Houses, Coconut Palms, Grass Bushes & Sandy Earth',
+                        toast: '🏘️ DAKAR • RED-EARTH COLONIAL HOUSES, COCONUT PALMS & SANDY STREETS',
+                        zones: ['SN_DAKAR_COLONIAL_TERRE', 'SN_DAKAR_BEIGE_CBD', 'DAKAR_ALLEYS']
+                    },
+                    {
+                        biomeId: 'SN_DAKAR_CORNICHE_OCEAN',
+                        cityId: 'DAKAR', cityName: 'Dakar • Corniche & Mamelles',
+                        subtitle: 'Atlantic Corniche, Mamelles Lighthouse & Beige Skyline',
+                        toast: '🌊 DAKAR CORNICHE • OCEAN, MAMELLES LIGHTHOUSE & COLONIAL QUARTERS',
+                        zones: ['CORNICHE', 'SN_DAKAR_COLONIAL_TERRE', 'MAMELLES', 'DAKAR_BEACH']
                     }
                 ]
             },
@@ -11612,7 +11612,9 @@ function initGame() {
             SN_LAC_ROSE_SALT:       { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['savanna', 'lone_peaks'] },
             SN_GOREE_COLONIAL:      { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['goree_island'] },
             SN_GOREE_SLAVE_RUINS:   { country: 'SENEGAL',  greenFlank: true,  urbanFlank: false, leftSea: false, horizon: ['goree_island'] },
-            SN_GOREE_SAND_BEACH:    { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: true,  horizon: ['goree_island'] }
+            SN_GOREE_SAND_BEACH:    { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: true,  horizon: ['goree_island'] },
+            SN_DAKAR_BEIGE_CBD:     { country: 'SENEGAL',  greenFlank: false, urbanFlank: true,  leftSea: false, horizon: ['city', 'buttes'] },
+            SN_DAKAR_COLONIAL_TERRE:{ country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['city', 'buttes'] }
         };
 
 
@@ -11636,7 +11638,9 @@ function initGame() {
                 gold: mk(0xfbbf24, null, 0xb45309), kRed: mk(0xce1126), kGreen: mk(0x0f9d58), kBlack: mk(0x111827),
                 tea: mk(0x3f9b2a, texVoxelFoliage), teaDark: mk(0x276b1c), banana: mk(0x7cb518, texVoxelFoliage), spire: mk(0x3a3330, texVoxelDirt), euphorbia: mk(0x2f855a, texVoxelFoliage), lava: mk(0xea580c, null, 0xdc2626), stone: mk(0x78716c),
                 pinkLake: mk(0xf27ab0, null, 0xa21caf), salt: mk(0xf8fafc), sack: mk(0xd9b36a, texVoxelWallStucco), sandBaol: mk(0xdcb06a, texVoxelDirt), goat: mk(0xe7e0d0), donkey: mk(0x8b8f99), boatWood: mk(0x7c4a21, texVoxelBark),
-                gOchre: mk(0xe3a23c, texVoxelWallStucco), gTerra: mk(0xc4583a, texVoxelWallStucco), gPink: mk(0xe9a3a8, texVoxelWallStucco), gBlue: mk(0x2b6cb0), gRoof: mk(0xb23a2a), bougain: mk(0xd61f8c, texVoxelFoliage, 0x9d174d), lantern: mk(0xfde68a, null, 0xf59e0b)
+                gOchre: mk(0xe3a23c, texVoxelWallStucco), gTerra: mk(0xc4583a, texVoxelWallStucco), gPink: mk(0xe9a3a8, texVoxelWallStucco), gBlue: mk(0x2b6cb0), gRoof: mk(0xb23a2a), bougain: mk(0xd61f8c, texVoxelFoliage, 0x9d174d), lantern: mk(0xfde68a, null, 0xf59e0b),
+                dkBeigeLight: mk(0xeadbc4, texVoxelWallStucco), dkBeigeMid: mk(0xd8c3a0, texVoxelWallStucco), dkBeigeWarm: mk(0xc8ae86, texVoxelWallStucco), dkBeigeTrim: mk(0xf4ebd9), dkGlass: mk(0x264358),
+                dkTerraRed: mk(0xb5442b, texVoxelWallStucco), dkTerraDeep: mk(0x93331e, texVoxelWallStucco), dkTerraWarm: mk(0xc95a38, texVoxelWallStucco)
             };
         })();
 
@@ -12752,6 +12756,183 @@ function initGame() {
                     bPut(g, 'box', [0.32, 3.6, 1.2], B.foam, 24.2, 1.85, 5.4);
                     bPut(g, 'box', [3.2, 0.14, 3.8], B.pool, 22.8, 0.18, 5.4);
                 }
+            } else if (zid === 'SN_DAKAR_BEIGE_CBD') {
+                // Dakar Plateau : gratte-ciel rectangulaires et cubiques de couleur beige, beaucoup d'arbres & Phare des Mamelles !
+                const beigeSet = [B.dkBeigeLight, B.dkBeigeMid, B.dkBeigeWarm, B.dkBeigeLight];
+
+                const addBeigeSkyscraper = (bx, bz, isCubic, tierCount, seed) => {
+                    const sg = new THREE.Group();
+                    const bm = beigeSet[seed % beigeSet.length];
+                    const bm2 = beigeSet[(seed + 1) % beigeSet.length];
+                    const baseW = isCubic ? (7.4 + (seed % 2) * 1.4) : (6.6 + (seed % 3) * 1.1);
+                    const baseD = isCubic ? baseW : (9.2 + (seed % 2) * 2.0);
+                    const totalH = isCubic ? (13.5 + tierCount * 3.8) : (18.0 + tierCount * 4.6);
+
+                    // Podium cubique beige + corps principal rectangulaire ou cubique beige
+                    bPut(sg, 'box', [baseW + 1.0, 2.8, baseD + 1.0], B.dkBeigeWarm, 0, 1.4, 0);
+                    bPut(sg, 'box', [baseW, totalH, baseD], bm, 0, totalH * 0.5 + 2.4, 0);
+                    // Bandeaux vitrés horizontaux & brise-soleil beiges (style moderniste Dakar Plateau / BCEAO)
+                    const floors = Math.floor(totalH / 3.2);
+                    for (let fl = 0; fl < floors; fl++) {
+                        const fy = 4.2 + fl * 3.1;
+                        bPut(sg, 'box', [baseW + 0.16, 1.05, baseD - 0.9], B.dkGlass, 0, fy, 0);
+                        bPut(sg, 'box', [baseW - 0.9, 1.05, baseD + 0.16], B.dkGlass, 0, fy, 0);
+                        bPut(sg, 'box', [baseW + 0.36, 0.24, baseD + 0.36], B.dkBeigeTrim, 0, fy + 0.72, 0);
+                    }
+                    // Couronnement cubique ou rectangulaire en retrait au sommet
+                    const topW = baseW * 0.68;
+                    const topD = baseD * 0.68;
+                    bPut(sg, 'box', [topW, 3.2, topD], bm2, 0, totalH + 3.8, 0);
+                    bPut(sg, 'box', [topW + 0.35, 0.32, topD + 0.35], B.dkBeigeTrim, 0, totalH + 5.5, 0);
+
+                    sg.position.set(bx, 0.18, bz);
+                    sg.userData.noOrganicJitter = true;
+                    g.add(sg);
+                };
+
+                const addMamellesLighthouseLandmark = (lx, lz) => {
+                    const mg = new THREE.Group();
+                    // Colline volcanique verdoyante des Mamelles
+                    bPut(mg, 'box', [24.0, 4.6, 20.0], B.cliffOchre, 0, 2.3, 0);
+                    bPut(mg, 'box', [18.5, 4.4, 15.5], B.fGreen, 0, 6.6, 0);
+                    bPut(mg, 'box', [12.5, 3.8, 11.0], matForestLush, 0, 10.6, 0);
+                    // Phare des Mamelles (socle blanc, tour octogonale blanche à bandeau rouge, lanterne dorée & toit rouge)
+                    bPut(mg, 'box', [5.6, 2.2, 5.6], B.tWhite, 0, 13.5, 0);
+                    bPut(mg, 'cyl', [1.45, 1.75, 7.4, 8], B.tWhite, 0, 18.2, 0);
+                    bPut(mg, 'cyl', [1.62, 1.68, 1.7, 8], B.tRed, 0, 18.6, 0);
+                    bPut(mg, 'cyl', [1.35, 1.35, 1.8, 8], B.lantern, 0, 22.7, 0);
+                    bPut(mg, 'cone', [2.1, 2.0, 8], B.tRed, 0, 24.5, 0);
+                    mg.position.set(lx, 0.0, lz);
+                    mg.userData.noOrganicJitter = true;
+                    g.add(mg);
+                };
+
+                // Esplanade urbaine & larges bandes terre/pelouse plantées jusqu'à ±64m
+                [-1, 1].forEach((s, si) => {
+                    const baseDeck = bPut(g, 'box', [56.0, 0.34, 22.8], (si === m2 ? B.sand : B.dkBeigeTrim), s * 37.0, 0.04, 0);
+                    baseDeck.userData.noOrganicJitter = true;
+
+                    // 1er rideau : BEAUCOUP D'ARBRES (alignement dense d'arbres feuillus, cocotiers et buissons verts le long de l'avenue)
+                    tree(s * 10.6, -6.8, 4.6 + (i % 2) * 0.6, 3.8);
+                    tree(s * 11.2, 0.4, 5.1, 4.2);
+                    tree(s * 10.5, 7.2, 4.4 + (si * 0.5), 3.6);
+                    if ((i + si) % 2 === 0) {
+                        const avePalm = createPolishedCubicPalm(6.4 + (i % 3) * 0.4);
+                        avePalm.position.set(s * 12.8, 0.22, -3.4);
+                        g.add(avePalm);
+                    }
+                    // Buissons verts au pied des arbres
+                    [-4.6, 3.8].forEach((bz) => {
+                        bPut(g, 'sph', [1.05], B.fGreen, s * 10.8, 0.72, bz);
+                    });
+
+                    // Gratte-ciel rectangulaires & cubiques beiges au premier et second plan
+                    addBeigeSkyscraper(s * 18.5, (si === 0 ? -4.2 : 4.2), (i + si) % 2 === 0, (i + si) % 3, i + si);
+                    addBeigeSkyscraper(s * 22.0, (si === 0 ? 5.8 : -5.8), (i + si) % 2 !== 0, ((i + 1) % 3), i + si + 2);
+                    // Grands arbres entre les tours beiges
+                    tree(s * 26.5, (si === 0 ? 0.5 : -0.5), 5.6, 4.4);
+                    // Seconde rangée de gratte-ciel beiges au loin (horizon dense de Dakar Plateau)
+                    addBeigeSkyscraper(s * 38.5, (si === 0 ? -2.0 : 2.0), (i % 2 === 1), 2, i + si + 3);
+                });
+
+                // Phare des Mamelles sur sa colline volcanique visible sur le flanc gauche au loin
+                if (i % 5 === 0) {
+                    addMamellesLighthouseLandmark(-54.0, 0);
+                }
+            } else if (zid === 'SN_DAKAR_COLONIAL_TERRE') {
+                // Dakar • Quartiers de maisons coloniales rouge terre, terre sableuse, cocotiers, beaucoup d'arbres & buissons d'herbe, gratte-ciel beiges & Phare des Mamelles au loin !
+                const terraWalls = [B.dkTerraRed, B.dkTerraDeep, B.dkTerraWarm, B.gTerra];
+                const beigeSet = [B.dkBeigeLight, B.dkBeigeMid, B.dkBeigeWarm];
+
+                // Vaste sol de terre sableuse des deux côtés jusqu'à ±68m
+                [-1, 1].forEach((s) => {
+                    const sandyFloor = bPut(g, 'box', [60.0, 0.34, 22.8], B.sand, s * 39.0, 0.02, 0);
+                    sandyFloor.userData.noOrganicJitter = true;
+                });
+
+                const addDakarColonialRedHouse = (hx, hz, s, hSeed) => {
+                    const hg = new THREE.Group();
+                    const wm = terraWalls[hSeed % terraWalls.length];
+                    const w = 5.4 + (hSeed % 2) * 0.9;
+                    const d = 7.4 + (hSeed % 2) * 1.2;
+                    const h = 5.6 + (hSeed % 3) * 1.1;
+
+                    // Corps de maison coloniale couleur rouge terre + corniche crème + toit tuiles terre cuite
+                    bPut(hg, 'box', [w, h, d], wm, 0, h * 0.5, 0);
+                    bPut(hg, 'box', [w + 0.30, 0.24, d + 0.30], B.dkBeigeTrim, 0, 2.95, 0);
+                    bPut(hg, 'box', [w + 0.45, 0.48, d + 0.45], B.gRoof, 0, h + 0.22, 0);
+
+                    const fx = -s * (w * 0.5 + 0.04);
+                    // Fenêtres coloniales & volets ouverts sur 2 niveaux
+                    [-1.9, 1.9].forEach((wz) => {
+                        bPut(hg, 'box', [0.10, 1.28, 0.82], B.tBlack, fx, 1.55, wz);
+                        bPut(hg, 'box', [0.10, 1.22, 0.82], B.tBlack, fx, 4.10, wz);
+                        bPut(hg, 'box', [0.12, 1.22, 0.38], B.gBlue, fx - s * 0.04, 1.55, wz + 0.44);
+                        bPut(hg, 'box', [0.12, 1.20, 0.38], B.gBlue, fx - s * 0.04, 4.10, wz - 0.44);
+                    });
+                    // Balcon colonial en bois + bougainvilliers
+                    bPut(hg, 'box', [1.05, 0.16, 4.6], matTrunk, fx - s * 0.48, 3.12, 0);
+                    bPut(hg, 'box', [0.09, 0.56, 4.6], B.mudDark, fx - s * 0.96, 3.44, 0);
+                    bPut(hg, 'sph', [0.58], B.bougain, fx - s * 0.52, 3.85, -1.2);
+                    bPut(hg, 'sph', [0.52], B.bougain, fx - s * 0.52, 3.78, 1.3);
+
+                    hg.position.set(hx, 0.18, hz);
+                    g.add(hg);
+                };
+
+                [-1, 1].forEach((s, si) => {
+                    // Maisons coloniales rouge terre disposées le long de la rue sableuse et en 2e rangée
+                    addDakarColonialRedHouse(s * 14.2, -5.6 + (si ? 0.8 : -0.6), s, i * 2 + si);
+                    addDakarColonialRedHouse(s * 15.0, 5.8 + (si ? -0.6 : 0.6), s, i * 2 + si + 1);
+                    addDakarColonialRedHouse(s * 25.5, (si === 0 ? 0.8 : -1.2), s, i + si + 2);
+
+                    // Cocotiers élancés & beaucoup d'arbres feuillus dans les cours sableuses
+                    const palm1 = createPolishedCubicPalm(6.4 + (i % 3) * 0.45);
+                    palm1.position.set(s * 10.6, 0.18, -0.4);
+                    palm1.rotation.z = -s * 0.10;
+                    g.add(palm1);
+
+                    const palm2 = createPolishedCubicPalm(7.0);
+                    palm2.position.set(s * 20.2, 0.18, si ? -5.4 : 5.4);
+                    palm2.rotation.z = s * 0.08;
+                    g.add(palm2);
+
+                    tree(s * 11.4, si ? 6.8 : -6.8, 4.8, 3.9);
+                    tree(s * 21.5, si ? 5.2 : -5.2, 5.2, 4.1);
+
+                    // Nombreux buissons d'herbe verte & touffes sur la terre sableuse au pied des façades
+                    [-8.2, -3.2, 1.8, 7.6].forEach((gz, gi) => {
+                        const gx = s * (10.2 + (gi % 2) * 1.4);
+                        bPut(g, 'sph', [0.85 + (gi % 2) * 0.25], (gi % 2 === 0 ? B.fGreen : matForestLush), gx, 0.55, gz);
+                        bPut(g, 'box', [0.35, 0.75, 0.35], B.baoLeaf, gx + s * 0.55, 0.42, gz + 0.6);
+                    });
+
+                    // Gratte-ciel rectangulaires et cubiques beiges visibles en arrière-plan (skyline de Dakar)
+                    if ((i + si) % 2 === 0) {
+                        const skyH = 22.0 + (i % 3) * 5.0;
+                        const skyW = (si === 0) ? 9.0 : 7.2;
+                        const skyD = (si === 0) ? 9.0 : 11.2;
+                        bPut(g, 'box', [skyW, skyH, skyD], beigeSet[(i + si) % 3], s * 44.0, skyH * 0.5, si ? -2.0 : 2.0);
+                        bPut(g, 'box', [skyW + 0.3, 0.4, skyD + 0.3], B.dkBeigeTrim, s * 44.0, skyH + 0.2, si ? -2.0 : 2.0);
+                        bPut(g, 'box', [skyW * 0.65, 3.0, skyD * 0.65], B.dkBeigeWarm, s * 44.0, skyH + 1.7, si ? -2.0 : 2.0);
+                    }
+                });
+
+                // Phare des Mamelles sur sa colline volcanique visible au loin sur la gauche
+                if (i % 5 === 2) {
+                    const mh = new THREE.Group();
+                    bPut(mh, 'box', [24.0, 4.6, 20.0], B.cliffOchre, 0, 2.3, 0);
+                    bPut(mh, 'box', [18.5, 4.4, 15.5], B.fGreen, 0, 6.6, 0);
+                    bPut(mh, 'box', [12.5, 3.8, 11.0], matForestLush, 0, 10.6, 0);
+                    bPut(mh, 'box', [5.6, 2.2, 5.6], B.tWhite, 0, 13.5, 0);
+                    bPut(mh, 'cyl', [1.45, 1.75, 7.4, 8], B.tWhite, 0, 18.2, 0);
+                    bPut(mh, 'cyl', [1.62, 1.68, 1.7, 8], B.tRed, 0, 18.6, 0);
+                    bPut(mh, 'cyl', [1.35, 1.35, 1.8, 8], B.lantern, 0, 22.7, 0);
+                    bPut(mh, 'cone', [2.1, 2.0, 8], B.tRed, 0, 24.5, 0);
+                    mh.position.set(-54.0, 0.0, 0);
+                    mh.userData.noOrganicJitter = true;
+                    g.add(mh);
+                }
             } else if (zid === 'SN_GOREE_COLONIAL') {
                 // Ruelles ensablées de Gorée entre HAUTES bâtisses coloniales colorées & délabrées (2 à 3 niveaux : ~6.4m à 8.6m), arbres ombragés & grands cocotiers !
                 bank(B.sand);
@@ -13172,6 +13353,8 @@ function initGame() {
             { id: 'CM_RHUMSIKI_NEEDLES', label: '🗿 RHUMSIKI • BASALT PEAKS, EUPHORBIAS & MAFA HUTS', surface: 'dirt', minDay: 1, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'SN_BAOL_SAHEL_BAOBAB', label: '🌳 SAHELIAN BAOL • GIANT BAOBABS, FULANI HUTS & PEANUTS', surface: 'dirt', minDay: 4, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'SN_LAC_ROSE_SALT', label: '🩷 LAC ROSE • PINK WATERS, SALT MOUNDS & DUNES', surface: 'dirt', minDay: 7, showOcean: false, showMamelles: false, showBridges: false },
+            { id: 'SN_DAKAR_BEIGE_CBD', label: '🏙️ DAKAR • BEIGE SKYSCRAPERS, LUSH TREES & MAMELLES LIGHTHOUSE', surface: 'asphalt', minDay: 11, showOcean: false, showMamelles: true, showBridges: false },
+            { id: 'SN_DAKAR_COLONIAL_TERRE', label: '🏘️ DAKAR • RED-EARTH COLONIAL HOUSES, COCONUT PALMS & SANDY EARTH', surface: 'dirt', minDay: 11, showOcean: false, showMamelles: true, showBridges: false },
             { id: 'SN_GOREE_COLONIAL', label: '🏚️ GORÉE SANDY ALLEYS • COLONIAL HOUSES & PALMS', surface: 'dirt', minDay: 12, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'SN_GOREE_SLAVE_RUINS', label: '🌿 GORÉE HISTORIC RUINS • TREES, PALMS & SAND', surface: 'dirt', minDay: 12, showOcean: false, showMamelles: false, showBridges: false },
             { id: 'SN_GOREE_SAND_BEACH', label: '🏖️ GORÉE BEACH • GOLDEN SAND, PALMS & PIROGUES', surface: 'dirt', minDay: 12, showOcean: true, showMamelles: false, showBridges: false },
@@ -13252,7 +13435,9 @@ function initGame() {
             SALY_SHORE_WAVES:      ['SALY_BEACH_LIFE', 'SALY_FISH_MARKET', 'DAKAR_BEACH', 'SN_LAC_ROSE_SALT'],
             DAKAR_BEACH:           ['SALY_BEACH_LIFE', 'SN_LAC_ROSE_SALT', 'DJILOR_BOUGAINVILLEA_LODGE', 'WOODEN_WATER_BRIDGE', 'CORNICHE', 'SKYSCRAPER_CBD', 'MAMELLES', 'DAKAR_ALLEYS', 'URBAN'],
             SKYSCRAPER_CBD:        ['ABIDJAN_NEW_BRIDGE', 'ABIDJAN_LAGUNE', 'VDN', 'DAKAR_BEACH', 'CORNICHE', 'URBAN'],
-            DAKAR_ALLEYS:          ['URBAN', 'VILLAGE_SLABS', 'THIES_GARDENS', 'DAKAR_BEACH', 'CORNICHE', 'SKYSCRAPER_CBD'],
+            SN_DAKAR_BEIGE_CBD:      ['SN_DAKAR_COLONIAL_TERRE', 'CORNICHE', 'MAMELLES', 'VDN'],
+            SN_DAKAR_COLONIAL_TERRE: ['SN_DAKAR_BEIGE_CBD', 'CORNICHE', 'DAKAR_ALLEYS', 'MAMELLES'],
+            DAKAR_ALLEYS:          ['SN_DAKAR_COLONIAL_TERRE', 'SN_DAKAR_BEIGE_CBD', 'URBAN', 'VILLAGE_SLABS', 'THIES_GARDENS', 'DAKAR_BEACH', 'CORNICHE', 'SKYSCRAPER_CBD'],
             CORNICHE:              ['DAKAR_BEACH', 'ABIDJAN_LAGUNE', 'MAMELLES', 'SKYSCRAPER_CBD', 'URBAN', 'DAKAR_ALLEYS'],
             MAMELLES:              ['CORNICHE', 'DAKAR_BEACH', 'SKYSCRAPER_CBD', 'VDN', 'URBAN'],
             URBAN:                 ['SKYSCRAPER_CBD', 'DAKAR_ALLEYS', 'VDN', 'CORNICHE', 'DAKAR_BEACH', 'THIES_GARDENS'],
@@ -15378,20 +15563,21 @@ function initGame() {
                 const isRedLateriteCountry = !isGoreeIslandZone && (activeCountryId === 'COTE_DIVOIRE' || activeCountryId === 'GUINEE');
                 const isOchreSahelCountry = !isGoreeIslandZone && (activeCountryId === 'MALI' || activeCountryId === 'BURKINA');
                 const isDarkVolcanicCountry = !isGoreeIslandZone && (activeCountryId === 'CAMEROUN' || activeCountryId === 'GHANA');
+                const isDakarColonialSand = (curZoneId === 'SN_DAKAR_COLONIAL_TERRE');
                 slice.userData.roadMesh.material = isMaliSeamlessPlain
                     ? (curZoneId === 'ML_SEGOU_RIVER' ? BIOME_MATS.sand : BIOME_MATS.sandDark)
-                    : (isGoreeIslandZone
+                    : ((isGoreeIslandZone || isDakarColonialSand)
                         ? BIOME_MATS.sand
                         : (isRedLateriteCountry ? matLateriteRed : (isOchreSahelCountry ? matSudanoAdobe : (isDarkVolcanicCountry ? matDirtRut : matDirtRoad))));
                 // Bordures : sable humide sur la plage, ou sable bordé de quelques pierres anciennes par intermittence dans les ruelles de Gorée
                 const goreeCurbMat = (!isGoreeSandBeach && (idx % 4 === 0)) ? matStoneCurb : BIOME_MATS.sandDark;
-                slice.userData.curbL.material = isGoreeIslandZone ? goreeCurbMat : (isRedLateriteCountry ? matSudanoDarkClay : matDirtRut);
-                slice.userData.curbR.material = isGoreeIslandZone ? (isGoreeSandBeach ? BIOME_MATS.sand : goreeCurbMat) : (isRedLateriteCountry ? matSudanoDarkClay : matDirtRut);
+                slice.userData.curbL.material = isGoreeIslandZone ? goreeCurbMat : (isDakarColonialSand ? BIOME_MATS.sandDark : (isRedLateriteCountry ? matSudanoDarkClay : matDirtRut));
+                slice.userData.curbR.material = isGoreeIslandZone ? (isGoreeSandBeach ? BIOME_MATS.sand : goreeCurbMat) : (isDakarColonialSand ? BIOME_MATS.sandDark : (isRedLateriteCountry ? matSudanoDarkClay : matDirtRut));
                 const isAridDesertMali = (activeCountryId === 'MALI' || curZoneId === 'ML_DESERT_DUNES' || curZoneId === 'ML_DJENNE_MUD_MOSQUE' || curZoneId === 'ML_DOGON_CLIFF');
                 const hideVergeGrass = (isAridDesertMali || isGoreeSandBeach || curZoneId === 'SN_GOREE_COLONIAL');
                 const vergeBlockMats = hideVergeGrass
                     ? BIOME_MATS.sand
-                    : ((curZoneId === 'SN_GOREE_SLAVE_RUINS')
+                    : ((curZoneId === 'SN_GOREE_SLAVE_RUINS' || isDakarColonialSand)
                         ? BIOME_MATS.sandDark
                         : ((isWoodedForest || isRedLateriteCountry || isDarkVolcanicCountry) ? matsMcBlockForest : matsMcBlockMeadow));
                 slice.userData.sideL.material = isGoreeSandBeach ? BIOME_MATS.sandDark : vergeBlockMats;
@@ -23239,7 +23425,7 @@ function initGame() {
                 // Aucune modification brusque des rangées déjà à l'écran : chaque rangée et tranche de route se transforme naturellement lorsqu'elle est recyclée à -240m dans la brume d'horizon !
             }
 
-            if ((zoneObj.id === 'MAMELLES' || zoneObj.id === 'CORNICHE' || zoneObj.id === 'DAKAR_BEACH') && canShowDakarMonument() && !renaissanceActive && Math.random() < 0.72) {
+            if ((zoneObj.id === 'MAMELLES' || zoneObj.id === 'CORNICHE' || zoneObj.id === 'DAKAR_BEACH' || zoneObj.id === 'SN_DAKAR_BEIGE_CBD' || zoneObj.id === 'SN_DAKAR_COLONIAL_TERRE') && canShowDakarMonument() && !renaissanceActive && Math.random() < 0.72) {
                 spawnRandomRenaissanceMonument(false);
             }
 
