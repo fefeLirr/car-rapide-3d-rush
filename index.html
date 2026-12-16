@@ -11613,11 +11613,11 @@ function initGame() {
             SN_GOREE_COLONIAL:      { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['goree_island'] },
             SN_GOREE_SLAVE_RUINS:   { country: 'SENEGAL',  greenFlank: true,  urbanFlank: false, leftSea: false, horizon: ['goree_island'] },
             SN_GOREE_SAND_BEACH:    { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: true,  horizon: ['goree_island'] },
-            SN_DAKAR_BEIGE_CBD:     { country: 'SENEGAL',  greenFlank: false, urbanFlank: true,  leftSea: false, horizon: ['city', 'buttes'] },
-            SN_DAKAR_COLONIAL_TERRE:   { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['city', 'buttes'] },
-            SN_GREATER_DAKAR_POPULAIRE:{ country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['savanna', 'buttes'] },
-            SN_GREATER_DAKAR_LAC_ROSE: { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['savanna', 'lone_peaks'] },
-            SN_DAKAR_GRANDES_ALLEES:   { country: 'SENEGAL',  greenFlank: true,  urbanFlank: true,  leftSea: false, horizon: ['city', 'buttes'] }
+            SN_DAKAR_BEIGE_CBD:        { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, noFlip: true,  horizon: ['city', 'buttes'] },
+            SN_DAKAR_COLONIAL_TERRE:   { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, noFlip: true,  horizon: ['city', 'buttes'] },
+            SN_GREATER_DAKAR_POPULAIRE:{ country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, noFlip: false, horizon: ['buttes', 'city'] },
+            SN_GREATER_DAKAR_LAC_ROSE: { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, noFlip: true,  horizon: ['savanna', 'lone_peaks'] },
+            SN_DAKAR_GRANDES_ALLEES:   { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, noFlip: false, horizon: ['city', 'buttes'] }
         };
 
 
@@ -12863,11 +12863,15 @@ function initGame() {
                         addBeigeSkyscraper(s * 20.5, (si === 0 ? -3.5 : 3.5), (i + si) % 2 === 0, frontProfile, i * 3 + si);
                     } else {
                         // Maison carrée beige/ocre basse typique de Dakar + cour arborée entre les immeubles
+                        const sqGrp = new THREE.Group();
                         const sqW = 5.4 + ((i + si) % 2) * 1.1;
                         const sqH = 3.6 + ((i + si) % 2) * 1.4;
                         const sqMat = ((i + si) % 2 === 0) ? B.dkBeigeLight : B.dkOchreHouse;
-                        bPut(g, 'box', [sqW, sqH, sqW], sqMat, s * 17.5, sqH * 0.5 + 0.12, (si === 0 ? -3.2 : 3.2));
-                        bPut(g, 'box', [sqW + 0.25, 0.30, sqW + 0.25], B.dkBeigeTrim, s * 17.5, sqH + 0.25, (si === 0 ? -3.2 : 3.2));
+                        bPut(sqGrp, 'box', [sqW, sqH, sqW], sqMat, 0, sqH * 0.5, 0);
+                        bPut(sqGrp, 'box', [sqW + 0.25, 0.30, sqW + 0.25], B.dkBeigeTrim, 0, sqH + 0.14, 0);
+                        sqGrp.position.set(s * 17.5, 0.12, (si === 0 ? -3.2 : 3.2));
+                        sqGrp.userData.noOrganicJitter = true;
+                        g.add(sqGrp);
                         tree(s * 25.0, (si === 0 ? 4.2 : -4.2), 5.2, 4.1);
                     }
                     // Seconde rangée très espacée au loin (quelques immeubles/tours beiges sur l'horizon)
@@ -12919,6 +12923,7 @@ function initGame() {
                     bPut(hg, 'sph', [0.52], B.bougain, fx - s * 0.52, 3.78, 1.3);
 
                     hg.position.set(hx, 0.18, hz);
+                    hg.userData.noOrganicJitter = true;
                     g.add(hg);
                 };
 
@@ -13022,11 +13027,15 @@ function initGame() {
                     }
 
                     // Maisons carrées beiges/ocres et rares immeubles simples en retrait derrière le parc
+                    const bgGrp = new THREE.Group();
                     const bgH = ((i + si) % 4 === 0) ? 10.5 : 4.4;
                     const bgW = 6.8;
                     const bgMat = ((i + si) % 2 === 0) ? B.dkBeigeLight : B.dkOchreHouse;
-                    bPut(g, 'box', [bgW, bgH, bgW], bgMat, s * 36.5, bgH * 0.5 + 0.16, (si === 0 ? 3.5 : -3.5));
-                    bPut(g, 'box', [bgW + 0.3, 0.32, bgW + 0.3], B.dkBeigeTrim, s * 36.5, bgH + 0.30, (si === 0 ? 3.5 : -3.5));
+                    bPut(bgGrp, 'box', [bgW, bgH, bgW], bgMat, 0, bgH * 0.5, 0);
+                    bPut(bgGrp, 'box', [bgW + 0.3, 0.32, bgW + 0.3], B.dkBeigeTrim, 0, bgH + 0.15, 0);
+                    bgGrp.position.set(s * 36.5, 0.16, (si === 0 ? 3.5 : -3.5));
+                    bgGrp.userData.noOrganicJitter = true;
+                    g.add(bgGrp);
                 });
             } else if (zid === 'SN_GREATER_DAKAR_POPULAIRE') {
                 // Dakar & Greater Dakar : quartiers populaires de vie organiques avec maisons CARRÉES beiges & ocre caractéristiques et routes en sable !
@@ -13039,62 +13048,83 @@ function initGame() {
                     dirtPlain.userData.noOrganicJitter = true;
                 });
 
-                const addOrganicPopHouse = (hx, hz, s, seed, hasShop) => {
+                const addOrganicPopHouse = (hx, hy, hz, s, seed, hasShop, scaleMul = 1.0) => {
                     const hg = new THREE.Group();
                     const wm = popWalls[seed % popWalls.length];
                     const wm2 = popWalls[(seed + 2) % popWalls.length];
                     // Empreinte CARRÉE caractéristique des maisons populaires de Dakar (w === d)
-                    const sideLen = 4.6 + (seed % 3) * 0.95;
+                    const sideLen = (4.8 + (seed % 3) * 0.95) * scaleMul;
                     const w = sideLen;
                     const d = sideLen;
-                    // Hauteurs organiques : maisons carrées R+0 / R+1 à toit-terrasse plat (acrotère)
-                    const h = [3.2, 4.2, 5.6, 3.6, 4.8][seed % 5];
+                    const h = [3.2, 4.2, 5.2, 3.6, 4.6][seed % 5] * scaleMul;
 
                     bPut(hg, 'box', [w, h, d], wm, 0, h * 0.5, 0);
                     // Toit-terrasse carré à bandeau/acrotère beige clair typique de Dakar
                     bPut(hg, 'box', [w + 0.24, 0.36, d + 0.24], B.dkBeigeTrim, 0, h + 0.18, 0);
                     // Petit édicule/escalier carré sur la terrasse (vie organique)
                     if (seed % 3 === 0) {
-                        bPut(hg, 'box', [w * 0.44, 1.75, d * 0.44], wm2, s * 0.55, h + 1.05, -0.45);
+                        bPut(hg, 'box', [w * 0.44, 1.65 * scaleMul, d * 0.44], wm2, s * 0.55, h + 0.95 * scaleMul, -0.45);
                     }
 
                     const fx = -s * (w * 0.5 + 0.04);
-                    // Porte d'entrée & fenêtres carrées sombres
-                    bPut(hg, 'box', [0.10, 1.95, 1.05], B.mudDark, fx, 0.98, (seed % 2 === 0 ? -0.9 : 0.9));
-                    bPut(hg, 'box', [0.10, 0.95, 0.95], B.tBlack, fx, 1.75, (seed % 2 === 0 ? 1.1 : -1.1));
-                    if (h >= 5.0) {
-                        bPut(hg, 'box', [0.10, 0.95, 0.95], B.tBlack, fx, 4.15, -0.95);
-                        bPut(hg, 'box', [0.10, 0.95, 0.95], B.tBlack, fx, 4.15, 0.95);
+                    // Porte d'entrée & fenêtres carrées sombres face à la route
+                    bPut(hg, 'box', [0.10, 1.85 * scaleMul, 1.00 * scaleMul], B.mudDark, fx, 0.94 * scaleMul, (seed % 2 === 0 ? -0.9 : 0.9));
+                    bPut(hg, 'box', [0.10, 0.92 * scaleMul, 0.92 * scaleMul], B.tBlack, fx, 1.72 * scaleMul, (seed % 2 === 0 ? 1.1 : -1.1));
+                    if (h >= 4.7) {
+                        bPut(hg, 'box', [0.10, 0.90 * scaleMul, 0.90 * scaleMul], B.tBlack, fx, 3.85 * scaleMul, -0.95);
+                        bPut(hg, 'box', [0.10, 0.90 * scaleMul, 0.90 * scaleMul], B.tBlack, fx, 3.85 * scaleMul, 0.95);
                     }
 
-                    // Échoppe de quartier / auvent tissu / étal devant certaines maisons
+                    // Échoppe de quartier / auvent tissu / étal devant certaines maisons de 1er rang
                     if (hasShop) {
                         const awMat = awningCols[seed % awningCols.length];
                         bPut(hg, 'box', [1.85, 0.14, d * 0.78], awMat, fx - s * 0.92, 2.38, 0, 0, s * 0.16);
                         bPut(hg, 'cyl', [0.06, 0.06, 2.30, 5], matTrunk, fx - s * 1.72, 1.15, -d * 0.34);
                         bPut(hg, 'cyl', [0.06, 0.06, 2.30, 5], matTrunk, fx - s * 1.72, 1.15, d * 0.34);
-                        // Table d'étal + bassines/sacs colorés
                         bPut(hg, 'box', [0.95, 0.72, 2.1], B.boatWood, fx - s * 0.95, 0.36, 0);
                         bPut(hg, 'sph', [0.34], awningCols[(seed + 1) % awningCols.length], fx - s * 0.95, 0.92, -0.55);
                         bPut(hg, 'sph', [0.32], B.orange, fx - s * 0.95, 0.90, 0.45);
                     }
 
-                    // Légère rotation organique des bâtisses le long de la piste en sable
-                    hg.rotation.y = ((seed % 5) - 2) * 0.055;
-                    hg.position.set(hx, 0.02, hz);
+                    hg.rotation.y = ((seed % 5) - 2) * 0.04;
+                    hg.position.set(hx, hy, hz);
+                    hg.userData.noOrganicJitter = true;
                     g.add(hg);
                 };
 
                 [-1, 1].forEach((s, si) => {
-                    // Tissu urbain populaire organique sur 3 rangées irrégulières + ruelles transversales
-                    addOrganicPopHouse(s * (13.0 + ((i + si) % 3) * 0.95), -6.8 + (si ? 0.7 : -0.5), s, i * 3 + si, (i + si) % 2 === 0);
-                    addOrganicPopHouse(s * (14.4 - (i % 2) * 1.1), 1.4 + (si ? -0.6 : 0.8), s, i * 3 + si + 1, (i + si) % 3 === 1);
-                    addOrganicPopHouse(s * (13.4 + (si * 0.8)), 8.2 - (i % 2) * 0.9, s, i * 3 + si + 2, false);
+                    // Colline étendue de maisons populaires étagées les unes au-dessus des autres (4 paliers de terrasses sableuses/ocre)
+                    const hillBase = new THREE.Group();
+                    const tier1H = 2.6 + ((i + si) % 2) * 0.45;
+                    const tier2H = 5.6 + (i % 2) * 0.55;
+                    const tier3H = 8.9 + ((i + si) % 3) * 0.45;
+                    const tier4H = 12.2 + (si * 0.5);
+                    bPut(hillBase, 'box', [52.0, tier1H, 22.8], B.sand,     s * 44.5, tier1H * 0.5, 0);
+                    bPut(hillBase, 'box', [42.0, tier2H, 22.8], B.sandDark, s * 49.5, tier2H * 0.5, 0);
+                    bPut(hillBase, 'box', [32.0, tier3H, 22.8], B.sand,     s * 54.5, tier3H * 0.5, 0);
+                    bPut(hillBase, 'box', [20.0, tier4H, 22.8], B.sandDark, s * 60.5, tier4H * 0.5, 0);
+                    hillBase.userData.noOrganicJitter = true;
+                    g.add(hillBase);
 
-                    // Deuxième et troisième rangées de maisons populaires imbriquées jusqu'au loin
-                    addOrganicPopHouse(s * (23.5 + (i % 3) * 1.5), -4.5, s, i * 5 + si + 2, false);
-                    addOrganicPopHouse(s * (25.0 - (si * 1.4)), 5.2, s, i * 5 + si + 4, false);
-                    addOrganicPopHouse(s * (36.5 + (i % 2) * 2.5), (si === 0 ? -1.5 : 2.5), s, i * 7 + si + 1, false);
+                    // Palier 0 (niveau de la route en sable, X = ±13.5m) : maisons carrées beiges/ocres & échoppes
+                    addOrganicPopHouse(s * (13.4 + ((i + si) % 2) * 0.8), 0.02, -6.4 + (si ? 0.6 : -0.4), s, i * 3 + si, (i + si) % 2 === 0, 1.0);
+                    addOrganicPopHouse(s * (14.2 - (i % 2) * 0.8),       0.02,  1.6 + (si ? -0.4 : 0.6), s, i * 3 + si + 1, (i + si) % 3 === 1, 1.0);
+                    addOrganicPopHouse(s * (13.6 + (si * 0.6)),          0.02,  8.4 - (i % 2) * 0.6,     s, i * 3 + si + 2, false, 0.96);
+
+                    // Palier 1 (au-dessus du 1er rang, X = ±21.5m, Y = tier1H) : maisons carrées serrées en quinconce
+                    addOrganicPopHouse(s * 21.4, tier1H, -7.2 + (i % 2) * 1.0, s, i * 5 + si + 1, false, 1.02);
+                    addOrganicPopHouse(s * 22.2, tier1H,  0.4 - (si * 0.8),    s, i * 5 + si + 3, false, 1.05);
+                    addOrganicPopHouse(s * 21.6, tier1H,  7.6 - (i % 2) * 0.9, s, i * 5 + si + 5, false, 1.00);
+
+                    // Palier 2 (au-dessus du 2e rang, X = ±30.5m, Y = tier2H) : colline dense de maisons carrées
+                    addOrganicPopHouse(s * 30.8, tier2H, -5.8, s, i * 7 + si + 2, false, 1.08);
+                    addOrganicPopHouse(s * 31.6, tier2H,  2.2, s, i * 7 + si + 4, false, 1.10);
+                    addOrganicPopHouse(s * 30.4, tier2H,  8.8, s, i * 7 + si + 6, false, 1.04);
+
+                    // Palier 3 (X = ±40.5m, Y = tier3H) & Palier 4 (sommet de colline, X = ±51.5m, Y = tier4H)
+                    addOrganicPopHouse(s * 40.6, tier3H, -4.6 + (si * 1.2), s, i * 9 + si + 1, false, 1.15);
+                    addOrganicPopHouse(s * 41.4, tier3H,  4.8 - (si * 1.0), s, i * 9 + si + 4, false, 1.12);
+                    addOrganicPopHouse(s * 51.8, tier4H, (si === 0 ? -2.2 : 2.6), s, i * 11 + si + 2, false, 1.22);
 
                     // Vie de quartier : murets de cour, bidons/sacs, arbres d'ombrage, cocotiers & buissons d'herbe
                     if ((i + si) % 2 === 0) {
@@ -13105,7 +13135,10 @@ function initGame() {
                         cPalm.rotation.z = -s * 0.09;
                         g.add(cPalm);
                     }
-                    tree(s * 19.6, si ? -7.2 : 7.2, 5.0, 4.0);
+                    const hillTree = createVoxelTree(4.6, 3.7);
+                    hillTree.position.set(s * 26.2, tier1H, si ? -3.4 : 3.4);
+                    hillTree.userData.noOrganicJitter = true;
+                    g.add(hillTree);
                     // Buissons d'herbe sèche/verte en bord de piste
                     [-8.8, -0.6, 6.4].forEach((bz, bi) => {
                         bPut(g, 'sph', [0.72 + (bi % 2) * 0.22], (bi % 2 === 0 ? B.fGreen : B.baoLeaf), s * (9.8 + (bi % 2) * 0.9), 0.42, bz);
@@ -20727,7 +20760,7 @@ function initGame() {
             }
             if (row.userData.cityLandmarksByCountry) {
                 const allowCityMonument = (
-                    !isWoodenWaterBridge && !isAnyDjilorCustom && !isWidePlains && !isAnyCoveredForest && !isForestStreams && !isRuralMarket && !isScenicLakes && !isAbjBridge && !isSkyscraperCBD && !isDakarBeach &&
+                    !isCountryBiome && !isWoodenWaterBridge && !isAnyDjilorCustom && !isWidePlains && !isAnyCoveredForest && !isForestStreams && !isRuralMarket && !isScenicLakes && !isAbjBridge && !isSkyscraperCBD && !isDakarBeach &&
                     !isCurrentStageRural(activeCountryId, currentDay) && !(activeCountryId === 'SENEGAL' && (currentDay < 11 || currentDay === 12 || currentDay === 13))
                 );
                 for (const cid in row.userData.cityLandmarksByCountry) {
@@ -23189,8 +23222,6 @@ function initGame() {
                         const cItems = row.userData.rowCanopyItems;
                         for (let ci = 0; ci < cItems.length; ci++) cItems[ci].visible = false;
                     }
-                } else if (hairpinState.active && hairpinState.exiting && activeSceneryZone) {
-                    applyZoneStyleToRow(row, activeSceneryZone.id);
                 }
             }
             if (isSideRowMaskedBySplitTrack(row)) {
