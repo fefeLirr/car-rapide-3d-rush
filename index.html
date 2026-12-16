@@ -13492,29 +13492,34 @@ function initGame() {
                     addGoreeColonialHillHouse(s * (47.0 + jB),       t3H, -2.5 + (si * 1.5), s, i * 9 + si + 1, 1.14);
                     addGoreeColonialHillHouse(s * (59.5 - jA * 1.1), t4H, (si === 0 ? 2.4 : -2.6), s, i * 11 + si + 2, 1.20);
 
-                    // Tronc d'arbre feuillu en bord de route portant les grandes branches qui couvrent le dessus de la route !
-                    const archZ = (si === 0 ? -2.2 : 2.8);
-                    const trunk = bPut(g, 'cyl', [0.42, 0.58, 6.2, 7], matTrunk, s * 9.8, 3.1, archZ, 0, -s * 0.14);
-                    trunk.userData.noOrganicJitter = true;
-                });
-
-                // Branches feuillues & fleurs de bougainvilliers couvrant le dessus de la route (hauteur sûre ~6.0..7.2m)
-                const canopyBridge = new THREE.Group();
-                canopyBridge.userData.isOverhead = true;
-                canopyBridge.userData.isCanopy = true;
-                canopyBridge.userData.noOrganicJitter = true;
-                // Grosses branches croisées au-dessus de la chaussée
-                bPut(canopyBridge, 'cyl', [0.22, 0.34, 13.5, 6], matTrunk, -3.2, 6.15, -2.2, 0, Math.PI * 0.44);
-                bPut(canopyBridge, 'cyl', [0.22, 0.34, 13.5, 6], matTrunk,  3.2, 6.35,  2.8, 0, -Math.PI * 0.44);
-                // Feuillage dense & touches de bougainvilliers suspendus au-dessus de la route
-                [-6.8, -3.4, 0.0, 3.4, 6.8].forEach((bx, bi) => {
-                    const bz = (bi % 2 === 0 ? -1.8 : 2.2);
-                    bPut(canopyBridge, 'sph', [2.15 + (bi % 2) * 0.45], (bi % 2 === 0 ? matForestLush : matForestDeep), bx, 6.75 + (bi % 2) * 0.35, bz);
-                    if (bi % 2 === 1) {
-                        bPut(canopyBridge, 'sph', [0.95], B.bougain, bx + 0.5, 6.05, bz - 0.6);
+                    // Tronc fin en retrait en bord de route portant de petites branches hautes (bien au-dessus de la caméra Y=7.3)
+                    if (i % 2 === 0) {
+                        const archZ = (si === 0 ? -2.4 : 2.6);
+                        const trunk = bPut(g, 'cyl', [0.26, 0.38, 8.8, 6], matTrunk, s * 10.4, 4.4, archZ, 0, -s * 0.06);
+                        trunk.userData.noOrganicJitter = true;
                     }
                 });
-                g.add(canopyBridge);
+
+                // Petites branches fines & aérées au-dessus de la route (Y = 9.3..10.1m : jamais dans la caméra, lisibilité 100 % préservée)
+                if (i % 2 === 0) {
+                    const canopyBridge = new THREE.Group();
+                    canopyBridge.userData.isOverhead = true;
+                    canopyBridge.userData.isCanopy = true;
+                    canopyBridge.userData.noOrganicJitter = true;
+                    // Fines branches latérales légères s'avançant doucement au-dessus des bords de la route
+                    bPut(canopyBridge, 'cyl', [0.06, 0.11, 7.6, 5], matTrunk, -6.2, 9.35, -2.4, 0, Math.PI * 0.45);
+                    bPut(canopyBridge, 'cyl', [0.06, 0.11, 7.6, 5], matTrunk,  6.2, 9.55,  2.6, 0, -Math.PI * 0.45);
+                    // Petites touffes de feuilles & touches délicates de bougainvilliers en hauteur
+                    [-7.4, -4.6, -2.6].forEach((bx, bi) => {
+                        bPut(canopyBridge, 'sph', [0.62 + (bi % 2) * 0.18], (bi % 2 === 0 ? matForestLush : matForestDeep), bx, 9.65 + (bi % 2) * 0.22, -2.4 + (bi % 2) * 0.45);
+                        if (bi === 1) bPut(canopyBridge, 'sph', [0.36], B.bougain, bx + 0.35, 9.32, -2.1);
+                    });
+                    [2.6, 4.6, 7.4].forEach((bx, bi) => {
+                        bPut(canopyBridge, 'sph', [0.62 + (bi % 2) * 0.18], (bi % 2 === 0 ? matForestDeep : matForestLush), bx, 9.80 + (bi % 2) * 0.22, 2.6 - (bi % 2) * 0.45);
+                        if (bi === 1) bPut(canopyBridge, 'sph', [0.36], B.bougain, bx - 0.35, 9.48, 2.3);
+                    });
+                    g.add(canopyBridge);
+                }
 
             } else if (zid === 'SN_GOREE_PAVED_WATERFRONT') {
                 // Gorée (Jour 13) : GRANDES maisons coloniales avec rue PAVÉE proche de l'eau de couleur BLEU-VERT !
@@ -20563,7 +20568,17 @@ function initGame() {
             universalHillRightUnder.add(uhRightCap, uhRightDeep);
 
             const countryBiomeGroups = {};
-            Object.keys(COUNTRY_BIOME_ZONES).forEach((zid) => { const bg = buildCountryBiomeGroup(zid, i); countryBiomeGroups[zid] = bg; row.add(bg); });
+            Object.keys(COUNTRY_BIOME_ZONES).forEach((zid) => {
+                const bg = buildCountryBiomeGroup(zid, i);
+                bg.children.forEach((ch) => {
+                    if (ch && ch.userData && ch.userData.isOverhead) {
+                        rowOverheadItems.push(ch);
+                        if (ch.userData.isCanopy) rowCanopyItems.push(ch);
+                    }
+                });
+                countryBiomeGroups[zid] = bg;
+                row.add(bg);
+            });
             row.add(
                 universalHillRoadUnder, universalHillLeftUnder, universalHillRightUnder,
                 cornicheGroup, urbanLeftGroup, sahelLeftGroup, vdnLeftGroup,
@@ -23408,8 +23423,9 @@ function initGame() {
                         items[oi].visible = allowOverhead;
                     }
                     if (allowOverhead && row.userData.rowCanopyItems && row.userData.rowCanopyItems.length > 0) {
+                        const nearCameraLens = (row.position.z > -4.0);
                         const inSpacedCanopyCycle = Math.sin((roadDistance - row.position.z) * 0.014) > -0.35;
-                        if (!inSpacedCanopyCycle) {
+                        if (nearCameraLens || !inSpacedCanopyCycle) {
                             const cItems = row.userData.rowCanopyItems;
                             for (let ci = 0; ci < cItems.length; ci++) {
                                 cItems[ci].visible = false;
