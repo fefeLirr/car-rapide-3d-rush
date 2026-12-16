@@ -3128,7 +3128,7 @@
             </div>
         </div>
 
-        <button id="btn-hero-start" class="btn-hero-start">🚀 START</button>
+        <button id="btn-hero-start" class="btn-hero-start">🏝️ TESTER LE JOUR 13 (GORÉE)</button>
         <button id="btn-title-africa-map" class="btn-arcade" style="display: none; width: 100%; padding: 11px 16px; font-size: 1.06rem; background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%); color: #111827; border-width: 2.5px; border-radius: 16px; box-shadow: 0 5px 0 #000, 0 8px 18px rgba(245, 158, 11, 0.42);">🌍 OPEN AFRICA MAP</button>
         <button id="btn-hero-cloud-load" class="btn-reset-career-link" style="border-color: #38bdf8; color: #7dd3fc;">
             ☁️ Recover save by driver name
@@ -31843,11 +31843,28 @@ function initGame() {
 
         document.getElementById('btn-hero-start').addEventListener('click', () => {
             ensureAudio();
-            if (hasCompletedOnboarding) {
-                startGameplayFromHome('resumeSaved');
-            } else {
-                openOnboardingFlow();
-            }
+            driverName = driverName || 'TESTEUR';
+            hasCompletedOnboarding = true;
+            activeCountryId = 'SENEGAL';
+            currentDay = 13;
+            maxDayReached = Math.max(maxDayReached || 1, 13);
+            activeCityIndex = getSenegalCityIndexForDay(13);
+            africaMapUnlocked = true;
+            fuel = 100;
+            dayStartFuel = 100;
+            seenClientTuto = true;
+            seenDropoffTuto = true;
+            seenStationTuto = true;
+            seenPoliceTuto = true;
+            seenLinesTuto = true;
+            seenChronoTuto = true;
+            seenContractsTuto = true;
+            seenRivalTuto = true;
+            seenUDriftTuto = true;
+            seenRainTuto = true;
+            seenRuralTuto = true;
+            seenJamTuto = true;
+            startGameplayFromHome('resumeSaved');
         });
 
         const btnHeroCloudLoad = document.getElementById('btn-hero-cloud-load');
