@@ -13135,7 +13135,7 @@ function initGame() {
                         cPalm.rotation.z = -s * 0.09;
                         g.add(cPalm);
                     }
-                    const hillTree = createVoxelTree(4.6, 3.7);
+                    const hillTree = createPolishedCubicTree(4.6, 3.7, matForestDeep, matForestLush, true);
                     hillTree.position.set(s * 26.2, tier1H, si ? -3.4 : 3.4);
                     hillTree.userData.noOrganicJitter = true;
                     g.add(hillTree);
