@@ -1,4 +1,4 @@
-const CACHE_NAME = 'car-rapide-3d-v176';
+const CACHE_NAME = 'car-rapide-3d-v177';
 const CORE_ASSETS = [
   './',
   './index.html',
