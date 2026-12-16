@@ -11621,7 +11621,7 @@ function initGame() {
             SN_GOREE_COLONIAL:      { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, horizon: ['goree_island'] },
             SN_GOREE_SLAVE_RUINS:   { country: 'SENEGAL',  greenFlank: true,  urbanFlank: false, leftSea: false, horizon: ['goree_island'] },
             SN_GOREE_SAND_BEACH:      { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: true,  noFlip: true,  horizon: ['goree_island'] },
-            SN_GOREE_COLONIAL_HILLS:  { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, noFlip: false, horizon: ['goree_island'] },
+            SN_GOREE_COLONIAL_HILLS:  { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, noFlip: true,  horizon: ['goree_island'] },
             SN_GOREE_PAVED_WATERFRONT:{ country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: true,  noFlip: true,  horizon: ['goree_island'] },
             SN_DAKAR_BEIGE_CBD:        { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, noFlip: true,  horizon: ['city', 'buttes'] },
             SN_DAKAR_COLONIAL_TERRE:   { country: 'SENEGAL',  greenFlank: false, urbanFlank: false, leftSea: false, noFlip: true,  horizon: ['city', 'buttes'] },
@@ -11726,6 +11726,60 @@ function initGame() {
             };
             const palm = (x, z, h) => { const p = createPolishedCubicPalm(h || 5); p.position.set(x, 0.25, z); g.add(p); };
             const tree = (x, z, h, w) => { const t = createPolishedCubicTree(h || 3.6, w || 3.0, matForestDeep, matForestLush, true); t.position.set(x, 0.25, z); g.add(t); };
+            // Gorée (Jour 13) : flanc de colline de TERRE étagé (côté opposé à la mer) couvert de maisons coloniales pastel, de cocotiers & d'arbres => effet « île »
+            const goreeEarthHill = (s, startX, seed) => {
+                const earth = [B.sandDark, B.gTerra, B.sandDark, B.cliffDark];
+                const walls = [B.gOchre, B.gPink, B.tWhite, B.gTerra, B.dkBeigeLight, B.gOchre];
+                const tiers = [
+                    { x0: 0,  w: 14, h: 1.8 },
+                    { x0: 12, w: 14, h: 3.9 },
+                    { x0: 24, w: 14, h: 6.3 },
+                    { x0: 36, w: 14, h: 8.8 },
+                    { x0: 48, w: 14, h: 11.2 },
+                    { x0: 60, w: 30, h: 13.4 }
+                ];
+                tiers.forEach((t, ti) => {
+                    const cx = s * (startX + t.x0 + t.w * 0.5);
+                    const hh = t.h + ((i + ti) % 2) * 0.35;
+                    bPut(g, 'box', [t.w, hh, 22.8], earth[(ti + i) % earth.length], cx, hh * 0.5 - 0.1, 0).userData.noOrganicJitter = true;
+                    // Bande d'herbe seulement sur l'arrière du palier : la terre reste visible sur le devant
+                    bPut(g, 'box', [t.w * 0.5, 0.26, 22.8], matForestLush, cx + s * t.w * 0.22, hh + 0.03, 0).userData.noOrganicJitter = true;
+                    // Maisons coloniales pastel posées sur le palier (face à la route)
+                    const nH = (ti < 4) ? 2 : 3;
+                    for (let k = 0; k < nH; k++) {
+                        const sd = seed + ti * 3 + k;
+                        const hz = -7.2 + k * (ti < 4 ? 9.4 : 7.2) + ((sd % 3) - 1) * 0.9;
+                        const hx = cx - s * t.w * 0.12 + ((sd % 2) ? 0.7 : -0.5);
+                        const bw = 4.6 + (sd % 2) * 0.9, bd = 5.8 + ((sd + 1) % 2) * 1.0;
+                        const bh = (ti > 3 ? 4.4 : 3.8) + (sd % 3) * 0.7;
+                        const wm = walls[sd % walls.length];
+                        const hg = new THREE.Group();
+                        bPut(hg, 'box', [bw, bh, bd], wm, 0, bh * 0.5, 0);
+                        bPut(hg, 'box', [bw + 0.4, 0.38, bd + 0.4], B.gRoof, 0, bh + 0.19, 0);
+                        const fxx = -s * (bw * 0.5 + 0.04);
+                        [-bd * 0.24, bd * 0.24].forEach((wz) => {
+                            bPut(hg, 'box', [0.10, 1.1, 0.78], B.tBlack, fxx, bh * 0.45, wz);
+                            bPut(hg, 'box', [0.12, 1.05, 0.36], B.gBlue, fxx - s * 0.04, bh * 0.45, wz + 0.42);
+                        });
+                        if (sd % 2 === 0) bPut(hg, 'sph', [0.52], B.bougain, fxx - s * 0.5, bh * 0.62, 0);
+                        hg.position.set(hx, hh, hz);
+                        hg.rotation.y = ((sd % 5) - 2) * 0.04;
+                        hg.userData.noOrganicJitter = true;
+                        g.add(hg);
+                    }
+                    // Arbres & cocotiers entre les maisons
+                    const tz = (ti % 2 === 0) ? 8.6 : -8.6;
+                    const tt = createPolishedCubicTree(5.0 + (ti % 3) * 0.6, 4.2, matForestDeep, matForestLush, false);
+                    tt.position.set(cx + s * t.w * 0.18, hh + 0.1, tz);
+                    g.add(tt);
+                    if (ti % 2 === 1) {
+                        const pp = createPolishedCubicPalm(6.0 + (ti % 3) * 0.5);
+                        pp.position.set(cx - s * t.w * 0.28, hh + 0.1, -tz * 0.55);
+                        pp.rotation.z = -s * 0.08;
+                        g.add(pp);
+                    }
+                });
+            };
             const hut = (x, z, wallMat, roofMat, r) => {
                 r = r || 1.5;
                 bPut(g, 'cyl', [r, r + 0.1, 1.7, 8], wallMat, x, 1.1, z);
@@ -13485,40 +13539,18 @@ function initGame() {
                     bPut(g, 'cyl', [0.09, 0.12, 3.2, 5], B.tBlack, s * 9.25, 1.8, -2.2 + si * 4.4);
                     bPut(g, 'box', [0.38, 0.46, 0.38], B.lantern, s * 9.35, 3.55, -2.2 + si * 4.4);
 
-                    // Relief très doux en arrière-plan (2,4 m maximum) : toits bas, verdure & cocotiers, aucune falaise
-                    const gentleH = 1.6 + ((i + si) % 2) * 0.8;
-                    bPut(g, 'box', [20.0, gentleH, 22.8], B.sandDark, s * 27.0, gentleH * 0.5 - 0.1, 0);
-                    bPut(g, 'box', [20.2, 0.30, 22.8], matForestLush, s * 27.0, gentleH + 0.02, 0);
-                    const bgMat = warmWalls[(i + si + 3) % warmWalls.length];
-                    bPut(g, 'box', [5.2, 4.2, 7.0], bgMat, s * 25.0, gentleH + 2.0, si ? -3.4 : 3.4);
-                    bPut(g, 'box', [5.6, 0.40, 7.3], B.gRoof, s * 25.0, gentleH + 4.25, si ? -3.4 : 3.4);
-                    palm(s * 33.0, si ? 4.8 : -4.8, 7.0);
-                    tree(s * 40.0, si ? -4.0 : 4.0, 5.0, 4.2);
+                    if (s === -1) {
+                        // Côté mer (gauche) : très bas & dégagé, quelques toits et cocotiers
+                        const gentleH = 1.0 + ((i + si) % 2) * 0.5;
+                        bPut(g, 'box', [20.0, gentleH, 22.8], B.sandDark, s * 27.0, gentleH * 0.5 - 0.1, 0);
+                        bPut(g, 'box', [5.2, 3.8, 7.0], warmWalls[(i + 3) % warmWalls.length], s * 25.0, gentleH + 1.8, 3.4);
+                        bPut(g, 'box', [5.6, 0.40, 7.3], B.gRoof, s * 25.0, gentleH + 3.85, 3.4);
+                        palm(s * 33.0, -4.8, 7.0);
+                    } else {
+                        // Côté terre (droite) : colline de terre étagée couverte de maisons & d'arbres
+                        goreeEarthHill(1, 20.0, i * 4);
+                    }
                 });
-
-                // Branches fines & aérées au-dessus de la ruelle (ombre légère, hors du champ de la caméra)
-                if (i % 2 === 0) {
-                    [-1, 1].forEach((s, si) => {
-                        const archZ = (si === 0 ? -2.4 : 2.6);
-                        const trunk = bPut(g, 'cyl', [0.26, 0.38, 8.8, 6], matTrunk, s * 10.4, 4.4, archZ, 0, -s * 0.06);
-                        trunk.userData.noOrganicJitter = true;
-                    });
-                    const canopyBridge = new THREE.Group();
-                    canopyBridge.userData.isOverhead = true;
-                    canopyBridge.userData.isCanopy = true;
-                    canopyBridge.userData.noOrganicJitter = true;
-                    bPut(canopyBridge, 'cyl', [0.06, 0.11, 7.6, 5], matTrunk, -6.2, 9.35, -2.4, 0, Math.PI * 0.45);
-                    bPut(canopyBridge, 'cyl', [0.06, 0.11, 7.6, 5], matTrunk,  6.2, 9.55,  2.6, 0, -Math.PI * 0.45);
-                    [-7.4, -4.6, -2.6].forEach((bx, bi) => {
-                        bPut(canopyBridge, 'sph', [0.62 + (bi % 2) * 0.18], (bi % 2 === 0 ? matForestLush : matForestDeep), bx, 9.65 + (bi % 2) * 0.22, -2.4 + (bi % 2) * 0.45);
-                        if (bi === 1) bPut(canopyBridge, 'sph', [0.36], B.bougain, bx + 0.35, 9.32, -2.1);
-                    });
-                    [2.6, 4.6, 7.4].forEach((bx, bi) => {
-                        bPut(canopyBridge, 'sph', [0.62 + (bi % 2) * 0.18], (bi % 2 === 0 ? matForestDeep : matForestLush), bx, 9.80 + (bi % 2) * 0.22, 2.6 - (bi % 2) * 0.45);
-                        if (bi === 1) bPut(canopyBridge, 'sph', [0.36], B.bougain, bx - 0.35, 9.48, 2.3);
-                    });
-                    g.add(canopyBridge);
-                }
 
             } else if (zid === 'SN_GOREE_PAVED_WATERFRONT') {
                 // Gorée (Jour 13) : GRANDES maisons coloniales avec rue PAVÉE proche de l'eau de couleur BLEU-VERT !
@@ -13600,18 +13632,9 @@ function initGame() {
                     g.add(mg);
                 }
 
-                // Colline de maisons coloniales beiges/terre s'élevant derrière les grandes maisons du front de mer
-                const backSlope = bPut(g, 'box', [42.0, 2.4, 22.8], B.sandDark, 46.0, 1.1, 0);
-                backSlope.userData.noOrganicJitter = true;
-                const upM = new THREE.Group();
-                bPut(upM, 'box', [6.2, 4.6, 8.0], grandWalls[(i + 3) % grandWalls.length], 0, 2.3, 0);
-                bPut(upM, 'box', [6.6, 0.44, 8.4], B.gRoof, 0, 4.82, 0);
-                upM.position.set(32.5, 2.3, (i % 2 === 0 ? -3.0 : 3.2));
-                upM.userData.noOrganicJitter = true;
-                g.add(upM);
-                tree(26.5, (i % 2 === 0 ? 5.2 : -5.2), 5.4, 4.2);
+                // Colline de terre étagée couverte de maisons pastel & d'arbres derrière le front de mer (côté opposé à la mer)
+                goreeEarthHill(1, 24.0, i * 4 + 1);
                 // Touches chaleureuses : cocotier & banc en bois face à la mer, bougainvillier sur le muret du quai
-                palm(21.5, (i % 2 === 0 ? -6.2 : 6.2), 6.6);
                 bPut(g, 'box', [0.55, 0.14, 1.9], matTrunk, -9.4, 0.78, (i % 2 === 0 ? 2.4 : -2.4));
                 bPut(g, 'sph', [0.62], B.bougain, -11.4, 1.35, (i % 2 === 0 ? -1.2 : 1.2));
 
