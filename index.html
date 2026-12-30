@@ -2158,6 +2158,19 @@
   }
   .play-cta:hover{filter:brightness(1.06);transform:translateY(-1px)}
   .play-cta:active{transform:scale(.97)}
+  .play-cta.is-locked{
+    background:linear-gradient(100deg,#6b7280,#4b5563);
+    border-color:rgba(229,231,235,.55);
+    color:rgba(243,244,246,.82);
+    filter:grayscale(1);
+    opacity:.68;
+    cursor:not-allowed;
+    box-shadow:0 6px 16px rgba(18,8,36,.28);
+  }
+  .play-cta.is-locked:hover,.play-cta.is-locked:active{
+    filter:grayscale(1);
+    transform:none;
+  }
   .title-subhint{display:none}
   .secondary-row{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:10px;margin-top:10px;min-width:0;max-width:100%}
   .secondary-btn{
@@ -2519,9 +2532,9 @@
     font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:1.4px;cursor:pointer;padding:6px 12px;
   }
 
-  /* 5 Tenues + Pouvoirs + Verrouillage */
-  .title-dock{width:min(490px, 95vw)}
-  .outfit-row{grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:8px}
+  /* 6 Tenues + Pouvoirs + Verrouillage */
+  .title-dock{width:min(550px, 96vw)}
+  .outfit-row{grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:8px}
   .outfit-btn{padding:7px 3px;gap:3px;position:relative}
   .outfit-btn b{font-size:11.5px;letter-spacing:.5px}
   .outfit-btn small{font-size:8.5px;line-height:1.1}
@@ -2628,9 +2641,9 @@
   .career-strip b{font:900 15px/1.05 'Barlow Condensed',sans-serif;color:#1e1610}
 
   @media(max-width:460px){
-    .outfit-row{gap:4px}
+    .outfit-row{grid-template-columns:repeat(3,1fr);gap:5px}
     .outfit-ico{width:28px;height:28px;font-size:16px}
-    .outfit-btn b{font-size:10px}
+    .outfit-btn b{font-size:10.5px}
     .outfit-btn small{display:none}
   }
 
@@ -3574,6 +3587,90 @@
     border-color:#fde047;color:#fffbeb;
   }
 
+
+  /* === EPIC TENTACLE QTE CINEMATIC OVERLAY (> 5 MIN) === */
+  #qteCineBars{
+    position:fixed;inset:0;pointer-events:none;z-index:6;
+  }
+  .qte-bar-top,.qte-bar-bot{
+    position:fixed;left:0;right:0;height:0;background:#080412;
+    transition:height .42s cubic-bezier(.22,1,.36,1);
+    box-shadow:0 0 28px rgba(168,85,247,.55);
+  }
+  .qte-bar-top{top:0;border-bottom:2px solid rgba(232,121,249,.65)}
+  .qte-bar-bot{bottom:0;border-top:2px solid rgba(232,121,249,.65)}
+  #qteCineBars.show .qte-bar-top,
+  #qteCineBars.show .qte-bar-bot{height:clamp(34px, 7vh, 62px)}
+
+  #tentacleQteHud{
+    position:fixed;inset:0;z-index:11;pointer-events:none;
+    display:none;flex-direction:column;align-items:center;justify-content:center;
+  }
+  #tentacleQteHud.show{display:flex}
+  .qte-top-banner{
+    position:absolute;top:calc(clamp(34px, 7vh, 62px) + 12px);left:50%;transform:translateX(-50%);
+    display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;
+    pointer-events:none;
+  }
+  .qte-kicker{
+    font:400 clamp(22px, 5vw, 34px)/1 'Bangers','Barlow Condensed',cursive,sans-serif;
+    letter-spacing:2.4px;color:#fde047;text-transform:uppercase;
+    -webkit-text-stroke:1.3px #2e1065;paint-order:stroke fill;
+    text-shadow:0 3px 0 #2e1065, 0 0 22px rgba(232,121,249,.9);
+  }
+  .qte-dots{display:flex;gap:8px;align-items:center;justify-content:center}
+  .qte-dot{
+    width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.7);
+    background:rgba(24,10,44,.75);color:#fff;font:900 12px/1 'Barlow Condensed',sans-serif;
+    display:inline-flex;align-items:center;justify-content:center;
+    transition:transform .2s ease, background .2s ease;
+  }
+  .qte-dot.hit{background:linear-gradient(135deg,#fde047,#ec4899);border-color:#fff;color:#240b44;transform:scale(1.22);box-shadow:0 0 14px #fde047}
+  .qte-dot.miss{background:#9f1239;border-color:#fda4af}
+
+  #tentacleQteBtnWrap{
+    position:absolute;left:50%;top:62%;transform:translate(-50%,-50%) scale(.5);
+    opacity:0;pointer-events:none;
+    transition:opacity .16s ease, transform .22s cubic-bezier(.18,1.45,.34,1), left .2s ease, top .2s ease;
+  }
+  #tentacleQteBtnWrap.active{
+    opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto;
+  }
+  #tentacleQteBtn{
+    position:relative;width:clamp(124px, 28vw, 152px);height:clamp(124px, 28vw, 152px);
+    border:0;background:transparent;padding:0;cursor:pointer;touch-action:manipulation;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .qte-ring-svg{
+    position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);
+    filter:drop-shadow(0 0 16px rgba(232,121,249,.85));pointer-events:none;
+  }
+  .qte-ring-bg{fill:rgba(24,10,48,.58);stroke:rgba(255,255,255,.28);stroke-width:7}
+  .qte-ring-fg{fill:none;stroke:#fde047;stroke-width:8;stroke-linecap:round;stroke-dasharray:283;stroke-dashoffset:0}
+  .qte-btn-core{
+    position:relative;z-index:2;width:74%;height:74%;border-radius:50%;
+    background:radial-gradient(circle at 34% 28%, #fef08a 0%, #f59e0b 42%, #ec4899 100%);
+    border:3.5px solid #fffdf7;
+    box-shadow:0 0 0 3px #2e1065, 0 8px 28px rgba(236,72,153,.72), inset 0 2px 6px rgba(255,255,255,.65);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    animation:qteCorePulse .44s ease-in-out infinite alternate;
+  }
+  #tentacleQteBtn:active .qte-btn-core{transform:scale(.90)}
+  @keyframes qteCorePulse{
+    0%{transform:scale(1)}
+    100%{transform:scale(1.08)}
+  }
+  .qte-btn-ico{font-size:clamp(28px, 6.5vw, 38px);line-height:1;filter:drop-shadow(0 2px 0 #2e1065)}
+  .qte-btn-lbl{
+    font:400 clamp(17px, 4vw, 22px)/.95 'Bangers','Barlow Condensed',cursive,sans-serif;
+    letter-spacing:1.6px;color:#fffdf7;text-transform:uppercase;
+    -webkit-text-stroke:1px #2e1065;paint-order:stroke fill;
+  }
+  .qte-btn-key{
+    margin-top:1px;padding:1px 7px;border-radius:99px;background:rgba(36,11,68,.84);
+    color:#fef08a;font:800 10px/1.1 'Barlow Condensed',sans-serif;letter-spacing:1px;
+  }
+
 </style>
 </head>
 <body>
@@ -3800,6 +3897,32 @@
     <div class="hh-sub" id="hunterSub">DODGE THE 2 LASERS — THE CORE WILL OPEN!</div>
   </div>
   <div id="photoTargetsLayer" aria-live="polite"></div>
+  <div id="qteCineBars" aria-hidden="true"><div class="qte-bar-top"></div><div class="qte-bar-bot"></div></div>
+<div id="tentacleQteHud" aria-live="polite">
+  <div class="qte-top-banner">
+    <div class="qte-kicker" id="qteKicker">🐙 TENTACLE GAUNTLET • SLOW-MO QTE!</div>
+    <div class="qte-dots" id="qteDots">
+      <span class="qte-dot" id="qdot0">1</span>
+      <span class="qte-dot" id="qdot1">2</span>
+      <span class="qte-dot" id="qdot2">3</span>
+      <span class="qte-dot" id="qdot3">4</span>
+    </div>
+  </div>
+  <div id="tentacleQteBtnWrap">
+    <button type="button" id="tentacleQteBtn" aria-label="Dodge tentacles">
+      <svg class="qte-ring-svg" viewBox="0 0 100 100" aria-hidden="true">
+        <circle class="qte-ring-bg" cx="50" cy="50" r="45"></circle>
+        <circle class="qte-ring-fg" id="qteRingFg" cx="50" cy="50" r="45"></circle>
+      </svg>
+      <div class="qte-btn-core">
+        <span class="qte-btn-ico" id="qteBtnIco">⚡</span>
+        <span class="qte-btn-lbl" id="qteBtnLbl">DODGE!</span>
+        <span class="qte-btn-key">TAP / SPACE</span>
+      </div>
+    </button>
+  </div>
+</div>
+
   <div id="bossJumpAlert" aria-live="polite">⬆️ JUMP! ⬆️</div>
   <div id="feverInvulnBanner" aria-live="polite">
     <div class="fv-orb" aria-hidden="true">⚡</div>
@@ -4012,34 +4135,46 @@
       <button class="title-badge-btn" id="titleBadgesBtn" title="Open Press Medals">🏅 BADGES • 0/85 ★ (+0%)</button>
     </div>
 
-    <div class="title-dock powers-hidden" id="titleDock">
+    <div class="title-dock" id="titleDock">
       <div class="outfit-heading" id="outfitHeading">CHOOSE OUTFIT</div>
       <div class="outfit-row">
         <button class="outfit-btn active" id="outfit0" data-outfit="0">
           <span class="outfit-ico">🧥</span>
           <b>REPORTER</b>
-        </button>
-        <button class="outfit-btn" id="outfit1" data-outfit="1">
-          <span class="outfit-lock-tag" id="outfitLock1" style="display:none">🔒</span>
-          <span class="outfit-ico">🕶️</span>
-          <b>PILOT</b>
+          <small>+15% Charge</small>
         </button>
         <button class="outfit-btn" id="outfit2" data-outfit="2">
           <span class="outfit-lock-tag" id="outfitLock2" style="display:none">🔒</span>
           <span class="outfit-ico">🎒</span>
           <b>EXPLORER</b>
+          <small>Magnet &amp; Dogs</small>
+        </button>
+        <button class="outfit-btn locked" id="outfit1" data-outfit="1">
+          <span class="outfit-lock-tag" id="outfitLock1">🔒</span>
+          <span class="outfit-ico">🕶️</span>
+          <b>PILOT</b>
+          <small>Dash &amp; ×1.5</small>
         </button>
         <button class="outfit-btn locked" id="outfit3" data-outfit="3">
           <span class="outfit-lock-tag" id="outfitLock3">🔒</span>
           <span class="outfit-ico">👨‍🚀</span>
           <b>COSMO</b>
+          <small>Float &amp; +15% PU</small>
         </button>
         <button class="outfit-btn locked" id="outfit4" data-outfit="4">
           <span class="outfit-lock-tag" id="outfitLock4">🔒</span>
           <span class="outfit-ico">👑</span>
           <b>DOG KING</b>
+          <small>Start Shield</small>
+        </button>
+        <button class="outfit-btn locked" id="outfit5" data-outfit="5">
+          <span class="outfit-lock-tag" id="outfitLock5">🔒</span>
+          <span class="outfit-ico">🎤</span>
+          <b>K-POP STAR</b>
+          <small>+12% Score</small>
         </button>
       </div>
+      <div class="outfit-perk-bar" id="outfitPerkBar"><b>🧥 REPORTER :</b> +15% photo charge on every golden orb!</div>
       <button class="play-cta" id="start">▶ PLAY</button>
       <div class="title-subhint">Swipe ← / →: switch lane • Tap top: jump • Tap bottom zone: slide</div>
     </div>
@@ -4145,7 +4280,7 @@
 </div>
 
 <audio id="ingameBgmAudio" loop="" preload="auto" src=""></audio>
-<!--CRANK_GLB_BUNDLE_START--><script id="crankDayEmbeddedGlbBundle" type="application/json">{"version":2,"app":"CrankDay_v111","bundleId":"p_my941zwq_c0szp_gh","exportedAt":"2026-12-29T19:40:16.778Z","settings":{"glbReplaceAllBuildings":true,"glbMobileOptEnabled":false,"showLiveFpsHud":true,"showGlbHitboxes":false,"heroAnimSpeedMul":1.5,"heroFallbackToMainGlb":false,"hideStudio":true,"gameOnly":true},"slots":[{"key":"hero","slotIdx":0,"name":"hero_slot1__hero_slot1__ChibiCharacter-v1.glb","origBytes":461664,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"tpose_js","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/hero_slot1__hero_slot1__ChibiCharacter-v1.glb"},{"key":"hero","slotIdx":1,"name":"Aviator-v5.glb","origBytes":126108,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"tpose_js","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Aviator-v5.glb"},{"key":"hero","slotIdx":2,"name":"Explorer-v4.glb","origBytes":117900,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"tpose_js","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Explorer-v4.glb"},{"key":"alien_enemy","slotIdx":0,"name":"alien_enemy_slot1__Purple_Alien_Creature-v1.glb","origBytes":60692,"extraYaw":0,"scaleMul":1.35,"yOffset":-0.05,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/alien_enemy_slot1__Purple_Alien_Creature-v1.glb"},{"key":"damaged_car","slotIdx":0,"name":"Damaged_Blue_Car-v1.glb","origBytes":82812,"extraYaw":0,"scaleMul":1.2,"yOffset":-0.2,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_Blue_Car-v1.glb"},{"key":"damaged_car","slotIdx":1,"name":"Damaged_Yellow_Taxi-v1.glb","origBytes":80068,"extraYaw":0,"scaleMul":1.25,"yOffset":-0.15,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_Yellow_Taxi-v1.glb"},{"key":"damaged_car","slotIdx":2,"name":"Damaged_Blue_Car-v1.glb","origBytes":82812,"extraYaw":0,"scaleMul":1.2,"yOffset":-0.05,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_Blue_Car-v1.glb"},{"key":"bus","slotIdx":0,"name":"bus_slot2__Meshy_AI_Damaged_Blue_Bus_20261221_texture-v15.glb","origBytes":61324,"extraYaw":0,"scaleMul":1.35,"yOffset":-0.25,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/bus_slot2__Meshy_AI_Damaged_Blue_Bus_20261221_texture-v15.glb"},{"key":"bus","slotIdx":1,"name":"bus_slot2__Meshy_AI_Damaged_Blue_Bus_20261221_texture-v15.glb","origBytes":61324,"extraYaw":0,"scaleMul":1.35,"yOffset":-0.4,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/bus_slot2__Meshy_AI_Damaged_Blue_Bus_20261221_texture-v15.glb"},{"key":"park_shuttle","slotIdx":0,"name":"Meshy_AI_Damaged_Green_Safari_Bus_20261221_texture_fbx-v1-v2.glb","origBytes":89680,"extraYaw":0,"scaleMul":1.8,"yOffset":0.1,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Meshy_AI_Damaged_Green_Safari_Bus_20261221_texture_fbx-v1-v2.glb"},{"key":"metro_train","slotIdx":0,"name":"Damaged_Subway_Train-v1.glb","origBytes":82048,"extraYaw":3.141592653589793,"scaleMul":1.8,"yOffset":0,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_Subway_Train-v1.glb"},{"key":"suburb_van","slotIdx":0,"name":"Damaged_White_Deliver-v1.glb","origBytes":70056,"extraYaw":0,"scaleMul":1.4,"yOffset":-0.05,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_White_Deliver-v1.glb"},{"key":"ufo_sky","slotIdx":0,"name":"Purple_Flying_Saucer-v1.glb","origBytes":55820,"extraYaw":0,"scaleMul":0.5,"yOffset":-0.6,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Purple_Flying_Saucer-v1.glb"},{"key":"mothership","slotIdx":0,"name":"UFO_Fleet-v1.glb","origBytes":54996,"extraYaw":0,"scaleMul":1.65,"yOffset":0.2,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/UFO_Fleet-v1.glb"},{"key":"plane_crash","slotIdx":0,"name":"Stylized_Airplane-v1.glb","origBytes":53252,"extraYaw":0,"scaleMul":1.75,"yOffset":0.5,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Stylized_Airplane-v1.glb"},{"key":"drone_cam","slotIdx":0,"name":"White_Delivery_Drone-v1.glb","origBytes":66788,"extraYaw":0,"scaleMul":1,"yOffset":-0.1,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/White_Delivery_Drone-v1.glb"},{"key":"roadblock_urban","slotIdx":0,"name":"Damaged_White_Deliver-v1.glb","origBytes":70056,"extraYaw":0,"scaleMul":1.8,"yOffset":0.25,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_White_Deliver-v1.glb"},{"key":"roadblock_metro","slotIdx":0,"name":"Construction_Barrier_-v1.glb","origBytes":66656,"extraYaw":0,"scaleMul":1.4,"yOffset":0.6,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Construction_Barrier_-v1.glb"},{"key":"park_boulder","slotIdx":0,"name":"Stylized_Rocks_with_M-v1.glb","origBytes":59684,"extraYaw":0,"scaleMul":1.8,"yOffset":-0.05,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Stylized_Rocks_with_M-v1.glb"},{"key":"park_log","slotIdx":0,"name":"park_log_slot1__Tree_Log_with_Moss-v13.glb","origBytes":52088,"extraYaw":0,"scaleMul":1.3,"yOffset":0,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/park_log_slot1__Tree_Log_with_Moss-v13.glb"},{"key":"park_pergola","slotIdx":0,"name":"Plant_Archway_Gate-v1.glb","origBytes":67152,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Plant_Archway_Gate-v1.glb"},{"key":"falling_tree","slotIdx":0,"name":"falling_tree_slot1__Stylized_Tree_with_Ro-v4.glb","origBytes":3063316,"extraYaw":0,"scaleMul":1.75,"yOffset":-0.4,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/falling_tree_slot1__Stylized_Tree_with_Ro-v4.glb"},{"key":"metro_turnstile","slotIdx":0,"name":"Metro_Turnstile_Gates-v1.glb","origBytes":58944,"extraYaw":0,"scaleMul":1,"yOffset":-0.05,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Metro_Turnstile_Gates-v1.glb"},{"key":"const_pallet","slotIdx":0,"name":"Construction_Barrier_-v1.glb","origBytes":66656,"extraYaw":0,"scaleMul":1.3,"yOffset":-0.25,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Construction_Barrier_-v1.glb"},{"key":"const_scaffold","slotIdx":0,"name":"Wooden_Pier_Bridge-v1.glb","origBytes":56524,"extraYaw":0,"scaleMul":1.25,"yOffset":0.25,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Wooden_Pier_Bridge-v1.glb"},{"key":"alien_bomb","slotIdx":0,"name":"Purple_Space_Bomb-v1.glb","origBytes":50600,"extraYaw":0,"scaleMul":1,"yOffset":0.2,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Purple_Space_Bomb-v1.glb"},{"key":"building","slotIdx":0,"name":"Brick_Building-v1.glb","origBytes":61284,"extraYaw":0,"scaleMul":1.3,"yOffset":0,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Brick_Building-v1.glb"},{"key":"tree_round","slotIdx":0,"name":"Stylized_Green_Tree-v1.glb","origBytes":77480,"extraYaw":0,"scaleMul":1,"yOffset":0.45,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Stylized_Green_Tree-v1.glb"},{"key":"tree_pine","slotIdx":0,"name":"Stylized_Pine_Tree-v2.glb","origBytes":76624,"extraYaw":0,"scaleMul":1,"yOffset":0.6,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Stylized_Pine_Tree-v2.glb"},{"key":"tree_blossom","slotIdx":0,"name":"Cherry_Blossom_Tree-v1 (1).glb","origBytes":75392,"extraYaw":0,"scaleMul":1,"yOffset":0.15,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Cherry_Blossom_Tree-v1_1_.glb"},{"key":"tree_maple","slotIdx":0,"name":"Stylized_Autumn_Tree-v1.glb","origBytes":74496,"extraYaw":0,"scaleMul":1,"yOffset":0.2,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Stylized_Autumn_Tree-v1.glb"},{"key":"park_bench","slotIdx":0,"name":"Wooden_Pier_Bridge-v1.glb","origBytes":56524,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Wooden_Pier_Bridge-v1.glb"},{"key":"street_lamp","slotIdx":0,"name":"Traffic_Light-v1.glb","origBytes":55864,"extraYaw":0,"scaleMul":1,"yOffset":-0.05,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Traffic_Light-v1.glb"},{"key":"traffic_light","slotIdx":0,"name":"Traffic_Light-v1.glb","origBytes":55864,"extraYaw":0,"scaleMul":1,"yOffset":0.1,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Traffic_Light-v1.glb"}],"audioVolumes":{"bgm_ingame":0.3,"bgm_idle":0.38,"bgm_boss":0.49,"bgm_levitation":0.44,"bgm_knockout":0.43,"bgm_udrift":0.48,"bgm_corridor":0.46,"bgm_fever":0.52,"bgm_underwater":0.36,"sfxMove":0.7,"sfxExtremeSwipe":0.75,"sfxFootstep":0.28,"sfxImpact":0.8,"sfxBounce":0.78,"sfxJump":0.75,"sfxAirBreakthrough":0.28,"sfxFastFall":0.75,"sfxSlide":0.75,"sfxCarBounce":0.8,"sfxTableBounce":0.75,"sfxCloseCall":0.75,"sfxSideBump":0.41,"sfxKnockback":0.49,"sfxFirefly":0.65,"sfxPhotoSnap":0.85,"sfxPowerupPickup":0.55,"sfxShieldBreak":0.52,"sfxLifeLost":0.54,"sfxSecondChance":0.85,"sfxFeverStart":0.53,"sfxFeverEnd":0.55,"sfxGradeUp":0.35,"sfxFeatBadge":0.47,"sfxDogBark":0.29,"sfxPetReward":0.41,"sfxPoopPlop":0.73,"sfxExplosion":0.85,"sfxBombBeam":0.47,"sfxAlienLaser":0.49,"sfxAlienAppear":0.48,"sfxAlienSmallShot":0.15,"sfxAlienSmash":0.29,"sfxBoostAlienKill":0.46,"sfxBossCameraShot":0.33,"sfxBossOverloadCataclysm":0.25,"sfxVaporize":0.85,"sfxOctopusRoar":0.48,"sfxOctopusSmash":0.85,"sfxEventAlert":0.75,"sfxDroneZap":0.43,"sfxBuildingCollapse":0.67,"sfxClockTowerGong":0.85,"sfxFerrisWheelSnap":0.56,"sfxPlaneDive":0.75,"sfxCarWallCrash":0.52,"sfxHydrantPop":0.52,"sfxGlassRain":0.75,"sfxCarHorn":0.78,"sfxVehicleEngine":0.74,"sfxTransitHorn":0.75,"sfxTrainDerail":0.8,"sfxZiplineGrab":0.8,"sfxZiplineBreathCatch":0.34,"sfxZiplineSpark":0.26,"sfxZiplineRelease":0.2,"sfxUDriftAlert":0.31,"sfxOilStart":0.68,"sfxUDriftSlide":0.23,"sfxOilTap":0.75,"sfxOilWin":0.8,"sfxCorridorEnter":0.82,"sfxCorridorTarget":0.74,"sfxCorridorPerfect":0.31,"sfxCorridorExit":0.76,"sfxWaterPlunge":0.45,"sfxSwimStroke":0.32,"sfxWaterEmerge":0.8,"sfxHydrantWaterLaunch":0.36,"sfxGeyserBoost":0.8,"sfxGrindSpark":0.65,"sfxMothershipFlyby":0.53,"sfxUfoFlybyIngame":0.65,"sfxDialoguePop":0.75,"sfxStartButton":0.85,"sfxPlayButton":0.85,"sfxDiveTravelling":0.8,"sfxTutoStepOk":0.56,"sfxTutoComplete":0.66,"sfxCrowdPanic":0.12,"sfxFirstAlienLevitation":0.39,"sfxMassLevitation":0.37},"audioSlots":[{"key":"sfxDialoguePop","name":"750609__deadrobotmusic__notification-sound-3.wav","mime":"audio/wav","volume":0.75,"trimStart":0,"trimEnd":0.1,"origBytes":251812,"url":"assets/audio/750609__deadrobotmusic__notification-sound-3.wav"},{"key":"sfxMothershipFlyby","name":"ufo_chaos_mayday_v3.mp3","mime":"audio/wav","volume":0.53,"trimStart":0,"trimEnd":0,"origBytes":336044,"url":"assets/audio/ufo_chaos_mayday_v3.wav"},{"key":"sfxStartButton","name":"start_button.ogg","mime":"audio/ogg","volume":0.85,"trimStart":0,"trimEnd":0,"origBytes":11505,"url":"assets/audio/start_button.ogg"},{"key":"sfxUfoFlybyIngame","name":"750609__deadrobotmusic__notification-sound-3.wav","mime":"audio/wav","volume":0.65,"trimStart":0,"trimEnd":0,"origBytes":251812,"url":"assets/audio/750609__deadrobotmusic__notification-sound-3.wav"},{"key":"bgm_boss","name":"afro_boss_apercu.mp3","mime":"audio/wav","volume":0.49,"trimStart":0,"trimEnd":28,"origBytes":451811,"url":"assets/audio/afro_boss_apercu.wav"},{"key":"bgm_corridor","name":"afro_boost.ogg","mime":"audio/ogg","volume":0.46,"trimStart":0,"trimEnd":0,"origBytes":163462,"url":"assets/audio/afro_boost.ogg"},{"key":"bgm_fever","name":"boost_frenetique.ogg","mime":"audio/ogg","volume":0.52,"trimStart":0,"trimEnd":0,"origBytes":196559,"url":"assets/audio/boost_frenetique.ogg"},{"key":"bgm_ingame","name":"afro_boucle_complete.ogg","mime":"audio/wav","volume":0.3,"trimStart":0,"trimEnd":123.5,"origBytes":1982099,"url":"assets/audio/afro_boucle_complete.wav"},{"key":"bgm_knockout","name":"gameover.mp3","mime":"audio/mpeg","volume":0.43,"trimStart":0,"trimEnd":0.5,"origBytes":84213,"url":"assets/audio/gameover.mp3"},{"key":"bgm_levitation","name":"levitation_alien.ogg","mime":"audio/ogg","volume":0.44,"trimStart":0,"trimEnd":0,"origBytes":143184,"url":"assets/audio/levitation_alien.ogg"},{"key":"bgm_udrift","name":"afro_boost.ogg","mime":"audio/ogg","volume":0.48,"trimStart":0,"trimEnd":2,"origBytes":163462,"url":"assets/audio/afro_boost.ogg"},{"key":"bgm_underwater","name":"afro_ocean_apercu.mp3","mime":"audio/wav","volume":0.36,"trimStart":0,"trimEnd":0.5,"origBytes":568932,"url":"assets/audio/afro_ocean_apercu.wav"},{"key":"sfxAirBreakthrough","name":"379472__vandale__wind5_cut.wav","mime":"audio/wav","volume":0.28,"trimStart":0,"trimEnd":0,"origBytes":124844,"url":"assets/audio/379472__vandale__wind5_cut.wav"},{"key":"sfxAlienAppear","name":"levitation_alien.ogg","mime":"audio/ogg","volume":0.48,"trimStart":0,"trimEnd":0,"origBytes":143184,"url":"assets/audio/levitation_alien.ogg"},{"key":"sfxAlienLaser","name":"73226__chipfork71__laser04rev.wav","mime":"audio/wav","volume":0.49,"trimStart":0,"trimEnd":0.1,"origBytes":44854,"url":"assets/audio/73226__chipfork71__laser04rev.wav"},{"key":"sfxAlienSmallShot","name":"73226__chipfork71__laser04rev.wav","mime":"audio/wav","volume":0.15,"trimStart":0.8,"trimEnd":0.9,"origBytes":44854,"url":"assets/audio/73226__chipfork71__laser04rev.wav"},{"key":"sfxAlienSmash","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.29,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxBombBeam","name":"811935__justwatson64__fantasy-laser-cannon.wav","mime":"audio/wav","volume":0.47,"trimStart":0,"trimEnd":0.55,"origBytes":265572,"url":"assets/audio/811935__justwatson64__fantasy-laser-cannon.wav"},{"key":"sfxBoostAlienKill","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.46,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxBossCameraShot","name":"317767__jalastram__sfx_explosion_14.wav","mime":"audio/wav","volume":0.33,"trimStart":0,"trimEnd":0,"origBytes":304188,"url":"assets/audio/317767__jalastram__sfx_explosion_14.wav"},{"key":"sfxBossOverloadCataclysm","name":"317767__jalastram__sfx_explosion_14.wav","mime":"audio/wav","volume":0.25,"trimStart":0,"trimEnd":0,"origBytes":304188,"url":"assets/audio/317767__jalastram__sfx_explosion_14.wav"},{"key":"sfxBuildingCollapse","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.67,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxCarWallCrash","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.52,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxCorridorEnter","name":"afro_boost.ogg","mime":"audio/ogg","volume":0.82,"trimStart":0,"trimEnd":0,"origBytes":163462,"url":"assets/audio/afro_boost.ogg"},{"key":"sfxCorridorPerfect","name":"success.ogg","mime":"audio/ogg","volume":0.31,"trimStart":0,"trimEnd":0,"origBytes":11426,"url":"assets/audio/success.ogg"},{"key":"sfxCorridorTarget","name":"Voix 261227_222217.m4a","mime":"audio/x-m4a","volume":0.74,"trimStart":0,"trimEnd":0,"origBytes":35586,"url":"assets/audio/Voix_261227_222217.3gp"},{"key":"sfxCrowdPanic","name":"455789__kyles__kids-shout-playing-alley-corner-echo-with-nearby-passing-street-traffic-quebecois-verdun-montreal-canada_cut.wav","mime":"audio/wav","volume":0.12,"trimStart":0,"trimEnd":0,"origBytes":540044,"url":"assets/audio/455789__kyles__kids-shout-playing-alley-corner-echo-with-nea.wav"},{"key":"sfxDogBark","name":"418108__crazymonke9__dog-tripple-bark_cut.wav","mime":"audio/wav","volume":0.29,"trimStart":0,"trimEnd":0,"origBytes":62444,"url":"assets/audio/418108__crazymonke9__dog-tripple-bark_cut.wav"},{"key":"sfxDroneZap","name":"73226__chipfork71__laser04rev_cut.wav","mime":"audio/wav","volume":0.43,"trimStart":0,"trimEnd":0,"origBytes":74444,"url":"assets/audio/73226__chipfork71__laser04rev_cut.wav"},{"key":"sfxExplosion","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.85,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxFeatBadge","name":"upgrade_badge.ogg","mime":"audio/ogg","volume":0.47,"trimStart":0,"trimEnd":0,"origBytes":28154,"url":"assets/audio/upgrade_badge.ogg"},{"key":"sfxFerrisWheelSnap","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.56,"trimStart":0,"trimEnd":0.1,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxFeverEnd","name":"boost_sortie.ogg","mime":"audio/ogg","volume":0.55,"trimStart":0,"trimEnd":0,"origBytes":14344,"url":"assets/audio/boost_sortie.ogg"},{"key":"sfxFeverStart","name":"boost_entree.ogg","mime":"audio/ogg","volume":0.53,"trimStart":0,"trimEnd":0,"origBytes":17777,"url":"assets/audio/boost_entree.ogg"},{"key":"sfxFirstAlienLevitation","name":"levitation_alien.ogg","mime":"audio/ogg","volume":0.39,"trimStart":0,"trimEnd":0,"origBytes":143184,"url":"assets/audio/levitation_alien.ogg"},{"key":"sfxGeyserBoost","name":"Voix 261227_142422.m4a","mime":"audio/x-m4a","volume":0.8,"trimStart":0,"trimEnd":0,"origBytes":44007,"url":"assets/audio/Voix_261227_142422.3gp"},{"key":"sfxGradeUp","name":"upgrade_niveau_cut.wav","mime":"audio/wav","volume":0.35,"trimStart":0,"trimEnd":0,"origBytes":69642,"url":"assets/audio/upgrade_niveau_cut.wav"},{"key":"sfxGrindSpark","name":"Voix 261227_222235.m4a","mime":"audio/x-m4a","volume":0.65,"trimStart":0,"trimEnd":0,"origBytes":48057,"url":"assets/audio/Voix_261227_222235.3gp"},{"key":"sfxHydrantPop","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.52,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxHydrantWaterLaunch","name":"Voix 261227_142401.m4a","mime":"audio/x-m4a","volume":0.36,"trimStart":0,"trimEnd":0,"origBytes":55989,"url":"assets/audio/Voix_261227_142401.3gp"},{"key":"sfxImpact","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.8,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxKnockback","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.49,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxLifeLost","name":"perte_de_vie.ogg","mime":"audio/ogg","volume":0.54,"trimStart":0,"trimEnd":0.1,"origBytes":12983,"url":"assets/audio/perte_de_vie.ogg"},{"key":"sfxMassLevitation","name":"levitation_alien.ogg","mime":"audio/ogg","volume":0.37,"trimStart":0,"trimEnd":0,"origBytes":143184,"url":"assets/audio/levitation_alien.ogg"},{"key":"sfxOctopusRoar","name":"48168__larsyyy__alien (1).wav","mime":"audio/wav","volume":0.48,"trimStart":0,"trimEnd":0,"origBytes":234174,"url":"assets/audio/48168__larsyyy__alien_1_.wav"},{"key":"sfxOilStart","name":"Voix 261227_222156.m4a","mime":"audio/x-m4a","volume":0.68,"trimStart":0,"trimEnd":0,"origBytes":54657,"url":"assets/audio/Voix_261227_222156.3gp"},{"key":"sfxOilWin","name":"success.ogg","mime":"audio/ogg","volume":0.8,"trimStart":0,"trimEnd":0,"origBytes":11426,"url":"assets/audio/success.ogg"},{"key":"sfxPetReward","name":"418108__crazymonke9__dog-tripple-bark_cut.wav","mime":"audio/wav","volume":0.41,"trimStart":0.9500000000000001,"trimEnd":0,"origBytes":50444,"url":"assets/audio/418108__crazymonke9__dog-tripple-bark_cut_8cf5.wav"},{"key":"sfxPlaneDive","name":"643059__erdieliacik__plane-passing-by_cut.wav","mime":"audio/wav","volume":0.75,"trimStart":0,"trimEnd":0,"origBytes":175244,"url":"assets/audio/643059__erdieliacik__plane-passing-by_cut.wav"},{"key":"sfxPoopPlop","name":"upgrade_badge_cut.wav","mime":"audio/wav","volume":0.73,"trimStart":0,"trimEnd":0.1,"origBytes":64844,"url":"assets/audio/upgrade_badge_cut.wav"},{"key":"sfxPowerupPickup","name":"prise_boost.ogg","mime":"audio/ogg","volume":0.55,"trimStart":0,"trimEnd":0.6,"origBytes":11425,"url":"assets/audio/prise_boost.ogg"},{"key":"sfxShieldBreak","name":"bouclier_brise.ogg","mime":"audio/ogg","volume":0.52,"trimStart":0,"trimEnd":0,"origBytes":14649,"url":"assets/audio/bouclier_brise.ogg"},{"key":"sfxSideBump","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.41,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxSwimStroke","name":"Voix 261227_143955.m4a","mime":"audio/x-m4a","volume":0.32,"trimStart":0,"trimEnd":0.3,"origBytes":47118,"url":"assets/audio/Voix_261227_143955.3gp"},{"key":"sfxTutoComplete","name":"upgrade_badge.ogg","mime":"audio/ogg","volume":0.66,"trimStart":0,"trimEnd":0.35,"origBytes":28154,"url":"assets/audio/upgrade_badge.ogg"},{"key":"sfxTutoStepOk","name":"success.ogg","mime":"audio/ogg","volume":0.56,"trimStart":0,"trimEnd":0.1,"origBytes":11426,"url":"assets/audio/success.ogg"},{"key":"sfxUDriftAlert","name":"danger_zone_alert.ogg","mime":"audio/ogg","volume":0.31,"trimStart":0,"trimEnd":0,"origBytes":24981,"url":"assets/audio/danger_zone_alert.ogg"},{"key":"sfxUDriftSlide","name":"733079__rossvanderh__oil-in-the-fryer-7_cut.wav","mime":"audio/wav","volume":0.23,"trimStart":0,"trimEnd":0,"origBytes":196044,"url":"assets/audio/733079__rossvanderh__oil-in-the-fryer-7_cut.wav"},{"key":"sfxWaterEmerge","name":"Voix 261227_142335.m4a","mime":"audio/x-m4a","volume":0.8,"trimStart":0,"trimEnd":0,"origBytes":40084,"url":"assets/audio/Voix_261227_142335.3gp"},{"key":"sfxWaterPlunge","name":"850296__designerschoice__toonmisc-blue-snowball-microphone-cu_drum-ocean-splash-water-imitation_nicholas-judy_tdc.wav","mime":"audio/wav","volume":0.45,"trimStart":0,"trimEnd":0,"origBytes":216680,"url":"assets/audio/850296__designerschoice__toonmisc-blue-snowball-microphone-c.wav"},{"key":"sfxZiplineBreathCatch","name":"Voix 261227_222127.m4a","mime":"audio/x-m4a","volume":0.34,"trimStart":0,"trimEnd":0,"origBytes":43189,"url":"assets/audio/Voix_261227_222127.3gp"},{"key":"sfxZiplineGrab","name":"Voix 261227_141830.m4a","mime":"audio/x-m4a","volume":0.8,"trimStart":0,"trimEnd":0,"origBytes":35937,"url":"assets/audio/Voix_261227_141830.3gp"},{"key":"sfxZiplineRelease","name":"Voix 261227_222101.m4a","mime":"audio/x-m4a","volume":0.2,"trimStart":0,"trimEnd":0.5,"origBytes":55065,"url":"assets/audio/Voix_261227_222101.3gp"},{"key":"sfxZiplineSpark","name":"Voix 261227_222139.m4a","mime":"audio/x-m4a","volume":0.26,"trimStart":0,"trimEnd":0.2,"origBytes":75160,"url":"assets/audio/Voix_261227_222139.3gp"}]}</script><!--CRANK_GLB_BUNDLE_END-->
+<!--CRANK_GLB_BUNDLE_START--><script id="crankDayEmbeddedGlbBundle" type="application/json">{"version":2,"app":"CrankDay_v111","bundleId":"p_mya1i2k4_36jan_gh","exportedAt":"2026-12-30T11:16:34.036Z","settings":{"glbReplaceAllBuildings":true,"glbMobileOptEnabled":false,"showLiveFpsHud":false,"showGlbHitboxes":false,"heroAnimSpeedMul":1.55,"heroFallbackToMainGlb":false,"hideStudio":true,"gameOnly":true},"slots":[{"key":"hero","slotIdx":0,"name":"hero_slot1__hero_slot1__ChibiCharacter-v1.glb","origBytes":461672,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"tpose_js","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/hero_slot1__hero_slot1__ChibiCharacter-v1.glb"},{"key":"hero","slotIdx":1,"name":"Aviator-v5.glb","origBytes":126072,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"tpose_js","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Aviator-v5.glb"},{"key":"hero","slotIdx":2,"name":"Explorer-v4.glb","origBytes":117876,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"tpose_js","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Explorer-v4.glb"},{"key":"hero","slotIdx":3,"name":"Astronaut-v3.glb","origBytes":122408,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"tpose_js","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Astronaut-v3.glb"},{"key":"hero","slotIdx":4,"name":"Dog-v2.glb","origBytes":111372,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"tpose_js","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Dog-v2.glb"},{"key":"hero","slotIdx":5,"name":"Popstar-v1.glb","origBytes":121620,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"tpose_js","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Popstar-v1.glb"},{"key":"hero_camera","slotIdx":0,"name":"Vintage_Camera-v3.glb","origBytes":875768,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"auto","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Vintage_Camera-v3.glb"},{"key":"alien_enemy","slotIdx":0,"name":"alien_enemy_slot1__Purple_Alien_Creature-v1.glb","origBytes":60728,"extraYaw":0,"scaleMul":1.35,"yOffset":-0.05,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/alien_enemy_slot1__Purple_Alien_Creature-v1.glb"},{"key":"damaged_car","slotIdx":0,"name":"Damaged_Blue_Car-v1.glb","origBytes":82784,"extraYaw":0,"scaleMul":1.2,"yOffset":-0.2,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_Blue_Car-v1.glb"},{"key":"damaged_car","slotIdx":1,"name":"Damaged_Yellow_Taxi-v1.glb","origBytes":80068,"extraYaw":0,"scaleMul":1.25,"yOffset":-0.15,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_Yellow_Taxi-v1.glb"},{"key":"damaged_car","slotIdx":2,"name":"Damaged_Blue_Car-v1.glb","origBytes":82784,"extraYaw":0,"scaleMul":1.2,"yOffset":-0.05,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_Blue_Car-v1.glb"},{"key":"bus","slotIdx":0,"name":"bus_slot2__Meshy_AI_Damaged_Blue_Bus_20261221_texture-v15.glb","origBytes":61324,"extraYaw":0,"scaleMul":1.35,"yOffset":-0.25,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/bus_slot2__Meshy_AI_Damaged_Blue_Bus_20261221_texture-v15.glb"},{"key":"bus","slotIdx":1,"name":"bus_slot2__Meshy_AI_Damaged_Blue_Bus_20261221_texture-v15.glb","origBytes":61324,"extraYaw":0,"scaleMul":1.35,"yOffset":-0.4,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/bus_slot2__Meshy_AI_Damaged_Blue_Bus_20261221_texture-v15.glb"},{"key":"park_shuttle","slotIdx":0,"name":"Meshy_AI_Damaged_Green_Safari_Bus_20261221_texture_fbx-v1-v2.glb","origBytes":89688,"extraYaw":0,"scaleMul":1.8,"yOffset":0.1,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Meshy_AI_Damaged_Green_Safari_Bus_20261221_texture_fbx-v1-v2.glb"},{"key":"metro_train","slotIdx":0,"name":"Damaged_Subway_Train-v1.glb","origBytes":82072,"extraYaw":3.141592653589793,"scaleMul":1.8,"yOffset":0,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_Subway_Train-v1.glb"},{"key":"suburb_van","slotIdx":0,"name":"Damaged_White_Deliver-v1.glb","origBytes":70060,"extraYaw":0,"scaleMul":1.4,"yOffset":-0.05,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_White_Deliver-v1.glb"},{"key":"ufo_sky","slotIdx":0,"name":"Purple_Flying_Saucer-v1.glb","origBytes":55808,"extraYaw":0,"scaleMul":0.5,"yOffset":-0.6,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Purple_Flying_Saucer-v1.glb"},{"key":"mothership","slotIdx":0,"name":"UFO_Fleet-v1.glb","origBytes":54980,"extraYaw":0,"scaleMul":1.65,"yOffset":0.2,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/UFO_Fleet-v1.glb"},{"key":"plane_crash","slotIdx":0,"name":"Stylized_Airplane-v1.glb","origBytes":53252,"extraYaw":0,"scaleMul":1.75,"yOffset":0.5,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Stylized_Airplane-v1.glb"},{"key":"drone_cam","slotIdx":0,"name":"White_Delivery_Drone-v1.glb","origBytes":66784,"extraYaw":0,"scaleMul":1,"yOffset":-0.1,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/White_Delivery_Drone-v1.glb"},{"key":"roadblock_urban","slotIdx":0,"name":"Damaged_White_Deliver-v1.glb","origBytes":70060,"extraYaw":0,"scaleMul":1.8,"yOffset":0.25,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_White_Deliver-v1.glb"},{"key":"roadblock_park","slotIdx":0,"name":"Leafy_Tree_Log_with_B-v12.glb","origBytes":37004,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"auto","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Leafy_Tree_Log_with_B-v12.glb"},{"key":"roadblock_metro","slotIdx":0,"name":"Construction_Barrier_-v1.glb","origBytes":66660,"extraYaw":0,"scaleMul":1.4,"yOffset":0.6,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Construction_Barrier_-v1.glb"},{"key":"roadblock_suburbs","slotIdx":0,"name":"Damaged_White_Deliver-v1.glb","origBytes":49420,"extraYaw":0,"scaleMul":1.6,"yOffset":0,"animMode":"auto","animSpeedMul":1.75,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_White_Deliver-v1_ae46.glb"},{"key":"suburb_hedge","slotIdx":0,"name":"Detailed_Fence_with_F-v13.glb","origBytes":46960,"extraYaw":0,"scaleMul":1.8,"yOffset":0,"animMode":"auto","animSpeedMul":1.75,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Detailed_Fence_with_F-v13.glb"},{"key":"suburb_arch","slotIdx":0,"name":"Festival_Gate_with_Fl-v10.glb","origBytes":33256,"extraYaw":0,"scaleMul":1.1,"yOffset":-0.6,"animMode":"auto","animSpeedMul":1.75,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Festival_Gate_with_Fl-v10.glb"},{"key":"park_boulder","slotIdx":0,"name":"Stylized_Rocks_with_M-v1.glb","origBytes":59684,"extraYaw":0,"scaleMul":1.8,"yOffset":-0.05,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Stylized_Rocks_with_M-v1.glb"},{"key":"park_log","slotIdx":0,"name":"park_log_slot1__Tree_Log_with_Moss-v13.glb","origBytes":52088,"extraYaw":0,"scaleMul":1.3,"yOffset":0,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/park_log_slot1__Tree_Log_with_Moss-v13.glb"},{"key":"park_pergola","slotIdx":0,"name":"Plant_Archway_Gate-v1.glb","origBytes":67180,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Plant_Archway_Gate-v1.glb"},{"key":"falling_tree","slotIdx":0,"name":"falling_tree_slot1__Stylized_Tree_with_Ro-v4.glb","origBytes":3063316,"extraYaw":0,"scaleMul":1.75,"yOffset":-0.4,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/falling_tree_slot1__Stylized_Tree_with_Ro-v4.glb"},{"key":"apt_sofa","slotIdx":0,"name":"Blue_Sofa_with_Pillow-v1-v1.glb","origBytes":45676,"extraYaw":0,"scaleMul":1.4,"yOffset":0,"animMode":"auto","animSpeedMul":1.75,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Blue_Sofa_with_Pillow-v1-v1.glb"},{"key":"apt_table","slotIdx":0,"name":"Low_Coffee_Table_with-v11.glb","origBytes":30564,"extraYaw":0,"scaleMul":1.4,"yOffset":0,"animMode":"auto","animSpeedMul":1.75,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Low_Coffee_Table_with-v11.glb"},{"key":"metro_turnstile","slotIdx":0,"name":"Metro_Turnstile_Gates-v1.glb","origBytes":58940,"extraYaw":0,"scaleMul":1,"yOffset":-0.05,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Metro_Turnstile_Gates-v1.glb"},{"key":"const_pallet","slotIdx":0,"name":"Construction_Barrier_-v1.glb","origBytes":66660,"extraYaw":0,"scaleMul":1.3,"yOffset":-0.25,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Construction_Barrier_-v1.glb"},{"key":"const_scaffold","slotIdx":0,"name":"Wooden_Pier_Bridge-v1.glb","origBytes":56544,"extraYaw":0,"scaleMul":1.25,"yOffset":0.25,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Wooden_Pier_Bridge-v1.glb"},{"key":"under_jump","slotIdx":0,"name":"Construction_Barrier-v1.glb","origBytes":46228,"extraYaw":0,"scaleMul":1.2,"yOffset":0,"animMode":"auto","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Construction_Barrier-v1.glb"},{"key":"alien_bomb","slotIdx":0,"name":"Purple_Space_Bomb-v1.glb","origBytes":50600,"extraYaw":0,"scaleMul":1,"yOffset":0.2,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Purple_Space_Bomb-v1.glb"},{"key":"building","slotIdx":0,"name":"Brick_Building-v1.glb","origBytes":61284,"extraYaw":0,"scaleMul":1.3,"yOffset":0,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Brick_Building-v1.glb"},{"key":"building","slotIdx":3,"name":"Skyscraper_with_Anten-v1.glb","origBytes":54296,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"auto","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Skyscraper_with_Anten-v1.glb"},{"key":"tree_round","slotIdx":0,"name":"Stylized_Green_Tree-v1.glb","origBytes":77492,"extraYaw":0,"scaleMul":1,"yOffset":0.45,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Stylized_Green_Tree-v1.glb"},{"key":"tree_pine","slotIdx":0,"name":"Stylized_Pine_Tree-v2.glb","origBytes":76624,"extraYaw":0,"scaleMul":1,"yOffset":0.6,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Stylized_Pine_Tree-v2.glb"},{"key":"tree_blossom","slotIdx":0,"name":"Cherry_Blossom_Tree-v1 (1).glb","origBytes":75392,"extraYaw":0,"scaleMul":1,"yOffset":0.15,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Cherry_Blossom_Tree-v1_1_.glb"},{"key":"tree_maple","slotIdx":0,"name":"Stylized_Autumn_Tree-v1.glb","origBytes":74496,"extraYaw":0,"scaleMul":1,"yOffset":0.2,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Stylized_Autumn_Tree-v1.glb"},{"key":"park_gazebo","slotIdx":0,"name":"Park_Gazebo_Pavilion-v9.glb","origBytes":38552,"extraYaw":0,"scaleMul":1.55,"yOffset":0,"animMode":"auto","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Park_Gazebo_Pavilion-v9.glb"},{"key":"park_bench","slotIdx":0,"name":"Wooden_Pier_Bridge-v1.glb","origBytes":56544,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Wooden_Pier_Bridge-v1.glb"},{"key":"street_lamp","slotIdx":0,"name":"Traffic_Light-v1.glb","origBytes":55876,"extraYaw":0,"scaleMul":1,"yOffset":-0.05,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Traffic_Light-v1.glb"},{"key":"traffic_light","slotIdx":0,"name":"Traffic_Light-v1.glb","origBytes":55876,"extraYaw":0,"scaleMul":1,"yOffset":0.1,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Traffic_Light-v1.glb"}],"audioVolumes":{"bgm_ingame":0.25,"bgm_idle":0.38,"bgm_boss":0.25,"bgm_levitation":0.27,"bgm_knockout":0.48,"bgm_udrift":0.27,"bgm_corridor":0.24,"bgm_fever":0.3,"bgm_underwater":0.27,"sfxMove":0.7,"sfxExtremeSwipe":0.75,"sfxFootstep":0.28,"sfxImpact":0.8,"sfxBounce":0.78,"sfxJump":0.75,"sfxAirBreakthrough":0.28,"sfxFastFall":0.75,"sfxSlide":0.25,"sfxCarBounce":0.8,"sfxTableBounce":0.75,"sfxCloseCall":0.75,"sfxSideBump":0.41,"sfxKnockback":0.49,"sfxFirefly":0.65,"sfxPhotoSnap":0.85,"sfxPowerupPickup":0.55,"sfxShieldBreak":0.52,"sfxLifeLost":0.54,"sfxSecondChance":0.85,"sfxFeverStart":0.53,"sfxFeverEnd":0.55,"sfxGradeUp":0.35,"sfxFeatBadge":0.44,"sfxDogBark":0.29,"sfxPetReward":0.31,"sfxPoopPlop":0.8,"sfxExplosion":0.85,"sfxBombBeam":0.47,"sfxAlienLaser":0.49,"sfxAlienAppear":0.48,"sfxAlienSmallShot":0.15,"sfxAlienSmash":0.29,"sfxBoostAlienKill":0.67,"sfxBossCameraShot":0.33,"sfxBossOverloadCataclysm":0.25,"sfxVaporize":0.85,"sfxOctopusRoar":0.48,"sfxOctopusSmash":0.85,"sfxEventAlert":0.75,"sfxDroneZap":0.43,"sfxBuildingCollapse":0.67,"sfxClockTowerGong":0.85,"sfxFerrisWheelSnap":0.56,"sfxPlaneDive":0.75,"sfxCarWallCrash":0.52,"sfxHydrantPop":0.52,"sfxGlassRain":0.75,"sfxCarHorn":0.78,"sfxVehicleEngine":0.74,"sfxTransitHorn":0.75,"sfxTrainDerail":0.8,"sfxZiplineGrab":0.8,"sfxZiplineBreathCatch":0.85,"sfxZiplineSpark":0.65,"sfxZiplineRelease":0.75,"sfxUDriftAlert":0.31,"sfxOilStart":0.82,"sfxUDriftSlide":0.23,"sfxOilTap":0.75,"sfxOilWin":0.8,"sfxCorridorEnter":0.82,"sfxCorridorTarget":0.74,"sfxCorridorPerfect":0.31,"sfxCorridorExit":0.76,"sfxWaterPlunge":0.37,"sfxSwimStroke":0.7,"sfxWaterEmerge":0.4,"sfxHydrantWaterLaunch":0.36,"sfxGeyserBoost":0.8,"sfxGrindSpark":0.65,"sfxMothershipFlyby":0.31,"sfxUfoFlybyIngame":0.38,"sfxDialoguePop":0.38,"sfxStartButton":0.85,"sfxPlayButton":0.85,"sfxDiveTravelling":0.8,"sfxTutoStepOk":0.08,"sfxTutoComplete":0.8,"sfxCrowdPanic":0.05,"sfxFirstAlienLevitation":0,"sfxMassLevitation":0.37},"audioSlots":[{"key":"sfxDialoguePop","name":"750609__deadrobotmusic__notification-sound-3.wav","mime":"audio/wav","volume":0.38,"trimStart":0,"trimEnd":0,"origBytes":251812,"url":"assets/audio/750609__deadrobotmusic__notification-sound-3.wav"},{"key":"sfxMothershipFlyby","name":"ufo_chaos_mayday_v3.mp3","mime":"audio/wav","volume":0.31,"trimStart":0,"trimEnd":0,"origBytes":336044,"url":"assets/audio/ufo_chaos_mayday_v3.wav"},{"key":"sfxStartButton","name":"start_button.ogg","mime":"audio/ogg","volume":0.85,"trimStart":0,"trimEnd":0,"origBytes":11505,"url":"assets/audio/start_button.ogg"},{"key":"sfxUfoFlybyIngame","name":"750609__deadrobotmusic__notification-sound-3.wav","mime":"audio/wav","volume":0.38,"trimStart":0,"trimEnd":0,"origBytes":251812,"url":"assets/audio/750609__deadrobotmusic__notification-sound-3.wav"},{"key":"bgm_boss","name":"afro_boss_apercu.mp3","mime":"audio/wav","volume":0.25,"trimStart":0,"trimEnd":22,"origBytes":451811,"url":"assets/audio/afro_boss_apercu.wav"},{"key":"bgm_corridor","name":"afro_boost.ogg","mime":"audio/ogg","volume":0.24,"trimStart":0,"trimEnd":0,"origBytes":163462,"url":"assets/audio/afro_boost.ogg"},{"key":"bgm_fever","name":"boost_frenetique.ogg","mime":"audio/ogg","volume":0.3,"trimStart":0,"trimEnd":0,"origBytes":196559,"url":"assets/audio/boost_frenetique.ogg"},{"key":"bgm_ingame","name":"afro_boucle_complete.ogg","mime":"audio/wav","volume":0.25,"trimStart":0,"trimEnd":0,"origBytes":1982099,"url":"assets/audio/afro_boucle_complete.wav"},{"key":"bgm_knockout","name":"gameover.mp3","mime":"audio/mpeg","volume":0.48,"trimStart":0,"trimEnd":3,"origBytes":84213,"url":"assets/audio/gameover.mp3"},{"key":"bgm_levitation","name":"levitation_alien.ogg","mime":"audio/ogg","volume":0.27,"trimStart":0,"trimEnd":0,"origBytes":143184,"url":"assets/audio/levitation_alien.ogg"},{"key":"bgm_udrift","name":"afro_boost.ogg","mime":"audio/ogg","volume":0.27,"trimStart":0,"trimEnd":12,"origBytes":163462,"url":"assets/audio/afro_boost.ogg"},{"key":"bgm_underwater","name":"afro_ocean_apercu.mp3","mime":"audio/wav","volume":0.27,"trimStart":0,"trimEnd":35.5,"origBytes":568932,"url":"assets/audio/afro_ocean_apercu.wav"},{"key":"sfxAirBreakthrough","name":"379472__vandale__wind5_cut.wav","mime":"audio/wav","volume":0.28,"trimStart":0,"trimEnd":0,"origBytes":124844,"url":"assets/audio/379472__vandale__wind5_cut.wav"},{"key":"sfxAlienAppear","name":"levitation_alien.ogg","mime":"audio/ogg","volume":0.48,"trimStart":0,"trimEnd":0,"origBytes":143184,"url":"assets/audio/levitation_alien.ogg"},{"key":"sfxAlienLaser","name":"73226__chipfork71__laser04rev.wav","mime":"audio/wav","volume":0.49,"trimStart":1.2,"trimEnd":1.65,"origBytes":44854,"url":"assets/audio/73226__chipfork71__laser04rev.wav"},{"key":"sfxAlienSmallShot","name":"73226__chipfork71__laser04rev.wav","mime":"audio/wav","volume":0.15,"trimStart":0.8,"trimEnd":0,"origBytes":44854,"url":"assets/audio/73226__chipfork71__laser04rev.wav"},{"key":"sfxAlienSmash","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.29,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxBombBeam","name":"811935__justwatson64__fantasy-laser-cannon.wav","mime":"audio/wav","volume":0.47,"trimStart":0,"trimEnd":0.55,"origBytes":265572,"url":"assets/audio/811935__justwatson64__fantasy-laser-cannon.wav"},{"key":"sfxBoostAlienKill","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.67,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxBossCameraShot","name":"317767__jalastram__sfx_explosion_14.wav","mime":"audio/wav","volume":0.33,"trimStart":0,"trimEnd":0,"origBytes":304188,"url":"assets/audio/317767__jalastram__sfx_explosion_14.wav"},{"key":"sfxBossOverloadCataclysm","name":"317767__jalastram__sfx_explosion_14.wav","mime":"audio/wav","volume":0.25,"trimStart":0,"trimEnd":0,"origBytes":304188,"url":"assets/audio/317767__jalastram__sfx_explosion_14.wav"},{"key":"sfxBuildingCollapse","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.67,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxCarWallCrash","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.52,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxCorridorEnter","name":"afro_boost.ogg","mime":"audio/ogg","volume":0.82,"trimStart":0,"trimEnd":0,"origBytes":163462,"url":"assets/audio/afro_boost.ogg"},{"key":"sfxCorridorPerfect","name":"success.ogg","mime":"audio/ogg","volume":0.31,"trimStart":0,"trimEnd":0,"origBytes":11426,"url":"assets/audio/success.ogg"},{"key":"sfxCorridorTarget","name":"Voix 261227_222217.m4a","mime":"audio/x-m4a","volume":0.74,"trimStart":0,"trimEnd":0,"origBytes":35586,"url":"assets/audio/Voix_261227_222217.3gp"},{"key":"sfxCrowdPanic","name":"455789__kyles__kids-shout-playing-alley-corner-echo-with-nearby-passing-street-traffic-quebecois-verdun-montreal-canada_cut.wav","mime":"audio/wav","volume":0.05,"trimStart":0,"trimEnd":0,"origBytes":540044,"url":"assets/audio/455789__kyles__kids-shout-playing-alley-corner-echo-with-nea.wav"},{"key":"sfxDogBark","name":"418108__crazymonke9__dog-tripple-bark_cut.wav","mime":"audio/wav","volume":0.29,"trimStart":0,"trimEnd":0,"origBytes":62444,"url":"assets/audio/418108__crazymonke9__dog-tripple-bark_cut.wav"},{"key":"sfxDroneZap","name":"73226__chipfork71__laser04rev_cut.wav","mime":"audio/wav","volume":0.43,"trimStart":0,"trimEnd":0,"origBytes":74444,"url":"assets/audio/73226__chipfork71__laser04rev_cut.wav"},{"key":"sfxExplosion","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.85,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxFeatBadge","name":"upgrade_badge.ogg","mime":"audio/ogg","volume":0.44,"trimStart":0,"trimEnd":0,"origBytes":28154,"url":"assets/audio/upgrade_badge.ogg"},{"key":"sfxFerrisWheelSnap","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.56,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxFeverEnd","name":"boost_sortie.ogg","mime":"audio/ogg","volume":0.55,"trimStart":0,"trimEnd":0,"origBytes":14344,"url":"assets/audio/boost_sortie.ogg"},{"key":"sfxFeverStart","name":"boost_entree.ogg","mime":"audio/ogg","volume":0.53,"trimStart":0,"trimEnd":0,"origBytes":17777,"url":"assets/audio/boost_entree.ogg"},{"key":"sfxFirstAlienLevitation","name":"levitation_alien.ogg","mime":"audio/ogg","volume":0,"trimStart":0,"trimEnd":0,"origBytes":143184,"url":"assets/audio/levitation_alien.ogg"},{"key":"sfxGeyserBoost","name":"Voix 261227_142422.m4a","mime":"audio/x-m4a","volume":0.8,"trimStart":0,"trimEnd":0,"origBytes":44007,"url":"assets/audio/Voix_261227_142422.3gp"},{"key":"sfxGradeUp","name":"upgrade_niveau_cut.wav","mime":"audio/wav","volume":0.35,"trimStart":0,"trimEnd":0,"origBytes":69642,"url":"assets/audio/upgrade_niveau_cut.wav"},{"key":"sfxGrindSpark","name":"Voix 261227_222235.m4a","mime":"audio/x-m4a","volume":0.65,"trimStart":0,"trimEnd":0,"origBytes":48057,"url":"assets/audio/Voix_261227_222235.3gp"},{"key":"sfxHydrantPop","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.52,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxHydrantWaterLaunch","name":"Voix 261227_142401.m4a","mime":"audio/x-m4a","volume":0.36,"trimStart":0,"trimEnd":0,"origBytes":55989,"url":"assets/audio/Voix_261227_142401.3gp"},{"key":"sfxImpact","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.8,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxKnockback","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.49,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxLifeLost","name":"perte_de_vie.ogg","mime":"audio/ogg","volume":0.54,"trimStart":0,"trimEnd":0.1,"origBytes":12983,"url":"assets/audio/perte_de_vie.ogg"},{"key":"sfxMassLevitation","name":"levitation_alien.ogg","mime":"audio/ogg","volume":0.37,"trimStart":0,"trimEnd":0,"origBytes":143184,"url":"assets/audio/levitation_alien.ogg"},{"key":"sfxOctopusRoar","name":"48168__larsyyy__alien (1).wav","mime":"audio/wav","volume":0.48,"trimStart":0,"trimEnd":0,"origBytes":234174,"url":"assets/audio/48168__larsyyy__alien_1_.wav"},{"key":"sfxOilStart","name":"Voix 261227_222156.m4a","mime":"audio/x-m4a","volume":0.82,"trimStart":0,"trimEnd":0,"origBytes":54657,"url":"assets/audio/Voix_261227_222156.3gp"},{"key":"sfxOilWin","name":"success.ogg","mime":"audio/ogg","volume":0.8,"trimStart":0,"trimEnd":0,"origBytes":11426,"url":"assets/audio/success.ogg"},{"key":"sfxPetReward","name":"418108__crazymonke9__dog-tripple-bark_cut.wav","mime":"audio/wav","volume":0.31,"trimStart":0,"trimEnd":0,"origBytes":50444,"url":"assets/audio/418108__crazymonke9__dog-tripple-bark_cut_8cf5.wav"},{"key":"sfxPlaneDive","name":"643059__erdieliacik__plane-passing-by_cut.wav","mime":"audio/wav","volume":0.75,"trimStart":0,"trimEnd":0,"origBytes":175244,"url":"assets/audio/643059__erdieliacik__plane-passing-by_cut.wav"},{"key":"sfxPoopPlop","name":"upgrade_badge_cut.wav","mime":"audio/wav","volume":0.8,"trimStart":0,"trimEnd":0,"origBytes":64844,"url":"assets/audio/upgrade_badge_cut.wav"},{"key":"sfxPowerupPickup","name":"prise_boost.ogg","mime":"audio/ogg","volume":0.55,"trimStart":0,"trimEnd":0.6,"origBytes":11425,"url":"assets/audio/prise_boost.ogg"},{"key":"sfxShieldBreak","name":"bouclier_brise.ogg","mime":"audio/ogg","volume":0.52,"trimStart":0,"trimEnd":0,"origBytes":14649,"url":"assets/audio/bouclier_brise.ogg"},{"key":"sfxSideBump","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.41,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxSlide","name":"Voix 261227_135934.m4a","mime":"audio/x-m4a","volume":0.25,"trimStart":0,"trimEnd":0,"origBytes":33033,"url":"assets/audio/Voix_261227_135934.3gp"},{"key":"sfxTutoComplete","name":"upgrade_badge.ogg","mime":"audio/ogg","volume":0.8,"trimStart":0,"trimEnd":2,"origBytes":28154,"url":"assets/audio/upgrade_badge.ogg"},{"key":"sfxTutoStepOk","name":"success.ogg","mime":"audio/ogg","volume":0.08,"trimStart":0,"trimEnd":0,"origBytes":11426,"url":"assets/audio/success.ogg"},{"key":"sfxUDriftAlert","name":"danger_zone_alert.ogg","mime":"audio/ogg","volume":0.31,"trimStart":0,"trimEnd":0,"origBytes":24981,"url":"assets/audio/danger_zone_alert.ogg"},{"key":"sfxUDriftSlide","name":"733079__rossvanderh__oil-in-the-fryer-7_cut.wav","mime":"audio/wav","volume":0.23,"trimStart":0,"trimEnd":0,"origBytes":196044,"url":"assets/audio/733079__rossvanderh__oil-in-the-fryer-7_cut.wav"},{"key":"sfxWaterEmerge","name":"Voix 261227_142335.m4a","mime":"audio/x-m4a","volume":0.4,"trimStart":0,"trimEnd":0,"origBytes":40084,"url":"assets/audio/Voix_261227_142335.3gp"},{"key":"sfxWaterPlunge","name":"850296__designerschoice__toonmisc-blue-snowball-microphone-cu_drum-ocean-splash-water-imitation_nicholas-judy_tdc.wav","mime":"audio/wav","volume":0.37,"trimStart":0,"trimEnd":0,"origBytes":216680,"url":"assets/audio/850296__designerschoice__toonmisc-blue-snowball-microphone-c.wav"},{"key":"sfxZiplineBreathCatch","name":"Voix 261227_222127.m4a","mime":"audio/x-m4a","volume":0.85,"trimStart":0,"trimEnd":0,"origBytes":43189,"url":"assets/audio/Voix_261227_222127.3gp"},{"key":"sfxZiplineGrab","name":"Voix 261227_141830.m4a","mime":"audio/x-m4a","volume":0.8,"trimStart":0,"trimEnd":0,"origBytes":35937,"url":"assets/audio/Voix_261227_141830.3gp"},{"key":"sfxZiplineRelease","name":"Voix 261227_222101.m4a","mime":"audio/x-m4a","volume":0.75,"trimStart":0,"trimEnd":0,"origBytes":55065,"url":"assets/audio/Voix_261227_222101.3gp"},{"key":"sfxZiplineSpark","name":"Voix 261227_222139.m4a","mime":"audio/x-m4a","volume":0.65,"trimStart":0,"trimEnd":0,"origBytes":75160,"url":"assets/audio/Voix_261227_222139.3gp"}]}</script><!--CRANK_GLB_BUNDLE_END-->
 <script type="importmap">
 {
   "imports": {
@@ -4380,6 +4515,7 @@ let lastAirPhotoBreak = '';
 let chunksSinceLastApartment = 99;
 let chunksSinceLastMetro = 99;
 let chunksSinceLastConstruction = 99;
+let chunksSinceLastMilitary = 0;
 let chunksSinceLastForestCave = 99;
 let chunksSinceLastSuburbs = 99;
 let ziplineSpawnCount = 0;
@@ -5428,7 +5564,6 @@ function renderBadgeInspector() {
     + `</div></div>`
     + `<div class="bb-ins-actions">`
     +   (bs.level > 0 ? `<button class="bb-mini-btn${isPinned ? ' pin-on' : ''}" data-pin="${b.id}">${isPinned ? '📌 PINNED' : '📌 PIN'}</button>` : '')
-    +   `<button class="bb-mini-btn fx-cta" data-preview="${b.id}" data-preview-lv="${lv}">✨ TEST FX LV.${lv}</button>`
     + `</div>`;
 }
 
@@ -5527,7 +5662,6 @@ function renderBadgeBook(recenterTracks = false) {
         +     `<span class="bb-card-prog">${progTxt}</span>`
         +     `<div class="bb-card-btns">`
         +       (unlocked ? `<button type="button" class="bb-icon-btn${isPinned ? ' pin-on' : ''}" data-pin="${b.id}">${isPinned ? '📌 PINNED' : '📌'}</button>` : '')
-        +       `<button type="button" class="bb-icon-btn fx-btn" data-preview="${b.id}" data-preview-lv="${unlocked ? bs.level : 3}">✨ FX</button>`
         +     `</div>`
         +   `</div>`
         + `</div>`
@@ -5617,7 +5751,7 @@ function renderRunBadgesRecap() {
 }
 
 function areOutfitPowersUnlocked() {
-  return false;
+  return true;
 }
 
 function saveCareerData() {
@@ -5667,11 +5801,61 @@ function getDailyStreakStartCharge() {
 }
 
 function getRankScoreBonus() {
-  return getReporterRankInfo().bonus * getBadgeScoreBonus() * getDailyStreakScoreBonus();
+  const kpopScoreMul = (areOutfitPowersUnlocked() && typeof currentOutfitIdx !== 'undefined' && currentOutfitIdx === 5) ? 1.12 : 1.0;
+  return getReporterRankInfo().bonus * getBadgeScoreBonus() * getDailyStreakScoreBonus() * kpopScoreMul;
+}
+function getOutfitUnlockInfo(idx) {
+  if (idx === 0 || idx === 2) {
+    return { unlocked: true, reqText: '', progressText: '' };
+  }
+  const bestLetter = (typeof getGradeInfo === 'function' && typeof bestScore !== 'undefined')
+    ? getGradeInfo(bestScore, typeof bestScoreEv !== 'undefined' ? bestScoreEv : null).letter
+    : 'F';
+  const hasGradeA = ['A', 'S', 'M', 'L', 'XL'].includes(bestLetter);
+  const hasGradeL = ['L', 'XL'].includes(bestLetter);
+  const totalEv = (typeof careerData !== 'undefined' && careerData.totalEvidence) ? careerData.totalEvidence : 0;
+  const rareDogCount = (typeof RARE_DOGS !== 'undefined' && typeof savedDogsCollection !== 'undefined')
+    ? RARE_DOGS.filter(d => (savedDogsCollection[d.id] || 0) > 0).length
+    : 0;
+  const badgeStars = (typeof getTotalBadgeStats === 'function')
+    ? (getTotalBadgeStats().totalLevels || 0)
+    : 0;
+  const totalBounces = (typeof getBadgeCount === 'function')
+    ? getBadgeCount('urban_kangaroo')
+    : 0;
+
+  if (idx === 1) {
+    return {
+      unlocked: hasGradeA,
+      reqText: 'Reach Grade A',
+      progressText: `Best: ${bestLetter}`
+    };
+  }
+  if (idx === 3) {
+    return {
+      unlocked: totalEv >= 125 && totalBounces >= 25,
+      reqText: '125 Evidence + 25 Bounces',
+      progressText: `${Math.min(125, totalEv)}/125 Ev • ${Math.min(25, totalBounces)}/25 Bounces`
+    };
+  }
+  if (idx === 4) {
+    return {
+      unlocked: rareDogCount >= 15,
+      reqText: '15 Rare Dogs',
+      progressText: `${Math.min(15, rareDogCount)}/15`
+    };
+  }
+  if (idx === 5) {
+    return {
+      unlocked: hasGradeL && badgeStars >= 35,
+      reqText: 'Grade L + 35★ Medals',
+      progressText: `${bestLetter} • ${Math.min(35, badgeStars)}/35★`
+    };
+  }
+  return { unlocked: false, reqText: 'Locked', progressText: '' };
 }
 function isOutfitUnlocked(idx) {
-  // Les tenues 1 à 3 (indices 0, 1, 2) sont débloquées ; les tenues 4 et 5 (indices 3 et 4) sont bloquées !
-  return idx >= 0 && idx <= 2;
+  return getOutfitUnlockInfo(idx).unlocked;
 }
 function renderMissionsInto(elId) {
   const el = document.getElementById(elId);
@@ -5689,7 +5873,7 @@ function renderMissionsInto(elId) {
 }
 function refreshOutfitPowerUI() {
   const dock = document.getElementById('titleDock');
-  if (dock) dock.classList.add('powers-hidden');
+  if (dock) dock.classList.remove('powers-hidden');
   const heading = document.getElementById('outfitHeading');
   if (heading) heading.textContent = 'CHOOSE OUTFIT';
 }
@@ -5712,7 +5896,7 @@ function refreshRankAndMissionsUI() {
   renderMissionsInto('pauseMissions');
   renderMissionsInto('recapMissions');
   refreshOutfitPowerUI();
-  for (let oi = 1; oi <= 4; oi++) {
+  for (let oi = 1; oi < OUTFITS.length; oi++) {
     const btnO = document.getElementById('outfit' + oi);
     const lockO = document.getElementById('outfitLock' + oi);
     const unlocked = isOutfitUnlocked(oi);
@@ -9957,7 +10141,7 @@ try {
 
 const GLB_REGISTRY = {
   // --- ONGLET 1 : ACTEUR & PERSOS ---
-  hero:                { tab: 'actor',     group: 'Acteur Principal & 5 Tenues', label: 'Héros', slots: 5, slotNames: ['🧥 Tenue 1 — Reporter Pastel', '🕶️ Tenue 2 — Cyber Pilote', '🎒 Tenue 3 — Explorateur Urbain', '👨‍🚀 Tenue 4 — Cosmonaute Spatial', '👑 Tenue 5 — Maître-Chien Doré'], fit: { x: 1.4,  y: 2.0,  z: 1.4  }, alignGround: true,  isHero: true },
+  hero:                { tab: 'actor',     group: 'Acteur Principal & 6 Tenues', label: 'Héros', slots: 6, slotNames: ['🧥 Tenue 1 — Reporter Pastel', '🕶️ Tenue 2 — Cyber Pilote', '🎒 Tenue 3 — Explorateur Urbain', '👨‍🚀 Tenue 4 — Cosmonaute Spatial', '👑 Tenue 5 — Maître-Chien Doré', '🎤 Tenue 6 — K-Pop Star'], fit: { x: 1.4,  y: 2.0,  z: 1.4  }, alignGround: true,  isHero: true },
   hero_camera:         { tab: 'actor',     group: 'Acteur Principal',     label: '📷 Appareil Photo en Main (Torse ↔ Main)', slots: 1, fit: { x: 0.34, y: 0.24, z: 0.28 }, alignGround: false, isHeroCamera: true },
   poop_shield:         { tab: 'actor',     group: 'Acteur Principal',     label: '💩 Bouclier Odeur (Chapeau 💩)',         slots: 1, fit: { x: 0.72, y: 0.65, z: 0.72 }, alignGround: true },
   alien_enemy:         { tab: 'actor',     group: 'Créatures & PNJ',      label: 'Ennemi Alien Chibi',                     slots: 1, fit: { x: 1.9,  y: 2.25, z: 1.9  }, alignGround: true },
@@ -17531,6 +17715,25 @@ for (let k = 0; k < 5; k++) {
 }
 sphere(dogKingCrownGroup, 0, 0.31, 0.28, 0.055, 0.055, 0.04, heartPinkMat, 7);
 
+// === ACCESSOIRE TENUE 6 (K-POP STAR) : CASQUE MICRO DE SCÈNE + ÉTOILE NÉON ===
+const kpopStarGroup = new THREE.Group();
+kpopStarGroup.visible = false;
+capGroup.add(kpopStarGroup);
+const kpopNeonPinkMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, emissive: 0xec4899, emissiveIntensity: 0.65, roughness: 0.22, metalness: 0.45 });
+const kpopNeonCyanMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x22d3ee, emissiveIntensity: 0.72, roughness: 0.20, metalness: 0.50 });
+const kpopBand = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.028, 7, 18, Math.PI), kpopNeonCyanMat);
+kpopBand.position.set(0, -0.02, 0.02);
+kpopStarGroup.add(kpopBand);
+cylinder(kpopStarGroup, -0.36, -0.06, 0.02, 0.08, 0.08, 0.06, kpopNeonPinkMat, 10).rotation.z = Math.PI / 2;
+cylinder(kpopStarGroup,  0.36, -0.06, 0.02, 0.08, 0.08, 0.06, kpopNeonPinkMat, 10).rotation.z = Math.PI / 2;
+const kpopMicBoom = cube(kpopStarGroup, 0.26, -0.15, 0.20, 0.022, 0.022, 0.28, pureBlack, false);
+kpopMicBoom.rotation.y = -0.52;
+sphere(kpopStarGroup, 0.14, -0.16, 0.31, 0.042, 0.042, 0.042, kpopNeonCyanMat, 8);
+const kpopStarCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), kpopNeonPinkMat);
+kpopStarCore.position.set(0, 0.34, 0.10);
+kpopStarCore.scale.set(1.0, 1.15, 0.55);
+kpopStarGroup.add(kpopStarCore);
+
 // === V83 : TEXTURES PROCÉDURALES À FLOU GAUSSIEN RÉEL POUR LUEURS DOUCES ===
 function createGaussianGlowTex(sigma = 0.30, coreSoftness = 0.85) {
   const size = 256;
@@ -17866,7 +18069,15 @@ const OUTFITS = [
     unlockHint: '🔒 Outfit locked!',
     jacket: 0xf59e0b, scarf: 0x7c3aed, pants: 0x3b0764, shoe: 0xfde047,
     cap: 0x7c3aed, visor: 0xfacc15, bag: 0xd97706, bagTrim: 0xfef08a, bagPocket: 0x9333ea,
-    hair: 0x451a03, cyberVisor: false, safariGoggles: false, astroGear: false, dogCrown: true
+    hair: 0x451a03, cyberVisor: false, safariGoggles: false, astroGear: false, dogCrown: true, kpopStar: false
+  },
+  {
+    name: 'K-Pop Star',
+    perkLabel: '🎤 K-POP STAR: +12% bonus score on all points & +15% longer Fever Boost!',
+    unlockHint: '🔒 Outfit locked!',
+    jacket: 0xf472b6, scarf: 0x38bdf8, pants: 0x1e1b4b, shoe: 0xfef08a,
+    cap: 0xa855f7, visor: 0xf472b6, bag: 0xec4899, bagTrim: 0xfde047, bagPocket: 0x22d3ee,
+    hair: 0xe879f9, cyberVisor: false, safariGoggles: false, astroGear: false, dogCrown: false, kpopStar: true
   }
 ];
 let currentOutfitIdx = 0; // Tenue sélectionnée par défaut au démarrage : Slot 1 (index 0)
@@ -17874,13 +18085,8 @@ let outfitPoseT = 0;
 
 function applyOutfit(idx, celebrate = false, allowStudioPreview = false) {
   const targetIdx = Math.max(0, Math.min(OUTFITS.length - 1, idx));
+  const unlocked = isOutfitUnlocked(targetIdx);
   const pb = document.getElementById('outfitPerkBar');
-  if (!allowStudioPreview && !isOutfitUnlocked(targetIdx)) {
-    const oLock = OUTFITS[targetIdx];
-    if (pb) pb.innerHTML = `<b>${oLock.unlockHint || '🔒 Outfit locked'}</b>`;
-    sfxTutoWrong();
-    return;
-  }
   studioPreviewHeroOutfitIdx = -1;
   currentOutfitIdx = targetIdx;
   const visualIdx = currentOutfitIdx;
@@ -17902,8 +18108,21 @@ function applyOutfit(idx, celebrate = false, allowStudioPreview = false) {
   astroHelmetGroup.visible = !!o.astroGear;
   astroJetpackGroup.visible = !!o.astroGear;
   dogKingCrownGroup.visible = !!o.dogCrown;
-  if (pb) pb.innerHTML = `<b>${o.perkLabel.split(':')[0]} :</b>${o.perkLabel.split(':').slice(1).join(':')}`;
-  localStorage.setItem('crank_day_outfit', String(currentOutfitIdx));
+  kpopStarGroup.visible = !!o.kpopStar;
+  if (pb) {
+    const perkHtml = `<b>${o.perkLabel.split(':')[0]} :</b>${o.perkLabel.split(':').slice(1).join(':')}`;
+    const uInfo = getOutfitUnlockInfo(targetIdx);
+    pb.innerHTML = unlocked
+      ? perkHtml
+      : `<b>🔒 ${uInfo.reqText} (${uInfo.progressText}) •</b> ${perkHtml}`;
+  }
+  const playBtn = document.getElementById('start');
+  if (playBtn) {
+    playBtn.classList.toggle('is-locked', !unlocked);
+  }
+  if (unlocked) {
+    localStorage.setItem('crank_day_outfit', String(currentOutfitIdx));
+  }
   for (let i = 0; i < OUTFITS.length; i++) {
     const b = document.getElementById('outfit' + i);
     if (b) b.classList.toggle('active', i === currentOutfitIdx);
@@ -20657,6 +20876,171 @@ function trySpawnSmartPowerup(lane, z, baseY = 1.48, biomeBias = 1.0) {
   return true;
 }
 
+// === MODÉLISATION 3D RÉELLE DE CHAQUE BOOST (AIMANT, BOUCLIER, OBJECTIF ZOOM ×2, DRONE-CAMÉRA) ===
+const _puShared = (() => {
+  // Aimant en fer à cheval 3D
+  const magArcGeo   = new THREE.TorusGeometry(0.46, 0.145, 12, 24, Math.PI);
+  const magLegGeo   = new THREE.CylinderGeometry(0.145, 0.145, 0.44, 12);
+  const magTipGeo   = new THREE.CylinderGeometry(0.15, 0.15, 0.22, 12);
+  const magSparkGeo = new THREE.OctahedronGeometry(0.11, 0);
+  const magRedMat   = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xec4899, emissiveIntensity: 0.48, roughness: 0.24, metalness: 0.62 });
+  const magTipMat   = new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xcbd5e1, emissiveIntensity: 0.30, roughness: 0.16, metalness: 0.88 });
+  const magBoltMat  = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+
+  // Bouclier héraldique énergétique 3D (ExtrudeGeometry)
+  const shShape = new THREE.Shape();
+  shShape.moveTo(0, 0.72);
+  shShape.lineTo(0.62, 0.48);
+  shShape.quadraticCurveTo(0.60, -0.34, 0, -0.76);
+  shShape.quadraticCurveTo(-0.60, -0.34, -0.62, 0.48);
+  shShape.closePath();
+  const shieldGeo     = new THREE.ExtrudeGeometry(shShape, { depth: 0.18, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.055, bevelThickness: 0.055 });
+  shieldGeo.center();
+  const shieldCoreMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.52, roughness: 0.20, metalness: 0.65 });
+  const shieldRimMat  = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.42, roughness: 0.22, metalness: 0.82 });
+  const shieldStarGeo = new THREE.OctahedronGeometry(0.24, 0);
+
+  // Objectif téléobjectif / loupe Zoom ×2 3D
+  const zoomBarrelGeo = new THREE.CylinderGeometry(0.42, 0.46, 0.92, 20);
+  const zoomRingGeo   = new THREE.TorusGeometry(0.45, 0.052, 8, 24);
+  const zoomHoodGeo   = new THREE.CylinderGeometry(0.54, 0.44, 0.26, 20);
+  const zoomGlassGeo  = new THREE.SphereGeometry(0.37, 16, 12);
+  const zoomBodyMat   = new THREE.MeshStandardMaterial({ color: 0x1e1b2e, emissive: 0x312e81, emissiveIntensity: 0.25, roughness: 0.35, metalness: 0.72 });
+  const zoomGoldMat   = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 0.55, roughness: 0.20, metalness: 0.85 });
+  const zoomGlassMat  = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0xfde047, emissiveIntensity: 0.38, roughness: 0.08, metalness: 0.92 });
+
+  // Drone-caméra 3D (châssis + bras + anneaux de rotors + pales tournantes)
+  const drBodyGeo  = new THREE.BoxGeometry(0.84, 0.28, 0.66);
+  const drArmGeo   = new THREE.BoxGeometry(0.58, 0.075, 0.09);
+  const drGuardGeo = new THREE.TorusGeometry(0.26, 0.032, 7, 18);
+  const drBladeGeo = new THREE.BoxGeometry(0.44, 0.028, 0.075);
+  const drDomeGeo  = new THREE.SphereGeometry(0.17, 12, 10);
+  const drLensGeo  = new THREE.SphereGeometry(0.19, 12, 10);
+  const drBodyMat  = new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0x10b981, emissiveIntensity: 0.24, roughness: 0.28, metalness: 0.52 });
+  const drAccentMat = new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x059669, emissiveIntensity: 0.65, roughness: 0.22, metalness: 0.45 });
+  const drDarkMat  = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.4, metalness: 0.65 });
+
+  [_sharedGeos].forEach(s => {
+    [magArcGeo, magLegGeo, magTipGeo, magSparkGeo, shieldGeo, shieldStarGeo,
+     zoomBarrelGeo, zoomRingGeo, zoomHoodGeo, zoomGlassGeo,
+     drBodyGeo, drArmGeo, drGuardGeo, drBladeGeo, drDomeGeo, drLensGeo].forEach(g => s.add(g));
+  });
+  return {
+    magArcGeo, magLegGeo, magTipGeo, magSparkGeo, magRedMat, magTipMat, magBoltMat,
+    shieldGeo, shieldCoreMat, shieldRimMat, shieldStarGeo,
+    zoomBarrelGeo, zoomRingGeo, zoomHoodGeo, zoomGlassGeo, zoomBodyMat, zoomGoldMat, zoomGlassMat,
+    drBodyGeo, drArmGeo, drGuardGeo, drBladeGeo, drDomeGeo, drLensGeo, drBodyMat, drAccentMat, drDarkMat
+  };
+})();
+
+function buildPowerupRealObject(spec, targetGroup) {
+  const rotors = [];
+  if (spec.id === 'magnet') {
+    const mG = new THREE.Group();
+    const arc = new THREE.Mesh(_puShared.magArcGeo, _puShared.magRedMat);
+    arc.position.y = 0.18;
+    mG.add(arc);
+    for (const sx of [-0.46, 0.46]) {
+      const leg = new THREE.Mesh(_puShared.magLegGeo, _puShared.magRedMat);
+      leg.position.set(sx, -0.04, 0);
+      mG.add(leg);
+      const tip = new THREE.Mesh(_puShared.magTipGeo, _puShared.magTipMat);
+      tip.position.set(sx, -0.36, 0);
+      mG.add(tip);
+    }
+    // Éclairs magnétiques dorés entre les deux pôles
+    for (let k = -1; k <= 1; k++) {
+      const sp = new THREE.Mesh(_puShared.magSparkGeo, _puShared.magBoltMat);
+      sp.position.set(k * 0.20, -0.38 + (k === 0 ? 0.08 : -0.04), 0);
+      sp.scale.set(0.85, 1.35, 0.65);
+      mG.add(sp);
+    }
+    mG.scale.setScalar(1.22);
+    targetGroup.add(mG);
+  } else if (spec.id === 'shield') {
+    const sG = new THREE.Group();
+    const body = new THREE.Mesh(_puShared.shieldGeo, _puShared.shieldCoreMat);
+    sG.add(body);
+    const rim = new THREE.Mesh(_puShared.shieldGeo, _puShared.shieldRimMat);
+    rim.scale.set(1.10, 1.09, 0.68);
+    sG.add(rim);
+    for (const sz of [-0.14, 0.14]) {
+      const star = new THREE.Mesh(_puShared.shieldStarGeo, _puShared.shieldRimMat);
+      star.position.set(0, 0.05, sz);
+      star.scale.set(1.15, 1.25, 0.42);
+      sG.add(star);
+    }
+    sG.scale.setScalar(1.16);
+    targetGroup.add(sG);
+  } else if (spec.id === 'zoom2x') {
+    const zG = new THREE.Group();
+    const barrel = new THREE.Mesh(_puShared.zoomBarrelGeo, _puShared.zoomBodyMat);
+    barrel.rotation.x = Math.PI / 2;
+    zG.add(barrel);
+    const hood = new THREE.Mesh(_puShared.zoomHoodGeo, _puShared.zoomGoldMat);
+    hood.rotation.x = Math.PI / 2;
+    hood.position.z = 0.52;
+    zG.add(hood);
+    for (const rz of [-0.26, 0.08, 0.36]) {
+      const rg = new THREE.Mesh(_puShared.zoomRingGeo, _puShared.zoomGoldMat);
+      rg.position.z = rz;
+      zG.add(rg);
+    }
+    const lensFront = new THREE.Mesh(_puShared.zoomGlassGeo, _puShared.zoomGlassMat);
+    lensFront.position.z = 0.56;
+    lensFront.scale.set(1.0, 1.0, 0.38);
+    zG.add(lensFront);
+    const lensBack = new THREE.Mesh(_puShared.zoomGlassGeo, _puShared.zoomGlassMat);
+    lensBack.position.z = -0.45;
+    lensBack.scale.set(0.85, 0.85, 0.32);
+    zG.add(lensBack);
+    zG.rotation.x = -0.22;
+    zG.scale.setScalar(1.18);
+    targetGroup.add(zG);
+  } else {
+    // DRONE-CAMÉRA 3D RÉEL (utilise le .glb drone_camera si importé, sinon le modèle 3D du drone du jeu)
+    const customDrone = pickCustomGlbClone('drone_camera');
+    if (customDrone) {
+      customDrone.scale.multiplyScalar(1.25);
+      targetGroup.add(customDrone);
+    } else {
+      const dG = new THREE.Group();
+      dG.add(new THREE.Mesh(_puShared.drBodyGeo, _puShared.drBodyMat));
+      const dome = new THREE.Mesh(_puShared.drDomeGeo, _puShared.drAccentMat);
+      dome.position.set(0, 0.18, 0);
+      dome.scale.set(1.0, 0.65, 1.0);
+      dG.add(dome);
+      const lens = new THREE.Mesh(_puShared.drLensGeo, lensMat);
+      lens.position.set(0, -0.06, 0.34);
+      dG.add(lens);
+      const lensRim = new THREE.Mesh(_puShared.drGuardGeo, _puShared.drAccentMat);
+      lensRim.position.set(0, -0.06, 0.36);
+      lensRim.scale.setScalar(0.74);
+      dG.add(lensRim);
+      for (const sx of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          const arm = new THREE.Mesh(_puShared.drArmGeo, _puShared.drDarkMat);
+          arm.position.set(sx * 0.40, 0.08, sz * 0.32);
+          arm.rotation.y = sx * sz * -0.62;
+          dG.add(arm);
+          const guard = new THREE.Mesh(_puShared.drGuardGeo, _puShared.drAccentMat);
+          guard.rotation.x = Math.PI / 2;
+          guard.position.set(sx * 0.56, 0.15, sz * 0.44);
+          dG.add(guard);
+          const blade = new THREE.Mesh(_puShared.drBladeGeo, _puShared.drDarkMat);
+          blade.position.set(sx * 0.56, 0.18, sz * 0.44);
+          dG.add(blade);
+          rotors.push(blade);
+        }
+      }
+      dG.rotation.x = 0.18;
+      dG.scale.setScalar(1.22);
+      targetGroup.add(dG);
+    }
+  }
+  return rotors;
+}
+
 function makePowerupPickup(lane, z, baseY = 1.48, forcedType = '') {
   const spec = forcedType
     ? (PU_TYPES.find(t => t.id === forcedType) || PU_TYPES[0])
@@ -20666,38 +21050,28 @@ function makePowerupPickup(lane, z, baseY = 1.48, forcedType = '') {
   g.position.set(lane * LANE_WIDTH, coinY, z);
   scene.add(g);
 
-  const { faceMat, edgeMat } = getPowerupCoinMats(spec);
-
-  // 1) GROSSE PIÈCE 3D SCULPTÉE (ou modèle .glb personnalisé)
+  // 1) MODÈLE 3D RÉEL DU BOOST (Aimant, Bouclier, Objectif Zoom ×2, Drone-Caméra)
   const coinPivot = new THREE.Group();
   g.add(coinPivot);
-  const customPu = pickCustomGlbClone('powerup_coin');
+  let puRotors = [];
+  const customPu = (spec.id !== 'drone') ? pickCustomGlbClone('powerup_coin') : null;
   if (customPu) {
     coinPivot.add(customPu);
   } else {
-    const coinBody = new THREE.Mesh(puCoinCylGeo, [edgeMat, faceMat, faceMat]);
-    coinBody.rotation.x = Math.PI / 2;
-    coinPivot.add(coinBody);
+    puRotors = buildPowerupRealObject(spec, coinPivot);
   }
+  // Modèles 3D des boosts agrandis ×1.5 pour être bien identifiables et visibles !
+  coinPivot.scale.setScalar(1.5);
 
-  const mGlow = new THREE.MeshBasicMaterial({ color: spec.col, transparent: true, opacity: 0.68, blending: THREE.AdditiveBlending, depthWrite: false });
+  const mGlow = new THREE.MeshBasicMaterial({ color: spec.col, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false });
   const mWhite = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.62, blending: THREE.AdditiveBlending, depthWrite: false });
-  const mBeam = new THREE.MeshBasicMaterial({ color: spec.col, transparent: true, opacity: 0.11, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
-  const mGround = new THREE.MeshBasicMaterial({ map: heroBlurRingTex, color: spec.col, transparent: true, opacity: 0.44, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
-  const mHalo = new THREE.SpriteMaterial({ map: heroAuraFlameTex, color: spec.col, transparent: true, opacity: 0.50, blending: THREE.AdditiveBlending, depthWrite: false });
+  const mBeam = new THREE.MeshBasicMaterial({ color: spec.col, transparent: true, opacity: 0.12, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+  const mGround = new THREE.MeshBasicMaterial({ map: heroBlurRingTex, color: spec.col, transparent: true, opacity: 0.46, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+  const mHalo = new THREE.SpriteMaterial({ map: heroAuraFlameTex, color: spec.col, transparent: true, opacity: 0.56, blending: THREE.AdditiveBlending, depthWrite: false });
 
-  // Double rebord doré en relief sur les deux faces + anneau de tranche brillant
-  for (const dz of [-0.11, 0.11]) {
-    const bevel = new THREE.Mesh(puCoinBevelGeo, edgeMat);
-    bevel.position.z = dz;
-    coinPivot.add(bevel);
-  }
-  const rimGlow = new THREE.Mesh(puCoinRimGeo, mGlow);
-  coinPivot.add(rimGlow);
-
-  // 2) HALO VOLUMÉTRIQUE RAYONNANT DERRIÈRE LA PIÈCE
+  // 2) HALO VOLUMÉTRIQUE LUMINEUX À LA COULEUR DU BOOST
   const auraHalo = new THREE.Sprite(mHalo);
-  auraHalo.scale.set(3.75, 3.75, 1);
+  auraHalo.scale.set(3.85, 3.85, 1);
   g.add(auraHalo);
 
   // 3) DOUBLE ANNEAU D'AURA ORBITAL + 3 GEMMES SATELLITES
@@ -20716,7 +21090,7 @@ function makePowerupPickup(lane, z, baseY = 1.48, forcedType = '') {
     satGroup.add(gem);
   }
 
-  // 4) FAISCEAU VERTICAL D'ÉNERGIE & ANNEAU LUMINEUX AU SOL (visibilité maximale sur les 3 voies !)
+  // 4) FAISCEAU VERTICAL D'ÉNERGIE & ANNEAU LUMINEUX AU SOL
   const beam = new THREE.Mesh(puBeamCylGeo, mBeam);
   beam.position.y = 0.75;
   g.add(beam);
@@ -20728,7 +21102,7 @@ function makePowerupPickup(lane, z, baseY = 1.48, forcedType = '') {
   g.add(groundRing);
 
   powerups.push({
-    group: g, core: coinPivot, ring, ring2, auraHalo, satGroup, beam, groundRing,
+    group: g, core: coinPivot, rotors: puRotors, ring, ring2, auraHalo, satGroup, beam, groundRing,
     spec, baseY: coinY, lane,
     phase: Math.random() * 6.28, collected: false, dead: false,
     disposableMats: [mGlow, mWhite, mBeam, mGround, mHalo]
@@ -20769,6 +21143,310 @@ function activatePowerup(spec) {
 }
 
 let lastPuHudKey = '';
+
+// === CAILLOUX FLOTTANTS AUTOUR DU JOUEUR PENDANT LES TREMBLEMENTS DE L'ALIEN DE LÉVITATION ===
+const heroLevPebblesGroup = new THREE.Group();
+heroLevPebblesGroup.visible = false;
+scene.add(heroLevPebblesGroup);
+const heroLevPebbles = [];
+let heroLevPebbleIntensity = 0;
+let heroLevTremorFrame = false;
+
+// Cailloux en lévitation désactivés
+function updateHeroLevitationPebbles() {
+  heroLevTremorFrame = false;
+  heroLevPebbleIntensity = 0;
+  heroLevPebblesGroup.visible = false;
+}
+
+// === ÉVÈNEMENT ÉPIQUE AU-DELÀ DE 5 MINUTES : ASSAUT DE TENTACULES EN QTE CINÉMATOGRAPHIQUE ===
+let activeTentacleQte = null;
+let tentacleQteCooldown = 0;
+let tentacleQteLastTime = -999;
+
+const QTE_MOVES = [
+  { label: 'VAULT!',      ico: '⬆️', targetLane:  0, arcH: 4.3, flipX: -Math.PI * 2, bankZ:  0.0, camSide:  1, btnX: '50%', btnY: '60%' },
+  { label: 'LEFT WEAVE!', ico: '⬅️', targetLane: -1, arcH: 3.1, flipX: -Math.PI * 1, bankZ:  0.48, camSide: -1, btnX: '34%', btnY: '62%' },
+  { label: 'RIGHT ROLL!', ico: '➡️', targetLane:  1, arcH: 3.5, flipX: -Math.PI * 2, bankZ: -0.52, camSide:  1, btnX: '66%', btnY: '62%' },
+  { label: 'EPIC LEAP!',  ico: '🌟', targetLane:  0, arcH: 5.4, flipX: -Math.PI * 4, bankZ:  0.0, camSide: -1, btnX: '50%', btnY: '56%' }
+];
+
+function buildQteTentacleWave(side, zPos, styleIdx) {
+  const tg = new THREE.Group();
+  tg.position.set(side * 12.5, 0.2, zPos);
+  scene.add(tg);
+  const segs = [];
+  const segCount = 9;
+  const segGeo = new THREE.CylinderGeometry(0.42, 0.56, 2.3, 10);
+  const suckerGeo = new THREE.SphereGeometry(0.18, 7, 6);
+  for (let s = 0; s < segCount; s++) {
+    const t = s / (segCount - 1);
+    const pivot = new THREE.Group();
+    if (s === 0) {
+      tg.add(pivot);
+    } else {
+      segs[s - 1].add(pivot);
+      pivot.position.y = 2.05;
+    }
+    const sc = 1.0 - t * 0.62;
+    const mesh = new THREE.Mesh(segGeo, s === segCount - 1 ? tentacleTipMat : tentacleSkinMat);
+    mesh.position.y = 1.05;
+    mesh.scale.set(sc, 1.0, sc);
+    pivot.add(mesh);
+    if (s >= 1 && s < segCount - 1) {
+      const sk = new THREE.Mesh(suckerGeo, tentacleSuckerMat);
+      sk.position.set(-side * 0.44 * sc, 1.05, 0.22 * sc);
+      pivot.add(sk);
+    }
+    segs.push(pivot);
+  }
+  segGeo.dispose(); suckerGeo.dispose();
+  tg.rotation.z = side * (Math.PI * 0.44);
+  tg.rotation.y = side * (styleIdx % 2 === 0 ? 0.14 : -0.14);
+  return { group: tg, segs, side, styleIdx, phase: Math.random() * 6.28, strikeBlend: 0 };
+}
+
+function cleanupTentacleQte() {
+  if (activeTentacleQte) {
+    for (const tw of activeTentacleQte.tentacles) {
+      scene.remove(tw.group);
+      disposeUniqueGeometries(tw.group);
+    }
+    activeTentacleQte = null;
+  }
+  const bars = $('qteCineBars');
+  const hud = $('tentacleQteHud');
+  const wrap = $('tentacleQteBtnWrap');
+  if (bars) bars.classList.remove('show');
+  if (hud) hud.classList.remove('show');
+  if (wrap) wrap.classList.remove('active');
+  bodyPivot.rotation.set(0, 0, 0);
+}
+
+function startEpicTentacleQte() {
+  if (activeTentacleQte || tutorialActive || dyingMode) return;
+  plannedSpecialBreak = '';
+  recordGameplayBreakStart('hunter_ufo');
+  tentacleQteLastTime = runElapsedTime;
+  tentacleQteCooldown = 68;
+
+  slideT = 0; fastFallActive = false; jumpBufferT = 0; heroOnGrindRail = false;
+  jumpV = 0;
+
+  const tentacles = [];
+  for (let w = 0; w < 4; w++) {
+    const zWave = hero.position.z - 22 - w * 26;
+    const mainSide = (w % 2 === 0) ? -1 : 1;
+    tentacles.push(buildQteTentacleWave(mainSide, zWave, w));
+    tentacles.push(buildQteTentacleWave(-mainSide, zWave - 4.5, w + 1));
+  }
+
+  activeTentacleQte = {
+    stepIdx: 0,
+    totalSteps: QTE_MOVES.length,
+    subPhase: 'prompt',
+    phaseT: 0,
+    promptDur: 1.55,
+    acroDur: 1.15,
+    timeScale: 0.24,
+    hits: 0,
+    startX: hero.position.x,
+    startY: hero.position.y,
+    targetX: 0,
+    targetArcH: 4.0,
+    flipX: 0,
+    bankZ: 0,
+    camSide: 1,
+    tentacles
+  };
+
+  for (let i = 0; i < 4; i++) {
+    const d = $('qdot' + i);
+    if (d) { d.className = 'qte-dot'; d.textContent = String(i + 1); }
+  }
+  const bars = $('qteCineBars');
+  const hud = $('tentacleQteHud');
+  if (bars) bars.classList.add('show');
+  if (hud) hud.classList.add('show');
+
+  sfxOctopusRoar();
+  haptic(45);
+  shakeT = Math.max(shakeT, 0.45);
+  triggerScreenFlash('#e879f9', 0.25);
+  showEventBanner('🐙 GREAT ALIEN TENTACLE ASSAULT! TAP QTE TO WEAVE!', 'danger');
+  setupTentacleQtePrompt(0);
+}
+
+function setupTentacleQtePrompt(idx) {
+  if (!activeTentacleQte) return;
+  const q = activeTentacleQte;
+  const mv = QTE_MOVES[idx];
+  q.stepIdx = idx;
+  q.subPhase = 'prompt';
+  q.phaseT = 0;
+  q.promptDur = Math.max(1.20, 1.58 - idx * 0.08);
+  q.camSide = mv.camSide;
+  q.startX = hero.position.x;
+  q.startY = Math.max(currentGroundY, hero.position.y);
+
+  // Arc de pièces dorées directement sur la trajectoire acrobatique !
+  const nextX = mv.targetLane * LANE_WIDTH;
+  for (let k = 0; k < 6; k++) {
+    const u = (k + 1) / 7;
+    const cx = q.startX + (nextX - q.startX) * u;
+    const cy = Math.max(0.8, currentGroundY + Math.sin(u * Math.PI) * mv.arcH + 0.55);
+    const cz = hero.position.z - 4.5 - u * 21.0;
+    spawnFireflyLine(mv.targetLane, cz, cz - 0.1, 1, cy, true);
+    if (fireflies.length > 0) fireflies[fireflies.length - 1].group.position.x = cx;
+  }
+
+  const wrap = $('tentacleQteBtnWrap');
+  const ico = $('qteBtnIco');
+  const lbl = $('qteBtnLbl');
+  const fg = $('qteRingFg');
+  if (ico) ico.textContent = mv.ico;
+  if (lbl) lbl.textContent = mv.label;
+  if (fg) fg.style.strokeDashoffset = '0';
+  if (wrap) {
+    wrap.style.left = mv.btnX;
+    wrap.style.top = mv.btnY;
+    wrap.classList.add('active');
+  }
+  sfxTutoStepOk();
+}
+
+function triggerTentacleQteInput() {
+  if (!activeTentacleQte || activeTentacleQte.subPhase !== 'prompt') return false;
+  const q = activeTentacleQte;
+  const mv = QTE_MOVES[q.stepIdx];
+  q.hits++;
+  q.subPhase = 'acrobatic';
+  q.phaseT = 0;
+  q.startX = hero.position.x;
+  q.startY = hero.position.y;
+  q.targetX = mv.targetLane * LANE_WIDTH;
+  q.targetArcH = mv.arcH;
+  q.flipX = mv.flipX;
+  q.bankZ = mv.bankZ;
+  lane = mv.targetLane;
+
+  const wrap = $('tentacleQteBtnWrap');
+  if (wrap) wrap.classList.remove('active');
+  const dot = $('qdot' + q.stepIdx);
+  if (dot) { dot.classList.add('hit'); dot.textContent = '✓'; }
+
+  const pts = Math.round((550 + q.stepIdx * 180) * getDifficultyProfile().scoreMult * getRankScoreBonus());
+  score += pts;
+  addOrbPhotoCharge(7);
+  sfxCloseCall(q.hits + 1);
+  sfxOctopusSmash();
+  haptic(35);
+  triggerImpactJuice(0.045, 5.2);
+  triggerScreenFlash('#fde047', 0.16);
+  triggerHeroAuraBurst(0xfde047);
+  for (let k = 0; k < 8; k++) spawnFeverSpark(hero.position.x, hero.position.y + 0.9, hero.position.z, k % 2 === 0 ? 0xfde047 : 0xe879f9);
+  showToast(`⚡ EPIC ${mv.label} +${pts} PTS!`, 'photo');
+  updateHUD(true);
+  return true;
+}
+
+function updateEpicTentacleQte(rawDt, now) {
+  if (!activeTentacleQte) return;
+  const q = activeTentacleQte;
+  q.phaseT += rawDt;
+
+  for (let i = 0; i < q.tentacles.length; i++) {
+    const tw = q.tentacles[i];
+    const wave = now * 0.0055 + tw.phase;
+    for (let s = 0; s < tw.segs.length; s++) {
+      const seg = tw.segs[s];
+      seg.rotation.z = Math.sin(wave - s * 0.45) * (0.14 + s * 0.032) * tw.side;
+      seg.rotation.x = Math.cos(wave * 0.85 - s * 0.35) * 0.11;
+    }
+  }
+
+  if (q.subPhase === 'prompt') {
+    q.timeScale += (0.20 - q.timeScale) * Math.min(1, rawDt * 9);
+    const rem = Math.max(0, 1 - q.phaseT / q.promptDur);
+    const fg = $('qteRingFg');
+    if (fg) fg.style.strokeDashoffset = String((1 - rem) * 283);
+
+    if (q.phaseT >= q.promptDur) {
+      const wrap = $('tentacleQteBtnWrap');
+      if (wrap) wrap.classList.remove('active');
+      const dot = $('qdot' + q.stepIdx);
+      if (dot) { dot.classList.add('miss'); dot.textContent = '✕'; }
+      sfxTutoWrong();
+      shakeT = Math.max(shakeT, 0.38);
+      triggerScreenFlash('#fb7185', 0.22);
+      showToast('🐙 TENTACLE GRAZE!', 'warn');
+      q.subPhase = 'acrobatic';
+      q.phaseT = 0;
+      q.startX = hero.position.x;
+      q.startY = hero.position.y;
+      q.targetX = hero.position.x;
+      q.targetArcH = 1.6;
+      q.flipX = 0;
+      q.bankZ = 0;
+    }
+  } else if (q.subPhase === 'acrobatic') {
+    const u = Math.min(1, q.phaseT / q.acroDur);
+    const apexSlow = Math.sin(u * Math.PI);
+    const targetScale = 0.42 + (1 - apexSlow) * 0.72;
+    q.timeScale += (targetScale - q.timeScale) * Math.min(1, rawDt * 10);
+
+    const ease = u * u * (3 - 2 * u);
+    hero.position.x = q.startX + (q.targetX - q.startX) * ease;
+    hero.position.y = currentGroundY + Math.sin(u * Math.PI) * q.targetArcH;
+    bodyPivot.rotation.x = q.flipX * ease;
+    bodyPivot.rotation.z = Math.sin(u * Math.PI) * q.bankZ;
+
+    for (let fi = fireflies.length - 1; fi >= 0; fi--) {
+      const f = fireflies[fi];
+      if (!f.collected && Math.hypot(f.group.position.x - hero.position.x, f.group.position.y - (hero.position.y + 0.8), f.group.position.z - hero.position.z) < 4.2) {
+        f.group.position.lerp(_tmpCamLook.set(hero.position.x, hero.position.y + 0.85, hero.position.z), Math.min(1, rawDt * 16));
+      }
+    }
+
+    if (u >= 1) {
+      bodyPivot.rotation.set(0, 0, 0);
+      hero.position.y = currentGroundY;
+      if (q.stepIdx + 1 < q.totalSteps) {
+        setupTentacleQtePrompt(q.stepIdx + 1);
+      } else {
+        const perfect = q.hits === q.totalSteps;
+        const jackpot = Math.round((perfect ? 2500 : q.hits * 450) * getDifficultyProfile().scoreMult * getRankScoreBonus());
+        score += jackpot;
+        if (perfect) {
+          addOrbPhotoCharge(35);
+          evidence++;
+          triggerScreenFlash('#fde047', 0.30);
+          showEventBanner(`🌟 PERFECT TENTACLE QTE ${q.hits}/${q.totalSteps}! +${jackpot} PTS +1 EVIDENCE!`, 'boost');
+        } else {
+          showEventBanner(`🐙 TENTACLE GAUNTLET CLEARED (${q.hits}/${q.totalSteps})! +${jackpot} PTS`, 'boost');
+        }
+        sfxTutoComplete();
+        cleanupTentacleQte();
+        markSpecialBreakEnded();
+        updateHUD(true);
+      }
+    }
+  }
+}
+
+(() => {
+  const qBtn = document.getElementById('tentacleQteBtn');
+  if (qBtn) {
+    const onQteTap = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      triggerTentacleQteInput();
+    };
+    qBtn.addEventListener('pointerdown', onQteTap);
+    qBtn.addEventListener('click', onQteTap);
+  }
+})();
+
 function updatePowerupHUD(force = false) {
   const bar = $('powerupBar');
   if (!bar) return;
@@ -21148,19 +21826,20 @@ function spawnUfoHunterBoss() {
   beams[0].lane = dangerLanes[0];
   beams[1].lane = dangerLanes[1];
 
+  const ufoMaxShots = (runElapsedTime >= 240) ? 3 : 2;
   activeHunterUfo = {
     bossKind: 'ufo',
     group: g, hullM, coreSphere, coreM, rim, beams, disposableMats,
     phase: 'entry', age: 0, phaseT: 0, waveIdx: 0, safeLane, dangerLanes,
-    shotsTaken: 0, maxShots: 2,
+    shotsTaken: 0, maxShots: ufoMaxShots,
     coreWindowT: 0, coreWindowDur: 4.50, recoilT: 0, sparkCd: 0, defeated: false
   };
   updateHunterBossHud(activeHunterUfo);
   $('hunterHud').classList.add('show');
-  $('hunterSub').textContent = 'DODGE THE 2 RED LASERS • 2 SHOTS TO TAKE IT DOWN!';
+  $('hunterSub').textContent = `DODGE THE 2 RED LASERS • ${ufoMaxShots} SHOTS TO TAKE IT DOWN!`;
   sfxUfoFlybyIngame();
   grandAlienDecorLevCd = Math.min(grandAlienDecorLevCd, 0.45);
-  showEventBanner('🛸 BOSS • HUNTER UFO INCOMING (2 SHOTS)!', 'danger');
+  showEventBanner(`🛸 BOSS • HUNTER UFO INCOMING (${ufoMaxShots} SHOTS)!`, 'danger');
 }
 
 function spawnTentacleTitanBoss() {
@@ -21389,16 +22068,16 @@ function spawnTentacleTitanBoss() {
     phase: 'entry', age: 0, phaseT: 0, waveIdx: 0,
     sweepDir: initSweepDir, sweepStartZ: -31.0, sweepEndZ: 4.5,
     sweepDodged: false, sweepHit: false, jumpAlertCued: false,
-    shotsTaken: 0, maxShots: 3,
+    shotsTaken: 0, maxShots: (runElapsedTime >= 240) ? 4 : 3,
     coreWindowT: 0, coreWindowDur: 4.50, recoilT: 0, sparkCd: 0, defeated: false
   };
 
   updateHunterBossHud(activeHunterUfo);
   $('hunterHud').classList.add('show');
-  $('hunterSub').textContent = '🌑 A GIANT SHADOW APPROACHES FROM BEHIND… GET READY!';
+  $('hunterSub').textContent = `🌑 A GIANT SHADOW APPROACHES… ${activeHunterUfo.maxShots} SHOTS TO DEFEAT IT!`;
   sfxUfoFlybyIngame();
   sfxOctopusRoar();
-  showEventBanner('🐙 ALERT! THE GREAT ALIEN FLIES OVER THE AVENUE!', 'danger');
+  showEventBanner(`🐙 ALERT! THE GREAT ALIEN (${activeHunterUfo.maxShots} SHOTS)!`, 'danger');
 }
 
 function spawnHunterUfoDuel(forcedKind = '') {
@@ -27197,7 +27876,7 @@ function buildAlienAwakeningParkourChunk(zFront, prevBiome, nextType, isFirstCon
 
   // Nuage de cailloux, débris d'asphalte & fragments luminescents en lévitation !
   const levRocks = [];
-  const levRockCount = IS_MOBILE ? 24 : 44;
+  const levRockCount = 0;
   for (let ri = 0; ri < levRockCount; ri++) {
     const site = craterSites[ri % craterSites.length];
     const isSlabChunk = ri % 4 === 0;
@@ -28957,6 +29636,9 @@ function updateParkourScenarios(dt, now) {
         const elEase = elU * elU * (3 - 2 * elU);
         const curElY = elEase * LEVEL2_Y;
         // Fait vibrer les cratères, léviter les cailloux & monter les colonnes de poussière !
+        const isHeroLiftedByAlien = (activeTentacleLaunch && activeTentacleLaunch.pk === pk && activeTentacleLaunch.phase === 'lifting')
+          || (!pk.useTentacles && elU < 1.0 && Math.abs(hz - (cz + pk.liftLocalZ)) < 16.0);
+        if (isHeroLiftedByAlien) heroLevTremorFrame = true;
         if (pk.craterCrackMat) pk.craterCrackMat.opacity = Math.max(0.35, 0.92 + Math.sin(now * 0.03) * 0.08);
         if (pk.craterPitMat) pk.craterPitMat.opacity = 0.92;
         if (pk.levRockGlowMat) pk.levRockGlowMat.opacity = 0.90;
@@ -29339,6 +30021,7 @@ function updateParkourScenarios(dt, now) {
 
         // B) Phase de montée en apesanteur du joueur jusqu'au DÉPÔT OBLIGATOIRE sur la dalle Niv. 4 !
         if (pk.levPhase === 'lifting' && activeMassLevitation && activeMassLevitation.pk === pk) {
+          heroLevTremorFrame = true;
           const startLZ = activeMassLevitation.startLocalZ !== undefined ? activeMassLevitation.startLocalZ : pk.liftStartLocalZ;
           const span = Math.max(1.0, startLZ - pk.dropLocalZ);
           const u = Math.max(0, Math.min(1, (startLZ - localHeroZ) / span));
@@ -33153,6 +33836,191 @@ function makeConstructionIBeamSlide(lane, z) {
   obstacles.push({ group: g, type: 'slide_high', lane, halfW: 1.74, halfLen: 0.72, bottomY: 1.52, topY: 4.35 });
 }
 
+
+// === NOUVEAU BIOME : ZONE DE QUARANTAINE MILITAIRE (BARRIÈRES BIOHAZARD, MIRADORS, TENTES, RADARS) ===
+const milAsphaltMat  = mat(0x2a2f33, 0.88, 0.08);
+const milOliveMat    = mat(0x4b5b3c, 0.78, 0.14);
+const milDarkOlive   = mat(0x2f3b26, 0.82, 0.16);
+const milConcreteMat = mat(0x7c8288, 0.90, 0.05);
+const milHazardMat   = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xb45309, emissiveIntensity: 0.25, roughness: 0.5 });
+const milBeaconMat   = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+const milSearchMat   = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.18, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+
+function buildMilitaryQuarantineChunk(zFront, length, biomeIn, biomeOut) {
+  const g = new THREE.Group();
+  g.position.set(0, 0, zFront);
+  scene.add(g);
+  const animItems = [];
+
+  // Chaussée militaire sombre + bandes de quarantaine jaune/noir
+  cube(g, 0, -0.2, -length * 0.5, 15.6, 0.4, length + 0.08, milAsphaltMat, false).receiveShadow = true;
+  for (let dz = -6; dz > -length + 6; dz -= 14) {
+    cube(g, 0, 0.02, dz, 3.6, 0.02, 0.65, milHazardMat, false);
+  }
+
+  for (const s of [-1, 1]) {
+    // Trottoirs béton + barrières Jersey + grillages périmétriques
+    cube(g, s * 9.8, -0.05, -length * 0.5, 3.8, 0.65, length + 0.08, milConcreteMat, false);
+    cube(g, s * 7.86, 0.12, -length * 0.5, 0.34, 0.46, length + 0.08, urbanHazardStripeMat, false);
+    cube(g, s * 72.0, -0.35, -length * 0.5, 122.0, 0.4, length + 0.2, milDarkOlive, false);
+
+    // Barrières béton & poteaux de quarantaine tous les 14m
+    for (let pz = -7; pz > -length + 6; pz -= 14) {
+      cube(g, s * 8.35, 0.58, pz, 0.42, 0.96, 5.2, milConcreteMat, false);
+      cube(g, s * 8.35, 1.08, pz, 0.44, 0.14, 5.2, milHazardMat, false);
+      // Poteau de clôture + gyrophare ambre
+      cylinder(g, s * 9.1, 2.3, pz - 3.5, 0.08, 0.10, 4.6, darkMetal, 6);
+      const bcn = sphere(g, s * 9.1, 4.65, pz - 3.5, 0.22, 0.22, 0.22, milBeaconMat, 8);
+      animItems.push({ kind: 'mil_beacon', mesh: bcn, phase: Math.random() * 6.28 });
+    }
+
+    // Miradors militaires, tentes de commandement & radars tous les 28m
+    for (let bz = -16, idx = 0; bz > -length + 12; bz -= 28, idx++) {
+      if (idx % 2 === 0) {
+        // Mirador de garde + projecteur rotatif
+        const tw = new THREE.Group();
+        tw.position.set(s * 14.5, 0, bz);
+        g.add(tw);
+        for (const px of [-1.4, 1.4]) for (const pz2 of [-1.4, 1.4]) {
+          cube(tw, px, 5.5, pz2, 0.26, 11.0, 0.26, darkMetal, false);
+        }
+        cube(tw, 0, 11.6, 0, 3.8, 2.6, 3.8, milOliveMat, false);
+        cube(tw, 0, 13.1, 0, 4.3, 0.35, 4.3, milDarkOlive, false);
+        const searchPivot = new THREE.Group();
+        searchPivot.position.set(-s * 1.4, 11.8, 0);
+        tw.add(searchPivot);
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(3.2, 16, 12, 1, true), milSearchMat);
+        cone.rotation.z = s * 0.65;
+        cone.position.set(-s * 5.2, -5.5, 0);
+        searchPivot.add(cone);
+        animItems.push({ kind: 'mil_searchlight', pivot: searchPivot, phase: Math.random() * 6.28 });
+      } else {
+        // Tente militaire de quarantaine + antenne radar
+        const tent = new THREE.Group();
+        tent.position.set(s * 15.2, 0, bz);
+        g.add(tent);
+        cube(tent, 0, 2.2, 0, 6.8, 4.4, 11.0, milOliveMat, false);
+        cube(tent, 0, 4.6, 0, 5.6, 1.2, 10.8, milDarkOlive, false);
+        cube(tent, -s * 3.45, 2.2, 0, 0.12, 1.6, 1.6, milHazardMat, false);
+        // Parabole radar au sommet
+        const rad = new THREE.Group();
+        rad.position.set(0, 6.0, 0);
+        tent.add(rad);
+        cylinder(rad, 0, 0, 0, 0.18, 0.22, 1.6, darkMetal, 6);
+        const dish = cylinder(rad, 0, 0.9, 0.25, 1.35, 0.25, 0.45, milConcreteMat, 10);
+        dish.rotation.x = Math.PI * 0.36;
+        animItems.push({ kind: 'mil_radar', pivot: rad, phase: Math.random() * 6.28 });
+      }
+    }
+  }
+
+  // Portique d'entrée "QUARANTINE ZONE" en début de tronçon
+  const gate = new THREE.Group();
+  gate.position.set(0, 0, -6);
+  g.add(gate);
+  cube(gate, -8.2, 4.2, 0, 0.65, 8.4, 0.65, darkMetal, false);
+  cube(gate,  8.2, 4.2, 0, 0.65, 8.4, 0.65, darkMetal, false);
+  cube(gate,  0,   8.2, 0, 17.2, 1.45, 0.75, milDarkOlive, false);
+  cube(gate,  0,   8.2, 0.42, 15.8, 0.95, 0.12, milHazardMat, false);
+
+  worldChunks.push({ group: g, type: 'military_quarantine', length, animItems });
+  populateProceduralRouteChunk('construction_zone', zFront, length, 0, biomeIn, biomeOut);
+  return zFront - length;
+}
+
+// === DIMENSION ALIEN (PORTAILS D'ENTRÉE/SORTIE, GRAVITÉ ALTÉRÉE, MAISONS & VOITURES FLOTTANTES, VOL RAPIDE) ===
+const dimVoidFloorMat  = new THREE.MeshBasicMaterial({ color: 0x14072b });
+const dimLaneGlowMat   = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+const dimPortalInMat   = new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.88, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+const dimPortalCoreMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.55, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+const dimPortalOutMat  = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.90, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+const dimHouseWallMat  = mat(0x3b1f66, 0.55, 0.25);
+const dimHouseRoofMat  = mat(0xec4899, 0.45, 0.30);
+const dimCarMat        = mat(0x22d3ee, 0.30, 0.65);
+
+function makeAlienDimensionSection(zFront, biomeIn, biomeOut) {
+  const length = 240; // Durée moyenne (~8-10s de vol rapide) avant le portail de sortie
+  const g = new THREE.Group();
+  g.position.set(0, 0, zFront);
+  scene.add(g);
+  const animItems = [];
+
+  // Sol cosmique violet profond + 3 rails lumineux cyan flottants
+  cube(g, 0, -0.5, -length * 0.5, 16.5, 0.4, length + 0.2, dimVoidFloorMat, false);
+  for (const l of [-1, 0, 1]) {
+    const strip = new THREE.Mesh(new THREE.PlaneGeometry(0.42, length), dimLaneGlowMat);
+    strip.rotation.x = -Math.PI / 2;
+    strip.position.set(l * LANE_WIDTH, 0.06, -length * 0.5);
+    g.add(strip);
+  }
+
+  // 1) PORTAIL D'ENTRÉE (zLocal = -14)
+  const portalIn = new THREE.Group();
+  portalIn.position.set(0, 3.4, -14);
+  g.add(portalIn);
+  const pInRing = new THREE.Mesh(new THREE.TorusGeometry(4.6, 0.42, 10, 28), dimPortalInMat);
+  const pInDisc = new THREE.Mesh(new THREE.CircleGeometry(4.2, 24), dimPortalCoreMat);
+  portalIn.add(pInRing, pInDisc);
+  animItems.push({ kind: 'dim_portal', ring: pInRing, disc: pInDisc, phase: 0 });
+
+  // 2) PORTAIL DE SORTIE (zLocal = -length + 14)
+  const portalOut = new THREE.Group();
+  portalOut.position.set(0, 3.4, -length + 14);
+  g.add(portalOut);
+  const pOutRing = new THREE.Mesh(new THREE.TorusGeometry(4.8, 0.46, 10, 28), dimPortalOutMat);
+  const pOutDisc = new THREE.Mesh(new THREE.CircleGeometry(4.4, 24), dimPortalCoreMat);
+  portalOut.add(pOutRing, pOutDisc);
+  animItems.push({ kind: 'dim_portal', ring: pOutRing, disc: pOutDisc, phase: 2.1 });
+
+  // 3) MAISONS & VOITURES FLOTTANTES DANS LA DIMENSION (gravité altérée)
+  for (let dz = -28; dz > -length + 24; dz -= 20) {
+    for (const s of [-1, 1]) {
+      const fg = new THREE.Group();
+      const baseH = 4.5 + Math.random() * 8.5;
+      fg.position.set(s * (11.5 + Math.random() * 7.5), baseH, dz);
+      fg.rotation.set((Math.random() - 0.5) * 0.45, Math.random() * Math.PI * 2, (Math.random() - 0.5) * 0.45);
+      if (Math.random() < 0.55) {
+        // Maison flottante entière !
+        cube(fg, 0, 0, 0, 4.2, 3.4, 4.6, dimHouseWallMat, false);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(3.4, 2.2, 4), dimHouseRoofMat);
+        roof.position.y = 2.8;
+        roof.rotation.y = Math.PI / 4;
+        fg.add(roof);
+        cube(fg, 0, 0.2, 2.34, 1.1, 1.1, 0.08, dimPortalOutMat, false);
+      } else {
+        // Voiture flottante !
+        cube(fg, 0, 0, 0, 2.1, 0.72, 3.8, dimCarMat, false);
+        cube(fg, 0, 0.58, -0.2, 1.7, 0.54, 1.8, glassMat, false);
+      }
+      g.add(fg);
+      animItems.push({ kind: 'dim_float', group: fg, baseY: baseH, phase: Math.random() * 6.28, amp: 0.7 + Math.random() * 0.9, spin: (Math.random() - 0.5) * 0.6 });
+    }
+  }
+
+  // 4) OBSTACLES FLOTTANTS À ÉVITER EN VOL RAPIDE + LIGNES DE PIÈCES EN HAUTEUR
+  const flyY = 3.2;
+  let safeL = 0;
+  for (let dz = -34; dz > -length + 30; dz -= 24) {
+    safeL = [-1, 0, 1][Math.floor(Math.random() * 3)];
+    for (const l of [-1, 0, 1]) {
+      if (l === safeL) {
+        spawnFireflyLine(l, zFront + dz + 6, zFront + dz - 6, 4, flyY + 0.4, true);
+      } else if (Math.random() < 0.78) {
+        // Voiture flottante obstacle à éviter sur les autres voies
+        makeDamagedCar(l, zFront + dz, flyY - 0.75, true, null, { y: (Math.random() - 0.5) * 0.3, z: (Math.random() - 0.5) * 0.22 });
+      }
+    }
+  }
+
+  const dimObj = {
+    group: g, length, entryLocalZ: -14, exitLocalZ: -length + 14,
+    entered: false, exited: false, baseFlyY: flyY
+  };
+  alienDimensionSections.push(dimObj);
+  worldChunks.push({ group: g, type: 'alien_dimension', length, animItems });
+  return zFront - length;
+}
+
 function buildConstructionZoneChunk(zFront, length, biomeIn, biomeOut) {
   const g = new THREE.Group();
   g.position.set(0, 0, zFront);
@@ -34220,6 +35088,7 @@ function makeOilUDrift(zFront) {
 
 // === BIOME 6 : NIVEAU TEMPORAIRE SOUS-MARIN (EFFONDREMENT DE ROUTE → PLONGEON → NAGE, ÉPAVES & TENTACULES ALIEN) ===
 const underwaterSections = [];
+const alienDimensionSections = [];
 const waterBubbles = [];
 
 const WATER_SURFACE_Y = -5.4;
@@ -36518,8 +37387,8 @@ function makePhotoCorridor(zFront, biomeIn = 'urban', biomeOut = 'urban', forced
 }
 
 // === DIRECTEUR UNIFIÉ & SYNCHRONISÉ DES CHANGEMENTS DE GAMEPLAY (ZIPLINE / COULOIR / SUPER ALIEN / DRIFT / NAGE) ===
-const SPECIAL_BREAK_BIOMES = ['photo_corridor', 'chasm', 'underwater', 'udrift'];
-const ALL_GAMEPLAY_BREAKS  = ['photo_corridor', 'chasm', 'hunter_ufo', 'udrift', 'underwater'];
+const SPECIAL_BREAK_BIOMES = ['photo_corridor', 'chasm', 'underwater', 'udrift', 'alien_dimension'];
+const ALL_GAMEPLAY_BREAKS  = ['photo_corridor', 'chasm', 'hunter_ufo', 'udrift', 'underwater', 'alien_dimension'];
 
 function isBiomeUnlocked(type, atTime = runElapsedTime) {
   if (type === 'photo_corridor') return atTime >= UNLOCK_CORRIDOR_SEC; // >= 1:20 (80 s)
@@ -36527,6 +37396,7 @@ function isBiomeUnlocked(type, atTime = runElapsedTime) {
   if (type === 'hunter_ufo')     return atTime >= UNLOCK_HUNTER_SEC;   // >= 1:20 (80 s)
   if (type === 'udrift')         return atTime >= UNLOCK_UDRIFT_SEC;   // >= 1:55 (115 s)
   if (type === 'underwater')     return atTime >= UNLOCK_SWIM_SEC;     // >= 2:00 (120 s)
+  if (type === 'alien_dimension') return atTime >= UNLOCK_ALIENS_SEC + 15; // Portail dimension alien
   return true;
 }
 
@@ -36536,11 +37406,12 @@ function hasUpcomingTerrainBreak() {
   for (let i = 0; i < powerLines.length; i++)         { const o = powerLines[i];         if ((o.group.position.z - o.length) < hz) return true; }
   for (let i = 0; i < oilDrifts.length; i++)          { const o = oilDrifts[i];          if ((o.group.position.z - o.length) < hz) return true; }
   for (let i = 0; i < underwaterSections.length; i++) { const o = underwaterSections[i]; if ((o.group.position.z - o.length) < hz) return true; }
+  for (let i = 0; i < alienDimensionSections.length; i++) { const o = alienDimensionSections[i]; if (!o.exited && (o.group.position.z - o.length) < hz) return true; }
   return false;
 }
 
 function isAnySpecialBreakBusy() {
-  if (activePhotoCorridor || activeZipline || activeUDrift || activeUnderwater || activeHunterUfo || activeParkourScenario) return true;
+  if (activePhotoCorridor || activeZipline || activeUDrift || activeUnderwater || activeAlienDimension || activeTentacleQte || activeHunterUfo || activeParkourScenario) return true;
   if (parkourScenarios.some(pk => !pk.finished && pk.chunkGroup.position.z - pk.length < hero.position.z + 6)) return true;
   if (hasUpcomingTerrainBreak()) return true;
   return false;
@@ -36600,7 +37471,7 @@ function pickNextBiomeAfter(prev) {
   const queueAdvance = biomeQueue.length;
 
   // Après un U-Drift, une Nage ou un Pont Photo : sortie fluide vers un décor varié (jamais 2 breaks collés)
-  if (prev === 'udrift' || prev === 'underwater' || prev === 'photo_corridor') {
+  if (prev === 'udrift' || prev === 'underwater' || prev === 'photo_corridor' || prev === 'alien_dimension') {
     const exitPool = ['urban', 'suburbs', 'forest_park', 'construction_zone'];
     return exitPool[Math.floor(Math.random() * exitPool.length)];
   }
@@ -36620,7 +37491,7 @@ function pickNextBiomeAfter(prev) {
     }
   }
 
-  let pool = ['urban', 'suburbs', 'metro_station', 'construction_zone', 'forest_park', 'forest_cave', 'apartment'];
+  let pool = ['urban', 'suburbs', 'metro_station', 'construction_zone', 'military_quarantine', 'forest_park', 'forest_cave', 'apartment'];
   // Anti-répétition souple (permet parfois 2 tronçons de banlieue consécutifs comme une vraie traversée de quartier !)
   if (prev !== 'urban' && !(prev === 'suburbs' && chunksSinceLastSuburbs === 0 && Math.random() < 0.35)) {
     pool = pool.filter(b => b !== prev);
@@ -36633,6 +37504,9 @@ function pickNextBiomeAfter(prev) {
   }
   if (biomeQueue.includes('construction_zone') || chunksSinceLastConstruction + queueAdvance < 2) {
     pool = pool.filter(b => b !== 'construction_zone');
+  }
+  if (biomeQueue.includes('military_quarantine') || chunksSinceLastMilitary + queueAdvance < 20) {
+    pool = pool.filter(b => b !== 'military_quarantine');
   }
   if (biomeQueue.includes('forest_cave') || chunksSinceLastForestCave + queueAdvance < 5) {
     pool = pool.filter(b => b !== 'forest_cave');
@@ -36651,6 +37525,7 @@ function pickNextBiomeAfter(prev) {
     suburbs:           Math.round(24 * (runBiomeBias.suburbs || 1)),
     metro_station:     Math.round(15 * (runBiomeBias.metro_station || 1)),
     construction_zone: Math.round(19 * (runBiomeBias.construction_zone || 1)),
+    military_quarantine: Math.max(1, Math.round(2 * (runBiomeBias.military_quarantine || 1))),
     forest_park:       Math.round(18 * (runBiomeBias.forest_park || 1)),
     forest_cave:       Math.round(8 * (runBiomeBias.forest_cave || 1)),
     apartment:         Math.round(14 * (runBiomeBias.apartment || 1))
@@ -36854,6 +37729,7 @@ function spawnNextBiomeChunk(zFront, prevBiome) {
   chunksSinceLastApartment = (type === 'apartment') ? 0 : (chunksSinceLastApartment + 1);
   chunksSinceLastMetro = (type === 'metro_station') ? 0 : (chunksSinceLastMetro + 1);
   chunksSinceLastConstruction = (type === 'construction_zone') ? 0 : (chunksSinceLastConstruction + 1);
+  chunksSinceLastMilitary = (type === 'military_quarantine') ? 0 : (chunksSinceLastMilitary + 1);
   chunksSinceLastSuburbs = (type === 'suburbs') ? 0 : (chunksSinceLastSuburbs + 1);
   chunksSinceLastForestCave = (type === 'forest_cave') ? 0 : (chunksSinceLastForestCave + 1);
 
@@ -36896,6 +37772,7 @@ function spawnNextBiomeChunk(zFront, prevBiome) {
     return buildMetroStationChunk(cursor, metroLen, prevBiome, nextType);
   }
   if (type === 'construction_zone') return buildConstructionZoneChunk(cursor, 180, prevBiome, nextType);
+  if (type === 'military_quarantine') return buildMilitaryQuarantineChunk(cursor, 190, prevBiome, nextType);
   if (type === 'suburbs') return buildSuburbsChunk(cursor, 200, prevBiome, effOut);
   if (type === 'forest_park') return buildForestParkChunk(cursor, 200, prevBiome, effOut);
   if (type === 'forest_cave') return buildForestCaveChunk(cursor, 200, prevBiome, nextType);
@@ -36903,6 +37780,7 @@ function spawnNextBiomeChunk(zFront, prevBiome) {
   if (type === 'chasm') return makePowerLine(cursor, prevBiome, nextType);
   if (type === 'udrift') return makeOilUDrift(cursor);
   if (type === 'underwater') return makeUnderwaterSection(cursor, prevBiome, nextType, { fromLevel3Dive: forceLevel3Dive });
+  if (type === 'alien_dimension') return makeAlienDimensionSection(cursor, prevBiome, nextType);
   if (type === 'photo_corridor') return makePhotoCorridor(cursor, prevBiome, nextType);
   const uLen = (prevBiome === 'chasm' || (isShortPreBreak && !continuingLongBiome)) ? 84 : 216;
   return buildUrbanChunk(cursor, uLen, prevBiome, effOut, false, false);
@@ -38099,6 +38977,7 @@ let zipBlurAmount = 0;
 let photoDir = 1;
 let activeUDrift = null;
 let activeUnderwater = null;
+let activeAlienDimension = null;
 let waterPhase = ''; // '' | 'falling' | 'swimming' | 'exiting'
 let waterExitProgress = 0;
 let waterExitStartY = SWIM_LOW_Y;
@@ -46913,7 +47792,7 @@ function finishInteractiveTutorial(skipped = false) {
   currentSpeedTierIdx = 0; closeCallCd = 0; closeCallStreak = 0;
   corridorSpawnCount = 0; chunksSinceLastCorridor = 99; lastCorridorEndTime = -999;
   chunksSinceLastZipline = 99; chunksSinceLastSpecialBreak = 99; lastAirPhotoBreak = '';
-  chunksSinceLastApartment = 99; chunksSinceLastMetro = 99; chunksSinceLastConstruction = 99; chunksSinceLastSuburbs = 99; chunksSinceLastForestCave = 99;
+  chunksSinceLastApartment = 99; chunksSinceLastMetro = 99; chunksSinceLastConstruction = 99; chunksSinceLastMilitary = 0; chunksSinceLastSuburbs = 99; chunksSinceLastForestCave = 99;
   ziplineSpawnCount = 0; swimSpawnCount = 0; udriftSpawnCount = 0;
   pendingUnlockBiomes.length = 0;
   clearBgHorizonPresences();
@@ -47428,7 +48307,7 @@ function updateFeverBannerUI(t) {
 function triggerFeverBoost() {
   _feverHudMaxDur = FEVER_DURATION;
   boostCharge = 0;
-  feverT = FEVER_DURATION;
+  feverT = FEVER_DURATION * ((areOutfitPowersUnlocked() && currentOutfitIdx === 5) ? 1.15 : 1.0);
   feverSparkTimer = 0;
   feverAura.visible = true;
   triggerHeroAuraBurst(0xfde047);
@@ -47695,6 +48574,9 @@ function shiftWorldZ(dz) {
   for (const wb of waterBubbles) wb.mesh.position.z += dz * 0.4;
   for (const npc of panicNpcs) npc.group.position.z += dz;
   for (const ae of ambientChaosEvents) ae.group.position.z += dz;
+  if (activeTentacleQte) {
+    for (const tw of activeTentacleQte.tentacles) tw.group.position.z += dz;
+  }
   frontierZ += dz;
 }
 
@@ -47765,7 +48647,15 @@ function resetGame() {
   apartmentsSpawnedCount = 0; lastUnderAptVariant = ''; lastAptBreachCause = ''; lastUpperAptTheme = ''; lastAptApproachId = ''; lastAptEntryStyle = ''; lastAptExitId = ''; suppressObstacleAutoCoins = false; coinPatternQuietBeats = 0;
   for (const wb of waterBubbles) scene.remove(wb.mesh);
   waterBubbles.length = 0;
-  activeUnderwater = null; waterPhase = ''; waterExitProgress = 0; waterExitStartY = SWIM_LOW_Y; waterExitBreached = false; swimDepth = 0; swimStrokeT = 0; swimBubbleCd = 0; waterCooldown = 0;
+  activeUnderwater = null;
+  activeAlienDimension = null;
+  alienDimensionSections.length = 0;
+  cleanupTentacleQte();
+  tentacleQteCooldown = 0;
+  tentacleQteLastTime = -999;
+  heroLevPebbleIntensity = 0;
+  heroLevTremorFrame = false;
+  heroLevPebblesGroup.visible = false; waterPhase = ''; waterExitProgress = 0; waterExitStartY = SWIM_LOW_Y; waterExitBreached = false; swimDepth = 0; swimStrokeT = 0; swimBubbleCd = 0; waterCooldown = 0;
   $('waterfx').classList.remove('show');
   for (const sp of zipSparks) scene.remove(sp.mesh);
   zipSparks.length = 0;
@@ -47950,7 +48840,7 @@ function resetGame() {
   currentSpeedTierIdx = 0; closeCallCd = 0; closeCallStreak = 0;
   corridorSpawnCount = 0; chunksSinceLastCorridor = 99; lastCorridorEndTime = -999;
   chunksSinceLastZipline = 99; chunksSinceLastSpecialBreak = 99; lastAirPhotoBreak = '';
-  chunksSinceLastApartment = 99; chunksSinceLastMetro = 99; chunksSinceLastConstruction = 99; chunksSinceLastSuburbs = 99; chunksSinceLastForestCave = 99;
+  chunksSinceLastApartment = 99; chunksSinceLastMetro = 99; chunksSinceLastConstruction = 99; chunksSinceLastMilitary = 0; chunksSinceLastSuburbs = 99; chunksSinceLastForestCave = 99;
   ziplineSpawnCount = 0; swimSpawnCount = 0; udriftSpawnCount = 0;
   pendingUnlockBiomes.length = 0;
   currentRunNumber = 0; currentRunIsOnboarding = false;
@@ -48186,6 +49076,13 @@ function startGame(withTurnAnimation = true) {
   initAudio();
   stopIntroMothershipSound();
   if (launchIntro) return;
+  if (!isOutfitUnlocked(currentOutfitIdx)) {
+    sfxTutoWrong();
+    const pb = document.getElementById('outfitPerkBar');
+    const uInfo = getOutfitUnlockInfo(currentOutfitIdx);
+    if (pb) pb.innerHTML = `<b>🔒 LOCKED!</b> Unlock: <b>${uInfo.reqText}</b> (${uInfo.progressText}).`;
+    return;
+  }
   if (withTurnAnimation && inTitleScreen) {
     if (!worldChunks.length || worldChunks[0].type !== 'urban') {
       resetGame();
@@ -49050,6 +49947,11 @@ window.addEventListener('keydown', e => {
     e.preventDefault();
     if (running && activeUDrift) { if (!e.repeat) triggerDriftTap(); return; }
   }
+  if (running && activeTentacleQte && activeTentacleQte.subPhase === 'prompt' && (e.code === 'Space' || e.key === 'Enter' || e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'w' || e.key === 'W' || e.key === 'a' || e.key === 'A' || e.key === 'd' || e.key === 'D')) {
+    e.preventDefault();
+    triggerTentacleQteInput();
+    return;
+  }
   if (running && activeHunterUfo && activeHunterUfo.phase === 'vulnerable' && e.key === 'Enter') {
     e.preventDefault();
     if (!e.repeat) snapHunterUfoCore();
@@ -49350,21 +50252,6 @@ function _handleBadgeActionClick(e) {
     refreshRankAndMissionsUI();
     renderBadgeBook(false);
     haptic(10);
-    return true;
-  }
-  const prevBtn = e.target.closest('[data-preview]');
-  if (prevBtn) {
-    e.stopPropagation();
-    initAudio();
-    const id = prevBtn.dataset.preview;
-    const reqLv = parseInt(prevBtn.dataset.previewLv || '0', 10);
-    const bs = getBadgeState(id);
-    if (bs) {
-      const previewLv = (reqLv >= 1 && reqLv <= 5) ? reqLv : (bs.level > 0 ? bs.level : 3);
-      const previewCnt = Math.max(bs.count, bs.badge.tiers[previewLv - 1]);
-      hideFeatBadgePop(true);
-      triggerFeatBadgeBannerNow({ id, level: previewLv, count: previewCnt, isPreview: true });
-    }
     return true;
   }
   return false;
@@ -50066,7 +50953,8 @@ function animate(now) {
         } else if (activeMassLevitation) {
           tentacleSpeedMul = 0.92;
         }
-        const zipFeverMul = activeZipline ? (zipBaseMul * (1 + 0.18 * feverSpeedFactor)) : (feverMul * railBoostMul * waterSpeedMul * ringPropMul * tentacleSpeedMul);
+        const qteSlowMul = activeTentacleQte ? activeTentacleQte.timeScale : 1.0;
+        const zipFeverMul = activeZipline ? (zipBaseMul * (1 + 0.18 * feverSpeedFactor)) : (feverMul * railBoostMul * waterSpeedMul * ringPropMul * tentacleSpeedMul * qteSlowMul);
         step = worldSpeed * zipFeverMul * dt;
       }
     }
@@ -50231,6 +51119,22 @@ function animate(now) {
           a.phase += dt * 8.5;
           const flick = (Math.sin(a.phase) + Math.sin(a.phase * 2.7 + 1.3)) > 0.65;
           a.mat.color.setHex(flick ? 0xfde68a : 0x3b3648);
+        } else if (a.kind === 'mil_searchlight') {
+          a.phase += dt * 1.4;
+          a.pivot.rotation.y = Math.sin(a.phase) * 0.72;
+        } else if (a.kind === 'mil_radar') {
+          a.pivot.rotation.y += dt * 1.8;
+        } else if (a.kind === 'mil_beacon') {
+          a.phase += dt * 6.0;
+          a.mesh.scale.setScalar(0.85 + Math.max(0, Math.sin(a.phase)) * 0.45);
+        } else if (a.kind === 'dim_portal') {
+          a.phase += dt * 3.4;
+          a.ring.rotation.z = a.phase;
+          a.disc.scale.setScalar(0.92 + Math.sin(a.phase * 2.0) * 0.08);
+        } else if (a.kind === 'dim_float') {
+          a.phase += dt * 1.5;
+          a.group.position.y = a.baseY + Math.sin(a.phase) * a.amp;
+          a.group.rotation.y += dt * a.spin;
         }
       }
       if (ch.group.position.z - ch.length > 36) {
@@ -50252,6 +51156,48 @@ function animate(now) {
     }
 
     if (tutorialActive) updateInteractiveTutorial(dt);
+    updateHeroLevitationPebbles(dt, now);
+    if (tentacleQteCooldown > 0) tentacleQteCooldown = Math.max(0, tentacleQteCooldown - dt);
+    if (running && !tutorialActive && !dyingMode && !activeTentacleQte && runElapsedTime >= 300 && tentacleQteCooldown <= 0 && !isAnySpecialBreakBusy()) {
+      startEpicTentacleQte();
+    }
+    if (activeTentacleQte && running && !dyingMode) {
+      updateEpicTentacleQte(dt, now);
+    }
+    // Mise à jour des portails & vol rapide en gravité altérée (Dimension Alien)
+    for (let di = alienDimensionSections.length - 1; di >= 0; di--) {
+      const dm = alienDimensionSections[di];
+      const gz = dm.group.position.z;
+      const entryZ = gz + dm.entryLocalZ;
+      const exitZ  = gz + dm.exitLocalZ;
+      if (!dm.entered && hero.position.z <= entryZ + 1.5 && hero.position.z >= exitZ) {
+        dm.entered = true;
+        activeAlienDimension = dm;
+        triggerScreenFlash('#c084fc', 0.28);
+        sfxUfoFlybyIngame();
+        showEventBanner('🌀 ALIEN DIMENSION! ALTERED GRAVITY — FLY & DODGE!', 'boost');
+      }
+      if (dm.entered && !dm.exited && hero.position.z <= exitZ + 1.0) {
+        dm.exited = true;
+        if (activeAlienDimension === dm) activeAlienDimension = null;
+        score += 600;
+        triggerScreenFlash('#fde047', 0.24);
+        sfxTutoComplete();
+        showToast('✨ DIMENSION EXITED! +600 PTS', 'photo');
+        markSpecialBreakEnded();
+      }
+      if (gz - dm.length > 36) {
+        if (activeAlienDimension === dm) activeAlienDimension = null;
+        alienDimensionSections.splice(di, 1);
+      }
+    }
+    if (activeAlienDimension && running && !dyingMode) {
+      // Vol rapide en gravité altérée : flotte autour de baseFlyY (saut/glissade modulent l'altitude en douceur)
+      const targetFlyY = activeAlienDimension.baseFlyY + (slideT > 0 ? -1.1 : 0) + Math.sin(now * 0.005) * 0.25;
+      hero.position.y += (targetFlyY - hero.position.y) * Math.min(1, dt * 6.5);
+      jumpV = Math.max(-4.5, Math.min(6.5, jumpV * (1 - dt * 3.5)));
+      shiftWorldZ(worldSpeed * 0.30 * dt); // Accélération fluide (+30%) dans la dimension !
+    }
     updateWorldEvents(dt, now);
     updateCollapsingStructures(dt, now);
     updateHunterUfoDuel(dt, now);
@@ -50416,8 +51362,11 @@ function animate(now) {
       const bobY = Math.sin(pu.phase) * 0.26;
       pu.group.position.y = pu.baseY + bobY;
       // Rotation majestueuse de la grosse pièce + double aura orbitale + satellites + halo pulsant !
-      pu.core.rotation.y += dt * 2.55;
+      pu.core.rotation.y += dt * 2.45;
       pu.core.rotation.z = Math.sin(pu.phase * 0.7) * 0.08;
+      if (pu.rotors && pu.rotors.length) {
+        for (let r = 0; r < pu.rotors.length; r++) pu.rotors[r].rotation.y += dt * 24;
+      }
       pu.ring.rotation.y -= dt * 2.6;
       pu.ring.rotation.x = Math.PI / 5 + Math.sin(pu.phase * 0.8) * 0.28;
       pu.ring2.rotation.z += dt * 3.1;
@@ -53179,7 +54128,22 @@ function animate(now) {
         const effFov = targetFov - camPulseZoom;
         if (Math.abs(camera.fov - effFov) > 0.05) { camera.fov += (effFov - camera.fov) * Math.min(1, dt * 6.5); camera.updateProjectionMatrix(); }
 
-        if (activeUDrift) {
+        if (activeTentacleQte) {
+          const q = activeTentacleQte;
+          const sideX = q.camSide * (q.subPhase === 'prompt' ? 4.4 : 5.2);
+          const camY = hero.position.y + (q.subPhase === 'prompt' ? 2.15 : 2.95);
+          const camZ = hero.position.z + (q.subPhase === 'prompt' ? 6.6 : 8.4);
+          camera.position.x += (hero.position.x + sideX - camera.position.x) * Math.min(1, dt * 5.8) + shakeX;
+          camera.position.y += (camY - camera.position.y) * Math.min(1, dt * 5.8) + shakeY;
+          camera.position.z += (camZ - camera.position.z) * Math.min(1, dt * 5.8);
+          camLookTarget.lerp(_tmpCamLook.set(hero.position.x * 0.65, hero.position.y + 1.35, hero.position.z - 8.5), Math.min(1, dt * 10));
+          const targetBank = q.camSide * (q.subPhase === 'prompt' ? 0.14 : 0.22);
+          camBankAngle += (targetBank - camBankAngle) * Math.min(1, dt * 7);
+          camera.up.set(Math.sin(camBankAngle), Math.cos(camBankAngle), 0).normalize();
+          camera.fov += ((q.subPhase === 'prompt' ? 50 : 66) - camera.fov) * Math.min(1, dt * 6);
+          camera.updateProjectionMatrix();
+          camera.lookAt(camLookTarget);
+        } else if (activeUDrift) {
           const tan = activeUDrift.curve.getTangentAt(driftProgress);
           const nx = -tan.z, nz = tan.x, outerSide = -activeUDrift.driftDir;
           const followRate = Math.min(1, dt * 11.5);
@@ -57921,6 +58885,7 @@ window.addEventListener('resize', () => {
         astroHelmetGroup.visible = !!o.astroGear;
         astroJetpackGroup.visible = !!o.astroGear;
         dogKingCrownGroup.visible = !!o.dogCrown;
+        kpopStarGroup.visible = !!o.kpopStar;
       }
       surfBoard.visible = false;
       dizzyStars.visible = false;
@@ -57963,6 +58928,7 @@ window.addEventListener('resize', () => {
       astroHelmetGroup.visible = !!orig.astroGear;
       astroJetpackGroup.visible = !!orig.astroGear;
       dogKingCrownGroup.visible = !!orig.dogCrown;
+      kpopStarGroup.visible = !!orig.kpopStar;
 
       if (heroGlbState.active) {
         if (heroGlbState.root) heroGlbState.root.visible = prevGlbVis;
@@ -58362,6 +59328,7 @@ window.addEventListener('resize', () => {
     { id: 'hero_outfit_2',   cat: '01_personnages', file: 'hero_tenue_03_explorateur.glb',  label: 'Héros — Tenue 3 : Explorateur',      slotKey: 'hero', slotIdx: 2, build: () => cloneHeroWithOutfit(2, true) },
     { id: 'hero_outfit_3',   cat: '01_personnages', file: 'hero_tenue_04_cosmonaute.glb',   label: 'Héros — Tenue 4 : Cosmonaute',       slotKey: 'hero', slotIdx: 3, build: () => cloneHeroWithOutfit(3, true) },
     { id: 'hero_outfit_4',   cat: '01_personnages', file: 'hero_tenue_05_maitre_chien.glb', label: 'Héros — Tenue 5 : Maître-Chien Doré',slotKey: 'hero', slotIdx: 4, build: () => cloneHeroWithOutfit(4, true) },
+    { id: 'hero_outfit_5',   cat: '01_personnages', file: 'hero_tenue_06_kpop_star.glb',    label: 'Héros — Tenue 6 : K-Pop Star',       slotKey: 'hero', slotIdx: 5, build: () => cloneHeroWithOutfit(5, true) },
     { id: 'hero_camera_3d',  cat: '01_personnages', file: 'appareil_photo_3d.glb',          label: 'Appareil Photo Reporter 3D',         slotKey: 'hero_camera', build: (t) => { const c = pickCustomGlbClone('hero_camera'); if (c) { t.add(c); return; } const built = buildHeroGlbCameraRig(); t.add(built.procGroup); } },
     { id: 'surfboard_drift', cat: '01_personnages', file: 'planche_surf_udrift.glb',        label: 'Planche de Surf U-Drift',            build: () => prepareCloneForExport(surfBoard, true) },
     { id: 'dizzy_stars',     cat: '01_personnages', file: 'etoiles_groggy.glb',             label: 'Étoiles Étourdi (Groggy)',           build: () => prepareCloneForExport(dizzyStars, true) },
