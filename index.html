@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>CRANK DAY v111 — Complete 3D .GLB Studio v81 (v135 Edition)</title>
+<title>CRANK DAY v111 — Complete 3D .GLB Studio v81 (v137 Edition)</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Barlow+Condensed:wght@600;700;800;900&family=Fredoka:wght@500;600;700&display=swap');
   :root{
@@ -2620,21 +2620,13 @@
     box-shadow:0 8px 22px rgba(0,0,0,.35);text-align:left;
   }
   .np-masthead{
-    display:flex;justify-content:space-between;align-items:center;gap:8px;
-    border-bottom:2px solid #2b2118;padding-bottom:4px;margin-bottom:6px;
-    font:900 11.5px/1 'Barlow Condensed',sans-serif;letter-spacing:1.6px;color:#5c3a21;
-    text-transform:uppercase;
-  }
-  .np-tag{
-    padding:2px 6px;border-radius:4px;background:#b91c1c;color:#fff;
-    font:900 10px/1 'Barlow Condensed',sans-serif;letter-spacing:1.2px;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;
+    border-bottom:2px solid #2b2118;padding-bottom:6px;margin-bottom:8px;
+    text-align:center;color:#5c3a21;text-transform:uppercase;
   }
   .newspaper-card.skeptic{
     background:linear-gradient(155deg,#f3ece2,#e4d9c9);
     border-color:#94836d;
-  }
-  .newspaper-card.skeptic .np-tag{
-    background:#475569;color:#f8fafc;
   }
   .np-headline{
     font:900 clamp(17px, 3.6vw, 22px)/1.05 'Barlow Condensed',sans-serif;
@@ -4176,15 +4168,7 @@
     color:#16110c;
     transform:rotate(-1.1deg);
   }
-  /* Pli de journal discret + coin corner en haut à droite */
-  .newspaper-card::before{
-    content:"EXTRA! EXTRA! • 25¢ • VOL. I";
-    display:block;text-align:center;
-    margin:-4px -4px 7px;padding:3px 8px;
-    background:var(--zine-ink);color:#fff6dc;
-    font:900 10px/1.1 'Barlow Condensed',sans-serif;letter-spacing:2.4px;
-    text-transform:uppercase;
-  }
+  /* Pli de journal discret */
   .newspaper-card::after{
     content:"";position:absolute;left:0;right:0;top:52%;height:1px;
     background:linear-gradient(90deg, transparent, rgba(26,19,38,.12) 18%, rgba(26,19,38,.18) 50%, rgba(26,19,38,.12) 82%, transparent);
@@ -4198,27 +4182,20 @@
     border-color:#2c2520;
   }
   .newspaper-card .np-masthead{
-    display:flex;align-items:center;justify-content:space-between;gap:8px;
-    padding:4px 2px 7px;margin-bottom:9px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    padding:6px 4px 8px;margin-bottom:10px;
     border-top:3.5px double #1a1326;
     border-bottom:4px double #1a1326;
-    color:#16110c;
+    text-align:center;color:#16110c;
   }
-  .newspaper-card .np-masthead > span:first-child{
-    font:900 clamp(17px, 3.8vw, 22px)/.95 Georgia, 'Times New Roman', serif;
-    letter-spacing:.6px;text-transform:uppercase;color:#140f0a;
-    text-shadow:1px 1px 0 rgba(255,225,53,.55);
+  .newspaper-card .np-paper-kicker{
+    font:800 clamp(9.5px, 2vw, 11px)/1 'Barlow Condensed',sans-serif;
+    letter-spacing:3.2px;text-transform:uppercase;color:#5c3a21;
   }
-  .newspaper-card .np-tag{
-    padding:3px 9px;border-radius:5px 2px 6px 2px;
-    background:var(--zine-red);color:#fffdf7;
-    border:2px solid var(--zine-ink);
-    box-shadow:2px 2px 0 var(--zine-ink);
-    font:900 10.5px/1 'Barlow Condensed',sans-serif;letter-spacing:1.4px;
-    transform:rotate(3deg);flex-shrink:0;
-  }
-  .newspaper-card.skeptic .np-tag{
-    background:#334155;color:#f8fafc;border-color:#0f172a;
+  .newspaper-card .np-paper-title{
+    font:900 clamp(22px, 5vw, 30px)/.94 Georgia, 'Times New Roman', serif;
+    letter-spacing:1.6px;text-transform:uppercase;color:#140f0a;
+    text-shadow:1.5px 1.5px 0 rgba(255,225,53,.62);
   }
   .newspaper-card .np-headline{
     position:relative;
@@ -5923,6 +5900,122 @@
     }
   }
 
+  /* ============================================================================
+     V136 CENTER MESSAGE QUEUE & FEVER BOOST DYNAMIC SHIFT :
+     1) Une seule zone centrale dédiée aux messages (jamais 2 messages simultanés)
+     2) En Fever Boost (#feverInvulnBanner.show), dès qu'un message central
+        souhaite s'afficher (#hud.has-center-msg), la barre Fever se décale
+        proprement PLUS BAS sous le message (transition fluide) !
+     ============================================================================ */
+  #eventbanner,
+  #toast,
+  #gradeBadgePop,
+  #driftPreAlert,
+  #bossJumpAlert{
+    top:calc(var(--hud-safe-top) + 42px) !important;
+  }
+
+  /* Si un bandeau de mode (Couloir photo, Parkour, Duel OVNI) est actif en haut, le message central passe juste dessous */
+  #hud.has-mode-header #eventbanner,
+  #hud.has-mode-header #toast,
+  #hud.has-mode-header #gradeBadgePop,
+  #hud.has-mode-header #driftPreAlert,
+  #hud.has-mode-header #bossJumpAlert,
+  #hud:has(#corridorHud.show, #parkourHud.show, #hunterHud.show) #eventbanner,
+  #hud:has(#corridorHud.show, #parkourHud.show, #hunterHud.show) #toast,
+  #hud:has(#corridorHud.show, #parkourHud.show, #hunterHud.show) #gradeBadgePop,
+  #hud:has(#corridorHud.show, #parkourHud.show, #hunterHud.show) #driftPreAlert,
+  #hud:has(#corridorHud.show, #parkourHud.show, #hunterHud.show) #bossJumpAlert{
+    top:calc(var(--hud-safe-top) + 104px) !important;
+  }
+
+  /* Barre Fever Boost : position normale juste sous le HUD haut, glisse fluidement PLUS BAS quand un message s'affiche */
+  #feverInvulnBanner{
+    top:var(--hud-safe-top) !important;
+    transition:top .28s cubic-bezier(.22,1.25,.36,1), opacity .22s ease, transform .28s cubic-bezier(.22,1.35,.36,1), border-color .2s ease, box-shadow .2s ease !important;
+  }
+  #hud.has-mode-header #feverInvulnBanner,
+  #hud:has(#corridorHud.show, #parkourHud.show, #hunterHud.show) #feverInvulnBanner{
+    top:calc(var(--hud-safe-top) + 64px) !important;
+  }
+  #hud.has-center-msg #feverInvulnBanner,
+  #hud:has(#eventbanner.show, #toast.show, #gradeBadgePop.show, #driftPreAlert.show, #bossJumpAlert.show) #feverInvulnBanner{
+    top:calc(var(--hud-safe-top) + 98px) !important;
+  }
+  #hud.has-mode-header.has-center-msg #feverInvulnBanner,
+  #hud:has(#corridorHud.show, #parkourHud.show, #hunterHud.show):has(#eventbanner.show, #toast.show, #gradeBadgePop.show, #driftPreAlert.show, #bossJumpAlert.show) #feverInvulnBanner{
+    top:calc(var(--hud-safe-top) + 158px) !important;
+  }
+  /* Les bandeaux de mode (Couloir, Parkour, Duel) restent fixes à --hud-safe-top même pendant Fever */
+  #hud:has(#feverInvulnBanner.show) #corridorHud,
+  #hud:has(#feverInvulnBanner.show) #parkourHud,
+  #hud:has(#feverInvulnBanner.show) #hunterHud{
+    top:var(--hud-safe-top) !important;
+  }
+
+  @media(max-width:720px){
+    #eventbanner,
+    #toast,
+    #gradeBadgePop,
+    #driftPreAlert,
+    #bossJumpAlert{
+      top:calc(var(--hud-safe-top) + 38px) !important;
+    }
+    #hud.has-mode-header #eventbanner,
+    #hud.has-mode-header #toast,
+    #hud.has-mode-header #gradeBadgePop,
+    #hud.has-mode-header #driftPreAlert,
+    #hud.has-mode-header #bossJumpAlert,
+    #hud:has(#corridorHud.show, #parkourHud.show, #hunterHud.show) #eventbanner,
+    #hud:has(#corridorHud.show, #parkourHud.show, #hunterHud.show) #toast,
+    #hud:has(#corridorHud.show, #parkourHud.show, #hunterHud.show) #gradeBadgePop,
+    #hud:has(#corridorHud.show, #parkourHud.show, #hunterHud.show) #driftPreAlert,
+    #hud:has(#corridorHud.show, #parkourHud.show, #hunterHud.show) #bossJumpAlert{
+      top:calc(var(--hud-safe-top) + 96px) !important;
+    }
+    #hud.has-center-msg #feverInvulnBanner,
+    #hud:has(#eventbanner.show, #toast.show, #gradeBadgePop.show, #driftPreAlert.show, #bossJumpAlert.show) #feverInvulnBanner{
+      top:calc(var(--hud-safe-top) + 88px) !important;
+    }
+    #hud.has-mode-header.has-center-msg #feverInvulnBanner,
+    #hud:has(#corridorHud.show, #parkourHud.show, #hunterHud.show):has(#eventbanner.show, #toast.show, #gradeBadgePop.show, #driftPreAlert.show, #bossJumpAlert.show) #feverInvulnBanner{
+      top:calc(var(--hud-safe-top) + 144px) !important;
+    }
+  }
+  @media(max-height:580px) and (orientation:landscape){
+    #eventbanner,
+    #toast,
+    #gradeBadgePop,
+    #driftPreAlert,
+    #bossJumpAlert{
+      top:calc(var(--hud-safe-top) + 28px) !important;
+    }
+    #hud.has-mode-header #eventbanner,
+    #hud.has-mode-header #toast,
+    #hud.has-mode-header #gradeBadgePop,
+    #hud.has-mode-header #driftPreAlert,
+    #hud.has-mode-header #bossJumpAlert,
+    #hud:has(#corridorHud.show, #parkourHud.show, #hunterHud.show) #eventbanner,
+    #hud:has(#corridorHud.show, #parkourHud.show, #hunterHud.show) #toast,
+    #hud:has(#corridorHud.show, #parkourHud.show, #hunterHud.show) #gradeBadgePop,
+    #hud:has(#corridorHud.show, #parkourHud.show, #hunterHud.show) #driftPreAlert,
+    #hud:has(#corridorHud.show, #parkourHud.show, #hunterHud.show) #bossJumpAlert{
+      top:calc(var(--hud-safe-top) + 74px) !important;
+    }
+    #hud.has-mode-header #feverInvulnBanner,
+    #hud:has(#corridorHud.show, #parkourHud.show, #hunterHud.show) #feverInvulnBanner{
+      top:calc(var(--hud-safe-top) + 48px) !important;
+    }
+    #hud.has-center-msg #feverInvulnBanner,
+    #hud:has(#eventbanner.show, #toast.show, #gradeBadgePop.show, #driftPreAlert.show, #bossJumpAlert.show) #feverInvulnBanner{
+      top:calc(var(--hud-safe-top) + 68px) !important;
+    }
+    #hud.has-mode-header.has-center-msg #feverInvulnBanner,
+    #hud:has(#corridorHud.show, #parkourHud.show, #hunterHud.show):has(#eventbanner.show, #toast.show, #gradeBadgePop.show, #driftPreAlert.show, #bossJumpAlert.show) #feverInvulnBanner{
+      top:calc(var(--hud-safe-top) + 114px) !important;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -6481,8 +6574,8 @@
 
         <div class="newspaper-card" id="newspaperCard">
           <div class="np-masthead">
-            <span>📰 News reporter Daily bubble</span>
-            <span class="np-tag" id="npEditionTag">SPECIAL EDITION</span>
+            <span class="np-paper-kicker">News Reporter</span>
+            <span class="np-paper-title">Daily Bubble</span>
           </div>
           <div class="np-headline" id="npHeadline">A REPORTER DEFIES THE INVASION BEFORE THE EYES OF THE WORLD!</div>
           <p class="np-deck" id="npDeck">The entire planet holds its breath over these shots from the heart of chaos.</p>
@@ -6525,7 +6618,7 @@
 </div>
 
 <audio id="ingameBgmAudio" loop="" preload="auto" src=""></audio>
-<!--CRANK_GLB_BUNDLE_START--><script id="crankDayEmbeddedGlbBundle" type="application/json">{"version":2,"app":"CrankDay_v111","bundleId":"p_mybc14tv_s4hgb_gh","exportedAt":"2026-12-31T08:59:05.779Z","settings":{"glbReplaceAllBuildings":true,"glbMobileOptEnabled":false,"showLiveFpsHud":false,"showGlbHitboxes":false,"heroAnimSpeedMul":1.55,"heroFallbackToMainGlb":false,"hideStudio":true,"gameOnly":true},"slots":[{"key":"hero","slotIdx":0,"name":"hero_slot1__hero_slot1__ChibiCharacter-v1.glb","origBytes":431668,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"tpose_js","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/hero_slot1__hero_slot1__ChibiCharacter-v1.glb"},{"key":"hero","slotIdx":1,"name":"Aviator-v5.glb","origBytes":92404,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"tpose_js","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Aviator-v5.glb"},{"key":"hero","slotIdx":2,"name":"Explorer-v4.glb","origBytes":84176,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"tpose_js","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Explorer-v4.glb"},{"key":"hero","slotIdx":3,"name":"Astronaut-v3.glb","origBytes":88696,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"tpose_js","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Astronaut-v3.glb"},{"key":"hero","slotIdx":4,"name":"Dog-v2.glb","origBytes":82376,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"tpose_js","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Dog-v2.glb"},{"key":"hero","slotIdx":5,"name":"Popstar-v1.glb","origBytes":86640,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"tpose_js","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Popstar-v1.glb"},{"key":"hero_camera","slotIdx":0,"name":"Vintage_Camera-v3.glb","origBytes":874728,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"auto","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Vintage_Camera-v3.glb"},{"key":"alien_enemy","slotIdx":0,"name":"alien_enemy_slot1__Purple_Alien_Creature-v1.glb","origBytes":53588,"extraYaw":0,"scaleMul":1.35,"yOffset":-0.05,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/alien_enemy_slot1__Purple_Alien_Creature-v1.glb"},{"key":"damaged_car","slotIdx":0,"name":"Damaged_Blue_Car-v1.glb","origBytes":67904,"extraYaw":0,"scaleMul":1.2,"yOffset":-0.2,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_Blue_Car-v1.glb"},{"key":"damaged_car","slotIdx":1,"name":"Damaged_Yellow_Taxi-v1.glb","origBytes":64976,"extraYaw":0,"scaleMul":1.25,"yOffset":-0.15,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_Yellow_Taxi-v1.glb"},{"key":"damaged_car","slotIdx":2,"name":"Damaged_Blue_Car-v1.glb","origBytes":67904,"extraYaw":0,"scaleMul":1.2,"yOffset":-0.05,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_Blue_Car-v1.glb"},{"key":"bus","slotIdx":0,"name":"bus_slot2__Meshy_AI_Damaged_Blue_Bus_20261221_texture-v15.glb","origBytes":60640,"extraYaw":0,"scaleMul":1.35,"yOffset":-0.25,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/bus_slot2__Meshy_AI_Damaged_Blue_Bus_20261221_texture-v15.glb"},{"key":"bus","slotIdx":1,"name":"bus_slot2__Meshy_AI_Damaged_Blue_Bus_20261221_texture-v15.glb","origBytes":60640,"extraYaw":0,"scaleMul":1.35,"yOffset":-0.4,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/bus_slot2__Meshy_AI_Damaged_Blue_Bus_20261221_texture-v15.glb"},{"key":"park_shuttle","slotIdx":0,"name":"Meshy_AI_Damaged_Green_Safari_Bus_20261221_texture_fbx-v1-v2.glb","origBytes":73648,"extraYaw":0,"scaleMul":1.8,"yOffset":0.1,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Meshy_AI_Damaged_Green_Safari_Bus_20261221_texture_fbx-v1-v2.glb"},{"key":"metro_train","slotIdx":0,"name":"Damaged_Subway_Train-v1.glb","origBytes":67748,"extraYaw":3.141592653589793,"scaleMul":1.8,"yOffset":0,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_Subway_Train-v1.glb"},{"key":"suburb_van","slotIdx":0,"name":"Damaged_White_Deliver-v1.glb","origBytes":56356,"extraYaw":0,"scaleMul":1.4,"yOffset":-0.05,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_White_Deliver-v1.glb"},{"key":"ufo_sky","slotIdx":0,"name":"Purple_Flying_Saucer-v1.glb","origBytes":48972,"extraYaw":0,"scaleMul":0.75,"yOffset":-0.6,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Purple_Flying_Saucer-v1.glb"},{"key":"hunter_ufo","slotIdx":0,"name":"Purple_Flying_Saucer-v1.glb","origBytes":49948,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"auto","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Purple_Flying_Saucer-v1_106e.glb"},{"key":"tentacle_boss","slotIdx":0,"name":"Monst.glb","origBytes":1074976,"extraYaw":0,"scaleMul":1.15,"yOffset":0,"animMode":"auto","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Monst.glb"},{"key":"mothership","slotIdx":0,"name":"UFO_Fleet-v1.glb","origBytes":48288,"extraYaw":0,"scaleMul":1.65,"yOffset":0.2,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/UFO_Fleet-v1.glb"},{"key":"plane_crash","slotIdx":0,"name":"Stylized_Airplane-v1.glb","origBytes":51700,"extraYaw":0,"scaleMul":1.75,"yOffset":0.5,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Stylized_Airplane-v1.glb"},{"key":"drone_cam","slotIdx":0,"name":"White_Delivery_Drone-v1.glb","origBytes":56668,"extraYaw":0,"scaleMul":1,"yOffset":-0.1,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/White_Delivery_Drone-v1.glb"},{"key":"roadblock_urban","slotIdx":0,"name":"Damaged_White_Deliver-v1.glb","origBytes":56356,"extraYaw":0,"scaleMul":1.8,"yOffset":0.25,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_White_Deliver-v1.glb"},{"key":"roadblock_park","slotIdx":0,"name":"Leafy_Tree_Log_with_B-v12.glb","origBytes":36624,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"auto","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Leafy_Tree_Log_with_B-v12.glb"},{"key":"roadblock_metro","slotIdx":0,"name":"Construction_Barrier_-v1.glb","origBytes":54332,"extraYaw":0,"scaleMul":1.4,"yOffset":0.6,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Construction_Barrier_-v1.glb"},{"key":"roadblock_suburbs","slotIdx":0,"name":"Damaged_White_Deliver-v1.glb","origBytes":48784,"extraYaw":0,"scaleMul":1.6,"yOffset":0,"animMode":"auto","animSpeedMul":1.75,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_White_Deliver-v1_a0b4.glb"},{"key":"suburb_hedge","slotIdx":0,"name":"Detailed_Fence_with_F-v13.glb","origBytes":46344,"extraYaw":0,"scaleMul":1.8,"yOffset":0,"animMode":"auto","animSpeedMul":1.75,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Detailed_Fence_with_F-v13.glb"},{"key":"suburb_arch","slotIdx":0,"name":"Festival_Gate_with_Fl-v10.glb","origBytes":32912,"extraYaw":0,"scaleMul":1.1,"yOffset":-0.6,"animMode":"auto","animSpeedMul":1.75,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Festival_Gate_with_Fl-v10.glb"},{"key":"park_boulder","slotIdx":0,"name":"Stylized_Rocks_with_M-v1.glb","origBytes":58436,"extraYaw":0,"scaleMul":1.8,"yOffset":-0.05,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Stylized_Rocks_with_M-v1.glb"},{"key":"park_log","slotIdx":0,"name":"park_log_slot1__Tree_Log_with_Moss-v13.glb","origBytes":51752,"extraYaw":0,"scaleMul":1.3,"yOffset":0,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/park_log_slot1__Tree_Log_with_Moss-v13.glb"},{"key":"park_pergola","slotIdx":0,"name":"Plant_Archway_Gate-v1.glb","origBytes":54964,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Plant_Archway_Gate-v1.glb"},{"key":"falling_tree","slotIdx":0,"name":"falling_tree_slot1__Stylized_Tree_with_Ro-v4.glb","origBytes":3063204,"extraYaw":0,"scaleMul":1.75,"yOffset":-0.4,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/falling_tree_slot1__Stylized_Tree_with_Ro-v4.glb"},{"key":"apt_sofa","slotIdx":0,"name":"Blue_Sofa_with_Pillow-v1-v1.glb","origBytes":45460,"extraYaw":0,"scaleMul":1.4,"yOffset":0,"animMode":"auto","animSpeedMul":1.75,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Blue_Sofa_with_Pillow-v1-v1.glb"},{"key":"apt_table","slotIdx":0,"name":"Low_Coffee_Table_with-v11.glb","origBytes":30264,"extraYaw":0,"scaleMul":1.4,"yOffset":0,"animMode":"auto","animSpeedMul":1.75,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Low_Coffee_Table_with-v11.glb"},{"key":"metro_turnstile","slotIdx":0,"name":"Metro_Turnstile_Gates-v1.glb","origBytes":50888,"extraYaw":0,"scaleMul":1,"yOffset":-0.05,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Metro_Turnstile_Gates-v1.glb"},{"key":"const_pallet","slotIdx":0,"name":"Construction_Barrier_-v1.glb","origBytes":54332,"extraYaw":0,"scaleMul":1.3,"yOffset":-0.25,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Construction_Barrier_-v1.glb"},{"key":"const_scaffold","slotIdx":0,"name":"Wooden_Pier_Bridge-v1.glb","origBytes":46940,"extraYaw":0,"scaleMul":1.25,"yOffset":0.25,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Wooden_Pier_Bridge-v1.glb"},{"key":"under_jump","slotIdx":0,"name":"Construction_Barrier-v1.glb","origBytes":45564,"extraYaw":0,"scaleMul":1.2,"yOffset":0,"animMode":"auto","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Construction_Barrier-v1.glb"},{"key":"alien_bomb","slotIdx":0,"name":"Purple_Space_Bomb-v1.glb","origBytes":49864,"extraYaw":0,"scaleMul":1,"yOffset":0.2,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Purple_Space_Bomb-v1.glb"},{"key":"building","slotIdx":0,"name":"Brick_Building-v1.glb","origBytes":58244,"extraYaw":0,"scaleMul":1.3,"yOffset":0,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Brick_Building-v1.glb"},{"key":"building","slotIdx":3,"name":"Skyscraper_with_Anten-v1.glb","origBytes":53760,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"auto","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Skyscraper_with_Anten-v1.glb"},{"key":"tree_round","slotIdx":0,"name":"Stylized_Green_Tree-v1.glb","origBytes":66892,"extraYaw":0,"scaleMul":1,"yOffset":0.45,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Stylized_Green_Tree-v1.glb"},{"key":"tree_pine","slotIdx":0,"name":"Stylized_Pine_Tree-v2.glb","origBytes":75172,"extraYaw":0,"scaleMul":1,"yOffset":0.6,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Stylized_Pine_Tree-v2.glb"},{"key":"tree_blossom","slotIdx":0,"name":"Cherry_Blossom_Tree-v1 (1).glb","origBytes":73052,"extraYaw":0,"scaleMul":1,"yOffset":0.15,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Cherry_Blossom_Tree-v1_1_.glb"},{"key":"tree_maple","slotIdx":0,"name":"Stylized_Autumn_Tree-v1.glb","origBytes":72476,"extraYaw":0,"scaleMul":1,"yOffset":0.2,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Stylized_Autumn_Tree-v1.glb"},{"key":"park_gazebo","slotIdx":0,"name":"Park_Gazebo_Pavilion-v9.glb","origBytes":38204,"extraYaw":0,"scaleMul":1.55,"yOffset":0,"animMode":"auto","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Park_Gazebo_Pavilion-v9.glb"},{"key":"park_bench","slotIdx":0,"name":"Wooden_Pier_Bridge-v1.glb","origBytes":46940,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Wooden_Pier_Bridge-v1.glb"},{"key":"street_lamp","slotIdx":0,"name":"Traffic_Light-v1.glb","origBytes":46864,"extraYaw":0,"scaleMul":1,"yOffset":-0.05,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Traffic_Light-v1.glb"},{"key":"traffic_light","slotIdx":0,"name":"Traffic_Light-v1.glb","origBytes":46864,"extraYaw":0,"scaleMul":1,"yOffset":0.1,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Traffic_Light-v1.glb"}],"audioVolumes":{"bgm_ingame":0.25,"bgm_idle":0.38,"bgm_boss":0.25,"bgm_levitation":0.27,"bgm_knockout":0.48,"bgm_udrift":0.27,"bgm_corridor":0.24,"bgm_portal":0.48,"bgm_fever":0.3,"bgm_underwater":0.27,"sfxMove":0.7,"sfxExtremeSwipe":0.75,"sfxFootstep":0.28,"sfxImpact":0.8,"sfxBounce":0.78,"sfxJump":0.75,"sfxAirBreakthrough":0.28,"sfxFastFall":0.75,"sfxSlide":0.25,"sfxCarBounce":0.8,"sfxTableBounce":0.75,"sfxCloseCall":0.75,"sfxSideBump":0.41,"sfxKnockback":0.49,"sfxFirefly":0.65,"sfxPhotoSnap":0.85,"sfxPowerupPickup":0.55,"sfxShieldBreak":0.52,"sfxLifeLost":0.54,"sfxSecondChance":0.85,"sfxFeverStart":0.53,"sfxFeverEnd":0.55,"sfxGradeUp":0.35,"sfxFeatBadge":0.44,"sfxDogBark":0.29,"sfxPetReward":0.31,"sfxPoopPlop":0.8,"sfxExplosion":0.85,"sfxBombBeam":0.47,"sfxAlienLaser":0.49,"sfxAlienAppear":0.48,"sfxAlienSmallShot":0.15,"sfxAlienSmash":0.29,"sfxBoostAlienKill":0.67,"sfxBossCameraShot":0.33,"sfxBossOverloadCataclysm":0.25,"sfxVaporize":0.85,"sfxOctopusRoar":0.48,"sfxOctopusSmash":0.85,"sfxEventAlert":0.75,"sfxDroneZap":0.43,"sfxBuildingCollapse":0.67,"sfxClockTowerGong":0.85,"sfxFerrisWheelSnap":0.56,"sfxPlaneDive":0.75,"sfxCarWallCrash":0.52,"sfxHydrantPop":0.52,"sfxGlassRain":0.75,"sfxCarHorn":0.78,"sfxVehicleEngine":0.74,"sfxTransitHorn":0.75,"sfxTrainDerail":0.8,"sfxZiplineGrab":0.8,"sfxZiplineBreathCatch":0.85,"sfxZiplineSpark":0.65,"sfxZiplineRelease":0.75,"sfxUDriftAlert":0.31,"sfxOilStart":0.82,"sfxUDriftSlide":0.23,"sfxOilTap":0.75,"sfxOilWin":0.8,"sfxCorridorEnter":0.82,"sfxCorridorTarget":0.74,"sfxCorridorPerfect":0.31,"sfxCorridorExit":0.76,"sfxWaterPlunge":0.37,"sfxSwimStroke":0.7,"sfxWaterEmerge":0.4,"sfxHydrantWaterLaunch":0.36,"sfxGeyserBoost":0.8,"sfxGrindSpark":0.65,"sfxMothershipFlyby":0.31,"sfxUfoFlybyIngame":0.38,"sfxDialoguePop":0.38,"sfxStartButton":0.85,"sfxPlayButton":0.85,"sfxDiveTravelling":0.8,"sfxTutoStepOk":0.08,"sfxTutoComplete":0.8,"sfxCrowdPanic":0.05,"sfxFirstAlienLevitation":0,"sfxMassLevitation":0.37,"sfxPortalEnter":0.84,"sfxPortalExit":0.84},"audioSlots":[{"key":"sfxDialoguePop","name":"750609__deadrobotmusic__notification-sound-3.wav","mime":"audio/wav","volume":0.38,"trimStart":0,"trimEnd":0,"origBytes":7911,"url":"assets/audio/750609__deadrobotmusic__notification-sound-3.wav"},{"key":"sfxMothershipFlyby","name":"ufo_chaos_mayday_v3.mp3","mime":"audio/wav","volume":0.31,"trimStart":0,"trimEnd":0,"origBytes":231569,"url":"assets/audio/ufo_chaos_mayday_v3.wav"},{"key":"sfxStartButton","name":"start_button.ogg","mime":"audio/ogg","volume":0.85,"trimStart":0,"trimEnd":0,"origBytes":11505,"url":"assets/audio/start_button.ogg"},{"key":"sfxUfoFlybyIngame","name":"750609__deadrobotmusic__notification-sound-3.wav","mime":"audio/wav","volume":0.38,"trimStart":0,"trimEnd":0,"origBytes":7911,"url":"assets/audio/750609__deadrobotmusic__notification-sound-3.wav"},{"key":"bgm_boss","name":"afro_boss_apercu.mp3","mime":"audio/wav","volume":0.25,"trimStart":0,"trimEnd":22,"origBytes":311339,"url":"assets/audio/afro_boss_apercu.wav"},{"key":"bgm_corridor","name":"afro_boost.ogg","mime":"audio/ogg","volume":0.24,"trimStart":0,"trimEnd":0,"origBytes":163462,"url":"assets/audio/afro_boost.ogg"},{"key":"bgm_fever","name":"boost_frenetique.ogg","mime":"audio/ogg","volume":0.3,"trimStart":0,"trimEnd":0,"origBytes":196559,"url":"assets/audio/boost_frenetique.ogg"},{"key":"bgm_ingame","name":"afro_boucle_complete.ogg","mime":"audio/wav","volume":0.25,"trimStart":0,"trimEnd":0,"origBytes":1365803,"url":"assets/audio/afro_boucle_complete.wav"},{"key":"bgm_knockout","name":"gameover.mp3","mime":"audio/mpeg","volume":0.48,"trimStart":0,"trimEnd":3,"origBytes":84213,"url":"assets/audio/gameover.mp3"},{"key":"bgm_levitation","name":"levitation_alien.ogg","mime":"audio/ogg","volume":0.27,"trimStart":0,"trimEnd":0,"origBytes":143184,"url":"assets/audio/levitation_alien.ogg"},{"key":"bgm_udrift","name":"afro_boost.ogg","mime":"audio/ogg","volume":0.27,"trimStart":0,"trimEnd":12,"origBytes":163462,"url":"assets/audio/afro_boost.ogg"},{"key":"bgm_underwater","name":"afro_ocean_apercu.mp3","mime":"audio/wav","volume":0.27,"trimStart":0,"trimEnd":35.5,"origBytes":392043,"url":"assets/audio/afro_ocean_apercu.wav"},{"key":"sfxAirBreakthrough","name":"379472__vandale__wind5_cut.wav","mime":"audio/wav","volume":0.28,"trimStart":0,"trimEnd":0,"origBytes":124844,"url":"assets/audio/379472__vandale__wind5_cut.wav"},{"key":"sfxAlienAppear","name":"levitation_alien.ogg","mime":"audio/ogg","volume":0.48,"trimStart":0,"trimEnd":0,"origBytes":143184,"url":"assets/audio/levitation_alien.ogg"},{"key":"sfxAlienLaser","name":"73226__chipfork71__laser04rev.wav","mime":"audio/wav","volume":0.49,"trimStart":1.2,"trimEnd":1.65,"origBytes":30920,"url":"assets/audio/73226__chipfork71__laser04rev.wav"},{"key":"sfxAlienSmallShot","name":"73226__chipfork71__laser04rev.wav","mime":"audio/wav","volume":0.15,"trimStart":0.8,"trimEnd":0,"origBytes":30920,"url":"assets/audio/73226__chipfork71__laser04rev.wav"},{"key":"sfxAlienSmash","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.29,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxBombBeam","name":"811935__justwatson64__fantasy-laser-cannon.wav","mime":"audio/wav","volume":0.47,"trimStart":0,"trimEnd":0.55,"origBytes":11080,"url":"assets/audio/811935__justwatson64__fantasy-laser-cannon.wav"},{"key":"sfxBoostAlienKill","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.67,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxBossCameraShot","name":"317767__jalastram__sfx_explosion_14.wav","mime":"audio/wav","volume":0.33,"trimStart":0,"trimEnd":0,"origBytes":38061,"url":"assets/audio/317767__jalastram__sfx_explosion_14.wav"},{"key":"sfxBossOverloadCataclysm","name":"317767__jalastram__sfx_explosion_14.wav","mime":"audio/wav","volume":0.25,"trimStart":0,"trimEnd":0,"origBytes":38061,"url":"assets/audio/317767__jalastram__sfx_explosion_14.wav"},{"key":"sfxBuildingCollapse","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.67,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxCarWallCrash","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.52,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxCorridorEnter","name":"afro_boost.ogg","mime":"audio/ogg","volume":0.82,"trimStart":0,"trimEnd":0,"origBytes":163462,"url":"assets/audio/afro_boost.ogg"},{"key":"sfxCorridorPerfect","name":"success.ogg","mime":"audio/ogg","volume":0.31,"trimStart":0,"trimEnd":0,"origBytes":11426,"url":"assets/audio/success.ogg"},{"key":"sfxCorridorTarget","name":"Voix 261227_222217.m4a","mime":"audio/x-m4a","volume":0.74,"trimStart":0,"trimEnd":0,"origBytes":35586,"url":"assets/audio/Voix_261227_222217.3gp"},{"key":"sfxCrowdPanic","name":"455789__kyles__kids-shout-playing-alley-corner-echo-with-nearby-passing-street-traffic-quebecois-verdun-montreal-canada_cut.wav","mime":"audio/wav","volume":0.05,"trimStart":0,"trimEnd":0,"origBytes":372137,"url":"assets/audio/455789__kyles__kids-shout-playing-alley-corner-echo-with-nea.wav"},{"key":"sfxDogBark","name":"418108__crazymonke9__dog-tripple-bark_cut.wav","mime":"audio/wav","volume":0.29,"trimStart":0,"trimEnd":0,"origBytes":62444,"url":"assets/audio/418108__crazymonke9__dog-tripple-bark_cut.wav"},{"key":"sfxDroneZap","name":"73226__chipfork71__laser04rev_cut.wav","mime":"audio/wav","volume":0.43,"trimStart":0,"trimEnd":0,"origBytes":74444,"url":"assets/audio/73226__chipfork71__laser04rev_cut.wav"},{"key":"sfxExplosion","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.85,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxFeatBadge","name":"upgrade_badge.ogg","mime":"audio/ogg","volume":0.44,"trimStart":0,"trimEnd":0,"origBytes":28154,"url":"assets/audio/upgrade_badge.ogg"},{"key":"sfxFerrisWheelSnap","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.56,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxFeverEnd","name":"boost_sortie.ogg","mime":"audio/ogg","volume":0.55,"trimStart":0,"trimEnd":0,"origBytes":14344,"url":"assets/audio/boost_sortie.ogg"},{"key":"sfxFeverStart","name":"boost_entree.ogg","mime":"audio/ogg","volume":0.53,"trimStart":0,"trimEnd":0,"origBytes":17777,"url":"assets/audio/boost_entree.ogg"},{"key":"sfxFirstAlienLevitation","name":"levitation_alien.ogg","mime":"audio/ogg","volume":0,"trimStart":0,"trimEnd":0,"origBytes":143184,"url":"assets/audio/levitation_alien.ogg"},{"key":"sfxGeyserBoost","name":"Voix 261227_142422.m4a","mime":"audio/x-m4a","volume":0.8,"trimStart":0,"trimEnd":0,"origBytes":44007,"url":"assets/audio/Voix_261227_142422.3gp"},{"key":"sfxGradeUp","name":"upgrade_niveau_cut.wav","mime":"audio/wav","volume":0.35,"trimStart":0,"trimEnd":0,"origBytes":69642,"url":"assets/audio/upgrade_niveau_cut.wav"},{"key":"sfxGrindSpark","name":"Voix 261227_222235.m4a","mime":"audio/x-m4a","volume":0.65,"trimStart":0,"trimEnd":0,"origBytes":48057,"url":"assets/audio/Voix_261227_222235.3gp"},{"key":"sfxHydrantPop","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.52,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxHydrantWaterLaunch","name":"Voix 261227_142401.m4a","mime":"audio/x-m4a","volume":0.36,"trimStart":0,"trimEnd":0,"origBytes":55989,"url":"assets/audio/Voix_261227_142401.3gp"},{"key":"sfxImpact","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.8,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxKnockback","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.49,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxLifeLost","name":"perte_de_vie.ogg","mime":"audio/ogg","volume":0.54,"trimStart":0,"trimEnd":0.1,"origBytes":12983,"url":"assets/audio/perte_de_vie.ogg"},{"key":"sfxMassLevitation","name":"levitation_alien.ogg","mime":"audio/ogg","volume":0.37,"trimStart":0,"trimEnd":0,"origBytes":143184,"url":"assets/audio/levitation_alien.ogg"},{"key":"sfxOctopusRoar","name":"48168__larsyyy__alien (1).wav","mime":"audio/wav","volume":0.48,"trimStart":0,"trimEnd":0,"origBytes":58575,"url":"assets/audio/48168__larsyyy__alien_1_.wav"},{"key":"sfxOilStart","name":"Voix 261227_222156.m4a","mime":"audio/x-m4a","volume":0.82,"trimStart":0,"trimEnd":0,"origBytes":54657,"url":"assets/audio/Voix_261227_222156.3gp"},{"key":"sfxOilWin","name":"success.ogg","mime":"audio/ogg","volume":0.8,"trimStart":0,"trimEnd":0,"origBytes":11426,"url":"assets/audio/success.ogg"},{"key":"sfxPetReward","name":"418108__crazymonke9__dog-tripple-bark_cut.wav","mime":"audio/wav","volume":0.31,"trimStart":0,"trimEnd":0,"origBytes":50444,"url":"assets/audio/418108__crazymonke9__dog-tripple-bark_cut_8cf5.wav"},{"key":"sfxPlaneDive","name":"643059__erdieliacik__plane-passing-by_cut.wav","mime":"audio/wav","volume":0.75,"trimStart":0,"trimEnd":0,"origBytes":120767,"url":"assets/audio/643059__erdieliacik__plane-passing-by_cut.wav"},{"key":"sfxPoopPlop","name":"upgrade_badge_cut.wav","mime":"audio/wav","volume":0.8,"trimStart":0,"trimEnd":0,"origBytes":64844,"url":"assets/audio/upgrade_badge_cut.wav"},{"key":"sfxPowerupPickup","name":"prise_boost.ogg","mime":"audio/ogg","volume":0.55,"trimStart":0,"trimEnd":0.6,"origBytes":11425,"url":"assets/audio/prise_boost.ogg"},{"key":"sfxShieldBreak","name":"bouclier_brise.ogg","mime":"audio/ogg","volume":0.52,"trimStart":0,"trimEnd":0,"origBytes":14649,"url":"assets/audio/bouclier_brise.ogg"},{"key":"sfxSideBump","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.41,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxSlide","name":"Voix 261227_135934.m4a","mime":"audio/x-m4a","volume":0.25,"trimStart":0,"trimEnd":0,"origBytes":33033,"url":"assets/audio/Voix_261227_135934.3gp"},{"key":"sfxTutoComplete","name":"upgrade_badge.ogg","mime":"audio/ogg","volume":0.8,"trimStart":0,"trimEnd":2,"origBytes":28154,"url":"assets/audio/upgrade_badge.ogg"},{"key":"sfxTutoStepOk","name":"success.ogg","mime":"audio/ogg","volume":0.08,"trimStart":0,"trimEnd":0,"origBytes":11426,"url":"assets/audio/success.ogg"},{"key":"sfxUDriftAlert","name":"danger_zone_alert.ogg","mime":"audio/ogg","volume":0.31,"trimStart":0,"trimEnd":0,"origBytes":24981,"url":"assets/audio/danger_zone_alert.ogg"},{"key":"sfxUDriftSlide","name":"733079__rossvanderh__oil-in-the-fryer-7_cut.wav","mime":"audio/wav","volume":0.23,"trimStart":0,"trimEnd":0,"origBytes":135100,"url":"assets/audio/733079__rossvanderh__oil-in-the-fryer-7_cut.wav"},{"key":"sfxWaterEmerge","name":"Voix 261227_142335.m4a","mime":"audio/x-m4a","volume":0.4,"trimStart":0,"trimEnd":0,"origBytes":40084,"url":"assets/audio/Voix_261227_142335.3gp"},{"key":"sfxWaterPlunge","name":"850296__designerschoice__toonmisc-blue-snowball-microphone-cu_drum-ocean-splash-water-imitation_nicholas-judy_tdc.wav","mime":"audio/wav","volume":0.37,"trimStart":0,"trimEnd":0,"origBytes":216680,"url":"assets/audio/850296__designerschoice__toonmisc-blue-snowball-microphone-c.wav"},{"key":"sfxZiplineBreathCatch","name":"Voix 261227_222127.m4a","mime":"audio/x-m4a","volume":0.85,"trimStart":0,"trimEnd":0,"origBytes":43189,"url":"assets/audio/Voix_261227_222127.3gp"},{"key":"sfxZiplineGrab","name":"Voix 261227_141830.m4a","mime":"audio/x-m4a","volume":0.8,"trimStart":0,"trimEnd":0,"origBytes":35937,"url":"assets/audio/Voix_261227_141830.3gp"},{"key":"sfxZiplineRelease","name":"Voix 261227_222101.m4a","mime":"audio/x-m4a","volume":0.75,"trimStart":0,"trimEnd":0,"origBytes":55065,"url":"assets/audio/Voix_261227_222101.3gp"},{"key":"sfxZiplineSpark","name":"Voix 261227_222139.m4a","mime":"audio/x-m4a","volume":0.65,"trimStart":0,"trimEnd":0,"origBytes":75160,"url":"assets/audio/Voix_261227_222139.3gp"}]}</script><!--CRANK_GLB_BUNDLE_END-->
+<!--CRANK_GLB_BUNDLE_START--><script id="crankDayEmbeddedGlbBundle" type="application/json">{"version":2,"app":"CrankDay_v111","bundleId":"p_mybcwjuk_491gp_gh","exportedAt":"2026-12-31T09:23:31.580Z","settings":{"glbReplaceAllBuildings":true,"glbMobileOptEnabled":false,"showLiveFpsHud":false,"showGlbHitboxes":false,"heroAnimSpeedMul":1.55,"heroFallbackToMainGlb":false,"hideStudio":true,"gameOnly":true},"slots":[{"key":"hero","slotIdx":0,"name":"hero_slot1__hero_slot1__ChibiCharacter-v1.glb","origBytes":431668,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"tpose_js","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/hero_slot1__hero_slot1__ChibiCharacter-v1.glb"},{"key":"hero","slotIdx":1,"name":"Aviator-v5.glb","origBytes":92404,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"tpose_js","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Aviator-v5.glb"},{"key":"hero","slotIdx":2,"name":"Explorer-v4.glb","origBytes":84176,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"tpose_js","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Explorer-v4.glb"},{"key":"hero","slotIdx":3,"name":"Astronaut-v3.glb","origBytes":88696,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"tpose_js","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Astronaut-v3.glb"},{"key":"hero","slotIdx":4,"name":"Dog-v2.glb","origBytes":82376,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"tpose_js","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Dog-v2.glb"},{"key":"hero","slotIdx":5,"name":"Popstar-v1.glb","origBytes":86640,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"tpose_js","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Popstar-v1.glb"},{"key":"hero_camera","slotIdx":0,"name":"Vintage_Camera-v3.glb","origBytes":874728,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"auto","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Vintage_Camera-v3.glb"},{"key":"alien_enemy","slotIdx":0,"name":"alien_enemy_slot1__Purple_Alien_Creature-v1.glb","origBytes":53588,"extraYaw":0,"scaleMul":1.35,"yOffset":-0.05,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/alien_enemy_slot1__Purple_Alien_Creature-v1.glb"},{"key":"damaged_car","slotIdx":0,"name":"Damaged_Blue_Car-v1.glb","origBytes":67904,"extraYaw":0,"scaleMul":1.2,"yOffset":-0.2,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_Blue_Car-v1.glb"},{"key":"damaged_car","slotIdx":1,"name":"Damaged_Yellow_Taxi-v1.glb","origBytes":64976,"extraYaw":0,"scaleMul":1.25,"yOffset":-0.15,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_Yellow_Taxi-v1.glb"},{"key":"damaged_car","slotIdx":2,"name":"Damaged_Blue_Car-v1.glb","origBytes":67904,"extraYaw":0,"scaleMul":1.2,"yOffset":-0.05,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_Blue_Car-v1.glb"},{"key":"bus","slotIdx":0,"name":"bus_slot2__Meshy_AI_Damaged_Blue_Bus_20261221_texture-v15.glb","origBytes":60640,"extraYaw":0,"scaleMul":1.35,"yOffset":-0.25,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/bus_slot2__Meshy_AI_Damaged_Blue_Bus_20261221_texture-v15.glb"},{"key":"bus","slotIdx":1,"name":"bus_slot2__Meshy_AI_Damaged_Blue_Bus_20261221_texture-v15.glb","origBytes":60640,"extraYaw":0,"scaleMul":1.35,"yOffset":-0.4,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/bus_slot2__Meshy_AI_Damaged_Blue_Bus_20261221_texture-v15.glb"},{"key":"park_shuttle","slotIdx":0,"name":"Meshy_AI_Damaged_Green_Safari_Bus_20261221_texture_fbx-v1-v2.glb","origBytes":73648,"extraYaw":0,"scaleMul":1.8,"yOffset":0.1,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Meshy_AI_Damaged_Green_Safari_Bus_20261221_texture_fbx-v1-v2.glb"},{"key":"metro_train","slotIdx":0,"name":"Damaged_Subway_Train-v1.glb","origBytes":67748,"extraYaw":3.141592653589793,"scaleMul":1.8,"yOffset":0,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_Subway_Train-v1.glb"},{"key":"suburb_van","slotIdx":0,"name":"Damaged_White_Deliver-v1.glb","origBytes":56356,"extraYaw":0,"scaleMul":1.4,"yOffset":-0.05,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_White_Deliver-v1.glb"},{"key":"ufo_sky","slotIdx":0,"name":"Purple_Flying_Saucer-v1.glb","origBytes":48972,"extraYaw":0,"scaleMul":0.75,"yOffset":-0.6,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Purple_Flying_Saucer-v1.glb"},{"key":"hunter_ufo","slotIdx":0,"name":"Purple_Flying_Saucer-v1.glb","origBytes":49948,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"auto","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Purple_Flying_Saucer-v1_106e.glb"},{"key":"tentacle_boss","slotIdx":0,"name":"Monst.glb","origBytes":1074976,"extraYaw":0,"scaleMul":1.15,"yOffset":0,"animMode":"auto","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Monst.glb"},{"key":"mothership","slotIdx":0,"name":"UFO_Fleet-v1.glb","origBytes":48288,"extraYaw":0,"scaleMul":1.65,"yOffset":0.2,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/UFO_Fleet-v1.glb"},{"key":"plane_crash","slotIdx":0,"name":"Stylized_Airplane-v1.glb","origBytes":51700,"extraYaw":0,"scaleMul":1.75,"yOffset":0.5,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Stylized_Airplane-v1.glb"},{"key":"drone_cam","slotIdx":0,"name":"White_Delivery_Drone-v1.glb","origBytes":56668,"extraYaw":0,"scaleMul":1,"yOffset":-0.1,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/White_Delivery_Drone-v1.glb"},{"key":"roadblock_urban","slotIdx":0,"name":"Damaged_White_Deliver-v1.glb","origBytes":56356,"extraYaw":0,"scaleMul":1.8,"yOffset":0.25,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_White_Deliver-v1.glb"},{"key":"roadblock_park","slotIdx":0,"name":"Leafy_Tree_Log_with_B-v12.glb","origBytes":36624,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"auto","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Leafy_Tree_Log_with_B-v12.glb"},{"key":"roadblock_metro","slotIdx":0,"name":"Construction_Barrier_-v1.glb","origBytes":54332,"extraYaw":0,"scaleMul":1.4,"yOffset":0.6,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Construction_Barrier_-v1.glb"},{"key":"roadblock_suburbs","slotIdx":0,"name":"Damaged_White_Deliver-v1.glb","origBytes":48784,"extraYaw":0,"scaleMul":1.6,"yOffset":0,"animMode":"auto","animSpeedMul":1.75,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Damaged_White_Deliver-v1_a0b4.glb"},{"key":"suburb_hedge","slotIdx":0,"name":"Detailed_Fence_with_F-v13.glb","origBytes":46344,"extraYaw":0,"scaleMul":1.8,"yOffset":0,"animMode":"auto","animSpeedMul":1.75,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Detailed_Fence_with_F-v13.glb"},{"key":"suburb_arch","slotIdx":0,"name":"Festival_Gate_with_Fl-v10.glb","origBytes":32912,"extraYaw":0,"scaleMul":1.1,"yOffset":-0.6,"animMode":"auto","animSpeedMul":1.75,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Festival_Gate_with_Fl-v10.glb"},{"key":"park_boulder","slotIdx":0,"name":"Stylized_Rocks_with_M-v1.glb","origBytes":58436,"extraYaw":0,"scaleMul":1.8,"yOffset":-0.05,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Stylized_Rocks_with_M-v1.glb"},{"key":"park_log","slotIdx":0,"name":"park_log_slot1__Tree_Log_with_Moss-v13.glb","origBytes":51752,"extraYaw":0,"scaleMul":1.3,"yOffset":0,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/park_log_slot1__Tree_Log_with_Moss-v13.glb"},{"key":"park_pergola","slotIdx":0,"name":"Plant_Archway_Gate-v1.glb","origBytes":54964,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Plant_Archway_Gate-v1.glb"},{"key":"falling_tree","slotIdx":0,"name":"falling_tree_slot1__Stylized_Tree_with_Ro-v4.glb","origBytes":3063204,"extraYaw":0,"scaleMul":1.75,"yOffset":-0.4,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/falling_tree_slot1__Stylized_Tree_with_Ro-v4.glb"},{"key":"apt_sofa","slotIdx":0,"name":"Blue_Sofa_with_Pillow-v1-v1.glb","origBytes":45460,"extraYaw":0,"scaleMul":1.4,"yOffset":0,"animMode":"auto","animSpeedMul":1.75,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Blue_Sofa_with_Pillow-v1-v1.glb"},{"key":"apt_table","slotIdx":0,"name":"Low_Coffee_Table_with-v11.glb","origBytes":30264,"extraYaw":0,"scaleMul":1.4,"yOffset":0,"animMode":"auto","animSpeedMul":1.75,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Low_Coffee_Table_with-v11.glb"},{"key":"metro_turnstile","slotIdx":0,"name":"Metro_Turnstile_Gates-v1.glb","origBytes":50888,"extraYaw":0,"scaleMul":1,"yOffset":-0.05,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Metro_Turnstile_Gates-v1.glb"},{"key":"const_pallet","slotIdx":0,"name":"Construction_Barrier_-v1.glb","origBytes":54332,"extraYaw":0,"scaleMul":1.3,"yOffset":-0.25,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Construction_Barrier_-v1.glb"},{"key":"const_scaffold","slotIdx":0,"name":"Wooden_Pier_Bridge-v1.glb","origBytes":46940,"extraYaw":0,"scaleMul":1.25,"yOffset":0.25,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Wooden_Pier_Bridge-v1.glb"},{"key":"under_jump","slotIdx":0,"name":"Construction_Barrier-v1.glb","origBytes":45564,"extraYaw":0,"scaleMul":1.2,"yOffset":0,"animMode":"auto","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Construction_Barrier-v1.glb"},{"key":"alien_bomb","slotIdx":0,"name":"Purple_Space_Bomb-v1.glb","origBytes":49864,"extraYaw":0,"scaleMul":1,"yOffset":0.2,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Purple_Space_Bomb-v1.glb"},{"key":"building","slotIdx":0,"name":"Brick_Building-v1.glb","origBytes":58244,"extraYaw":0,"scaleMul":1.3,"yOffset":0,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Brick_Building-v1.glb"},{"key":"building","slotIdx":3,"name":"Skyscraper_with_Anten-v1.glb","origBytes":53760,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"auto","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Skyscraper_with_Anten-v1.glb"},{"key":"tree_round","slotIdx":0,"name":"Stylized_Green_Tree-v1.glb","origBytes":66892,"extraYaw":0,"scaleMul":1,"yOffset":0.45,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Stylized_Green_Tree-v1.glb"},{"key":"tree_pine","slotIdx":0,"name":"Stylized_Pine_Tree-v2.glb","origBytes":75172,"extraYaw":0,"scaleMul":1,"yOffset":0.6,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Stylized_Pine_Tree-v2.glb"},{"key":"tree_blossom","slotIdx":0,"name":"Cherry_Blossom_Tree-v1 (1).glb","origBytes":73052,"extraYaw":0,"scaleMul":1,"yOffset":0.15,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Cherry_Blossom_Tree-v1_1_.glb"},{"key":"tree_maple","slotIdx":0,"name":"Stylized_Autumn_Tree-v1.glb","origBytes":72476,"extraYaw":0,"scaleMul":1,"yOffset":0.2,"animMode":"auto","animSpeedMul":1.45,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Stylized_Autumn_Tree-v1.glb"},{"key":"park_gazebo","slotIdx":0,"name":"Park_Gazebo_Pavilion-v9.glb","origBytes":38204,"extraYaw":0,"scaleMul":1.55,"yOffset":0,"animMode":"auto","animSpeedMul":1.55,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Park_Gazebo_Pavilion-v9.glb"},{"key":"park_bench","slotIdx":0,"name":"Wooden_Pier_Bridge-v1.glb","origBytes":46940,"extraYaw":0,"scaleMul":1,"yOffset":0,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Wooden_Pier_Bridge-v1.glb"},{"key":"street_lamp","slotIdx":0,"name":"Traffic_Light-v1.glb","origBytes":46864,"extraYaw":0,"scaleMul":1,"yOffset":-0.05,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Traffic_Light-v1.glb"},{"key":"traffic_light","slotIdx":0,"name":"Traffic_Light-v1.glb","origBytes":46864,"extraYaw":0,"scaleMul":1,"yOffset":0.1,"animMode":"auto","animSpeedMul":1.5,"armRelaxDeg":0,"bendSign":1,"autoFistBones":true,"fingerCurlMode":"inward","camMode":"auto","boneOverrides":{},"synthRequestKeys":[],"url":"assets/glb/Traffic_Light-v1.glb"}],"audioVolumes":{"bgm_ingame":0.25,"bgm_idle":0.38,"bgm_boss":0.25,"bgm_levitation":0.27,"bgm_knockout":0.48,"bgm_udrift":0.27,"bgm_corridor":0.24,"bgm_portal":0.48,"bgm_fever":0.3,"bgm_underwater":0.27,"sfxMove":0.7,"sfxExtremeSwipe":0.75,"sfxFootstep":0.28,"sfxImpact":0.8,"sfxBounce":0.78,"sfxJump":0.75,"sfxAirBreakthrough":0.28,"sfxFastFall":0.75,"sfxSlide":0.25,"sfxCarBounce":0.8,"sfxTableBounce":0.75,"sfxCloseCall":0.75,"sfxSideBump":0.41,"sfxKnockback":0.49,"sfxFirefly":0.65,"sfxPhotoSnap":0.85,"sfxPowerupPickup":0.55,"sfxShieldBreak":0.52,"sfxLifeLost":0.54,"sfxSecondChance":0.85,"sfxFeverStart":0.53,"sfxFeverEnd":0.55,"sfxGradeUp":0.35,"sfxFeatBadge":0.44,"sfxDogBark":0.29,"sfxPetReward":0.31,"sfxPoopPlop":0.8,"sfxExplosion":0.85,"sfxBombBeam":0.47,"sfxAlienLaser":0.49,"sfxAlienAppear":0.48,"sfxAlienSmallShot":0.15,"sfxAlienSmash":0.29,"sfxBoostAlienKill":0.67,"sfxBossCameraShot":0.33,"sfxBossOverloadCataclysm":0.25,"sfxVaporize":0.85,"sfxOctopusRoar":0.48,"sfxOctopusSmash":0.85,"sfxEventAlert":0.75,"sfxDroneZap":0.43,"sfxBuildingCollapse":0.67,"sfxClockTowerGong":0.85,"sfxFerrisWheelSnap":0.56,"sfxPlaneDive":0.75,"sfxCarWallCrash":0.52,"sfxHydrantPop":0.52,"sfxGlassRain":0.75,"sfxCarHorn":0.78,"sfxVehicleEngine":0.74,"sfxTransitHorn":0.75,"sfxTrainDerail":0.8,"sfxZiplineGrab":0.8,"sfxZiplineBreathCatch":0.85,"sfxZiplineSpark":0.65,"sfxZiplineRelease":0.75,"sfxUDriftAlert":0.31,"sfxOilStart":0.82,"sfxUDriftSlide":0.23,"sfxOilTap":0.75,"sfxOilWin":0.8,"sfxCorridorEnter":0.82,"sfxCorridorTarget":0.74,"sfxCorridorPerfect":0.31,"sfxCorridorExit":0.76,"sfxWaterPlunge":0.37,"sfxSwimStroke":0.7,"sfxWaterEmerge":0.4,"sfxHydrantWaterLaunch":0.36,"sfxGeyserBoost":0.8,"sfxGrindSpark":0.65,"sfxMothershipFlyby":0.31,"sfxUfoFlybyIngame":0.38,"sfxDialoguePop":0.38,"sfxStartButton":0.85,"sfxPlayButton":0.85,"sfxDiveTravelling":0.8,"sfxTutoStepOk":0.08,"sfxTutoComplete":0.8,"sfxCrowdPanic":0.05,"sfxFirstAlienLevitation":0,"sfxMassLevitation":0.37,"sfxPortalEnter":0.84,"sfxPortalExit":0.84},"audioSlots":[{"key":"sfxDialoguePop","name":"750609__deadrobotmusic__notification-sound-3.wav","mime":"audio/wav","volume":0.38,"trimStart":0,"trimEnd":0,"origBytes":7911,"url":"assets/audio/750609__deadrobotmusic__notification-sound-3.wav"},{"key":"sfxMothershipFlyby","name":"ufo_chaos_mayday_v3.mp3","mime":"audio/wav","volume":0.31,"trimStart":0,"trimEnd":0,"origBytes":231569,"url":"assets/audio/ufo_chaos_mayday_v3.wav"},{"key":"sfxStartButton","name":"start_button.ogg","mime":"audio/ogg","volume":0.85,"trimStart":0,"trimEnd":0,"origBytes":11505,"url":"assets/audio/start_button.ogg"},{"key":"sfxUfoFlybyIngame","name":"750609__deadrobotmusic__notification-sound-3.wav","mime":"audio/wav","volume":0.38,"trimStart":0,"trimEnd":0,"origBytes":7911,"url":"assets/audio/750609__deadrobotmusic__notification-sound-3.wav"},{"key":"bgm_boss","name":"afro_boss_apercu.mp3","mime":"audio/wav","volume":0.25,"trimStart":0,"trimEnd":22,"origBytes":311339,"url":"assets/audio/afro_boss_apercu.wav"},{"key":"bgm_corridor","name":"afro_boost.ogg","mime":"audio/ogg","volume":0.24,"trimStart":0,"trimEnd":0,"origBytes":163462,"url":"assets/audio/afro_boost.ogg"},{"key":"bgm_fever","name":"boost_frenetique.ogg","mime":"audio/ogg","volume":0.3,"trimStart":0,"trimEnd":0,"origBytes":196559,"url":"assets/audio/boost_frenetique.ogg"},{"key":"bgm_ingame","name":"afro_boucle_complete.ogg","mime":"audio/wav","volume":0.25,"trimStart":0,"trimEnd":0,"origBytes":1365803,"url":"assets/audio/afro_boucle_complete.wav"},{"key":"bgm_knockout","name":"gameover.mp3","mime":"audio/mpeg","volume":0.48,"trimStart":0,"trimEnd":3,"origBytes":84213,"url":"assets/audio/gameover.mp3"},{"key":"bgm_levitation","name":"levitation_alien.ogg","mime":"audio/ogg","volume":0.27,"trimStart":0,"trimEnd":0,"origBytes":143184,"url":"assets/audio/levitation_alien.ogg"},{"key":"bgm_udrift","name":"afro_boost.ogg","mime":"audio/ogg","volume":0.27,"trimStart":0,"trimEnd":12,"origBytes":163462,"url":"assets/audio/afro_boost.ogg"},{"key":"bgm_underwater","name":"afro_ocean_apercu.mp3","mime":"audio/wav","volume":0.27,"trimStart":0,"trimEnd":35.5,"origBytes":392043,"url":"assets/audio/afro_ocean_apercu.wav"},{"key":"sfxAirBreakthrough","name":"379472__vandale__wind5_cut.wav","mime":"audio/wav","volume":0.28,"trimStart":0,"trimEnd":0,"origBytes":124844,"url":"assets/audio/379472__vandale__wind5_cut.wav"},{"key":"sfxAlienAppear","name":"levitation_alien.ogg","mime":"audio/ogg","volume":0.48,"trimStart":0,"trimEnd":0,"origBytes":143184,"url":"assets/audio/levitation_alien.ogg"},{"key":"sfxAlienLaser","name":"73226__chipfork71__laser04rev.wav","mime":"audio/wav","volume":0.49,"trimStart":1.2,"trimEnd":1.65,"origBytes":30920,"url":"assets/audio/73226__chipfork71__laser04rev.wav"},{"key":"sfxAlienSmallShot","name":"73226__chipfork71__laser04rev.wav","mime":"audio/wav","volume":0.15,"trimStart":0.8,"trimEnd":0,"origBytes":30920,"url":"assets/audio/73226__chipfork71__laser04rev.wav"},{"key":"sfxAlienSmash","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.29,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxBombBeam","name":"811935__justwatson64__fantasy-laser-cannon.wav","mime":"audio/wav","volume":0.47,"trimStart":0,"trimEnd":0.55,"origBytes":11080,"url":"assets/audio/811935__justwatson64__fantasy-laser-cannon.wav"},{"key":"sfxBoostAlienKill","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.67,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxBossCameraShot","name":"317767__jalastram__sfx_explosion_14.wav","mime":"audio/wav","volume":0.33,"trimStart":0,"trimEnd":0,"origBytes":38061,"url":"assets/audio/317767__jalastram__sfx_explosion_14.wav"},{"key":"sfxBossOverloadCataclysm","name":"317767__jalastram__sfx_explosion_14.wav","mime":"audio/wav","volume":0.25,"trimStart":0,"trimEnd":0,"origBytes":38061,"url":"assets/audio/317767__jalastram__sfx_explosion_14.wav"},{"key":"sfxBuildingCollapse","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.67,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxCarWallCrash","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.52,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxCorridorEnter","name":"afro_boost.ogg","mime":"audio/ogg","volume":0.82,"trimStart":0,"trimEnd":0,"origBytes":163462,"url":"assets/audio/afro_boost.ogg"},{"key":"sfxCorridorPerfect","name":"success.ogg","mime":"audio/ogg","volume":0.31,"trimStart":0,"trimEnd":0,"origBytes":11426,"url":"assets/audio/success.ogg"},{"key":"sfxCorridorTarget","name":"Voix 261227_222217.m4a","mime":"audio/x-m4a","volume":0.74,"trimStart":0,"trimEnd":0,"origBytes":35586,"url":"assets/audio/Voix_261227_222217.3gp"},{"key":"sfxCrowdPanic","name":"455789__kyles__kids-shout-playing-alley-corner-echo-with-nearby-passing-street-traffic-quebecois-verdun-montreal-canada_cut.wav","mime":"audio/wav","volume":0.05,"trimStart":0,"trimEnd":0,"origBytes":372137,"url":"assets/audio/455789__kyles__kids-shout-playing-alley-corner-echo-with-nea.wav"},{"key":"sfxDogBark","name":"418108__crazymonke9__dog-tripple-bark_cut.wav","mime":"audio/wav","volume":0.29,"trimStart":0,"trimEnd":0,"origBytes":62444,"url":"assets/audio/418108__crazymonke9__dog-tripple-bark_cut.wav"},{"key":"sfxDroneZap","name":"73226__chipfork71__laser04rev_cut.wav","mime":"audio/wav","volume":0.43,"trimStart":0,"trimEnd":0,"origBytes":74444,"url":"assets/audio/73226__chipfork71__laser04rev_cut.wav"},{"key":"sfxExplosion","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.85,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxFeatBadge","name":"upgrade_badge.ogg","mime":"audio/ogg","volume":0.44,"trimStart":0,"trimEnd":0,"origBytes":28154,"url":"assets/audio/upgrade_badge.ogg"},{"key":"sfxFerrisWheelSnap","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.56,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxFeverEnd","name":"boost_sortie.ogg","mime":"audio/ogg","volume":0.55,"trimStart":0,"trimEnd":0,"origBytes":14344,"url":"assets/audio/boost_sortie.ogg"},{"key":"sfxFeverStart","name":"boost_entree.ogg","mime":"audio/ogg","volume":0.53,"trimStart":0,"trimEnd":0,"origBytes":17777,"url":"assets/audio/boost_entree.ogg"},{"key":"sfxFirstAlienLevitation","name":"levitation_alien.ogg","mime":"audio/ogg","volume":0,"trimStart":0,"trimEnd":0,"origBytes":143184,"url":"assets/audio/levitation_alien.ogg"},{"key":"sfxGeyserBoost","name":"Voix 261227_142422.m4a","mime":"audio/x-m4a","volume":0.8,"trimStart":0,"trimEnd":0,"origBytes":44007,"url":"assets/audio/Voix_261227_142422.3gp"},{"key":"sfxGradeUp","name":"upgrade_niveau_cut.wav","mime":"audio/wav","volume":0.35,"trimStart":0,"trimEnd":0,"origBytes":69642,"url":"assets/audio/upgrade_niveau_cut.wav"},{"key":"sfxGrindSpark","name":"Voix 261227_222235.m4a","mime":"audio/x-m4a","volume":0.65,"trimStart":0,"trimEnd":0,"origBytes":48057,"url":"assets/audio/Voix_261227_222235.3gp"},{"key":"sfxHydrantPop","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.52,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxHydrantWaterLaunch","name":"Voix 261227_142401.m4a","mime":"audio/x-m4a","volume":0.36,"trimStart":0,"trimEnd":0,"origBytes":55989,"url":"assets/audio/Voix_261227_142401.3gp"},{"key":"sfxImpact","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.8,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxKnockback","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.49,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxLifeLost","name":"perte_de_vie.ogg","mime":"audio/ogg","volume":0.54,"trimStart":0,"trimEnd":0.1,"origBytes":12983,"url":"assets/audio/perte_de_vie.ogg"},{"key":"sfxMassLevitation","name":"levitation_alien.ogg","mime":"audio/ogg","volume":0.37,"trimStart":0,"trimEnd":0,"origBytes":143184,"url":"assets/audio/levitation_alien.ogg"},{"key":"sfxOctopusRoar","name":"48168__larsyyy__alien (1).wav","mime":"audio/wav","volume":0.48,"trimStart":0,"trimEnd":0,"origBytes":58575,"url":"assets/audio/48168__larsyyy__alien_1_.wav"},{"key":"sfxOilStart","name":"Voix 261227_222156.m4a","mime":"audio/x-m4a","volume":0.82,"trimStart":0,"trimEnd":0,"origBytes":54657,"url":"assets/audio/Voix_261227_222156.3gp"},{"key":"sfxOilWin","name":"success.ogg","mime":"audio/ogg","volume":0.8,"trimStart":0,"trimEnd":0,"origBytes":11426,"url":"assets/audio/success.ogg"},{"key":"sfxPetReward","name":"418108__crazymonke9__dog-tripple-bark_cut.wav","mime":"audio/wav","volume":0.31,"trimStart":0,"trimEnd":0,"origBytes":50444,"url":"assets/audio/418108__crazymonke9__dog-tripple-bark_cut_8cf5.wav"},{"key":"sfxPlaneDive","name":"643059__erdieliacik__plane-passing-by_cut.wav","mime":"audio/wav","volume":0.75,"trimStart":0,"trimEnd":0,"origBytes":120767,"url":"assets/audio/643059__erdieliacik__plane-passing-by_cut.wav"},{"key":"sfxPoopPlop","name":"upgrade_badge_cut.wav","mime":"audio/wav","volume":0.8,"trimStart":0,"trimEnd":0,"origBytes":64844,"url":"assets/audio/upgrade_badge_cut.wav"},{"key":"sfxPowerupPickup","name":"prise_boost.ogg","mime":"audio/ogg","volume":0.55,"trimStart":0,"trimEnd":0.6,"origBytes":11425,"url":"assets/audio/prise_boost.ogg"},{"key":"sfxShieldBreak","name":"bouclier_brise.ogg","mime":"audio/ogg","volume":0.52,"trimStart":0,"trimEnd":0,"origBytes":14649,"url":"assets/audio/bouclier_brise.ogg"},{"key":"sfxSideBump","name":"471951__juanfg__dry-shock.wav","mime":"audio/wav","volume":0.41,"trimStart":0,"trimEnd":0,"origBytes":100464,"url":"assets/audio/471951__juanfg__dry-shock.wav"},{"key":"sfxSlide","name":"Voix 261227_135934.m4a","mime":"audio/x-m4a","volume":0.25,"trimStart":0,"trimEnd":0,"origBytes":33033,"url":"assets/audio/Voix_261227_135934.3gp"},{"key":"sfxTutoComplete","name":"upgrade_badge.ogg","mime":"audio/ogg","volume":0.8,"trimStart":0,"trimEnd":2,"origBytes":28154,"url":"assets/audio/upgrade_badge.ogg"},{"key":"sfxTutoStepOk","name":"success.ogg","mime":"audio/ogg","volume":0.08,"trimStart":0,"trimEnd":0,"origBytes":11426,"url":"assets/audio/success.ogg"},{"key":"sfxUDriftAlert","name":"danger_zone_alert.ogg","mime":"audio/ogg","volume":0.31,"trimStart":0,"trimEnd":0,"origBytes":24981,"url":"assets/audio/danger_zone_alert.ogg"},{"key":"sfxUDriftSlide","name":"733079__rossvanderh__oil-in-the-fryer-7_cut.wav","mime":"audio/wav","volume":0.23,"trimStart":0,"trimEnd":0,"origBytes":135100,"url":"assets/audio/733079__rossvanderh__oil-in-the-fryer-7_cut.wav"},{"key":"sfxWaterEmerge","name":"Voix 261227_142335.m4a","mime":"audio/x-m4a","volume":0.4,"trimStart":0,"trimEnd":0,"origBytes":40084,"url":"assets/audio/Voix_261227_142335.3gp"},{"key":"sfxWaterPlunge","name":"850296__designerschoice__toonmisc-blue-snowball-microphone-cu_drum-ocean-splash-water-imitation_nicholas-judy_tdc.wav","mime":"audio/wav","volume":0.37,"trimStart":0,"trimEnd":0,"origBytes":216680,"url":"assets/audio/850296__designerschoice__toonmisc-blue-snowball-microphone-c.wav"},{"key":"sfxZiplineBreathCatch","name":"Voix 261227_222127.m4a","mime":"audio/x-m4a","volume":0.85,"trimStart":0,"trimEnd":0,"origBytes":43189,"url":"assets/audio/Voix_261227_222127.3gp"},{"key":"sfxZiplineGrab","name":"Voix 261227_141830.m4a","mime":"audio/x-m4a","volume":0.8,"trimStart":0,"trimEnd":0,"origBytes":35937,"url":"assets/audio/Voix_261227_141830.3gp"},{"key":"sfxZiplineRelease","name":"Voix 261227_222101.m4a","mime":"audio/x-m4a","volume":0.75,"trimStart":0,"trimEnd":0,"origBytes":55065,"url":"assets/audio/Voix_261227_222101.3gp"},{"key":"sfxZiplineSpark","name":"Voix 261227_222139.m4a","mime":"audio/x-m4a","volume":0.65,"trimStart":0,"trimEnd":0,"origBytes":75160,"url":"assets/audio/Voix_261227_222139.3gp"}]}</script><!--CRANK_GLB_BUNDLE_END-->
 <script type="importmap">
 {
   "imports": {
@@ -25685,6 +25778,9 @@ function updateTentacleTitanBoss(h, dt, now) {
       const showJumpPrompt = !h.sweepDodged && !h.sweepHit && distToHero > 0.6 && distToHero < 19.0 && hero.position.y < sweepY + 0.20;
       if (showJumpPrompt) {
         const isUrgent = distToHero < 10.5;
+        if (!jumpAlertEl.classList.contains('show') && typeof _clearActiveQueuedCenterMsg === 'function') {
+          _clearActiveQueuedCenterMsg();
+        }
         jumpAlertEl.textContent = isUrgent ? '⬆️ JUMP! ⬆️' : '⬆️ GET READY • JUMP! ⬆️';
         jumpAlertEl.classList.add('show');
         jumpAlertEl.classList.toggle('urgent', isUrgent);
@@ -46600,6 +46696,8 @@ function updateAmbientChaos(dt, now) {
 const worldEvents = [];
 let eventCooldown = 6.3;
 let eventBannerT = 0;
+const _centerMsgQueue = [];
+let _activeCenterMsgKey = '';
 let eventMiniT = 0;
 let photoMiniT = 0;
 let lastLevel3CollapseBlitzT = -999;
@@ -47034,15 +47132,162 @@ function showEventBanner(text, tone = '', duration = 2.6, forcePlacement = '') {
     return;
   }
 
-  syncHudTopModeClass();
-  const el = $('eventbanner');
-  if (!el) return;
-  el.textContent = tStr;
-  el.classList.remove('show', 'danger', 'boost');
-  void el.offsetWidth; // Relance l'animation Comics Slam à chaque message !
-  if (tone) el.classList.add(tone);
-  el.classList.add('show');
-  eventBannerT = Math.max(duration, 2.4);
+  const dur = Math.max(Number(duration) || 2.6, 2.4);
+  enqueueCenterMessage({
+    kind: 'banner',
+    key: 'banner:' + tStr,
+    text: tStr,
+    tone: tone || '',
+    dur,
+    ttl: dur
+  });
+}
+
+// === V136 : FILE D'ATTENTE UNIFIÉE DES MESSAGES CENTRAUX (0 CHEVAUCHEMENT + EXPIRATION AUTO) ===
+function isCenterMessageBusy() {
+  const eb = $('eventbanner');
+  const ts = $('toast');
+  const gb = $('gradeBadgePop');
+  const dp = $('driftPreAlert');
+  const bj = $('bossJumpAlert');
+  return !!(
+    eventBannerT > 0 || (eb && eb.classList.contains('show')) ||
+    toastT > 0 || (ts && ts.classList.contains('show')) ||
+    (typeof gradeBadgeT !== 'undefined' && gradeBadgeT > 0) || (gb && gb.classList.contains('show')) ||
+    (dp && dp.classList.contains('show')) ||
+    (bj && bj.classList.contains('show'))
+  );
+}
+
+function syncCenterMsgHudClass() {
+  const hudEl = $('hud');
+  if (!hudEl) return;
+  const hasMsg = isCenterMessageBusy() || _centerMsgQueue.length > 0;
+  hudEl.classList.toggle('has-center-msg', hasMsg);
+  if (typeof syncHudTopModeClass === 'function') syncHudTopModeClass();
+}
+
+function _clearActiveQueuedCenterMsg() {
+  eventBannerT = 0;
+  const eb = $('eventbanner');
+  if (eb) eb.classList.remove('show', 'danger', 'boost');
+  toastT = 0;
+  const ts = $('toast');
+  if (ts) ts.classList.remove('show', 'warn', 'photo');
+  if (typeof hideGradeUpBadge === 'function') hideGradeUpBadge();
+  _activeCenterMsgKey = '';
+}
+
+function clearCenterMsgQueue(clearActive = true) {
+  _centerMsgQueue.length = 0;
+  if (clearActive) _clearActiveQueuedCenterMsg();
+  syncCenterMsgHudClass();
+}
+
+function _displayCenterMessageNow(item, durOverride = null) {
+  if (!item) return;
+  // Garantit qu'aucun autre message central (banner, toast, grade) n'est affiché en parallèle
+  _clearActiveQueuedCenterMsg();
+  _activeCenterMsgKey = item.key || '';
+  const effDur = (durOverride !== null && durOverride !== undefined) ? durOverride : item.dur;
+
+  if (item.kind === 'banner') {
+    const el = $('eventbanner');
+    if (el) {
+      el.textContent = item.text;
+      el.classList.remove('show', 'danger', 'boost');
+      void el.offsetWidth;
+      if (item.tone) el.classList.add(item.tone);
+      el.classList.add('show');
+      eventBannerT = Math.max(0.75, effDur);
+    }
+  } else if (item.kind === 'toast') {
+    const el = $('toast');
+    if (el) {
+      el.textContent = item.text;
+      el.classList.remove('show', 'warn', 'photo');
+      void el.offsetWidth;
+      if (item.mode) el.classList.add(item.mode);
+      el.classList.add('show');
+      toastT = Math.max(0.65, effDur);
+    }
+  } else if (item.kind === 'grade') {
+    if (typeof _renderGradeUpBadgeNow === 'function') {
+      _renderGradeUpBadgeNow(item.gradeInfo, Math.max(1.35, effDur));
+    }
+  } else if (item.kind === 'record') {
+    if (typeof _renderNewRecordBadgeNow === 'function') {
+      _renderNewRecordBadgeNow(item.beatenDist, Math.max(1.35, effDur));
+    }
+  }
+  syncCenterMsgHudClass();
+}
+
+function enqueueCenterMessage(item) {
+  if (!item) return;
+  if (!isCenterMessageBusy()) {
+    _displayCenterMessageNow(item);
+    return;
+  }
+  // Évite d'empiler deux fois exactement le même message déjà affiché ou en attente
+  if (item.key && (item.key === _activeCenterMsgKey || _centerMsgQueue.some(q => q.key === item.key))) {
+    return;
+  }
+  item.ttl = item.dur;
+  _centerMsgQueue.push(item);
+  syncCenterMsgHudClass();
+}
+
+function updateCenterMsgQueue(dt) {
+  if (dt > 0) {
+    if (eventBannerT > 0) {
+      eventBannerT -= dt;
+      if (eventBannerT <= 0) {
+        eventBannerT = 0;
+        const eb = $('eventbanner');
+        if (eb) eb.classList.remove('show');
+      }
+    }
+    if (toastT > 0) {
+      toastT -= dt;
+      if (toastT <= 0) {
+        toastT = 0;
+        const ts = $('toast');
+        if (ts) ts.classList.remove('show');
+      }
+    }
+    if (typeof gradeBadgeT !== 'undefined' && gradeBadgeT > 0) {
+      gradeBadgeT -= dt;
+      if (gradeBadgeT <= 0.36 && !gradeBadgeLeaving) {
+        gradeBadgeLeaving = true;
+        const gbPop = $('gradeBadgePop');
+        if (gbPop) gbPop.classList.add('leaving');
+      }
+      if (gradeBadgeT <= 0 && typeof hideGradeUpBadge === 'function') {
+        hideGradeUpBadge();
+      }
+    }
+    // Décrémente le temps d'attente des messages en file : si leur temps d'affichage est passé, on les supprime !
+    for (let i = _centerMsgQueue.length - 1; i >= 0; i--) {
+      _centerMsgQueue[i].ttl -= dt;
+      if (_centerMsgQueue[i].ttl <= 0) {
+        _centerMsgQueue.splice(i, 1);
+      }
+    }
+  }
+
+  if (!isCenterMessageBusy()) {
+    _activeCenterMsgKey = '';
+    while (_centerMsgQueue.length > 0) {
+      const next = _centerMsgQueue.shift();
+      if (!next || next.ttl <= 0.12) continue; // Temps d'affichage déjà écoulé -> supprimé
+      const minReadable = (next.kind === 'grade' || next.kind === 'record') ? 1.35 : 0.75;
+      const showDur = Math.min(next.dur, Math.max(minReadable, next.ttl));
+      _displayCenterMessageNow(next, showDur);
+      break;
+    }
+  }
+  syncCenterMsgHudClass();
 }
 
 // === V42 : ÉVÈNEMENT ALÉATOIRE NIVEAU 3 SUR PROPULSEUR (IMMEUBLES QUI S'EFFONDRENT + EXPLOSIONS + TUNNEL DE PIÈCES !) ===
@@ -50568,10 +50813,6 @@ function triggerRandomDynamicWorldEvent() {
 }
 
 function updateWorldEvents(dt, now) {
-  if (eventBannerT > 0) {
-    eventBannerT -= dt;
-    if (eventBannerT <= 0) $('eventbanner').classList.remove('show');
-  }
   if (eventMiniT > 0) {
     eventMiniT -= dt;
     if (eventMiniT <= 0 && $('eventMiniFeed')) $('eventMiniFeed').classList.remove('show');
@@ -53294,7 +53535,7 @@ function hideGradeUpBadge() {
   }
 }
 
-function showGradeUpBadge(gradeInfo) {
+function _renderGradeUpBadgeNow(gradeInfo, durOverride = null) {
   if (!gradeInfo || gradeInfo.letter === 'F') return;
   const pop = $('gradeBadgePop');
   if (!pop) return;
@@ -53312,7 +53553,7 @@ function showGradeUpBadge(gradeInfo) {
   pop.classList.add('gb-tier-' + gradeInfo.letter, 'show');
   pop.setAttribute('aria-hidden', 'false');
 
-  gradeBadgeT = meta.dur;
+  gradeBadgeT = (durOverride !== null && durOverride !== undefined) ? durOverride : meta.dur;
   gradeBadgeLeaving = false;
 
   // Feedback sonore, visuel & haptique en jeu lors d'un gain de badge de grade
@@ -53331,7 +53572,19 @@ function showGradeUpBadge(gradeInfo) {
   }
 }
 
-function showNewRecordBadge(beatenDist) {
+function showGradeUpBadge(gradeInfo) {
+  if (!gradeInfo || gradeInfo.letter === 'F') return;
+  const meta = GRADE_BADGE_META[gradeInfo.letter] || GRADE_BADGE_META.E;
+  enqueueCenterMessage({
+    kind: 'grade',
+    key: 'grade:' + gradeInfo.letter,
+    gradeInfo,
+    dur: meta.dur,
+    ttl: meta.dur
+  });
+}
+
+function _renderNewRecordBadgeNow(beatenDist, durOverride = null) {
   const pop = $('gradeBadgePop');
   if (!pop) return;
 
@@ -53347,7 +53600,7 @@ function showNewRecordBadge(beatenDist) {
   pop.classList.add('gb-tier-S', 'show');
   pop.setAttribute('aria-hidden', 'false');
 
-  gradeBadgeT = 2.6;
+  gradeBadgeT = (durOverride !== null && durOverride !== undefined) ? durOverride : 2.6;
   gradeBadgeLeaving = false;
 
   if (typeof sfxGradeUp === 'function') sfxGradeUp('S');
@@ -53361,6 +53614,16 @@ function showNewRecordBadge(beatenDist) {
     }
   }
   triggerScreenFlash('#fde047', 0.20);
+}
+
+function showNewRecordBadge(beatenDist) {
+  enqueueCenterMessage({
+    kind: 'record',
+    key: 'record:' + Math.floor(beatenDist),
+    beatenDist,
+    dur: 2.6,
+    ttl: 2.6
+  });
 }
 const hudCache = {
   time: '', dist: '', distNum: 0, ev: '', evNum: 0, sc: '', scNum: 0,
@@ -53522,13 +53785,16 @@ function updateHUD(force = false) {
 }
 
 function showToast(text, mode = '') {
-  const el = $('toast');
-  el.textContent = text;
-  el.classList.remove('show', 'warn', 'photo');
-  void el.offsetWidth; // Rejoue l'animation Comics pop à chaque nouveau texte !
-  if (mode) el.classList.add(mode);
-  el.classList.add('show');
-  toastT = 1.35;
+  const tStr = String(text || '');
+  if (!tStr) return;
+  enqueueCenterMessage({
+    kind: 'toast',
+    key: 'toast:' + tStr,
+    text: tStr,
+    mode: mode || '',
+    dur: 1.35,
+    ttl: 1.35
+  });
 }
 
 function openFirstEvidenceModal() {
@@ -53938,12 +54204,15 @@ const _feverFire3D = (() => {
 function syncHudTopModeClass() {
   const hudEl = $('hud');
   if (!hudEl) return;
-  const hasMode = !!(
-    ($('feverInvulnBanner') && $('feverInvulnBanner').classList.contains('show')) ||
+  const hasModeHeader = !!(
     ($('corridorHud') && $('corridorHud').classList.contains('show')) ||
     ($('parkourHud') && $('parkourHud').classList.contains('show')) ||
     ($('hunterHud') && $('hunterHud').classList.contains('show'))
   );
+  const hasFever = !!($('feverInvulnBanner') && $('feverInvulnBanner').classList.contains('show'));
+  const hasMode = hasModeHeader || hasFever;
+  hudEl.classList.toggle('has-mode-header', hasModeHeader);
+  hudEl.classList.toggle('has-fever', hasFever);
   hudEl.classList.toggle('has-top-mode', hasMode);
   document.body.classList.toggle('hud-top-mode-active', hasMode);
 }
@@ -54473,8 +54742,7 @@ function resetGame() {
   savedDogsThisRun = [];
   setHeroCarriedDog(null);
   heroPoopGroup.visible = false;
-  $('eventbanner').classList.remove('show', 'danger', 'boost');
-  hideGradeUpBadge();
+  clearCenterMsgQueue(true);
   clearTutoProps();
   tutorialActive = false; tutoStepIdx = 0; tutoPhase = 'demo'; tutoTimer = 0;
   setTutoGestureHighlight('', false);
@@ -54829,8 +55097,8 @@ function returnToTitleScreen(initialPhase = 'sky') {
   applyOutfit(currentOutfitIdx, false);
   zoneGuideT = 0; $('zoneguide').classList.remove('show'); $('crouchzone').classList.remove('show', 'flash');
   clearTutoProps(); tutorialActive = false; setTutoGestureHighlight('', false);
-  $('tutopanel').classList.remove('show'); $('eventbanner').classList.remove('show');
-  hideGradeUpBadge();
+  $('tutopanel').classList.remove('show');
+  clearCenterMsgQueue(true);
   hideFeatBadgePop(true);
   closeBadgeBook();
   activePhotoCorridor = null; photoCorridorCamBlend = 0; clearPhotoCorridorUI(); clearParkourScenarios();
@@ -54964,8 +55232,8 @@ function showGameOverScreen(reason = 'collision') {
   activeUDrift = null;
   zoneGuideT = 0; $('zoneguide').classList.remove('show'); $('crouchzone').classList.remove('show', 'flash');
   clearTutoProps(); tutorialActive = false; setTutoGestureHighlight('', false);
-  $('tutopanel').classList.remove('show'); $('eventbanner').classList.remove('show');
-  hideGradeUpBadge();
+  $('tutopanel').classList.remove('show');
+  clearCenterMsgQueue(true);
   closeBadgeBook();
   activePhotoCorridor = null; photoCorridorCamBlend = 0; clearPhotoCorridorUI(); clearParkourScenarios();
   $('hud').style.display = 'none';
@@ -55357,7 +55625,6 @@ function showGameOverScreen(reason = 'collision') {
 
   $('npHeadline').textContent = pick.h;
   $('npDeck').textContent = pick.d;
-  $('npEditionTag').textContent = pick.t;
   $('careerCombo').textContent = `×${careerData.bestCloseCallStreak}`;
   $('careerSpeed').textContent = `${careerData.maxSpeedKmh} km/h`;
   $('careerTotalEv').textContent = `${careerData.totalEvidence}`;
@@ -58348,6 +58615,9 @@ function animate(now) {
             const approachPct = Math.max(4, Math.min(100, ((ALERT_DIST - distToFront) / ALERT_DIST) * 100));
             const tierKey = od.driftTier || 'medium';
             const tierTxt = od.driftTierLabel || 'MEDIUM';
+            if (!preEl.classList.contains('show') && typeof _clearActiveQueuedCenterMsg === 'function') {
+              _clearActiveQueuedCenterMsg();
+            }
             preEl.classList.add('show');
             preEl.classList.toggle('imminent', distToFront <= 28);
             if (preDir)  preDir.textContent = isRight ? '↱' : '↰';
@@ -60887,16 +61157,7 @@ function animate(now) {
 
         if (zoneGuideT > 0) { zoneGuideT -= dt; if (zoneGuideT <= 0 || activeUDrift || activeZipline) { zoneGuideT = 0; $('zoneguide').classList.remove('show'); } }
         if (crouchFlashT > 0) { crouchFlashT -= dt; if (crouchFlashT <= 0) $('crouchzone').classList.remove('flash'); }
-        if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('show'); }
-        if (gradeBadgeT > 0) {
-          gradeBadgeT -= dt;
-          if (gradeBadgeT <= 0.36 && !gradeBadgeLeaving) {
-            gradeBadgeLeaving = true;
-            const gbPop = $('gradeBadgePop');
-            if (gbPop) gbPop.classList.add('leaving');
-          }
-          if (gradeBadgeT <= 0) hideGradeUpBadge();
-        }
+        updateCenterMsgQueue(dt);
         updateHUD();
       }
     }
